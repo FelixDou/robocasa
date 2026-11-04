@@ -993,6 +993,11 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 | Related work: only directly relevant citations | OK (trimmed 2026-10-23) |
 | No supplementary material, appendices or links at Stage 1 | OK |
 | No hallucinated citations (automated checks) | OK: all 30 cited entries verified 2026-11-04 (arXiv API title + first author for 26; PMLR v235 for ReDiffuser; DOI for Xing et al. 2012; NeurIPS 2026 PTA workshop page for Soddy et al.; RoboCasa365 arXiv 2603.04356) |
-| Dual submission | RISK, not in the paper: the planned JSAI 2027 paper (deadlines ~Jan–Feb 2027, proceedings published) would be under review / accepted while RSS reviews run to Apr 30; only venues without published proceedings are exempt |
+| Dual submission | Resolved 2026-11-04: the author dropped JSAI 2027 (it publishes proceedings and would overlap RSS review). Any other venue during RSS review must be non-archival |
 | Authorship final at Stage 1; OpenReview profiles (moderation up to 2 weeks) | To do before Dec 4 |
 | LLM use | Allowed; disclosure encouraged, not required |
+
+## Update 2026-11-04 (o): JSAI dropped; OpenReview submission not open yet
+
+- The author dropped JSAI 2027 (dual-submission rule); `../jsai2027/` is kept only as a record.
+- OpenReview venue `roboticsfoundation.org/RSS/2027/Conference` exists (contact rss2027pc@gmail.com), but its `-/Submission` invitation was not yet published on 2026-11-04 (API 404), so no Paper-ID yet. Once the form opens: submit (title, abstract, authors, PDF), read the submission number on the paper's OpenReview page, put it in `\author{… Paper-ID <N>}`, rebuild, and replace the PDF (allowed until 2026-12-04 AoE).
