@@ -975,7 +975,3 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 
 - Frames, score y-axis, time axis and lane bars all start on the column's left edge and end at its right edge (plot width 87.6 mm; column 252 pt = 88.6 mm), so the figure lines up with its caption. Y tick labels (1, 2) moved inside the axis; "threshold τ_s" moved to the right end of its line; lane bars use butt caps; first x tick label left-aligned. No box warnings, 6 pages.
 - **Why no single failure shows fused beating both P and Hide-and-Seek alone.** Hide-and-Seek alone's 5% threshold (0.623) is at or below the fused τ_s (0.636), and the fused monitor's own timer margin (0.28) is looser than P's (0.07). So on any failure the fused alarm is never earlier than min(P, Hide-and-Seek alone); here it equals Hide-and-Seek alone (t = 8) and beats P (t = 20). The advantage is across failures: test-set mean lead 0.296 (fused, recall 1.00, 23 FP) vs 0.225 (P, recall 1.00, 21 FP) vs 0.284 (Hide-and-Seek alone, recall 0.59, 22 FP; `hs2/candidates.json`).
-
-## Update 2026-11-04 (m): fused-lane title
-
-- Fig. 1 fused lane: "Fused monitor: first of s_t > τ_s and P" (author; was "… and its timer"). Matches the paper's wording ("OR-fusing … with the per-task timer P", "Hide-and-Seek + P"); the jointly calibrated margin of P inside the fusion (here it would fire at t = 26, not 20) is explained in Sec. IV-D and does not affect this example, where the score fires first.

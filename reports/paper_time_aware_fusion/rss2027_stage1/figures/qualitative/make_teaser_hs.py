@@ -147,7 +147,7 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \draw[bar, tim] ({aP}, {Y_TIM}) -- ({H}, {Y_TIM});
 \fill[tim, dot] ({aP}, {Y_TIM}) circle (0.95mm);
 % ---------------------------------------------------------------- fused monitor
-\node[ttl, alm] at ({T0}, {Y_FUS + 1.6}) {{\textbf{{Fused monitor}}: first of $s_t > \tau_s$ and P}};
+\node[ttl, alm] at ({T0}, {Y_FUS + 1.6}) {{\textbf{{Fused monitor}}: first of $s_t > \tau_s$ and its timer}};
 \draw[bar, gray!28] ({T0}, {Y_FUS}) -- ({H}, {Y_FUS});
 \draw[bar, alm] ({aS}, {Y_FUS}) -- ({H}, {Y_FUS});
 \fill[alm, dot] ({aS}, {Y_FUS}) circle (0.95mm);
