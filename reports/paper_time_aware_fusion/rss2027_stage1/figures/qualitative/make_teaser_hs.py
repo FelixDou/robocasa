@@ -20,7 +20,17 @@ k = W / H                                      # mm per inference
 X = lambda mm: round(mm / k, 3)                # a length in mm, in inference units
 
 f = c["score_running_max"]
-s = c["success"]["score_running_max"]
+# The success drawn dashed: by default the candidate's own (longest silent success). If
+# hs/successes.json (dump_task_successes.py) covers this task, use the silent success whose score
+# comes closest to tau_s (test set first, then longer), so the curve shows what the threshold separates.
+succ = dict(c["success"], set="test")
+sj = HERE / "hs" / "successes.json"
+if sj.exists():
+    sd = json.loads(sj.read_text())
+    pool = [x for x in sd["successes"] if sd["task"] == c["task"] and x["silent"] and x["L"] >= 6]
+    if pool:
+        succ = max(pool, key=lambda x: (x["set"] == "test", x["max"], x["L"]))
+s = succ["score_running_max"]
 lo, hi = min(f + s), max(f + s)
 Y0, Y1 = 19.5, 29.0                            # score lane, in mm
 Y = lambda v: round(Y0 + (v - lo) / (hi - lo) * (Y1 - Y0), 3)
@@ -64,7 +74,7 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 % (make_hs_teaser_data.py on TSUBAME: P and Hide-and-Seek + P refit at alpha = 0.05 on the E1
 % calibration set, checked against review_analyses.json R1). Rollout {c['rollout_id']}.
 % Hide-and-Seek ensemble score (running max) crosses tau_s = {tau:.3f} at t = {aS}; P alarms at
-% t = {aP}; the fused detector's own timer at t = {aT}. Success {c['success']['rollout_id']} (L = {c['success']['L']}).
+% t = {aP}; the fused detector's own timer at t = {aT}. Success {succ['rollout_id']} ({succ['set']} set, L = {succ['L']}).
 % Drawn at column width (x: {k:.4f} mm per inference, y in mm). Needs tikz, graphicx.
 \begin{{figure}}[t]
 \centering
@@ -84,7 +94,7 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (0, {yt}) {{threshold $\tau_s$}};
 \draw[gray!55, thick, densely dashed] plot coordinates {{{plot(s)}}};
 \fill[gray!55] ({len(s)}, {Y(s[-1])}) circle (0.55mm);
-\node[anchor=west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at ({len(s) + X(0.4)}, {Y(s[-1])}) {{a success of the same task}};
+\node[anchor=west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at ({len(s) + X(0.4)}, {Y(s[-1])}) {{a success of the same task (ends at $t={len(s)}$)}};
 \draw[mon, thick, line join=round] plot coordinates {{{plot(f)}}};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\tiny] at ({H}, {Y(f[-1]) + 0.3}) {{failure}};
 \fill[alm, dot] ({aS}, {Y(f[aS - 1])}) circle (0.95mm);
@@ -102,6 +112,7 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \node[tim, anchor=south, inner sep=0.8pt, font=\tiny] at ({aT}, 5.3) {{own timer}};
 % ---------------------------------------------------------------- time axis and leads
 \draw[gray!60] (0, 0) -- ({H}, 0);
+\foreach \x in {{1,...,{H}}} {{\draw[gray!45] (\x, 0) -- (\x, -0.45);}}
 \foreach \x in {{{ticks}}} {{\draw[gray!60] (\x, 0) -- (\x, -0.8)
   node[below, inner sep=0.8pt, font=\tiny, text=gray!40!black] {{\x}};}}
 \draw[gray!60] ({H}, 0) -- ({H}, -0.8) node[below left, xshift=0.8mm, inner sep=0.8pt, font=\tiny, text=gray!40!black] {{$H_k = {H}$}};
@@ -117,6 +128,7 @@ attempt outlasts the task's successes flags all of them; a monitor helps only by
 warning. Example: a failed XR-1 \emph{{{task}}} test rollout. The fused detector's own timer
 (open circle) is looser than P, which costs lead where the score stays silent (Fig.~\ref{{fig:pertask}}a).}}
 \label{{fig:qualitative}}
+\vspace{{-14pt}}
 \end{{figure}}
 """
 (HERE.parent / "teaser.tex").write_text(tex)

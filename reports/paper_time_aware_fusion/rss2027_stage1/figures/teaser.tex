@@ -3,7 +3,7 @@
 % (make_hs_teaser_data.py on TSUBAME: P and Hide-and-Seek + P refit at alpha = 0.05 on the E1
 % calibration set, checked against review_analyses.json R1). Rollout d5be410e4f86cbc95d554fe7.
 % Hide-and-Seek ensemble score (running max) crosses tau_s = 0.636 at t = 8; P alarms at
-% t = 20; the fused detector's own timer at t = 26. Success d3917551bea2a9624f838b4e (L = 11).
+% t = 20; the fused detector's own timer at t = 26. Success d3917551bea2a9624f838b4e (test set, L = 11).
 % Drawn at column width (x: 3.0000 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
@@ -46,7 +46,7 @@
 \node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (0, 22.042) {threshold $\tau_s$};
 \draw[gray!55, thick, densely dashed] plot coordinates {(1,19.5) (2,19.509) (3,19.509) (4,19.509) (5,19.509) (6,19.509) (7,19.509) (8,19.52) (9,19.522) (10,19.582) (11,19.582)};
 \fill[gray!55] (11, 19.582) circle (0.55mm);
-\node[anchor=west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (11.133, 19.582) {a success of the same task};
+\node[anchor=west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (11.133, 19.582) {a success of the same task (ends at $t=11$)};
 \draw[mon, thick, line join=round] plot coordinates {(1,19.521) (2,19.521) (3,19.522) (4,19.571) (5,20.153) (6,20.258) (7,21.203) (8,22.667) (9,23.17) (10,24.122) (11,24.122) (12,24.982) (13,25.683) (14,26.46) (15,26.46) (16,26.809) (17,27.224) (18,27.602) (19,27.602) (20,27.602) (21,27.602) (22,28.455) (23,28.6) (24,28.6) (25,28.6) (26,28.673) (27,28.936) (28,28.952) (29,29.0)};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\tiny] at (29, 29.3) {failure};
 \fill[alm, dot] (8, 22.667) circle (0.95mm);
@@ -64,6 +64,7 @@
 \node[tim, anchor=south, inner sep=0.8pt, font=\tiny] at (26, 5.3) {own timer};
 % ---------------------------------------------------------------- time axis and leads
 \draw[gray!60] (0, 0) -- (29, 0);
+\foreach \x in {1,...,29} {\draw[gray!45] (\x, 0) -- (\x, -0.45);}
 \foreach \x in {0, 4, 8, 20} {\draw[gray!60] (\x, 0) -- (\x, -0.8)
   node[below, inner sep=0.8pt, font=\tiny, text=gray!40!black] {\x};}
 \draw[gray!60] (29, 0) -- (29, -0.8) node[below left, xshift=0.8mm, inner sep=0.8pt, font=\tiny, text=gray!40!black] {$H_k = 29$};
@@ -79,4 +80,5 @@ attempt outlasts the task's successes flags all of them; a monitor helps only by
 warning. Example: a failed XR-1 \emph{CloseToasterOvenDoor} test rollout. The fused detector's own timer
 (open circle) is looser than P, which costs lead where the score stays silent (Fig.~\ref{fig:pertask}a).}
 \label{fig:qualitative}
+\vspace{-14pt}
 \end{figure}

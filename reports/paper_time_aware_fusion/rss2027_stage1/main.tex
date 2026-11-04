@@ -489,7 +489,8 @@ elapsed time or the task's typical trajectory.
 \subsection{Transfer}
 \textbf{Unseen tasks (Tables~\ref{tab:raw} and~\ref{tab:lead}).} With no rollout of the task, as in SAFE's setting~\cite{gu2025safe},
 Hide-and-Seek keeps the largest gain over G on XR-1: 0.127 as an ensemble (zero-input
-ablation: 0.033), 0.11 more than SAFE. SAFE's ensemble (0.017) gains no more than random
+ablation: 0.033), 0.11 more than SAFE. SAFE's LSTM head carries over better than its MLP, with about
+half of Hide-and-Seek's single-model gain (Table~\ref{tab:lead}). SAFE's ensemble (0.017) gains no more than random
 scores (up to 0.019), and $-0.079$ matched (Hide-and-Seek: 0.051). Once 1 to 5 successes of the new task exist, a
 per-task timer can be built, and Hide-and-Seek still adds 0.088 to 0.099 over it (SAFE about
 0.01).
