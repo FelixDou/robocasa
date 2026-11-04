@@ -75,8 +75,9 @@ def plot(v, start=1):
     return " ".join(f"({t},{Y(x)})" for t, x in enumerate(v, 1) if t >= start)
 
 
-fw, gap = 20.7, (W + LM - 4 * 20.7) / 3         # frame width and gap, mm (frames span the full width)
-centers = [round(T0 + X(-LM + fw / 2 + i * (fw + gap)), 3) for i in range(4)]
+gap = 1.2                                      # frames span the plot exactly: first image starts
+fw = round((W - 3 * gap) / 4, 3)               # on the y-axis, last one ends at H_k (mm)
+centers = [round(T0 + X(fw / 2 + i * (fw + gap)), 3) for i in range(4)]
 yticks = [v for v in range(math.ceil(lo), math.floor(hi) + 1)]
 # frame: border colour / border width / badge fill / badge text colour / badge text
 style = [("gray!45", "0.3pt", "white", "black", f"$t={ts[0]}$"),

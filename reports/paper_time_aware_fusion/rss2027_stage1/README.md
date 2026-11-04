@@ -966,3 +966,7 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 
 - **Example.** The author preferred the CloseToasterOvenDoor frames over the OpenCabinet/TurnOffStove candidates (frames fetched with `grab_teaser_frames.py`, untracked in `hs2/frames/`). Its green success stays nearly flat: no silent success of this task rises (see update (e)).
 - **Y-axis.** The score panel has a left axis with ticks at 0, 1, 2 (integers within the plotted range), in a 5.5 mm left margin; the frames row still spans the full 87 mm. The score panel is 1.2 mm taller. 6 pages, references alone on page 6, no box warnings; submission PDFs and Overleaf zip rebuilt.
+
+## Update 2026-11-04 (k): Fig. 1 frames aligned with the plot
+
+- The frames row now spans the plot exactly (first image starts on the score y-axis, last one ends at H_k): frame width 19.5 mm, gap 1.2 mm (`make_teaser_hs.py`). 6 pages, references alone on page 6, no box warnings; submission PDFs and Overleaf zip rebuilt.
