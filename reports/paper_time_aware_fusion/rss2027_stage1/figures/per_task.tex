@@ -6,41 +6,43 @@
 \begin{tikzpicture}
 \pgfplotsset{every axis/.append style={
   scaled y ticks=false, scaled x ticks=false,
-  tick label style={font=\tiny, /pgf/number format/fixed},
+  tick label style={font=\scriptsize, /pgf/number format/fixed},
   label style={font=\scriptsize}, title style={font=\scriptsize},
   axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={gray!18},
   extra y ticks={0}, extra y tick labels={}, extra y tick style={grid=major, grid style={black!55}},
-  legend style={font=\tiny, draw=none, fill=none, inner sep=0pt, column sep=5pt, row sep=-1.5pt},
+  legend style={font=\scriptsize, draw=none, fill=none, inner sep=0pt, row sep=-1.5pt,
+    /tikz/every even column/.append style={column sep=6pt}},
   legend image post style={xscale=0.6}, legend cell align=left}}
 \begin{axis}[
   name=pt, width=\columnwidth, height=2.65cm,
   xmin=0.3, xmax=38.7, ymin=-0.25, ymax=0.6,
   xtick=\empty, ytick={-0.2,0,0.2,0.4,0.6},
-  ylabel={gain over P}, ylabel shift=-3pt,
+  ylabel={$\Delta\bar\ell$ over P}, ylabel shift=-5pt,
   xlabel={38 tasks, sorted by Hide-and-Seek's gain}, xlabel shift=-2pt,
   legend style={at={(1,1.02)}, anchor=south east, legend columns=3},
   unbounded coords=jump]
 \addplot[ybar, bar width=1.5pt, bar shift=0pt, fill=blue!65!black, draw=none, area legend]
   table[x=rank, y=hs_atomic, col sep=comma] {figures/per_task_gains.csv};
-\addlegendentry{Hide-and-Seek + P, atomic}
+\addlegendentry{Hide-and-Seek + P, atomic tasks}
 \addplot[ybar, bar width=1.5pt, bar shift=0pt, fill=blue!25, draw=none, area legend]
   table[x=rank, y=hs_composite, col sep=comma] {figures/per_task_gains.csv};
-\addlegendentry{composite}
+\addlegendentry{composite tasks}
 \addplot[only marks, mark=*, mark size=0.8pt, black]
   table[x=rank, y=safe, col sep=comma] {figures/per_task_gains.csv};
 \addlegendentry{SAFE + P}
 \end{axis}
-\node[anchor=south west, inner sep=0pt, font=\scriptsize] at ([yshift=2pt]pt.north west) {(a)};
+\node[anchor=south west, inner sep=0pt, font=\scriptsize] at ([xshift=-9.5mm, yshift=2pt]pt.north west) {(a)};
 \begin{axis}[
   name=mt, at={(pt.south west)}, yshift=-1.25cm, anchor=north west,
   width=\columnwidth, height=2.6cm,
-  xmin=0.01, xmax=0.1, ymin=-0.075, ymax=0.19,
+  xmin=0.007, xmax=0.1, ymin=-0.075, ymax=0.08,
   xtick={0.01,0.02,0.03,0.04,0.05,0.06,0.075,0.1},
   xticklabels={0.01,,0.03,,0.05,,0.075,0.10},
-  ytick={-0.05,0,0.05,0.1,0.15}, yticklabel style={/pgf/number format/precision=2},
+  ytick={-0.05,0,0.05}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=2},
   xlabel={FPR target $\alpha$}, xlabel shift=-4pt,
-  ylabel={matched gain}, ylabel shift=-3pt,
+  ylabel={matched $\Delta\bar\ell$}, ylabel shift=-5pt,
   legend style={at={(1,1.02)}, anchor=south east, legend columns=3}]
+\draw[gray!50, densely dotted] (axis cs:0.05,-0.075) -- (axis cs:0.05,0.08);
 \addplot[blue!65!black, thick, mark=*, mark size=0.9pt]
   table[x=alpha, y=hide_and_seek, col sep=comma] {figures/matched_sweep.csv};
 \addlegendentry{Hide-and-Seek}
@@ -60,10 +62,11 @@
   table[x=alpha, y=hide_and_seek_task_shuffle, col sep=comma] {figures/matched_sweep.csv};
 \addlegendentry{H\&S shuffle}
 \end{axis}
-\node[anchor=south west, inner sep=0pt, font=\scriptsize] at ([yshift=9pt]mt.north west) {(b)};
+\node[anchor=south west, inner sep=0pt, font=\scriptsize] at ([xshift=-9.5mm, yshift=9pt]mt.north west) {(b)};
 \end{tikzpicture}
-\caption{Lead gain over P, XR-1 test set. (a) Per task at the 5\% target: atomic tasks gain
-about four times as much as composite ones. (b) At matched false alarms, by FPR target.}
+\caption{Lead gain over P, three-seed ensembles, XR-1 test set. (a) Per task at the 5\% target:
+atomic tasks gain about four times as much as composite ones. (b) At matched false alarms, by FPR
+target $\alpha$ (dotted: 0.05); H\&S: Hide-and-Seek.}
 \label{fig:pertask}
 \vspace{-6pt}
 \end{figure}

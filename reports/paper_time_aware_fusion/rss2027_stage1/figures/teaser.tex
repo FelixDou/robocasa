@@ -13,43 +13,43 @@
   bar/.style={line width=2.6pt, line cap=round},
   dot/.style={draw=white, line width=0.5pt}]
 % ---------------------------------------------------------------- the extra warning, across lanes
-\fill[red!6] (8, -0.8) rectangle (20, 33.0);
+\fill[red!6] (8, -0.8) rectangle (20, 31.0);
 % ---------------------------------------------------------------- frames
-\node[inner sep=0, anchor=south] (f1) at (3.45, 36)
+\node[inner sep=0, anchor=south] (f1) at (3.45, 34)
   {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f1.png}};
 \draw[gray!45, line width=0.3pt] (f1.south west) rectangle (f1.north east);
 \node[anchor=north west, inner sep=1.1pt, fill=white, text=black, font=\tiny, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f1.north west) {$t=4$};
-\draw[gray!45, thin] (f1.south) -- (4, 33.0);
-\node[inner sep=0, anchor=south] (f2) at (10.817, 36)
+\draw[gray!45, thin] (f1.south) -- (4, 31.0);
+\node[inner sep=0, anchor=south] (f2) at (10.817, 34)
   {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f2.png}};
 \draw[alm, line width=0.9pt] (f2.south west) rectangle (f2.north east);
 \node[anchor=north west, inner sep=1.1pt, fill=alm, text=white, font=\tiny, rounded corners=0.6pt]
-  at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {$t=8$: monitor alarm};
-\draw[alm, thin] (f2.south) -- (8, 33.0);
-\node[inner sep=0, anchor=south] (f3) at (18.183, 36)
+  at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {$t=8$: monitor alarms};
+\draw[alm, thin] (f2.south) -- (8, 31.0);
+\node[inner sep=0, anchor=south] (f3) at (18.183, 34)
   {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f3.png}};
 \draw[tim, line width=0.9pt] (f3.south west) rectangle (f3.north east);
 \node[anchor=north west, inner sep=1.1pt, fill=tim, text=white, font=\tiny, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f3.north west) {$t=20$: P alarms};
-\draw[tim, thin] (f3.south) -- (20, 33.0);
-\node[inner sep=0, anchor=south] (f4) at (25.55, 36)
+\draw[tim, thin] (f3.south) -- (20, 31.0);
+\node[inner sep=0, anchor=south] (f4) at (25.55, 34)
   {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f4.png}};
 \draw[black!80, line width=0.6pt] (f4.south west) rectangle (f4.north east);
 \node[anchor=north west, inner sep=1.1pt, fill=black!80, text=white, font=\tiny, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f4.north west) {$t=29$: time limit};
-\draw[black!80, thin] (f4.south) -- (29, 33.0);
+\draw[black!80, thin] (f4.south) -- (29, 31.0);
 % ---------------------------------------------------------------- lane 1: monitor score
-\node[ttl, mon] at (0, 29.9) {\textbf{Monitor}: Hide-and-Seek score $s_t$};
-\fill[blue!13] (7.573, 22.027) -- plot coordinates {(8,22.653) (9,23.157) (10,24.111) (11,24.111) (12,24.973) (13,25.676) (14,26.454) (15,26.454) (16,26.805) (17,27.22) (18,27.599) (19,27.599) (20,27.599) (21,27.599) (22,28.454) (23,28.6) (24,28.6) (25,28.6) (26,28.672) (27,28.936) (28,28.952) (29,29.0)} -- (29, 22.027) -- cycle;
-\draw[gray!65, dashed] (0, 22.027) -- (29, 22.027);
-\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (0, 22.027) {threshold $\tau_s$};
-\draw[suc, thick, line join=round] plot coordinates {(1,20.49) (2,20.49) (3,20.49) (4,20.49) (5,20.536) (6,20.57) (7,20.644) (8,20.66) (9,20.682) (10,20.741) (11,20.932)};
-\fill[suc, dot] (11, 20.932) circle (0.75mm);
-\node[anchor=north west, inner sep=0.8pt, text=suc, font=\tiny] at (11.2, 21.432) {a success of the same task stops at $t=11$};
-\draw[mon, thick, line join=round] plot coordinates {(1,19.5) (2,19.5) (3,19.501) (4,19.55) (5,20.133) (6,20.238) (7,21.185) (8,22.653) (9,23.157) (10,24.111) (11,24.111) (12,24.973) (13,25.676) (14,26.454) (15,26.454) (16,26.805) (17,27.22) (18,27.599) (19,27.599) (20,27.599) (21,27.599) (22,28.454) (23,28.6) (24,28.6) (25,28.6) (26,28.672) (27,28.936) (28,28.952) (29,29.0)};
-\node[mon, anchor=south east, inner sep=0.8pt, font=\tiny] at (29, 29.3) {failure};
-\fill[alm, dot] (8, 22.653) circle (0.95mm);
+\node[ttl, mon] at (0, 27.9) {\textbf{Monitor}: Hide-and-Seek score $s_t$};
+\fill[blue!13] (7.573, 20.027) -- plot coordinates {(8,20.653) (9,21.157) (10,22.111) (11,22.111) (12,22.973) (13,23.676) (14,24.454) (15,24.454) (16,24.805) (17,25.22) (18,25.599) (19,25.599) (20,25.599) (21,25.599) (22,26.454) (23,26.6) (24,26.6) (25,26.6) (26,26.672) (27,26.936) (28,26.952) (29,27.0)} -- (29, 20.027) -- cycle;
+\draw[gray!65, dashed] (0, 20.027) -- (29, 20.027);
+\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at (0, 20.027) {threshold $\tau_s$};
+\draw[suc, thick, line join=round] plot coordinates {(1,18.49) (2,18.49) (3,18.49) (4,18.49) (5,18.536) (6,18.57) (7,18.644) (8,18.66) (9,18.682) (10,18.741) (11,18.932)};
+\fill[suc, dot] (11, 18.932) circle (0.75mm);
+\node[anchor=north west, inner sep=0.8pt, text=suc, font=\scriptsize] at (11.2, 19.432) {a success of the same task stops at $t=11$};
+\draw[mon, thick, line join=round] plot coordinates {(1,17.5) (2,17.5) (3,17.501) (4,17.55) (5,18.133) (6,18.238) (7,19.185) (8,20.653) (9,21.157) (10,22.111) (11,22.111) (12,22.973) (13,23.676) (14,24.454) (15,24.454) (16,24.805) (17,25.22) (18,25.599) (19,25.599) (20,25.599) (21,25.599) (22,26.454) (23,26.6) (24,26.6) (25,26.6) (26,26.672) (27,26.936) (28,26.952) (29,27.0)};
+\node[mon, anchor=south east, inner sep=0.8pt, font=\scriptsize] at (29, 27.3) {failure};
+\fill[alm, dot] (8, 20.653) circle (0.95mm);
 % ---------------------------------------------------------------- lane 2: per-task timer
 \node[ttl, tim] at (0, 12.6) {\textbf{Per-task timer P}: $t \ge c_k H_k$};
 \draw[bar, gray!28] (0, 10.5) -- (29, 10.5);
@@ -61,14 +61,14 @@
 \draw[bar, alm] (8, 4) -- (29, 4);
 \fill[alm, dot] (8, 4) circle (0.95mm);
 \draw[tim, fill=white, line width=0.7pt] (26, 4) circle (0.65mm);
-\node[tim, anchor=south, inner sep=0.8pt, font=\tiny] at (26, 5.3) {own timer};
+\node[tim, anchor=south, inner sep=0.8pt, font=\scriptsize] at (26, 5.3) {own timer};
 % ---------------------------------------------------------------- time axis and leads
 \draw[gray!60] (0, 0) -- (29, 0);
 \foreach \x in {1,...,29} {\draw[gray!45] (\x, 0) -- (\x, -0.45);}
 \foreach \x in {0, 4, 8, 20} {\draw[gray!60] (\x, 0) -- (\x, -0.8)
-  node[below, inner sep=0.8pt, font=\tiny, text=gray!40!black] {\x};}
-\draw[gray!60] (29, 0) -- (29, -0.8) node[below left, xshift=0.8mm, inner sep=0.8pt, font=\tiny, text=gray!40!black] {$H_k = 29$};
-\node[below, inner sep=0.8pt, font=\tiny, text=gray!40!black] at (14.0, -0.8) {policy inference $t$};
+  node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] {\x};}
+\draw[gray!60] (29, 0) -- (29, -0.8) node[below left, xshift=0.8mm, inner sep=0.8pt, font=\scriptsize, text=black!70] {$H_k = 29$};
+\node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] at (14.0, -0.8) {policy inference $t$};
 \draw[{Stealth[length=1.4mm]}-{Stealth[length=1.4mm]}, alm, thick] (8, -5.6) -- (20, -5.6)
   node[midway, below, inner sep=1pt] {extra warning: 12 inferences (9.6\,s)};
 \draw[{Stealth[length=1.4mm]}-{Stealth[length=1.4mm]}, tim, thick] (20, -5.6) -- (29, -5.6)
@@ -76,8 +76,8 @@
 \end{tikzpicture}
 \caption{Every failure runs to its time limit $H_k$, so a per-task timer P that alarms once an
 attempt outlasts the task's successes flags all of them; a monitor helps only by alarming
-\emph{earlier}. We fuse it with P (first alarm wins, 5\% false-alarm target) and measure the extra
-warning. Example: a failed XR-1 \emph{CloseToasterOvenDoor} test rollout. The fused detector's own timer
+\emph{earlier}. We fuse it with P (first alarm wins, 5\% FPR target) and measure the extra
+warning. Example: a failed \emph{CloseToasterOvenDoor} test rollout. The fused monitor's own timer
 (open circle) is looser than P, which costs lead where the score stays silent (Fig.~\ref{fig:pertask}a).}
 \label{fig:qualitative}
 \vspace{-14pt}
