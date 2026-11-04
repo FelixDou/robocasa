@@ -949,3 +949,9 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 - **Fig. 1.** Scores exist from the first policy inference (t = 1), so the axis, lanes, titles and threshold now start at t = 1 instead of 0; the curves no longer begin with a gap. `make_teaser_hs.py`: `T0 = 1`, x scale 87 mm / (H − 1), first tick "1".
 - **Fig. 3a.** The legend's blue swatch sat on the y-axis "0.6" label: ticks now stop at 0.4 (no bar reaches 0.6) and the legend sits slightly higher.
 - Builds: 6 pages, references alone on page 6, no box warnings, Type 1 fonts; submission PDFs and Overleaf zip rebuilt.
+
+## Update 2026-11-04 (h): Fig. 1 success starts with the failure; fused lane labels
+
+- **Success curve.** Selection rule in `make_teaser_hs.py`: silent success, test set first, whose score starts closest to the failure's (−0.038 vs −0.039), then the longer one: test `813aa5e5…`, L = 10. Both curves start at the same level; the failure's climbs past τ_s at t = 8, the success's stays low until it stops at t = 10. The failure is drawn first (1.1 pt) and the success on top (0.55 pt), so both stay visible where they overlap; the success label sits beside its end point.
+- **Fused lane.** Title "Fused monitor: first of s_t > τ_s and its timer" (was "first alarm of the two", which read as "first of the Monitor and P lanes"; the fused monitor's timer is not P). Open circle labelled "its timer (looser than P)" (was "own timer"). Badge "t = 8: fused alarm" (was "monitor alarms": the alarm comes from the score crossing the fused threshold τ_s, not from Hide-and-Seek's standalone threshold).
+- Builds: 6 pages, references alone on page 6, no box warnings, Type 1 fonts; submission PDFs and Overleaf zip rebuilt.

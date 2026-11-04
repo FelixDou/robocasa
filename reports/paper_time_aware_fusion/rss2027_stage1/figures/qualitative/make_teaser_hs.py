@@ -22,17 +22,16 @@ X = lambda mm: round(mm / k, 3)                # a length in mm, in inference un
 
 f = c["score_running_max"]
 # The success drawn dashed: by default the candidate's own (longest silent success). If
-# hs/successes.json (dump_task_successes.py) covers this task, use the silent success whose score
-# comes closest to tau_s (then the longer one). For CloseToasterOvenDoor every silent success ends
-# within 13 inferences with a nearly flat score; the highest (calibration set, 0.23 to 0.34, L = 11)
-# sits visibly above the failure's start, so the success reads as a short trajectory, not an axis.
+# hs/successes.json (dump_task_successes.py) covers this task, use the silent success (test set
+# first) whose score starts closest to the failure's, then the longer one: both curves start at the
+# same level, the failure's climbs and the success's stays low until it stops.
 succ = dict(c["success"], set="test")
 sj = HERE / "hs" / "successes.json"
 if sj.exists():
     sd = json.loads(sj.read_text())
     pool = [x for x in sd["successes"] if sd["task"] == c["task"] and x["silent"] and x["L"] >= 6]
     if pool:
-        succ = max(pool, key=lambda x: (x["max"], x["L"]))
+        succ = min(pool, key=lambda x: (x["set"] != "test", abs(x["score_running_max"][0] - f[0]), -x["L"]))
 s = succ["score_running_max"]
 lo, hi = min(f + s), max(f + s)
 Y0, Y1 = 17.5, 27.0                            # score lane, in mm
@@ -60,7 +59,7 @@ fw, gap = 20.7, (W - 4 * 20.7) / 3              # frame width and gap, mm
 centers = [round(T0 + X(fw / 2 + i * (fw + gap)), 3) for i in range(4)]
 # frame: time / file / center / border colour / border width / badge fill / badge text
 style = [("gray!45", "0.3pt", "white", "black", f"$t={ts[0]}$"),
-         ("alm", "0.9pt", "alm", "white", f"$t={ts[1]}$: monitor alarms"),
+         ("alm", "0.9pt", "alm", "white", f"$t={ts[1]}$: fused alarm"),
          ("tim", "0.9pt", "tim", "white", f"$t={ts[2]}$: P alarms"),
          ("black!80", "0.6pt", "black!80", "white", f"$t={ts[3]}$: time limit")]
 frames = "\n".join(
@@ -95,11 +94,11 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \fill[blue!13] ({tc}, {yt}) -- plot coordinates {{{plot(f, aS)}}} -- ({H}, {yt}) -- cycle;
 \draw[gray!65, dashed] ({T0}, {yt}) -- ({H}, {yt});
 \node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at ({T0}, {yt}) {{threshold $\tau_s$}};
-\draw[suc, thick, line join=round] plot coordinates {{{plot(s)}}};
-\fill[suc, dot] ({len(s)}, {Y(s[-1])}) circle (0.75mm);
-\node[anchor=north west, inner sep=0.8pt, text=suc, font=\scriptsize] at ({len(s) + X(0.6)}, {Y(s[-1]) + 0.5}) {{a success of the same task stops at $t={len(s)}$}};
-\draw[mon, thick, line join=round] plot coordinates {{{plot(f)}}};
+\draw[mon, line width=1.1pt, line join=round] plot coordinates {{{plot(f)}}};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\scriptsize] at ({H}, {Y(f[-1]) + 0.3}) {{failure}};
+\draw[suc, line width=0.55pt, line join=round] plot coordinates {{{plot(s)}}};
+\fill[suc, dot] ({len(s)}, {Y(s[-1])}) circle (0.75mm);
+\node[anchor=west, inner sep=0.8pt, text=suc, font=\scriptsize] at ({len(s) + X(0.6)}, {Y(s[-1]) + 0.2}) {{a success of the same task stops at $t={len(s)}$}};
 \fill[alm, dot] ({aS}, {Y(f[aS - 1])}) circle (0.95mm);
 % ---------------------------------------------------------------- lane 2: per-task timer
 \node[ttl, tim] at ({T0}, 12.6) {{\textbf{{Per-task timer P}}: $t \ge c_k H_k$}};
@@ -107,12 +106,12 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \draw[bar, tim] ({aP}, 10.5) -- ({H}, 10.5);
 \fill[tim, dot] ({aP}, 10.5) circle (0.95mm);
 % ---------------------------------------------------------------- lane 3: fused monitor
-\node[ttl, alm] at ({T0}, 6.1) {{\textbf{{Fused}}: first alarm of the two}};
+\node[ttl, alm] at ({T0}, 6.1) {{\textbf{{Fused monitor}}: first of $s_t > \tau_s$ and its timer}};
 \draw[bar, gray!28] ({T0}, 4) -- ({H}, 4);
 \draw[bar, alm] ({aS}, 4) -- ({H}, 4);
 \fill[alm, dot] ({aS}, 4) circle (0.95mm);
 \draw[tim, fill=white, line width=0.7pt] ({aT}, 4) circle (0.65mm);
-\node[tim, anchor=south, inner sep=0.8pt, font=\scriptsize] at ({aT}, 5.3) {{own timer}};
+\node[tim, anchor=south east, inner sep=0.8pt, font=\scriptsize] at ({H}, 5.3) {{its timer (looser than P)}};
 % ---------------------------------------------------------------- time axis and leads
 \draw[gray!60] ({T0}, 0) -- ({H}, 0);
 \foreach \x in {{1,...,{H}}} {{\draw[gray!45] (\x, 0) -- (\x, -0.45);}}

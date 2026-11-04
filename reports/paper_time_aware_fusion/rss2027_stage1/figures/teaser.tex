@@ -3,7 +3,7 @@
 % (make_hs_teaser_data.py on TSUBAME: P and Hide-and-Seek + P refit at alpha = 0.05 on the E1
 % calibration set, checked against review_analyses.json R1). Rollout d5be410e4f86cbc95d554fe7.
 % Hide-and-Seek ensemble score (running max) crosses tau_s = 0.636 at t = 8; P alarms at
-% t = 20; the fused detector's own timer at t = 26. Success 455f1a3ccb3e27739211050f (calibration set, L = 11).
+% t = 20; the fused detector's own timer at t = 26. Success 813aa5e53a00cea139c6b329 (test set, L = 10).
 % Drawn at column width (x: 3.1071 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
@@ -25,7 +25,7 @@
   {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f2.png}};
 \draw[alm, line width=0.9pt] (f2.south west) rectangle (f2.north east);
 \node[anchor=north west, inner sep=1.1pt, fill=alm, text=white, font=\tiny, rounded corners=0.6pt]
-  at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {$t=8$: monitor alarms};
+  at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {$t=8$: fused alarm};
 \draw[alm, thin] (f2.south) -- (8, 31.0);
 \node[inner sep=0, anchor=south] (f3) at (18.556, 34)
   {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f3.png}};
@@ -44,11 +44,11 @@
 \fill[blue!13] (7.573, 20.027) -- plot coordinates {(8,20.653) (9,21.157) (10,22.111) (11,22.111) (12,22.973) (13,23.676) (14,24.454) (15,24.454) (16,24.805) (17,25.22) (18,25.599) (19,25.599) (20,25.599) (21,25.599) (22,26.454) (23,26.6) (24,26.6) (25,26.6) (26,26.672) (27,26.936) (28,26.952) (29,27.0)} -- (29, 20.027) -- cycle;
 \draw[gray!65, dashed] (1, 20.027) -- (29, 20.027);
 \node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at (1, 20.027) {threshold $\tau_s$};
-\draw[suc, thick, line join=round] plot coordinates {(1,18.49) (2,18.49) (3,18.49) (4,18.49) (5,18.536) (6,18.57) (7,18.644) (8,18.66) (9,18.682) (10,18.741) (11,18.932)};
-\fill[suc, dot] (11, 18.932) circle (0.75mm);
-\node[anchor=north west, inner sep=0.8pt, text=suc, font=\scriptsize] at (11.193, 19.432) {a success of the same task stops at $t=11$};
-\draw[mon, thick, line join=round] plot coordinates {(1,17.5) (2,17.5) (3,17.501) (4,17.55) (5,18.133) (6,18.238) (7,19.185) (8,20.653) (9,21.157) (10,22.111) (11,22.111) (12,22.973) (13,23.676) (14,24.454) (15,24.454) (16,24.805) (17,25.22) (18,25.599) (19,25.599) (20,25.599) (21,25.599) (22,26.454) (23,26.6) (24,26.6) (25,26.6) (26,26.672) (27,26.936) (28,26.952) (29,27.0)};
+\draw[mon, line width=1.1pt, line join=round] plot coordinates {(1,17.5) (2,17.5) (3,17.501) (4,17.55) (5,18.133) (6,18.238) (7,19.185) (8,20.653) (9,21.157) (10,22.111) (11,22.111) (12,22.973) (13,23.676) (14,24.454) (15,24.454) (16,24.805) (17,25.22) (18,25.599) (19,25.599) (20,25.599) (21,25.599) (22,26.454) (23,26.6) (24,26.6) (25,26.6) (26,26.672) (27,26.936) (28,26.952) (29,27.0)};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\scriptsize] at (29, 27.3) {failure};
+\draw[suc, line width=0.55pt, line join=round] plot coordinates {(1,17.501) (2,17.508) (3,17.508) (4,17.713) (5,17.713) (6,17.76) (7,17.76) (8,17.762) (9,17.762) (10,17.796)};
+\fill[suc, dot] (10, 17.796) circle (0.75mm);
+\node[anchor=west, inner sep=0.8pt, text=suc, font=\scriptsize] at (10.193, 17.996) {a success of the same task stops at $t=10$};
 \fill[alm, dot] (8, 20.653) circle (0.95mm);
 % ---------------------------------------------------------------- lane 2: per-task timer
 \node[ttl, tim] at (1, 12.6) {\textbf{Per-task timer P}: $t \ge c_k H_k$};
@@ -56,12 +56,12 @@
 \draw[bar, tim] (20, 10.5) -- (29, 10.5);
 \fill[tim, dot] (20, 10.5) circle (0.95mm);
 % ---------------------------------------------------------------- lane 3: fused monitor
-\node[ttl, alm] at (1, 6.1) {\textbf{Fused}: first alarm of the two};
+\node[ttl, alm] at (1, 6.1) {\textbf{Fused monitor}: first of $s_t > \tau_s$ and its timer};
 \draw[bar, gray!28] (1, 4) -- (29, 4);
 \draw[bar, alm] (8, 4) -- (29, 4);
 \fill[alm, dot] (8, 4) circle (0.95mm);
 \draw[tim, fill=white, line width=0.7pt] (26, 4) circle (0.65mm);
-\node[tim, anchor=south, inner sep=0.8pt, font=\scriptsize] at (26, 5.3) {own timer};
+\node[tim, anchor=south east, inner sep=0.8pt, font=\scriptsize] at (29, 5.3) {its timer (looser than P)};
 % ---------------------------------------------------------------- time axis and leads
 \draw[gray!60] (1, 0) -- (29, 0);
 \foreach \x in {1,...,29} {\draw[gray!45] (\x, 0) -- (\x, -0.45);}
