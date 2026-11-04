@@ -943,3 +943,9 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 - **Typography.** `\hypersetup{hidelinks}`, `\hyphenation{ActProbe RoboCasa}`, `\nobreakdash` in Xiaomi-Robotics-1, `%` after `\input{figures/teaser}` (double space), three-line title, Baselines and Policy-and-tasks sentences reworded to remove loose lines. Log has no overfull or underfull boxes.
 - **Not applied.** Removing Table II's repeated RLDX-1 header and Table I's policy banner (author's table style), merging run-in headings into H1/H2 names, the grouped atomic/composite layout of Fig. 3a, reordering Tables II/III. The `Paper-ID [add your ID here]` placeholder needs the real submission ID.
 - **Space.** The SAFE-LSTM unseen sentence and the "rather than reflect elapsed time…" clause no longer fit and were dropped again. Page 5 full to within one line; 6 pages, references alone on page 6, Type 1 fonts, no undefined references. Submission PDFs and Overleaf zip rebuilt.
+
+## Update 2026-11-04 (g): Fig. 1 axis starts at t = 1; Fig. 3a legend clearance
+
+- **Fig. 1.** Scores exist from the first policy inference (t = 1), so the axis, lanes, titles and threshold now start at t = 1 instead of 0; the curves no longer begin with a gap. `make_teaser_hs.py`: `T0 = 1`, x scale 87 mm / (H − 1), first tick "1".
+- **Fig. 3a.** The legend's blue swatch sat on the y-axis "0.6" label: ticks now stop at 0.4 (no bar reaches 0.6) and the legend sits slightly higher.
+- Builds: 6 pages, references alone on page 6, no box warnings, Type 1 fonts; submission PDFs and Overleaf zip rebuilt.

@@ -16,10 +16,10 @@
 \begin{axis}[
   name=pt, width=\columnwidth, height=2.65cm,
   xmin=0.3, xmax=38.7, ymin=-0.25, ymax=0.6,
-  xtick=\empty, ytick={-0.2,0,0.2,0.4,0.6},
+  xtick=\empty, ytick={-0.2,0,0.2,0.4},
   ylabel={$\Delta\bar\ell$ over P}, ylabel shift=-5pt,
   xlabel={38 tasks, sorted by Hide-and-Seek's gain}, xlabel shift=-2pt,
-  legend style={at={(1,1.02)}, anchor=south east, legend columns=3},
+  legend style={at={(1,1.05)}, anchor=south east, legend columns=3},
   unbounded coords=jump]
 \addplot[ybar, bar width=1.5pt, bar shift=0pt, fill=blue!65!black, draw=none, area legend]
   table[x=rank, y=hs_atomic, col sep=comma] {figures/per_task_gains.csv};
