@@ -24,7 +24,8 @@ c = next(x for x in d["candidates"] if x["rank"] == RANK)
 task, H, L = c["task"], c["horizon"], c["L"]
 aS, aP = c["alarm_score"], c["alarm_P"]
 assert L == H and aS < aP <= H
-W = 87.0                                       # plot width in mm (column width 88.9 mm)
+LM = 5.5                                       # left margin for the score axis labels, mm
+W = 87.0 - LM                                  # plot width in mm (figure 87 mm; column width 88.9 mm)
 T0 = 1                                         # first policy inference: the axis starts here
 k = W / (H - T0)                               # mm per inference
 X = lambda mm: round(mm / k, 3)                # a length in mm, in inference units
@@ -53,8 +54,8 @@ a_alone = next((t for t, v in enumerate(f, 1) if v >= alone["tau"]), None)
 
 # ---------------------------------------------------------------- geometry (y in mm)
 Y_ARR, Y_FUS, Y_TIM, Y_AX = 0.0, 4.6, 11.0, 19.6
-Y0, Y1 = 20.8, 30.0                            # score curves
-Y_TOP, Y_FR = 33.4, 36.5                       # top of the score panel, bottom of the frames
+Y0, Y1 = 20.8, 31.2                            # score curves
+Y_TOP, Y_FR = 34.6, 37.7                       # top of the score panel, bottom of the frames
 lo, hi = min(f + s), max(f + s)
 Y = lambda v: round(Y0 + (v - lo) / (hi - lo) * (Y1 - Y0), 3)
 yt = Y(tau)
@@ -74,8 +75,9 @@ def plot(v, start=1):
     return " ".join(f"({t},{Y(x)})" for t, x in enumerate(v, 1) if t >= start)
 
 
-fw, gap = 20.7, (W - 4 * 20.7) / 3              # frame width and gap, mm
-centers = [round(T0 + X(fw / 2 + i * (fw + gap)), 3) for i in range(4)]
+fw, gap = 20.7, (W + LM - 4 * 20.7) / 3         # frame width and gap, mm (frames span the full width)
+centers = [round(T0 + X(-LM + fw / 2 + i * (fw + gap)), 3) for i in range(4)]
+yticks = [v for v in range(math.ceil(lo), math.floor(hi) + 1)]
 # frame: border colour / border width / badge fill / badge text colour / badge text
 style = [("gray!45", "0.3pt", "white", "black", f"$t={ts[0]}$"),
          ("alm", "0.9pt", "alm", "white", f"$t={ts[1]}$: fused alarm"),
@@ -121,7 +123,10 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \node[ttl, mon] at ({T0}, {Y1 + 0.6}) {{\textbf{{Monitor}}: Hide-and-Seek score $s_t$}};
 \fill[blue!13] ({tc}, {yt}) -- plot coordinates {{{plot(f, aS)}}} -- ({H}, {yt}) -- cycle;
 \draw[gray!65, dashed] ({T0}, {yt}) -- ({H}, {yt});
-\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at ({T0}, {yt}) {{threshold $\tau_s$}};
+\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at ({T0 + X(0.5)}, {yt}) {{threshold $\tau_s$}};
+\draw[gray!60] ({T0}, {Y_AX}) -- ({T0}, {Y1 + 0.3});
+\foreach \v/\y in {{{', '.join(f'{v}/{Y(v)}' for v in yticks)}}} {{\draw[gray!60] ({T0}, \y) -- ({T0 - X(0.8)}, \y)
+  node[left, inner sep=0.8pt, font=\scriptsize, text=black!70] {{\v}};}}
 \draw[mon, line width=1.1pt, line join=round] plot coordinates {{{plot(f)}}};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\scriptsize] at ({H}, {Y(f[-1]) + 0.3}) {{failure}};
 \draw[suc, line width=0.8pt, line join=round] plot coordinates {{{plot(s)}}};
