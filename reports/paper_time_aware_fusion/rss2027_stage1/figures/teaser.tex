@@ -4,62 +4,75 @@
 % calibration set, checked against review_analyses.json R1). Rollout d5be410e4f86cbc95d554fe7.
 % Hide-and-Seek ensemble score (running max) crosses tau_s = 0.636 at t = 8; P alarms at
 % t = 20; the fused detector's own timer at t = 26. Success d3917551bea2a9624f838b4e (L = 11).
-% x unit: 2.2759 mm per inference (plot 66 mm wide). Needs tikz, graphicx.
+% Drawn at column width (x: 3.0000 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
-\resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[x=2.2759mm, y=1cm, font=\scriptsize,
-  lane/.style={font=\scriptsize, align=right, anchor=east, inner sep=1pt},
-  mon/.style={blue!65!black}, tim/.style={orange!85!black}, alm/.style={red!75!black}]
+\colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{alm}{red!75!black}%
+\begin{tikzpicture}[x=3.0000mm, y=1mm, font=\scriptsize,
+  ttl/.style={anchor=south west, inner sep=0.6pt, font=\scriptsize},
+  bar/.style={line width=2.6pt, line cap=round},
+  dot/.style={draw=white, line width=0.5pt}]
+% ---------------------------------------------------------------- the extra warning, across lanes
+\fill[red!6] (8, -0.8) rectangle (20, 33.0);
 % ---------------------------------------------------------------- frames
-\foreach \t/\f/\cx/\lab in {4/f1/-4.789/{$t=4$}, 8/f2/4.921/{$t=8$}, 20/f3/14.632/{$t=20$}, 29/f4/24.342/{$t=29$ (limit)}} {
-  \node[inner sep=0, anchor=south] (\f) at (\cx, 2.78)
-    {\includegraphics[width=21.2mm]{figures/qualitative/frames_hs/\f.png}};
-  \node[anchor=north west, inner sep=1.2pt, fill=white, fill opacity=0.8, text opacity=1,
-    font=\tiny] at (\f.north west) {\lab};
-  \draw[gray!70, densely dotted, thick] (\f.south) -- (\t, 2.62);
-}
-% the interval the monitor gains over the timer, shaded across the lanes
-\fill[red!7] (8, -0.22) rectangle (20, 2.6);
+\node[inner sep=0, anchor=south] (f1) at (3.45, 36)
+  {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f1.png}};
+\draw[gray!45, line width=0.3pt] (f1.south west) rectangle (f1.north east);
+\node[anchor=north west, inner sep=1.1pt, fill=white, text=black, font=\tiny, rounded corners=0.6pt]
+  at ([xshift=0.5mm, yshift=-0.5mm]f1.north west) {$t=4$};
+\draw[gray!45, thin] (f1.south) -- (4, 33.0);
+\node[inner sep=0, anchor=south] (f2) at (10.817, 36)
+  {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f2.png}};
+\draw[alm, line width=0.9pt] (f2.south west) rectangle (f2.north east);
+\node[anchor=north west, inner sep=1.1pt, fill=alm, text=white, font=\tiny, rounded corners=0.6pt]
+  at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {$t=8$: monitor alarm};
+\draw[alm, thin] (f2.south) -- (8, 33.0);
+\node[inner sep=0, anchor=south] (f3) at (18.183, 36)
+  {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f3.png}};
+\draw[tim, line width=0.9pt] (f3.south west) rectangle (f3.north east);
+\node[anchor=north west, inner sep=1.1pt, fill=tim, text=white, font=\tiny, rounded corners=0.6pt]
+  at ([xshift=0.5mm, yshift=-0.5mm]f3.north west) {$t=20$: P alarms};
+\draw[tim, thin] (f3.south) -- (20, 33.0);
+\node[inner sep=0, anchor=south] (f4) at (25.55, 36)
+  {\includegraphics[width=20.7mm]{figures/qualitative/frames_hs/f4.png}};
+\draw[black!80, line width=0.6pt] (f4.south west) rectangle (f4.north east);
+\node[anchor=north west, inner sep=1.1pt, fill=black!80, text=white, font=\tiny, rounded corners=0.6pt]
+  at ([xshift=0.5mm, yshift=-0.5mm]f4.north west) {$t=29$: time limit};
+\draw[black!80, thin] (f4.south) -- (29, 33.0);
 % ---------------------------------------------------------------- lane 1: monitor score
-\node[lane] at (-0.879, 2.08) {\textbf{Monitor}\\Hide-and-Seek score $s_t$};
-\draw[gray!45] (0, 1.58) -- (29, 1.58);
-\draw[gray!70, dashed] (0, 1.877) -- (29, 1.877);
-\node[anchor=south west, inner sep=1pt, text=gray!50!black, font=\tiny] at (0.22, 1.877) {threshold $\tau_s$};
-\draw[gray!60, thick, densely dashed] plot coordinates {(1,1.65) (2,1.651) (3,1.651) (4,1.651) (5,1.651) (6,1.651) (7,1.651) (8,1.652) (9,1.652) (10,1.657) (11,1.657)};
-\fill[gray!60] (11, 1.657) circle (0.5mm);
-\node[anchor=west, inner sep=1pt, text=gray!50!black, font=\tiny] at (11.264, 1.657) {a success of the same task};
-\draw[mon, thick] plot coordinates {(1,1.652) (2,1.652) (3,1.652) (4,1.656) (5,1.708) (6,1.718) (7,1.802) (8,1.933) (9,1.978) (10,2.064) (11,2.064) (12,2.141) (13,2.203) (14,2.273) (15,2.273) (16,2.304) (17,2.341) (18,2.375) (19,2.375) (20,2.375) (21,2.375) (22,2.451) (23,2.464) (24,2.464) (25,2.464) (26,2.471) (27,2.494) (28,2.496) (29,2.5)};
-\node[mon, anchor=south east, inner sep=1pt, font=\tiny] at (23, 2.504) {failure};
-\fill[alm] (8, 1.933) circle (0.75mm);
+\node[ttl, mon] at (0, 29.9) {\textbf{Monitor}: Hide-and-Seek score $s_t$};
+\fill[blue!13] (7.573, 22.042) -- plot coordinates {(8,22.667) (9,23.17) (10,24.122) (11,24.122) (12,24.982) (13,25.683) (14,26.46) (15,26.46) (16,26.809) (17,27.224) (18,27.602) (19,27.602) (20,27.602) (21,27.602) (22,28.455) (23,28.6) (24,28.6) (25,28.6) (26,28.673) (27,28.936) (28,28.952) (29,29.0)} -- (29, 22.042) -- cycle;
+\draw[gray!65, dashed] (0, 22.042) -- (29, 22.042);
+\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (0, 22.042) {threshold $\tau_s$};
+\draw[gray!55, thick, densely dashed] plot coordinates {(1,19.5) (2,19.509) (3,19.509) (4,19.509) (5,19.509) (6,19.509) (7,19.509) (8,19.52) (9,19.522) (10,19.582) (11,19.582)};
+\fill[gray!55] (11, 19.582) circle (0.55mm);
+\node[anchor=west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (11.133, 19.582) {a success of the same task};
+\draw[mon, thick, line join=round] plot coordinates {(1,19.521) (2,19.521) (3,19.522) (4,19.571) (5,20.153) (6,20.258) (7,21.203) (8,22.667) (9,23.17) (10,24.122) (11,24.122) (12,24.982) (13,25.683) (14,26.46) (15,26.46) (16,26.809) (17,27.224) (18,27.602) (19,27.602) (20,27.602) (21,27.602) (22,28.455) (23,28.6) (24,28.6) (25,28.6) (26,28.673) (27,28.936) (28,28.952) (29,29.0)};
+\node[mon, anchor=south east, inner sep=0.8pt, font=\tiny] at (29, 29.3) {failure};
+\fill[alm, dot] (8, 22.667) circle (0.95mm);
 % ---------------------------------------------------------------- lane 2: per-task timer
-\node[lane] at (-0.879, 1.10) {\textbf{Per-task timer P}\\$t \ge c_k H_k$};
-\draw[gray!35, line width=2.2pt] (0, 1.10) -- (29, 1.10);
-\draw[tim, line width=2.2pt] (20, 1.10) -- (29, 1.10);
-\fill[tim] (20, 1.10) circle (0.75mm);
-\node[tim, anchor=south, inner sep=1.5pt, font=\tiny] at (20, 1.16) {success durations run out};
-% ---------------------------------------------------------------- lane 3: fused alarm
-\node[lane] at (-0.879, 0.50) {\textbf{Fused: first of the two}\\5\% calibration target};
-\draw[gray!35, line width=2.2pt] (0, 0.50) -- (29, 0.50);
-\draw[alm, line width=2.2pt] (8, 0.50) -- (29, 0.50);
-\draw[alm, densely dashed] (8, 1.883) -- (8, 0.56);
-\draw[orange!55, densely dashed] (20, 1.04) -- (20, 0.56);
-\fill[alm] (8, 0.50) circle (0.95mm);
-\node[alm, anchor=east, inner sep=1.5pt, font=\tiny\bfseries] at (7.561, 0.50) {alarm};
-\draw[tim, fill=white, thick] (26, 0.50) circle (0.6mm);
-\node[tim, anchor=south, inner sep=1.5pt, font=\tiny] at (26, 0.56) {its timer};
+\node[ttl, tim] at (0, 12.6) {\textbf{Per-task timer P}: $t \ge c_k H_k$};
+\draw[bar, gray!28] (0, 10.5) -- (29, 10.5);
+\draw[bar, tim] (20, 10.5) -- (29, 10.5);
+\fill[tim, dot] (20, 10.5) circle (0.95mm);
+% ---------------------------------------------------------------- lane 3: fused monitor
+\node[ttl, alm] at (0, 6.1) {\textbf{Fused}: first alarm of the two};
+\draw[bar, gray!28] (0, 4) -- (29, 4);
+\draw[bar, alm] (8, 4) -- (29, 4);
+\fill[alm, dot] (8, 4) circle (0.95mm);
+\draw[tim, fill=white, line width=0.7pt] (26, 4) circle (0.65mm);
+\node[tim, anchor=south, inner sep=0.8pt, font=\tiny] at (26, 5.3) {own timer};
 % ---------------------------------------------------------------- time axis and leads
-\draw[gray!70] (0, 0.12) -- (29, 0.12);
-\foreach \x/\l in {0/0, 4/4, 8/8, 20/20} {\draw[gray!70] (\x, 0.12) -- (\x, 0.06)
-  node[below, inner sep=1pt, font=\tiny, text=gray!40!black] {\l};}
-\draw[black, line width=1pt] (29, 0.62) -- (29, 0.02) node[below right, xshift=-2.5mm, inner sep=1pt, font=\tiny]
-  {$H_k = 29$};
-\node[lane, text=gray!40!black, font=\tiny] at (-0.879, 0.0) {policy inference $t$};
-\draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, tim, thick] (20, -0.36) -- (29, -0.36)
-  node[midway, below, inner sep=1.5pt, align=center] {lead of the\\timer alone};
-\draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, alm, thick] (8, -0.36) -- (20, -0.36)
-  node[midway, below, inner sep=1.5pt, align=center] {extra warning};
-\end{tikzpicture}}
+\draw[gray!60] (0, 0) -- (29, 0);
+\foreach \x in {0, 4, 8, 20} {\draw[gray!60] (\x, 0) -- (\x, -0.8)
+  node[below, inner sep=0.8pt, font=\tiny, text=gray!40!black] {\x};}
+\draw[gray!60] (29, 0) -- (29, -0.8) node[below left, xshift=0.8mm, inner sep=0.8pt, font=\tiny, text=gray!40!black] {$H_k = 29$};
+\node[below, inner sep=0.8pt, font=\tiny, text=gray!40!black] at (14.0, -0.8) {policy inference $t$};
+\draw[{Stealth[length=1.4mm]}-{Stealth[length=1.4mm]}, alm, thick] (8, -5.6) -- (20, -5.6)
+  node[midway, below, inner sep=1pt] {extra warning: 12 inferences (9.6\,s)};
+\draw[{Stealth[length=1.4mm]}-{Stealth[length=1.4mm]}, tim, thick] (20, -5.6) -- (29, -5.6)
+  node[midway, below, inner sep=1pt] {lead of P alone};
+\end{tikzpicture}
 \caption{Every failure runs to its time limit $H_k$, so a per-task timer P that alarms once an
 attempt outlasts the task's successes flags all of them; a monitor helps only by alarming
 \emph{earlier}. We fuse it with P (first alarm wins, 5\% false-alarm target) and measure the extra

@@ -483,7 +483,8 @@ themselves would lead P by 0.16, more than either monitor.
 
 \textbf{Is the extra warning learned elapsed time?} The zero-input ablation separates failures
 as well as Hide-and-Seek (Sec.~I), yet no ablation gains over P at matched false alarms
-(Table~\ref{tab:h1}): the warning appears to develop during the rollout.
+(Table~\ref{tab:h1}): the warning appears to develop during the rollout, rather than reflect
+elapsed time or the task's typical trajectory.
 
 \subsection{Transfer}
 \textbf{Unseen tasks (Tables~\ref{tab:raw} and~\ref{tab:lead}).} With no rollout of the task, as in SAFE's setting~\cite{gu2025safe},
@@ -537,6 +538,8 @@ marked by two annotators blind to alarms.
 
 At matched false alarms, policy monitors add an uncertain 0.015 to 0.056 of the time limit over
 a per-task timer, so early warning (H1) is not yet established; Stage~2 tests it further.
+Wherever failures are time-outs, we suggest reporting timeliness against such a timer, at matched
+false alarms, with a zero-input ablation for sequence monitors.
 
 \textbf{Limitations.} Alarms were recorded in simulation (free resets), not acted on, and lead
 runs to the time limit, not to irreversibility. Hide-and-Seek reused SAFE's test set, but its
