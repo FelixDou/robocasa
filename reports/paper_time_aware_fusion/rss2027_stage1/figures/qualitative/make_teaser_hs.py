@@ -24,8 +24,8 @@ c = next(x for x in d["candidates"] if x["rank"] == RANK)
 task, H, L = c["task"], c["horizon"], c["L"]
 aS, aP = c["alarm_score"], c["alarm_P"]
 assert L == H and aS < aP <= H
-LM = 5.5                                       # left margin for the score axis labels, mm
-W = 87.0 - LM                                  # plot width in mm (figure 87 mm; column width 88.9 mm)
+W = 87.6                                       # plot = figure width in mm (column width 252 pt = 88.57 mm):
+                                               # frames, axes and bars all start on the column's left edge
 T0 = 1                                         # first policy inference: the axis starts here
 k = W / (H - T0)                               # mm per inference
 X = lambda mm: round(mm / k, 3)                # a length in mm, in inference units
@@ -78,7 +78,7 @@ def plot(v, start=1):
 gap = 1.2                                      # frames span the plot exactly: first image starts
 fw = round((W - 3 * gap) / 4, 3)               # on the y-axis, last one ends at H_k (mm)
 centers = [round(T0 + X(fw / 2 + i * (fw + gap)), 3) for i in range(4)]
-yticks = [v for v in range(math.ceil(lo), math.floor(hi) + 1)]
+yticks = [v for v in range(max(1, math.ceil(lo)), math.floor(hi) + 1)]   # labels inside; 0 would sit on the curves
 # frame: border colour / border width / badge fill / badge text colour / badge text
 style = [("gray!45", "0.3pt", "white", "black", f"$t={ts[0]}$"),
          ("alm", "0.9pt", "alm", "white", f"$t={ts[1]}$: fused alarm"),
@@ -114,7 +114,7 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \colorlet{{mon}}{{blue!65!black}}\colorlet{{tim}}{{orange!85!black}}\colorlet{{alm}}{{red!75!black}}\colorlet{{suc}}{{green!45!black}}%
 \begin{{tikzpicture}}[x={k:.4f}mm, y=1mm, font=\scriptsize,
   ttl/.style={{anchor=south west, inner sep=0.6pt, font=\scriptsize}},
-  bar/.style={{line width=2.6pt, line cap=round}},
+  bar/.style={{line width=2.6pt, line cap=butt}},
   dot/.style={{draw=white, line width=0.5pt}}]
 % ---------------------------------------------------------------- the extra warning, across panels
 \fill[red!6] ({aS}, {Y_FUS - 1.6}) rectangle ({aP}, {Y_TOP});
@@ -124,10 +124,10 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \node[ttl, mon] at ({T0}, {Y1 + 0.6}) {{\textbf{{Monitor}}: Hide-and-Seek score $s_t$}};
 \fill[blue!13] ({tc}, {yt}) -- plot coordinates {{{plot(f, aS)}}} -- ({H}, {yt}) -- cycle;
 \draw[gray!65, dashed] ({T0}, {yt}) -- ({H}, {yt});
-\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at ({T0 + X(0.5)}, {yt}) {{threshold $\tau_s$}};
+\node[anchor=south east, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at ({H}, {yt}) {{threshold $\tau_s$}};
 \draw[gray!60] ({T0}, {Y_AX}) -- ({T0}, {Y1 + 0.3});
-\foreach \v/\y in {{{', '.join(f'{v}/{Y(v)}' for v in yticks)}}} {{\draw[gray!60] ({T0}, \y) -- ({T0 - X(0.8)}, \y)
-  node[left, inner sep=0.8pt, font=\scriptsize, text=black!70] {{\v}};}}
+\foreach \v/\y in {{{', '.join(f'{v}/{Y(v)}' for v in yticks)}}} {{\draw[gray!60] ({T0}, \y) -- ({T0 + X(0.8)}, \y)
+  node[right, inner sep=0.8pt, font=\scriptsize, text=black!70] {{\v}};}}
 \draw[mon, line width=1.1pt, line join=round] plot coordinates {{{plot(f)}}};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\scriptsize] at ({H}, {Y(f[-1]) + 0.3}) {{failure}};
 \draw[suc, line width=0.8pt, line join=round] plot coordinates {{{plot(s)}}};
@@ -136,9 +136,10 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \fill[alm, dot] ({aS}, {Y(f[aS - 1])}) circle (0.95mm);
 \draw[gray!60] ({T0}, {Y_AX}) -- ({H}, {Y_AX});
 \foreach \x in {{{T0},...,{H}}} {{\draw[gray!45] (\x, {Y_AX}) -- (\x, {Y_AX - 0.45});}}
-\foreach \x in {{{ticks}}} {{\draw[gray!60] (\x, {Y_AX}) -- (\x, {Y_AX - 0.8})
+\draw[gray!60] ({T0}, {Y_AX}) -- ({T0}, {Y_AX - 0.8}) node[below right, xshift=-0.8pt, inner sep=0.8pt, font=\scriptsize, text=black!70] {{{T0}}};
+\foreach \x in {{{', '.join(str(t) for t in ts[:3])}}} {{\draw[gray!60] (\x, {Y_AX}) -- (\x, {Y_AX - 0.8})
   node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] {{\x}};}}
-\draw[gray!60] ({H}, {Y_AX}) -- ({H}, {Y_AX - 0.8}) node[below left, xshift=0.8mm, inner sep=0.8pt, font=\scriptsize, text=black!70] {{$H_k = {H}$}};
+\draw[gray!60] ({H}, {Y_AX}) -- ({H}, {Y_AX - 0.8}) node[below left, xshift=0.8pt, inner sep=0.8pt, font=\scriptsize, text=black!70] {{$H_k = {H}$}};
 \node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] at ({(aS + aP) / 2}, {Y_AX - 0.8}) {{policy inference $t$}};
 % ---------------------------------------------------------------- per-task timer P
 \node[ttl, tim] at ({T0}, {Y_TIM + 1.6}) {{\textbf{{Per-task timer P}}: $t \ge c_k H_k$}};
