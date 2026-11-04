@@ -22,14 +22,16 @@ X = lambda mm: round(mm / k, 3)                # a length in mm, in inference un
 f = c["score_running_max"]
 # The success drawn dashed: by default the candidate's own (longest silent success). If
 # hs/successes.json (dump_task_successes.py) covers this task, use the silent success whose score
-# comes closest to tau_s (test set first, then longer), so the curve shows what the threshold separates.
+# comes closest to tau_s (then the longer one). For CloseToasterOvenDoor every silent success ends
+# within 13 inferences with a nearly flat score; the highest (calibration set, 0.23 to 0.34, L = 11)
+# sits visibly above the failure's start, so the success reads as a short trajectory, not an axis.
 succ = dict(c["success"], set="test")
 sj = HERE / "hs" / "successes.json"
 if sj.exists():
     sd = json.loads(sj.read_text())
     pool = [x for x in sd["successes"] if sd["task"] == c["task"] and x["silent"] and x["L"] >= 6]
     if pool:
-        succ = max(pool, key=lambda x: (x["set"] == "test", x["max"], x["L"]))
+        succ = max(pool, key=lambda x: (x["max"], x["L"]))
 s = succ["score_running_max"]
 lo, hi = min(f + s), max(f + s)
 Y0, Y1 = 19.5, 29.0                            # score lane, in mm
@@ -78,7 +80,7 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 % Drawn at column width (x: {k:.4f} mm per inference, y in mm). Needs tikz, graphicx.
 \begin{{figure}}[t]
 \centering
-\colorlet{{mon}}{{blue!65!black}}\colorlet{{tim}}{{orange!85!black}}\colorlet{{alm}}{{red!75!black}}%
+\colorlet{{mon}}{{blue!65!black}}\colorlet{{tim}}{{orange!85!black}}\colorlet{{alm}}{{red!75!black}}\colorlet{{suc}}{{green!45!black}}%
 \begin{{tikzpicture}}[x={k:.4f}mm, y=1mm, font=\scriptsize,
   ttl/.style={{anchor=south west, inner sep=0.6pt, font=\scriptsize}},
   bar/.style={{line width=2.6pt, line cap=round}},
@@ -92,9 +94,9 @@ tex = rf"""% Fig. 1: one failed {task} test rollout of XR-1 (H_k = {H} inference
 \fill[blue!13] ({tc}, {yt}) -- plot coordinates {{{plot(f, aS)}}} -- ({H}, {yt}) -- cycle;
 \draw[gray!65, dashed] (0, {yt}) -- ({H}, {yt});
 \node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (0, {yt}) {{threshold $\tau_s$}};
-\draw[gray!55, thick, densely dashed] plot coordinates {{{plot(s)}}};
-\fill[gray!55] ({len(s)}, {Y(s[-1])}) circle (0.55mm);
-\node[anchor=west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at ({len(s) + X(0.4)}, {Y(s[-1])}) {{a success of the same task (ends at $t={len(s)}$)}};
+\draw[suc, thick, line join=round] plot coordinates {{{plot(s)}}};
+\fill[suc, dot] ({len(s)}, {Y(s[-1])}) circle (0.75mm);
+\node[anchor=north west, inner sep=0.8pt, text=suc, font=\tiny] at ({len(s) + X(0.6)}, {Y(s[-1]) + 0.5}) {{a success of the same task stops at $t={len(s)}$}};
 \draw[mon, thick, line join=round] plot coordinates {{{plot(f)}}};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\tiny] at ({H}, {Y(f[-1]) + 0.3}) {{failure}};
 \fill[alm, dot] ({aS}, {Y(f[aS - 1])}) circle (0.95mm);

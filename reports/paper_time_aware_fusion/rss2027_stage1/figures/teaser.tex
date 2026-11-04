@@ -3,11 +3,11 @@
 % (make_hs_teaser_data.py on TSUBAME: P and Hide-and-Seek + P refit at alpha = 0.05 on the E1
 % calibration set, checked against review_analyses.json R1). Rollout d5be410e4f86cbc95d554fe7.
 % Hide-and-Seek ensemble score (running max) crosses tau_s = 0.636 at t = 8; P alarms at
-% t = 20; the fused detector's own timer at t = 26. Success d3917551bea2a9624f838b4e (test set, L = 11).
+% t = 20; the fused detector's own timer at t = 26. Success 455f1a3ccb3e27739211050f (calibration set, L = 11).
 % Drawn at column width (x: 3.0000 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
-\colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{alm}{red!75!black}%
+\colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{alm}{red!75!black}\colorlet{suc}{green!45!black}%
 \begin{tikzpicture}[x=3.0000mm, y=1mm, font=\scriptsize,
   ttl/.style={anchor=south west, inner sep=0.6pt, font=\scriptsize},
   bar/.style={line width=2.6pt, line cap=round},
@@ -41,15 +41,15 @@
 \draw[black!80, thin] (f4.south) -- (29, 33.0);
 % ---------------------------------------------------------------- lane 1: monitor score
 \node[ttl, mon] at (0, 29.9) {\textbf{Monitor}: Hide-and-Seek score $s_t$};
-\fill[blue!13] (7.573, 22.042) -- plot coordinates {(8,22.667) (9,23.17) (10,24.122) (11,24.122) (12,24.982) (13,25.683) (14,26.46) (15,26.46) (16,26.809) (17,27.224) (18,27.602) (19,27.602) (20,27.602) (21,27.602) (22,28.455) (23,28.6) (24,28.6) (25,28.6) (26,28.673) (27,28.936) (28,28.952) (29,29.0)} -- (29, 22.042) -- cycle;
-\draw[gray!65, dashed] (0, 22.042) -- (29, 22.042);
-\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (0, 22.042) {threshold $\tau_s$};
-\draw[gray!55, thick, densely dashed] plot coordinates {(1,19.5) (2,19.509) (3,19.509) (4,19.509) (5,19.509) (6,19.509) (7,19.509) (8,19.52) (9,19.522) (10,19.582) (11,19.582)};
-\fill[gray!55] (11, 19.582) circle (0.55mm);
-\node[anchor=west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (11.133, 19.582) {a success of the same task (ends at $t=11$)};
-\draw[mon, thick, line join=round] plot coordinates {(1,19.521) (2,19.521) (3,19.522) (4,19.571) (5,20.153) (6,20.258) (7,21.203) (8,22.667) (9,23.17) (10,24.122) (11,24.122) (12,24.982) (13,25.683) (14,26.46) (15,26.46) (16,26.809) (17,27.224) (18,27.602) (19,27.602) (20,27.602) (21,27.602) (22,28.455) (23,28.6) (24,28.6) (25,28.6) (26,28.673) (27,28.936) (28,28.952) (29,29.0)};
+\fill[blue!13] (7.573, 22.027) -- plot coordinates {(8,22.653) (9,23.157) (10,24.111) (11,24.111) (12,24.973) (13,25.676) (14,26.454) (15,26.454) (16,26.805) (17,27.22) (18,27.599) (19,27.599) (20,27.599) (21,27.599) (22,28.454) (23,28.6) (24,28.6) (25,28.6) (26,28.672) (27,28.936) (28,28.952) (29,29.0)} -- (29, 22.027) -- cycle;
+\draw[gray!65, dashed] (0, 22.027) -- (29, 22.027);
+\node[anchor=south west, inner sep=0.8pt, text=gray!45!black, font=\tiny] at (0, 22.027) {threshold $\tau_s$};
+\draw[suc, thick, line join=round] plot coordinates {(1,20.49) (2,20.49) (3,20.49) (4,20.49) (5,20.536) (6,20.57) (7,20.644) (8,20.66) (9,20.682) (10,20.741) (11,20.932)};
+\fill[suc, dot] (11, 20.932) circle (0.75mm);
+\node[anchor=north west, inner sep=0.8pt, text=suc, font=\tiny] at (11.2, 21.432) {a success of the same task stops at $t=11$};
+\draw[mon, thick, line join=round] plot coordinates {(1,19.5) (2,19.5) (3,19.501) (4,19.55) (5,20.133) (6,20.238) (7,21.185) (8,22.653) (9,23.157) (10,24.111) (11,24.111) (12,24.973) (13,25.676) (14,26.454) (15,26.454) (16,26.805) (17,27.22) (18,27.599) (19,27.599) (20,27.599) (21,27.599) (22,28.454) (23,28.6) (24,28.6) (25,28.6) (26,28.672) (27,28.936) (28,28.952) (29,29.0)};
 \node[mon, anchor=south east, inner sep=0.8pt, font=\tiny] at (29, 29.3) {failure};
-\fill[alm, dot] (8, 22.667) circle (0.95mm);
+\fill[alm, dot] (8, 22.653) circle (0.95mm);
 % ---------------------------------------------------------------- lane 2: per-task timer
 \node[ttl, tim] at (0, 12.6) {\textbf{Per-task timer P}: $t \ge c_k H_k$};
 \draw[bar, gray!28] (0, 10.5) -- (29, 10.5);

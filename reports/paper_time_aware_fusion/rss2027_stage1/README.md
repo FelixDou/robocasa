@@ -926,3 +926,9 @@ From `claude/review-analyses` run `xr1_list_c_20261103_211633` (`list_c.json` `3
 - **Space under Fig. 1.** `\vspace{-14pt}` after the caption (Figs. 2 and 3 use -6pt); the freed lines brought back the SAFE-LSTM unseen sentence ("carries over better than its MLP, with about half of Hide-and-Seek's single-model gain"). Page 5 full, 6 pages, references alone on page 6.
 - **Success curve (pending).** The current success (`d3917551…`, L = 11) has a flat score, so it reads like an axis. `figures/qualitative/dump_task_successes.py` dumps every CloseToasterOvenDoor success (calibration and test) with its Hide-and-Seek curve; `make_teaser_hs.py` then picks the silent success whose score comes closest to τ_s (test set first). Run from the Mac, then rerun the generator:
   `ssh tsubame /gs/bs/tga-shinoda/felid/envs/robocasa_openpi/bin/python -u - CloseToasterOvenDoor < figures/qualitative/dump_task_successes.py > figures/qualitative/hs/successes.json`
+
+## Update 2026-11-04 (e): Fig. 1 success curve
+
+- `hs/successes.json` (author ran `dump_task_successes.py`, 2026-11-04): 20 CloseToasterOvenDoor successes (10 test, 10 calibration). The 18 below τ_s all end within 6–13 inferences with nearly flat scores (max −0.05 to 0.34); only the task's two false alarms (both L = 20) climb above it. So no success "rises towards τ_s": successes stop early with a quiet score, while the failure keeps running.
+- Fig. 1 now draws the highest silent success (calibration `455f1a3c…`, 0.23 → 0.34, L = 11) as a solid green line with an end dot, labelled "a success of the same task stops at t = 11". It sits above the failure's start, so it no longer reads as an axis. The selection rule in `make_teaser_hs.py` is "silent, L ≥ 6, highest max".
+- Builds unchanged: 6 pages, page 5 full, references alone on page 6, Type 1 fonts, no undefined references; submission PDFs and Overleaf zip rebuilt.
