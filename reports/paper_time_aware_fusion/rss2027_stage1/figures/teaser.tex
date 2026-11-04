@@ -23,13 +23,15 @@
 % ---------------------------------------------------------------- lane 1: monitor score
 \node[lane] at (-2, 2.08) {\textbf{Monitor}\\any failure score $s_t$};
 \draw[gray!45] (0, 1.58) -- (66, 1.58);
-\draw[gray!70, dashed] (0, 1.997) -- (66, 1.997) node[right, inner sep=1pt, text=gray!50!black] {$\tau_s$};
+\draw[gray!70, dashed] (0, 1.997) -- (66, 1.997);
+\node[anchor=south west, inner sep=1pt, text=gray!50!black, font=\tiny] at (0.5, 1.997) {threshold $\tau_s$};
 \draw[gray!60, thick, densely dashed] plot coordinates {(1,1.634) (2,1.642) (3,1.649) (4,1.656)
   (5,1.664) (6,1.671) (7,1.679) (8,1.686) (9,1.695) (10,1.709) (11,1.725) (12,1.745) (13,1.753)
   (14,1.761) (15,1.768) (16,1.775) (17,1.789) (18,1.802) (19,1.810) (20,1.817) (21,1.824)
   (22,1.832) (23,1.839) (24,1.846) (25,1.853) (26,1.873) (27,1.880) (28,1.900) (29,1.908)
   (30,1.926) (31,1.934) (32,1.941) (33,1.948)};
-\node[anchor=south west, inner sep=1pt, text=gray!50!black, font=\tiny] at (33.6, 1.60) {a success ends at $t=33$};
+\fill[gray!60] (33, 1.948) circle (0.5mm);
+\node[anchor=north west, inner sep=1pt, text=gray!50!black, font=\tiny] at (33.4, 1.95) {a success of the same task};
 \draw[mon, thick] plot coordinates {(1,1.634) (2,1.642) (3,1.649) (4,1.669) (5,1.688) (6,1.698)
   (7,1.706) (8,1.713) (9,1.733) (10,1.752) (11,1.773) (12,1.790) (13,1.809) (14,1.828) (15,1.836)
   (16,1.843) (17,1.851) (18,1.871) (19,1.878) (20,1.886) (21,1.903) (22,1.923) (23,1.931)
@@ -57,20 +59,19 @@
 \node[alm, anchor=east, inner sep=1.5pt, font=\tiny\bfseries] at (29, 0.50) {alarm};
 % ---------------------------------------------------------------- time axis and leads
 \draw[gray!70] (0, 0.12) -- (66, 0.12);
-\foreach \x/\l in {0/0, 30/30, 38/38} {\draw[gray!70] (\x, 0.12) -- (\x, 0.06)
+\foreach \x/\l in {0/0, 10/10, 30/30, 38/38, 60/60} {\draw[gray!70] (\x, 0.12) -- (\x, 0.06)
   node[below, inner sep=1pt, font=\tiny, text=gray!40!black] {\l};}
-\draw[black, line width=1pt] (66, 0.62) -- (66, 0.02) node[below, inner sep=1pt, font=\tiny]
+\draw[black, line width=1pt] (66, 0.62) -- (66, 0.02) node[below right, xshift=-2.5mm, inner sep=1pt, font=\tiny]
   {$H_k = 66$};
-\node[anchor=north, inner sep=1pt, font=\tiny, text=gray!40!black] at (15, 0.06) {policy inferences $t$};
+\node[lane, text=gray!40!black, font=\tiny] at (-2, 0.0) {policy inference $t$};
 \draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, tim, thick] (38, -0.36) -- (66, -0.36)
   node[midway, below, inner sep=1.5pt] {lead of the timer alone};
 \draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, alm, thick] (30, -0.36) -- (38, -0.36)
   node[midway, below, inner sep=1.5pt, align=center] {extra\\warning};
 \end{tikzpicture}}
-\caption{In success-terminated, time-limited benchmarks every failed rollout runs to its time
-limit $H_k$, so a per-task timer that alarms once an attempt outlasts the task's successes flags
-all failures. A monitor helps only if it alarms \emph{earlier}. We fuse any monitor with the timer
-(first alarm wins), calibrate both at a 5\% false-alarm target, and measure the extra warning over
-the timer (the fused timer can be looser than P's). Example: a failed XR-1 \emph{OpenCabinet} rollout, monitor score from SAFE.}
+\caption{Every failure runs to its time limit $H_k$, so a per-task timer P that alarms once an
+attempt outlasts the task's successes flags all of them; a monitor helps only by alarming
+\emph{earlier}. We fuse it with P (first alarm wins, 5\% false-alarm target) and measure the extra
+warning. Example: a failed XR-1 \emph{OpenCabinet} rollout, SAFE score.}
 \label{fig:qualitative}
 \end{figure}

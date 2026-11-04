@@ -115,8 +115,8 @@ Our contributions are:
   XR-1's unseen tasks, Hide-and-Seek keeps the largest gain; the ordering holds on a second VLA,
   and on FIPER's benchmark FIPER does warn earlier than a timer.
 \end{itemize}
-Most failures we annotated had reached no irreversible state by the limit, which is why lead,
-not recall, is the quantity to report.
+In a small annotated sample, most failures had not yet become irreversible by the limit, so an
+earlier alarm leaves time to recover: lead, not recall, is the quantity to report.
 
 \input{sections/related_work}
 
@@ -308,9 +308,8 @@ thresholds and the matched timer, so they exclude calibration and matching uncer
 
 \begin{table}[t]
 \centering
-\caption{Standalone failure detection with XR-1 (test set, 380 + 380 rollouts) at
-thresholds calibrated for 5\% FPR, constant on each score's running maximum. Single models: mean $\pm$ std across 3 training seeds;
-\textbf{bold}/\underline{underline}: best/second best.}
+\caption{Standalone detection, constant thresholds at a 5\% FPR target (XR-1 test set). Mean $\pm$ std over 3
+training seeds; \textbf{bold}/\underline{underline}: best/second best.}
 \label{tab:raw}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -349,10 +348,9 @@ thresholds calibrated for 5\% FPR, constant on each score's running maximum. Sin
 
 \begin{table}[t]
 \centering
-\caption{Warning lead on the test sets. Monitors are OR-fused at a 5\% FPR target with P on seen
-tasks and G on unseen tasks, using adaptive-path calibration (Sec.~\ref{sec:guarantee}; not
-covered by Proposition~\ref{prop:fpr}). $\Delta\bar\ell$: gain in mean lead over that timer.
-Single models: mean $\pm$ std across 3 training seeds.}
+\caption{Warning lead, monitors OR-fused with P (seen tasks) or G (unseen tasks) at a 5\% FPR
+target (adaptive path, Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain in mean lead over that
+timer. Mean $\pm$ std over 3 training seeds.}
 \label{tab:lead}
 \scriptsize
 \setlength{\tabcolsep}{1.2pt}
@@ -385,7 +383,7 @@ Single models: mean $\pm$ std across 3 training seeds.}
  & Zero input & 0.062 & $0.013^{\pm 0.003}$ & $0.588^{\pm 0.000}$ & 0.037 & $0.020^{\pm 0.008}$ & $0.554^{\pm 0.005}$ \\
  & Shuffle & 0.058 & $0.005^{\pm 0.001}$ & $0.586^{\pm 0.002}$ & -- & -- & -- \\
 \midrule
-\multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 100 + 100 recorded test rollouts)}} \\
+\multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 100 + 100 test rollouts)}} \\
 \midrule
  & & \multicolumn{3}{c}{Seen tasks + P} & \multicolumn{3}{c}{Unseen tasks + G} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
@@ -414,16 +412,14 @@ Single models: mean $\pm$ std across 3 training seeds.}
 \end{tabular}}
 
 \vspace{1pt}
-\parbox{\columnwidth}{\scriptsize Mean lead of the timers: XR-1 P 0.225, G 0.123 (seen) and 0.126
-(unseen); RLDX-1 P 0.271, G 0.032 and 0.026. Unseen FPRs can exceed 0.05, as thresholds are set
-on the seen tasks.}
+\parbox{\columnwidth}{\scriptsize Timer lead: XR-1 P 0.225, G 0.123/0.126 (seen/unseen); RLDX-1
+P 0.271, G 0.032/0.026. Unseen thresholds come from seen tasks, so FPR can exceed 0.05.}
 \vspace{-8pt}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{H1 and H2: three-seed ensembles + P, XR-1 test set. FA: false alarms; P alone: 21
-FA, lead 0.225.}
+\caption{Three-seed ensembles + P (XR-1 test set). FA: false alarms (P alone: 21).}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -467,8 +463,10 @@ counts inferences; their running mean, free of elapsed time, adds nothing over P
 \textbf{Where the gain comes from.} SAFE-MLP, Hide-and-Seek and the four OOD scores all gain
 more on the 10 atomic tasks (0.045
 to 0.160) than on the 28 composite ones (0.008 to 0.039; Fig.~\ref{fig:pertask}a). Hide-and-Seek
-+ P alarms later than P on 16 tasks, where its looser timer margin spends the false-alarm budget
-on the score, and five tasks carry 78\% of its gain. In seconds, Hide-and-Seek + P warns
++ P alarms later than P on 16 tasks: calibration spends false alarms on the score and loosens the
+timer margin $\delta$ from 0.07 (P) to 0.28, so where the score stays silent the fused timer
+alarms late. SAFE + P loosens it only to 0.09, so it loses less there ($-0.015$ against
+$-0.141$) but gains less elsewhere. Five tasks carry 78\% of Hide-and-Seek's gain. In seconds, Hide-and-Seek + P warns
 2.6\,s earlier than P on average (matched: 5.0\,s on atomic, 0\,s on composite tasks).
 
 \textbf{Stronger comparators and nulls.} A timer whose per-task margins maximize mean lead under
@@ -487,7 +485,7 @@ themselves would lead P by 0.16, more than either monitor.
 as well as Hide-and-Seek (Sec.~I), yet no ablation gains over P at matched false alarms
 (Table~\ref{tab:h1}): the warning appears to develop during the rollout.
 
-\subsection{Transfer and irreversibility}
+\subsection{Transfer}
 \textbf{Unseen tasks (Tables~\ref{tab:raw} and~\ref{tab:lead}).} With no rollout of the task, as in SAFE's setting~\cite{gu2025safe},
 Hide-and-Seek keeps the largest gain over G on XR-1: 0.127 as an ensemble (zero-input
 ablation: 0.033), 0.11 more than SAFE. SAFE's ensemble (0.017) gains no more than random
@@ -495,7 +493,7 @@ scores (up to 0.019), and $-0.079$ matched (Hide-and-Seek: 0.051). Once 1 to 5 s
 per-task timer can be built, and Hide-and-Seek still adds 0.088 to 0.099 over it (SAFE about
 0.01).
 
-\textbf{Second policy.} On recorded RLDX-1 rollouts~\cite{kim2026rldx}
+\textbf{Second policy.} On previously recorded RLDX-1 rollouts~\cite{kim2026rldx}
 (Table~\ref{tab:lead}, bottom), all failures again ran to the limit. As ensembles, SAFE-LSTM + P
 gains 0.034 and Hide-and-Seek + P 0.083 (0.052 matched), both on atomic tasks only. On unseen tasks,
 Hide-and-Seek again gains most over G (lead only 0.026).
@@ -506,11 +504,6 @@ reproduced), the timer has the best balanced accuracy (0.81 against 0.78; FPR 0.
 0.35), yet at its own FPR FIPER warns 0.146 earlier: the test credits early warning wherever it
 occurs.
 
-\textbf{When do failures become irreversible?} An annotator blind to alarms marked the point of
-no return (the first state from which the task could not be completed without outside help) on
-48 test failures: 38 (79\%), mostly slow or near-successful, reached none before the limit (a
-second annotator agreed on 11 of 12). On the other 10, P alarmed before it on none, SAFE + P and
-Hide-and-Seek + P on two each.
 
 \section{Stage 2: Planned Experiments}
 \label{sec:plan}
@@ -536,13 +529,15 @@ shared by all monitors, with latency charged to the budget. We report the paired
 a 95\% CI, plus reset against no reset, unnecessary resets, and a time-only reset with per-task
 cutoffs that maximize success on the recorded rollouts (in simulation, within 0.01 of P). Simulations put it at about $+0.01$ (half-width 0.02), so E2 estimates H4 rather than tests it; in a pilot, only 4\% of failures succeeded if left running.
 
-\textbf{Further analyses (E3).} Action-only and multi-sample monitors, and lead from the
-point of no return.
+\textbf{Further analyses (E3).} Action-only and multi-sample monitors, and lead to the point
+of no return (the first state from which the task cannot be completed without outside help),
+marked by two annotators blind to alarms.
 
 \section{Conclusion and Limitations}
 
 At matched false alarms, policy monitors add an uncertain 0.015 to 0.056 of the time limit over
 a per-task timer, so early warning (H1) is not yet established; Stage~2 tests it further.
+
 \textbf{Limitations.} Alarms were recorded in simulation (free resets), not acted on, and lead
 runs to the time limit, not to irreversibility. Hide-and-Seek reused SAFE's test set, but its
 comparison with P, ablations and nulls had written rules before it was scored there (matched:
