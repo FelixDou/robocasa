@@ -975,3 +975,24 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 
 - Frames, score y-axis, time axis and lane bars all start on the column's left edge and end at its right edge (plot width 87.6 mm; column 252 pt = 88.6 mm), so the figure lines up with its caption. Y tick labels (1, 2) moved inside the axis; "threshold τ_s" moved to the right end of its line; lane bars use butt caps; first x tick label left-aligned. No box warnings, 6 pages.
 - **Why no single failure shows fused beating both P and Hide-and-Seek alone.** Hide-and-Seek alone's 5% threshold (0.623) is at or below the fused τ_s (0.636), and the fused monitor's own timer margin (0.28) is looser than P's (0.07). So on any failure the fused alarm is never earlier than min(P, Hide-and-Seek alone); here it equals Hide-and-Seek alone (t = 8) and beats P (t = 20). The advantage is across failures: test-set mean lead 0.296 (fused, recall 1.00, 23 FP) vs 0.225 (P, recall 1.00, 21 FP) vs 0.284 (Hide-and-Seek alone, recall 0.59, 22 FP; `hs2/candidates.json`).
+
+## Update 2026-11-04 (n): RSS 2027 compliance check (roboticsconference.org/information/cfp/)
+
+| Rule (2027 CFP) | Status |
+|---|---|
+| 6 pages: ≤ 5 content + 1 references | OK: content ends p. 5, references alone on p. 6 |
+| Official LaTeX template, formatting unchanged | OK: `IEEEtran.cls` byte-identical to `template/`; template preamble verbatim; only content packages added. Float gaps use small negative `\vspace` (−6/−8/−14 pt), no font, page or line-spacing change |
+| No "Draft"/"To appear", no page numbers | OK (notes macros unused; `\notesfalse` in the submission build) |
+| PDF, Type-1 fonts | OK: 20 fonts, all Type 1, embedded; letter size like the template |
+| Anonymity: no names/affiliations/acknowledgments | OK, except the template line `Paper-ID [add your ID here]`: fill in the OpenReview ID |
+| No external links (YouTube, GitHub, …) | OK: no `\url`/`\href`, no URL fields in refs.bib; no identifying strings in the PDF (name, lab, cluster, paths) |
+| Metadata anonymized | OK: PDF Author empty |
+| Neutral self-citation | OK: no own prior work cited |
+| Stage 1: problem, hypotheses, methodology fully developed; experiments may be preliminary | OK (Secs. III–V; results Sec. VI; plan Sec. VII). Completed results are allowed |
+| "insights expected … including from negative results" | Added (Sec. VII opening sentence: what null E1/E2 results would mean) |
+| Related work: only directly relevant citations | OK (trimmed 2026-10-23) |
+| No supplementary material, appendices or links at Stage 1 | OK |
+| No hallucinated citations (automated checks) | OK: all 30 cited entries verified 2026-11-04 (arXiv API title + first author for 26; PMLR v235 for ReDiffuser; DOI for Xing et al. 2012; NeurIPS 2026 PTA workshop page for Soddy et al.; RoboCasa365 arXiv 2603.04356) |
+| Dual submission | RISK, not in the paper: the planned JSAI 2027 paper (deadlines ~Jan–Feb 2027, proceedings published) would be under review / accepted while RSS reviews run to Apr 30; only venues without published proceedings are exempt |
+| Authorship final at Stage 1; OpenReview profiles (moderation up to 2 weeks) | To do before Dec 4 |
+| LLM use | Allowed; disclosure encouraged, not required |

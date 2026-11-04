@@ -518,6 +518,9 @@ occurs.
 % (branch claude/review-analyses; runs stage2_frozen_sizing_20261029_190042, e2_freeze_20261029_205743).
 % Author decisions 2026-10-29: E1 rule = 97.5% CIs (same target and matched), binomial FPR rule,
 % frozen null test; E2 = branching design at 1,000 scenes, estimated with CIs.
+Null results would be informative too: elapsed time would explain these monitors' timeliness (E1),
+or earlier warning would not raise success (E2).
+
 \textbf{Second policy (E1).} We test H3 on new RLDX-1 rollouts: fresh calibration and test sets
 of 20 successes and 20 failures for each of its 20 tasks (about 2,500 rollouts). The detectors
 (SAFE-LSTM and Hide-and-Seek; SAFE-MLP adds no lead on the recorded rollouts), $H_k$,
@@ -528,8 +531,8 @@ false alarms, it beats 38 of 39 random and resampled fusions, and test false ala
 an exact binomial bound (at most 39 of 400); simulated power is at least 0.94.
 
 \textbf{Reset and retry (E2).} We evaluate H4 in closed loop on 1,000 RLDX-1 scenes (50 per
-task) with a shared budget of $1.25\,H_k$. Each scene runs once without reset to $1.25\,H_k$
-(the no-reset outcome); each monitor branches from this run at its first alarm, restores
+task) with a shared budget of $1.25\,H_k$. Each scene runs once without reset to $1.25\,H_k$;
+each monitor branches from this run at its first alarm, restores
 the initial simulator state and retries with a seed that differs from the first attempt's but is
 shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between Hide-and-Seek + P and P resets with
 a 95\% CI, plus reset against no reset, unnecessary resets, and a time-only reset with per-task
