@@ -18,10 +18,10 @@ or policy~\cite{soddy2026memoryvla}. FIPER notes that accumulated scores flag fa
 because failed rollouts are longer~\cite{romer2025fiper}, and ActProbe feeds the normalized
 timestep to its model~\cite{huang2026actprobe}, but neither reports an elapsed-time detector. SAFE identifies the duration shortcut and removes it by
 evaluating rollouts at equal length (its App.~B.5) and, on its real robots, by running every
-rollout to a fixed horizon~\cite{gu2025safe}. These controls suit fixed-horizon evaluation;
-under success-terminated execution, duration is a shortcut~\cite{geirhos2020shortcut} for offline
-metrics but legitimate online evidence, much as time limits make the remaining time part of the
-agent's state in reinforcement learning~\cite{pardo2018timelimits}.
+rollout to a fixed horizon~\cite{gu2025safe}. These controls suit fixed-horizon evaluation.
+Under success-terminated execution, however, duration is a shortcut~\cite{geirhos2020shortcut}
+only for offline metrics: online, it is legitimate evidence, much as time limits make the
+remaining time part of the agent's state in reinforcement learning~\cite{pardo2018timelimits}.
 
 \textbf{Action-space and success-only detectors.}
 STAC~\cite{agia2024sentinel} and VLA-FAIL~\cite{seligmann2026vlafail} compare overlapping
@@ -36,9 +36,10 @@ against elapsed time.
 
 \textbf{Time, calibration and intervention.}
 FIPER argues that late detection is not enough~\cite{romer2025fiper} and Hide-and-Seek weights
-accuracy by time~\cite{park2026hideseek}. Our lead is one minus FIPER's detection time and, when
-failures run to the limit, determines Hide-and-Seek's TWA at equal FPR (Sec.~\ref{sec:setup}): the
-metric is not new; the duration-only comparator is. Lead at a fixed false-alarm budget is the
+accuracy by time~\cite{park2026hideseek}. Our warning lead is not a new metric: it is one minus
+FIPER's detection time, and when every failure runs to the limit, Hide-and-Seek's TWA is the mean
+of lead and $1 - \mathrm{FPR}$ (Sec.~\ref{sec:setup}). What is new is the duration-only
+comparator. Lead at a fixed false-alarm budget is the
 accuracy--earliness trade-off of early time-series classification~\cite{xing2012early}.
 Split-conformal thresholds give finite-sample
 false-positive control under exchangeability~\cite{angelopoulos2021gentle}; our OR-rule

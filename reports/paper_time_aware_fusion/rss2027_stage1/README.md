@@ -1001,3 +1001,15 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 
 - The author dropped JSAI 2027 (dual-submission rule); `../jsai2027/` is kept only as a record.
 - OpenReview venue `roboticsfoundation.org/RSS/2027/Conference` exists (contact rss2027pc@gmail.com), but its `-/Submission` invitation was not yet published on 2026-11-04 (API 404), so no Paper-ID yet. Once the form opens: submit (title, abstract, authors, PDF), read the submission number on the paper's OpenReview page, put it in `\author{… Paper-ID <N>}`, rebuild, and replace the PDF (allowed until 2026-12-04 AoE).
+
+## Update 2026-11-05 (p): author review of abstract, Fig. 1, Table I, Sec. VI-B, conclusion
+
+- **Abstract.** The headline result now leads with what Hide-and-Seek + P adds at the same 5% target (0.071), matched false alarms in parentheses (0.056), SAFE as the comparison (0.030 / 0.015). "Neither clearly above zero" removed; the CIs stay in Sec. VI-B. Unseen tasks use the same order (0.127; 0.051 matched).
+- **Intro.** "Stage 2 tests its value by acting on it" removed. The unreported irreversibility-annotation sentence is replaced by the recoverability-ladder v2 pilot (docs/recoverability_ladder_v2_pilot_20261017.md, finding 3): continuations resampled from 40 failed XR-1 parents on five tasks succeeded 0.31 at stage entry vs 0.09 at the ladder's detection point (paired +0.21 [0.11, 0.32]). The ladder's detector is its stage-overdue rule, not a paper monitor, and stage entry comes from simulator predicates.
+- **Contributions.** "neither clearly above zero" removed.
+- **Fig. 1.** Both lead arrows have two-line labels with inferences and seconds ("lead of P alone / 9 inferences (7.2 s)"). The Hide-and-Seek-alone caption sentence moved to the main text (Sec. VI-B standalone paragraph: "the Hide-and-Seek ensemble of Fig. 1: 59%").
+- **Related work.** The duration-shortcut sentence split in two; the lead/TWA sentence rewritten ("Our warning lead is not a new metric … What is new is the duration-only comparator").
+- **Table I.** Header gives "380 + 380 test rollouts" like Table II. Footnote explains why G's bACC beats P's: both timers flag every failure, so bACC differs only through test FPR (G 0.024, P 0.055); P alarms earlier (higher TWA; G's lead is 0.102 below P's in Table II).
+- **Sec. VI-B.** The H1/H2 paragraph now discusses Table II (single models: every score gains 0.021–0.039 at the same target, ablations ≤ 0.013) before Table III (ensembles, CIs).
+- **Conclusion.** H1 softened: Hide-and-Seek's gain holds against a lead-optimized timer, null fusions and truncated episodes, so the evidence favors H1, though its 95% CI still includes zero. Limitations: the sentence on test-set reuse and pre-written rules removed.
+- Builds: 6 pages, page 5 full, references alone on page 6, no box warnings, 20 Type 1 fonts; notes and `\notesfalse` builds give identical text. Submission PDFs and Overleaf zip rebuilt (untracked).
