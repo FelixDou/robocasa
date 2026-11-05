@@ -1029,3 +1029,28 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 - E3 links back to it: "as recoverability decays early (Sec. I), lead to the point of no return".
 - Space: "(G's own lead: 0.026)" dropped from the RLDX-1 paragraph (it is in Table II's footnote); Limitations compressed to one sentence, "(free resets)" dropped.
 - Builds: 6 pages, both columns of page 5 full, references alone on page 6, no warnings, 20 Type 1 fonts; submission PDFs and Overleaf zip rebuilt.
+
+## Update 2026-11-05 (s): Shinoda sensei's review (RSS2027_revision_instructions.docx)
+
+Sensei's five points, and what changed:
+1. **Complete Stage 2 before submission.** Not done in this draft. The RSS 2027 CFP judges Stage 1 on hypotheses and method, expects experiments to be "missing or preliminary", and asks for finished experiments at Stage 2 (Extension Charter, Feb 26; final paper Apr 16, 2027). This is the author's and sensei's decision. The E2 sizing (+0.01, half-width 0.02 at 1,000 scenes) means a finished E2 will most likely estimate a small effect.
+2. **Sharpen the claim.** The abstract, intro and conclusion now say that success-terminated, time-limited benchmarks confound failure prediction with episode duration, and that a monitor should get credit only for warning earlier than a duration-only comparator at the same false-alarm budget. Contribution 1 is now "A test for the duration confound".
+3. **Conservative statistics.** "the evidence favors early warning (H1)" became "its 95% CI includes zero, so early warning (H1) remains open". The abstract states the CI.
+4. **Where the gain comes from.** New failure-type analysis on the 48 point-of-no-return failures (test set; annotator blind to alarms), `analysis/failure_types_dump.py` (TSUBAME; reproduces R1 exactly: P 0.2252/21 FP, SAFE 0.255/23, Hide-and-Seek 0.2961/23) and `analysis/failure_types.py` (local, writes `analysis/failure_types.json`):
+   - **No progress** (slow or nearly succeeded, wandering, stuck; 24 failures): the Hide-and-Seek score crosses before P on 17; Hide-and-Seek + P gains 0.199 (SAFE + P 0.075).
+   - **Wrong action** (wrong object or target, knocked over, dropped; 19): the score crosses first on 6; the gain is −0.001 (SAFE + P 0.024).
+   - **Task type:** no-progress failures are 75% of atomic and 32% of composite failures. Within the no-progress family the gain is 0.234 on atomic and 0.140 on composite tasks.
+   - **Pending:** zero-input + P per family (dump rerun with the ablations).
+5. **One clean story** in the abstract and intro: (i) early warning matters (the recovery pilot moved into paragraph 1); (ii) the confound; (iii) credit only for earlier warning; (iv) most gains shrink; (v) Hide-and-Seek keeps the strongest evidence.
+- **Cut for space** (the Stage 2 draft keeps them all):
+  - the time-varying-band gains (0.068 / 0.006);
+  - Hide-and-Seek's gain over P_n on unseen tasks once 1–5 successes exist (0.088–0.099);
+  - SAFE + P's δ trade-off numbers (−0.015 / −0.141);
+  - the SAFE fixed-path numbers;
+  - the ensemble k = 1/2/3 matched gains;
+  - "one task had 4 of 10 successes alarmed";
+  - the 7/3-split remark;
+  - FIPER's DT convention;
+  - Learn-then-Test;
+  - FIPER from the contributions.
+- **Build:** 6 pages, page 5 full in column 1 (column 2 has about three lines of room).

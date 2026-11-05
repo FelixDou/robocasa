@@ -1,0 +1,498 @@
+{
+ "plan": "docs/no_return_labeling_plan.md",
+ "note": "Do not open before labeling is finished.",
+ "fits": {
+  "P": {
+   "lam": 0.0726,
+   "u": Infinity,
+   "s": 0.0
+  },
+  "safe_plus_P": {
+   "lam": 0.0868,
+   "u": 0.0404,
+   "s": 10.0
+  }
+ },
+ "videos": {
+  "v01": {
+   "rollout_id": "75b141cbd6fe96f1a567f783",
+   "task_name": "ArrangeTea",
+   "task_type": "composite",
+   "horizon_inferences": 141,
+   "length_inferences": 141,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 127.0,
+   "alarm_safe_plus_P_inference": 129.0
+  },
+  "v02": {
+   "rollout_id": "d14f298b979adc911703ab4e",
+   "task_name": "RecycleBottlesByType",
+   "task_type": "composite",
+   "horizon_inferences": 179,
+   "length_inferences": 179,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 141.0,
+   "alarm_safe_plus_P_inference": 144.0
+  },
+  "v03": {
+   "rollout_id": "72ea69516ecf77ff8142408a",
+   "task_name": "CloseToasterOvenDoor",
+   "task_type": "atomic",
+   "horizon_inferences": 29,
+   "length_inferences": 29,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 20.0,
+   "alarm_safe_plus_P_inference": 18.0
+  },
+  "v04": {
+   "rollout_id": "4b11f3cead42cf660692ed3b",
+   "task_name": "GetToastedBread",
+   "task_type": "composite",
+   "horizon_inferences": 188,
+   "length_inferences": 188,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 142.0,
+   "alarm_safe_plus_P_inference": 145.0
+  },
+  "v05": {
+   "rollout_id": "b80b9ae9ce58822401e19e5a",
+   "task_name": "CoffeeSetupMug",
+   "task_type": "atomic",
+   "horizon_inferences": 38,
+   "length_inferences": 38,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 26.0,
+   "alarm_safe_plus_P_inference": 27.0
+  },
+  "v06": {
+   "rollout_id": "8a7503e7ba9318d3760c5768",
+   "task_name": "TurnOffStove",
+   "task_type": "atomic",
+   "horizon_inferences": 47,
+   "length_inferences": 47,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 32.0,
+   "alarm_safe_plus_P_inference": 32.0
+  },
+  "v07": {
+   "rollout_id": "73181d67f6f81a10f4247084",
+   "task_name": "DeliverStraw",
+   "task_type": "composite",
+   "horizon_inferences": 160,
+   "length_inferences": 160,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 128.0,
+   "alarm_safe_plus_P_inference": 130.0
+  },
+  "v08": {
+   "rollout_id": "accb13e9066daf179ec03efe",
+   "task_name": "ArrangeBreadBasket",
+   "task_type": "composite",
+   "horizon_inferences": 272,
+   "length_inferences": 272,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 168.0,
+   "alarm_safe_plus_P_inference": 172.0
+  },
+  "v09": {
+   "rollout_id": "1bcec227a3d723c895b434aa",
+   "task_name": "PortionHotDogs",
+   "task_type": "composite",
+   "horizon_inferences": 141,
+   "length_inferences": 141,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 131.0,
+   "alarm_safe_plus_P_inference": 133.0
+  },
+  "v10": {
+   "rollout_id": "d4652d0457d20eee816db6f9",
+   "task_name": "TurnOnMicrowave",
+   "task_type": "atomic",
+   "horizon_inferences": 29,
+   "length_inferences": 29,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 23.0,
+   "alarm_safe_plus_P_inference": 21.0
+  },
+  "v11": {
+   "rollout_id": "38d48fa582b5ddaec594351b",
+   "task_name": "MakeIceLemonade",
+   "task_type": "composite",
+   "horizon_inferences": 188,
+   "length_inferences": 188,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 128.0,
+   "alarm_safe_plus_P_inference": 131.0
+  },
+  "v12": {
+   "rollout_id": "19e44af6e16669eac20304f8",
+   "task_name": "WaffleReheat",
+   "task_type": "composite",
+   "horizon_inferences": 254,
+   "length_inferences": 254,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 119.0,
+   "alarm_safe_plus_P_inference": 122.0
+  },
+  "v13": {
+   "rollout_id": "66fd59ed815b4696690cee30",
+   "task_name": "PrepareCoffee",
+   "task_type": "composite",
+   "horizon_inferences": 113,
+   "length_inferences": 113,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 107.0,
+   "alarm_safe_plus_P_inference": 108.0
+  },
+  "v14": {
+   "rollout_id": "5d7d4be3d6bf691062a67119",
+   "task_name": "PickPlaceCounterToCabinet",
+   "task_type": "atomic",
+   "horizon_inferences": 47,
+   "length_inferences": 47,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 39.0,
+   "alarm_safe_plus_P_inference": 20.0
+  },
+  "v15": {
+   "rollout_id": "7c966c6dcd379ba77ff601f2",
+   "task_name": "SteamInMicrowave",
+   "task_type": "composite",
+   "horizon_inferences": 132,
+   "length_inferences": 132,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 99.0,
+   "alarm_safe_plus_P_inference": 101.0
+  },
+  "v16": {
+   "rollout_id": "aed079cdaf47dd0e54a47b96",
+   "task_name": "TurnOnSinkFaucet",
+   "task_type": "atomic",
+   "horizon_inferences": 38,
+   "length_inferences": 38,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 24.0,
+   "alarm_safe_plus_P_inference": 24.0
+  },
+  "v17": {
+   "rollout_id": "0615a965d50acf038b331d62",
+   "task_name": "BreadSelection",
+   "task_type": "composite",
+   "horizon_inferences": 122,
+   "length_inferences": 122,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 122.0,
+   "alarm_safe_plus_P_inference": 122.0
+  },
+  "v18": {
+   "rollout_id": "218796a3a5a48df4d9ee363d",
+   "task_name": "TurnOnMicrowave",
+   "task_type": "atomic",
+   "horizon_inferences": 29,
+   "length_inferences": 29,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 23.0,
+   "alarm_safe_plus_P_inference": 21.0
+  },
+  "v19": {
+   "rollout_id": "d4a2c4b56ec16c09f2884af8",
+   "task_name": "StoreLeftoversInBowl",
+   "task_type": "composite",
+   "horizon_inferences": 160,
+   "length_inferences": 160,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 117.0,
+   "alarm_safe_plus_P_inference": 82.0
+  },
+  "v20": {
+   "rollout_id": "9335a590a6c73e636704ab27",
+   "task_name": "OpenCabinet",
+   "task_type": "atomic",
+   "horizon_inferences": 66,
+   "length_inferences": 66,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 36.0,
+   "alarm_safe_plus_P_inference": 30.0
+  },
+  "v21": {
+   "rollout_id": "409c164210da61f3cde07ca4",
+   "task_name": "PickPlaceCounterToStove",
+   "task_type": "atomic",
+   "horizon_inferences": 38,
+   "length_inferences": 38,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 28.0,
+   "alarm_safe_plus_P_inference": 15.0
+  },
+  "v22": {
+   "rollout_id": "bcedf66617da86542f582052",
+   "task_name": "PackIdenticalLunches",
+   "task_type": "composite",
+   "horizon_inferences": 244,
+   "length_inferences": 244,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 173.0,
+   "alarm_safe_plus_P_inference": 176.0
+  },
+  "v23": {
+   "rollout_id": "a0f49c308a49c47943eba902",
+   "task_name": "SlideDishwasherRack",
+   "task_type": "atomic",
+   "horizon_inferences": 29,
+   "length_inferences": 29,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 17.0,
+   "alarm_safe_plus_P_inference": 17.0
+  },
+  "v24": {
+   "rollout_id": "3b4076295282c69b04b5f645",
+   "task_name": "PreSoakPan",
+   "task_type": "composite",
+   "horizon_inferences": 150,
+   "length_inferences": 150,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 140.0,
+   "alarm_safe_plus_P_inference": 101.0
+  },
+  "v25": {
+   "rollout_id": "f6d5e0b50d700f5e8cd810a8",
+   "task_name": "CuttingToolSelection",
+   "task_type": "composite",
+   "horizon_inferences": 75,
+   "length_inferences": 75,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 68.0,
+   "alarm_safe_plus_P_inference": 69.0
+  },
+  "v26": {
+   "rollout_id": "9161627e302374f3145cd2b9",
+   "task_name": "ScrubCuttingBoard",
+   "task_type": "composite",
+   "horizon_inferences": 75,
+   "length_inferences": 75,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 70.0,
+   "alarm_safe_plus_P_inference": 71.0
+  },
+  "v27": {
+   "rollout_id": "3967f5894c8f7c785b7aa8cb",
+   "task_name": "CategorizeCondiments",
+   "task_type": "composite",
+   "horizon_inferences": 104,
+   "length_inferences": 104,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 87.0,
+   "alarm_safe_plus_P_inference": 88.0
+  },
+  "v28": {
+   "rollout_id": "5e3369c884e77467db2e7e62",
+   "task_name": "PickPlaceCounterToStove",
+   "task_type": "atomic",
+   "horizon_inferences": 38,
+   "length_inferences": 38,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 28.0,
+   "alarm_safe_plus_P_inference": 18.0
+  },
+  "v29": {
+   "rollout_id": "b23b663631aaaeb1222e68f4",
+   "task_name": "SearingMeat",
+   "task_type": "composite",
+   "horizon_inferences": 272,
+   "length_inferences": 272,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 261.0,
+   "alarm_safe_plus_P_inference": 265.0
+  },
+  "v30": {
+   "rollout_id": "ffecc13c04330c1c80fe9e72",
+   "task_name": "OpenCabinet",
+   "task_type": "atomic",
+   "horizon_inferences": 66,
+   "length_inferences": 66,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 36.0,
+   "alarm_safe_plus_P_inference": 34.0
+  },
+  "v31": {
+   "rollout_id": "19aceacb7105efbb6f8c3527",
+   "task_name": "TurnOffStove",
+   "task_type": "atomic",
+   "horizon_inferences": 47,
+   "length_inferences": 47,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 32.0,
+   "alarm_safe_plus_P_inference": 32.0
+  },
+  "v32": {
+   "rollout_id": "d19ad11c927bff5083ba796e",
+   "task_name": "CloseToasterOvenDoor",
+   "task_type": "atomic",
+   "horizon_inferences": 29,
+   "length_inferences": 29,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 20.0,
+   "alarm_safe_plus_P_inference": 18.0
+  },
+  "v33": {
+   "rollout_id": "d27fe09005512dd0a030773b",
+   "task_name": "SetUpCuttingStation",
+   "task_type": "composite",
+   "horizon_inferences": 150,
+   "length_inferences": 150,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 130.0,
+   "alarm_safe_plus_P_inference": 133.0
+  },
+  "v34": {
+   "rollout_id": "fa40b211fe3773489e2f4f1c",
+   "task_name": "SlideDishwasherRack",
+   "task_type": "atomic",
+   "horizon_inferences": 29,
+   "length_inferences": 29,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 17.0,
+   "alarm_safe_plus_P_inference": 15.0
+  },
+  "v35": {
+   "rollout_id": "f0f2d48868379e414bb44e03",
+   "task_name": "WashFruitColander",
+   "task_type": "composite",
+   "horizon_inferences": 197,
+   "length_inferences": 197,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 145.0,
+   "alarm_safe_plus_P_inference": 148.0
+  },
+  "v36": {
+   "rollout_id": "21c0174f4bea74cf983968d9",
+   "task_name": "TurnOnSinkFaucet",
+   "task_type": "atomic",
+   "horizon_inferences": 38,
+   "length_inferences": 38,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 24.0,
+   "alarm_safe_plus_P_inference": 23.0
+  },
+  "v37": {
+   "rollout_id": "98bf6b31066b1e7294ab167c",
+   "task_name": "CloseBlenderLid",
+   "task_type": "atomic",
+   "horizon_inferences": 57,
+   "length_inferences": 57,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 52.0,
+   "alarm_safe_plus_P_inference": 53.0
+  },
+  "v38": {
+   "rollout_id": "6482ba56d024d0e94bfd2e31",
+   "task_name": "RinseSinkBasin",
+   "task_type": "composite",
+   "horizon_inferences": 85,
+   "length_inferences": 85,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 69.0,
+   "alarm_safe_plus_P_inference": 62.0
+  },
+  "v39": {
+   "rollout_id": "aabc09fb0b2ab6fa251894fb",
+   "task_name": "StackBowlsCabinet",
+   "task_type": "composite",
+   "horizon_inferences": 132,
+   "length_inferences": 132,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 89.0,
+   "alarm_safe_plus_P_inference": 79.0
+  },
+  "v40": {
+   "rollout_id": "9bf8eef95ab043a3c75b8255",
+   "task_name": "CoffeeSetupMug",
+   "task_type": "atomic",
+   "horizon_inferences": 38,
+   "length_inferences": 38,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 26.0,
+   "alarm_safe_plus_P_inference": 27.0
+  },
+  "v41": {
+   "rollout_id": "a91b045c48e023ba5698ac6e",
+   "task_name": "WeighIngredients",
+   "task_type": "composite",
+   "horizon_inferences": 188,
+   "length_inferences": 188,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 122.0,
+   "alarm_safe_plus_P_inference": 125.0
+  },
+  "v42": {
+   "rollout_id": "64ecca158098f1a8ea5fdb66",
+   "task_name": "KettleBoiling",
+   "task_type": "composite",
+   "horizon_inferences": 94,
+   "length_inferences": 94,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 94.0,
+   "alarm_safe_plus_P_inference": 94.0
+  },
+  "v43": {
+   "rollout_id": "cb69b9a57d9f2b77afbabc32",
+   "task_name": "StirVegetables",
+   "task_type": "composite",
+   "horizon_inferences": 150,
+   "length_inferences": 150,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 123.0,
+   "alarm_safe_plus_P_inference": 125.0
+  },
+  "v44": {
+   "rollout_id": "eb0b1e12bf1b0e98632ff646",
+   "task_name": "GarnishPancake",
+   "task_type": "composite",
+   "horizon_inferences": 169,
+   "length_inferences": 169,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 85.0,
+   "alarm_safe_plus_P_inference": 87.0
+  },
+  "v45": {
+   "rollout_id": "d68c041f666a57dc3b02e405",
+   "task_name": "CloseBlenderLid",
+   "task_type": "atomic",
+   "horizon_inferences": 57,
+   "length_inferences": 57,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 52.0,
+   "alarm_safe_plus_P_inference": 53.0
+  },
+  "v46": {
+   "rollout_id": "ea737b095ef3429a06e5d146",
+   "task_name": "PickPlaceCounterToCabinet",
+   "task_type": "atomic",
+   "horizon_inferences": 47,
+   "length_inferences": 47,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 39.0,
+   "alarm_safe_plus_P_inference": 20.0
+  },
+  "v47": {
+   "rollout_id": "d0d9e8b50484e5577429a637",
+   "task_name": "WashLettuce",
+   "task_type": "composite",
+   "horizon_inferences": 104,
+   "length_inferences": 104,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 79.0,
+   "alarm_safe_plus_P_inference": 70.0
+  },
+  "v48": {
+   "rollout_id": "4222c52822e7e79777d6c55f",
+   "task_name": "LoadDishwasher",
+   "task_type": "composite",
+   "horizon_inferences": 113,
+   "length_inferences": 113,
+   "steps_per_inference": 16,
+   "alarm_P_inference": 100.0,
+   "alarm_safe_plus_P_inference": 89.0
+  }
+ }
+}
