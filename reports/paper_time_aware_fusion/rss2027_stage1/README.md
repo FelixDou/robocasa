@@ -1013,3 +1013,11 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 - **Sec. VI-B.** The H1/H2 paragraph now discusses Table II (single models: every score gains 0.021–0.039 at the same target, ablations ≤ 0.013) before Table III (ensembles, CIs).
 - **Conclusion.** H1 softened: Hide-and-Seek's gain holds against a lead-optimized timer, null fusions and truncated episodes, so the evidence favors H1, though its 95% CI still includes zero. Limitations: the sentence on test-set reuse and pre-written rules removed.
 - Builds: 6 pages, page 5 full, references alone on page 6, no box warnings, 20 Type 1 fonts; notes and `\notesfalse` builds give identical text. Submission PDFs and Overleaf zip rebuilt (untracked).
+
+## Update 2026-11-05 (q): final check before sending to the supervisor
+
+- Clean rebuild (aux files deleted first): 6 pages, both columns of page 5 full, references alone on page 6, no LaTeX/BibTeX warnings, no box warnings, 20 Type 1 fonts, letter size, PDF Author empty.
+- Numbers cross-checked between abstract, intro, contributions, Tables I–III, Sec. VI and the conclusion; TWA, bACC and DT of both timers recomputed from Table II values (e.g. P: ½(0.225 + 1 − 0.055) = 0.585; G bACC 1 − 0.024/2 = 0.988); bold/underline correct in Tables I and II.
+- Fixes: "XR-1" no longer used in the intro before Sec. VI (recovery sentence now says "five of our tasks"); abstract subject is the ensemble, not "fusing …"; "(Secs. III and IV)"; Sec. VI-B says "every OOD and classifier score gains 0.021 to 0.039" (the ablations are outside that range) and gives the matched gains in the same sentence as the same-target gains, with the null bound as its own sentence.
+- Recovery pilot number: 31% / 9% is from the pilot report (docs/recoverability_ladder_v2_pilot_20261017.md, finding 3, with CIs); the harvest plan's recomputation lists 0.30 / 0.09.
+- Still to do before submission: the Paper-ID placeholder (OpenReview form not open yet).

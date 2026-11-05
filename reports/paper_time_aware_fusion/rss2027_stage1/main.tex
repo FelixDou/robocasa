@@ -64,8 +64,8 @@ separates failures as well as one that reads the policy. Without a duration-only
 even timeliness metrics cannot show what a monitor adds. We measure how much earlier than a
 per-task timer a monitor alarms at the same target FPR, and fuse the two by an OR rule whose
 split-conformal calibration bounds the FPR for a threshold path fixed independently of the calibration
-successes. On 760 test rollouts of one VLA on 38 tasks, fusing a three-seed ensemble of the
-sequence detector Hide-and-Seek with the timer warns 0.071 of the time limit earlier than the
+successes. On 760 test rollouts of one VLA on 38 tasks, a three-seed ensemble of the sequence
+detector Hide-and-Seek, fused with the timer, warns 0.071 of the time limit earlier than the
 timer at the same FPR target (0.056 at matched false alarms), against 0.030 (0.015) for the SAFE
 failure score. Input ablations that see only elapsed time or another rollout's features add
 nothing at matched false alarms. On unseen tasks, where no
@@ -108,7 +108,7 @@ Our contributions are:
 \begin{itemize}
   \item \textbf{A duration-only comparator for timeliness metrics:} warning lead over a timer at
   matched false alarms, on seen and unseen tasks, with input ablations that separate rollout-specific
-  evidence from learned elapsed time (Sec.~\ref{sec:setting}, \ref{sec:method}).
+  evidence from learned elapsed time (Secs.~\ref{sec:setting} and~\ref{sec:method}).
   \item \textbf{Time-aware fusion:} an OR rule that fuses any monitor with a timer; its
   split-conformal calibration bounds the FPR in finite samples for a threshold path fixed independently of
   the calibration successes (Proposition~\ref{prop:fpr}).
@@ -119,7 +119,7 @@ Our contributions are:
   unseen tasks, Hide-and-Seek keeps the largest gain; it again leads SAFE on a second VLA's
   recorded rollouts, and on its own benchmark, FIPER does warn earlier than a timer.
 \end{itemize}
-An earlier alarm leaves more to recover: in a pilot on five XR-1 tasks, continuations resampled
+An earlier alarm leaves more to recover: in a pilot on five of our tasks, continuations resampled
 from 40 failing rollouts succeeded 31\% of the time from the start of the failing stage, but only
 9\% from a later detection point.
 
@@ -458,13 +458,13 @@ against at most 0.82), and P (DT 0.775) alarms earlier than every learned detect
 Hide-and-Seek (0.754). On unseen tasks, Hide-and-Seek and SAFE-LSTM exceed the global timer's TWA.
 
 \textbf{SAFE and Hide-and-Seek (H1, H2).} Fused with P as single models (Table~\ref{tab:lead}),
-every score gains over P at the same target (0.021 to 0.039), Hide-and-Seek most, its input
-ablations at most 0.013. Averaging three seeds leaves Hide-and-Seek's ROC-AUC near 0.89 but lets
+every OOD and classifier score gains 0.021 to 0.039 over P at the same target, Hide-and-Seek
+most; its input ablations gain at most 0.013. Averaging three seeds leaves Hide-and-Seek's ROC-AUC near 0.89 but lets
 it alarm before the timer on more failures (from 21\% to 57\%; matched gains 0.036, 0.065, 0.056
 for one to three models). As ensembles (Table~\ref{tab:h1}, Fig.~\ref{fig:pertask}b), SAFE and
-Hide-and-Seek warn 0.030 and 0.071 of the time limit earlier than P at the same target, where
-random and within-task resampled scores gain at most 0.009 and 0.012, and 0.015 (95\% CI
-[$-$0.007, 0.041]) and 0.056 ([$-$0.014, 0.120]) at matched false alarms. Hide-and-Seek's
+Hide-and-Seek warn 0.030 and 0.071 of the time limit earlier than P at the same target, and
+0.015 (95\% CI [$-$0.007, 0.041]) and 0.056 ([$-$0.014, 0.120]) at matched false alarms. At the
+same target, random and within-task resampled scores gain at most 0.009 and 0.012. Hide-and-Seek's
 advantage over SAFE (0.041) is uncertain. SAFE-MLP's per-inference
 outputs exceed 0.9 on 85\% of success and 92\% of failure inferences, so its summed score mostly
 counts inferences; their running mean, free of elapsed time, adds nothing over P.
