@@ -51,7 +51,7 @@
 
 \title{Time Is the Baseline to Beat:\\Lead Time over a Timer as the Test\\for VLA Failure Monitors}
 
-\author{Author Names Omitted for Anonymous Review. Paper-ID [add your ID here]}
+\author{Author Names Omitted for Anonymous Review. Paper-ID XXXX}
 
 \maketitle
 
@@ -95,7 +95,10 @@ our failed rollouts ran to its limit, and on our validation set a timer at 90\% 
 flags all of them at an FPR of 0.047. Elapsed time also explains separation: Hide-and-Seek's LSTM
 trained on zero inputs, which sees only elapsed time, matches the ROC-AUC of the same LSTM
 trained on the policy's features (0.888 against 0.878). On such benchmarks, a monitor can add only one thing over a timer: an earlier
-alarm at the same FPR (Fig.~\ref{fig:qualitative}).
+alarm at the same FPR (Fig.~\ref{fig:qualitative}). Earlier matters because failing
+rollouts grow harder to recover: in a pilot on five of our tasks, continuations resampled from
+40 failing rollouts succeeded 31\% of the time from the start of the failing stage, but only 9\%
+once a stage-progress rule flagged them.
 
 We therefore evaluate monitors by their \emph{warning lead} over a per-task timer that alarms
 once an attempt has run longer than the task's successful attempts usually take. We
@@ -119,9 +122,6 @@ Our contributions are:
   unseen tasks, Hide-and-Seek keeps the largest gain; it again leads SAFE on a second VLA's
   recorded rollouts, and on its own benchmark, FIPER does warn earlier than a timer.
 \end{itemize}
-An earlier alarm leaves more to recover: in a pilot on five of our tasks, continuations resampled
-from 40 failing rollouts succeeded 31\% of the time from the start of the failing stage, but only
-9\% from a later detection point.
 
 \input{sections/related_work}
 
@@ -505,7 +505,7 @@ per-task timer can be built, and Hide-and-Seek still adds 0.088 to 0.099 over it
 \textbf{Second policy.} On previously recorded RLDX-1 rollouts~\cite{kim2026rldx}
 (Table~\ref{tab:lead}, bottom), all failures again ran to the limit. As ensembles, SAFE-LSTM + P
 gains 0.034 and Hide-and-Seek + P 0.083 (0.052 matched), both from atomic tasks only. On unseen tasks,
-Hide-and-Seek again gains most over G (G's own lead: 0.026).
+Hide-and-Seek again gains most over G.
 
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
 on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks. In FIPER's code (results
@@ -542,9 +542,10 @@ a 95\% CI, plus reset against no reset, unnecessary resets, and a time-only rese
 cutoffs that maximize success on the recorded rollouts (simulated: within 0.01 of P). Simulations put the paired difference at about $+$0.01
 (half-width 0.02), so E2 estimates rather than tests H4; in a pilot, only 4\% of failures succeeded if left running.
 
-\textbf{Further analyses (E3).} We evaluate action-only and multi-sample monitors, and measure
-lead to the point of no return (the first state from which the task cannot be completed unaided),
-marked by two annotators blind to alarms.
+\textbf{Further analyses (E3).} We evaluate action-only and multi-sample monitors and,
+as recoverability decays early (Sec.~\ref{sec:intro}), lead to the point of no return
+(the first state from which the task cannot be completed unaided), marked by two annotators
+blind to alarms.
 
 \section{Conclusion and Limitations}
 
@@ -555,9 +556,8 @@ tests it on a second VLA.
 Wherever failures are timeouts, we suggest reporting timeliness against such a timer, at matched
 false alarms, with a zero-input ablation for sequence monitors.
 
-\textbf{Limitations.} Alarms were recorded in simulation (free resets), not acted on, and lead
-runs to the time limit, not to irreversibility. Monitors assume a known task, a time
-limit and a success check.
+\textbf{Limitations.} Alarms were recorded in simulation, not acted on; lead runs to the time
+limit, not to irreversibility; monitors assume a known task, a time limit and a success check.
 
 % References start on page 6 (RSS: up to 5 pages of content and 1 page of references).
 \clearpage

@@ -1021,3 +1021,11 @@ Writing-only review (no results, numbers or claims changed); about 100 findings 
 - Fixes: "XR-1" no longer used in the intro before Sec. VI (recovery sentence now says "five of our tasks"); abstract subject is the ensemble, not "fusing …"; "(Secs. III and IV)"; Sec. VI-B says "every OOD and classifier score gains 0.021 to 0.039" (the ablations are outside that range) and gives the matched gains in the same sentence as the same-target gains, with the null bound as its own sentence.
 - Recovery pilot number: 31% / 9% is from the pilot report (docs/recoverability_ladder_v2_pilot_20261017.md, finding 3, with CIs); the harvest plan's recomputation lists 0.30 / 0.09.
 - Still to do before submission: the Paper-ID placeholder (OpenReview form not open yet).
+
+## Update 2026-11-05 (r): Paper-ID placeholder; recovery pilot moved into the intro's argument
+
+- Title block reads "Paper-ID XXXX" (author's request) until the OpenReview number exists.
+- The recoverability pilot no longer dangles after the contributions. It now follows "a monitor can add only one thing over a timer: an earlier alarm" as the reason earlier matters ("Earlier matters because failing rollouts grow harder to recover: … 31% … from the start of the failing stage, but only 9% once a stage-progress rule flagged them"), so "We therefore evaluate monitors by their warning lead" follows from it. "A later detection point" now names what it was (the ladder's stage-progress rule: stage-overdue or regression).
+- E3 links back to it: "as recoverability decays early (Sec. I), lead to the point of no return".
+- Space: "(G's own lead: 0.026)" dropped from the RLDX-1 paragraph (it is in Table II's footnote); Limitations compressed to one sentence, "(free resets)" dropped.
+- Builds: 6 pages, both columns of page 5 full, references alone on page 6, no warnings, 20 Type 1 fonts; submission PDFs and Overleaf zip rebuilt.
