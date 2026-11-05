@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Rows not shown in Table~\ref{tab:lead}: SAFE-LSTM, ActProbe and ActProbe-T (ActProbe with the normalized timestep $t/(H_k - 1)$ as an extra input), fused with P (seen) or G (unseen). Ensemble of three seeds. ActProbe's score stays silent on unseen tasks, so its fused timer alarms later than G.}
+\label{tab:a-rows}
+\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Seen + P} & \multicolumn{3}{c}{Unseen + G} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & FPR & $\Delta\bar\ell$ & TWA & FPR & $\Delta\bar\ell$ & TWA \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{XR-1}} \\
+\quad SAFE-LSTM & 0.061 & 0.033 & 0.599 & 0.045 & 0.061 & 0.571 \\
+\quad ActProbe & 0.058 & 0.022 & 0.594 & 0.016 & $-$0.067 & 0.522 \\
+\quad ActProbe-T & 0.058 & 0.027 & 0.597 & 0.016 & $-$0.068 & 0.521 \\
+\multicolumn{7}{@{}l}{\emph{RLDX-1}} \\
+\quad SAFE-LSTM & 0.030 & 0.034 & 0.638 & 0.080 & 0.104 & 0.525 \\
+\quad ActProbe & 0.050 & 0.047 & 0.634 & 0.000 & $-$0.007 & 0.510 \\
+\quad ActProbe-T & 0.050 & 0.028 & 0.624 & 0.000 & $-$0.009 & 0.508 \\
+\bottomrule
+\end{tabular*}
+\end{table}

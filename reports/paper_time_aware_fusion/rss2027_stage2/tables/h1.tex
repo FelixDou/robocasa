@@ -1,0 +1,26 @@
+% Copied from the Stage 1 draft (same numbers).
+\begin{table}[t]
+\centering
+\caption{Three-seed ensembles + P (XR-1 test set). $\Delta\bar\ell$: gain in mean lead over P;
+FA: false alarms (P~alone: 21).}
+\label{tab:h1}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
+% Numbers: review-analyses branch, evidence/xr1_review_analyses_20261028_155557/review_analyses.json,
+% R1 alpha 0.05 (gain, matched_P.gain, test.fp).
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Monitor + P & FA (of 380) & $\Delta\bar\ell$, same target & $\Delta\bar\ell$, matched FA \\
+\midrule
+SAFE-MLP & 23 & 0.030 & \phantom{$-$}0.015 \\
+Hide-and-Seek & 23 & \textbf{0.071} & \phantom{$-$}\textbf{0.056} \\
+Mahalanobis (one model) & 21 & 0.034 & \phantom{$-$}0.030 \\
+\midrule
+Hide-and-Seek, first step & 21 & 0.001 & $-$0.003 \\
+Hide-and-Seek, zero input & 23 & 0.012 & $-$0.003 \\
+Hide-and-Seek, shuffle & 24 & 0.011 & $-$0.011 \\
+\bottomrule
+\end{tabular*}
+\vspace{-8pt}
+\end{table}

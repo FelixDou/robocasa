@@ -1,0 +1,42 @@
+% Copied from the Stage 1 draft (same numbers).
+\begin{table}[t]
+\centering
+\caption{Standalone detection, constant thresholds at a 5\% FPR target (XR-1 test set). Mean $\pm$ std over 3
+training seeds; \textbf{bold}/\underline{underline}: best/second best.}
+\label{tab:raw}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clcccc@{}}
+% XR-1 success rate on the 38 tasks: 1,056 of 1,900 natural rollouts (50 per task, kept without
+% regard to outcome; report section 1 and the runtime bundle's training counts plus the outer test).
+% Numbers: review-analyses branch, evidence/xr1_seen_unseen_20261028_235911/seen_unseen_tables_b1ids.json (R6).
+\toprule
+\multicolumn{6}{c}{\textbf{Policy: XR-1 (Success Rate: 55.6\%; 380 + 380 test rollouts)}} \\
+\midrule
+ & & \multicolumn{2}{c}{Seen tasks} & \multicolumn{2}{c}{Unseen tasks} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & Method & bACC$\uparrow$ & TWA$\uparrow$ & bACC$\uparrow$ & TWA$\uparrow$ \\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
+ & Mahalanobis & 0.818\sd{0.001} & 0.582\sd{0.001} & 0.726\sd{0.000} & 0.543\sd{0.000} \\
+ & Cosine k-NN & 0.788\sd{0.000} & 0.577\sd{0.000} & 0.729\sd{0.000} & 0.544\sd{0.000} \\
+ & PCA-KMeans & 0.796\sd{0.001} & 0.578\sd{0.001} & 0.728\sd{0.001} & 0.542\sd{0.001} \\
+ & RND & 0.793\sd{0.002} & 0.572\sd{0.001} & 0.728\sd{0.001} & 0.547\sd{0.001} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
+ & SAFE-MLP & 0.763\sd{0.003} & 0.582\sd{0.011} & 0.713\sd{0.003} & 0.541\sd{0.001} \\
+ & SAFE-LSTM & 0.610\sd{0.012} & 0.547\sd{0.007} & 0.686\sd{0.021} & \underline{0.560}\sd{0.013} \\
+ & Hide-and-Seek & 0.742\sd{0.033} & \textbf{0.599}\sd{0.005} & \underline{0.790}\sd{0.002} & \textbf{0.595}\sd{0.005} \\
+\midrule
+ & Global timer G$^\ast$ & \textbf{0.988} & 0.550 & \textbf{0.988} & 0.551 \\
+ & Per-task timer P$^\ast$ & \underline{0.972} & \underline{0.585} & -- & -- \\
+\bottomrule
+\end{tabular*}
+
+\vspace{1pt}
+\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Both timers flag every failure, so
+their bACC differs only by test FPR (G 0.024, P 0.055); P alarms earlier (TWA). P needs the task's
+own successful rollouts.}
+\vspace{-8pt}
+\end{table}

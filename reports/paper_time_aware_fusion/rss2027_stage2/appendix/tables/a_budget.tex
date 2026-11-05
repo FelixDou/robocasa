@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{False-alarm budget sweep (XR-1 test set, three-seed ensembles + P). For each target $\alpha$: P's false alarms and lead, then each monitor's gain over P at the same target (same) and at matched false alarms (match.); noise: mean of 20 random-score fusions. Over $\alpha \in [0.02, 0.10]$, Hide-and-Seek's mean matched gain is 0.052 (95\% CI [$-$0.005, 0.105]) and positive at every level; SAFE's 0.013, Mahalanobis's 0.024 [0.000, 0.051]. P saturates at 33 false alarms for $\alpha \ge 0.125$.}
+\label{tab:a-budget}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cccccccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{P} & \multicolumn{2}{c}{SAFE-MLP} & \multicolumn{2}{c}{Hide-and-Seek} & \multicolumn{2}{c}{Mahalanobis} & \multicolumn{2}{c}{H\&S, zero input} & \multicolumn{2}{c}{H\&S, shuffle} & Noise \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+$\alpha$ & FA & $\bar\ell$ & same & match. & same & match. & same & match. & same & match. & same & match. & same \\
+\midrule
+0.01 & 2 & 0.040 & 0.026 & $-$0.010 & 0.028 & $-$0.008 & 0.055 & $-$0.008 & 0.000 & $-$0.035 & 0.011 & $-$0.024 & 0.003 \\
+0.02 & 3 & 0.100 & 0.057 & $-$0.024 & 0.030 & 0.027 & 0.065 & 0.002 & 0.005 & $-$0.008 & 0.016 & $-$0.069 & 0.003 \\
+0.03 & 7 & 0.155 & 0.035 & 0.006 & 0.048 & 0.036 & 0.051 & 0.037 & 0.003 & $-$0.005 & 0.002 & $-$0.037 & 0.003 \\
+0.04 & 19 & 0.208 & 0.016 & 0.017 & 0.040 & 0.064 & 0.036 & 0.036 & 0.006 & 0.006 & 0.002 & 0.003 & 0.002 \\
+0.05 & 21 & 0.225 & 0.030 & 0.015 & 0.071 & 0.056 & 0.034 & 0.030 & 0.012 & $-$0.003 & 0.011 & $-$0.011 & 0.003 \\
+0.06 & 25 & 0.249 & 0.019 & 0.017 & 0.064 & 0.066 & 0.028 & 0.030 & 0.005 & 0.003 & 0.004 & $-$0.006 & 0.002 \\
+0.075 & 29 & 0.273 & 0.023 & 0.024 & 0.086 & 0.057 & 0.024 & 0.025 & 0.005 & $-$0.010 & 0.008 & $-$0.007 & 0.002 \\
+0.1 & 32 & 0.293 & 0.037 & 0.037 & 0.102 & 0.058 & 0.040 & 0.007 & 0.015 & $-$0.018 & 0.023 & $-$0.010 & 0.006 \\
+0.125 & 33 & 0.299 & 0.070 & 0.027 & 0.115 & 0.069 & 0.064 & 0.022 & 0.029 & $-$0.023 & 0.037 & $-$0.009 & 0.014 \\
+0.15 & 33 & 0.299 & 0.090 & 0.027 & 0.140 & 0.072 & 0.083 & 0.015 & 0.044 & $-$0.008 & 0.057 & $-$0.011 & 0.033 \\
+0.2 & 33 & 0.299 & 0.116 & 0.020 & 0.180 & 0.077 & 0.100 & 0.015 & 0.047 & $-$0.015 & 0.090 & 0.001 & 0.064 \\
+\bottomrule
+\end{tabular}
+\end{table*}

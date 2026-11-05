@@ -1,0 +1,34 @@
+\begin{table}[t]
+\centering
+\caption{Uncertainty, null fusions, truncation and SAFE's score form (XR-1 test set, three-seed ensembles, $\alpha = 0.05$). ``+ calibration'': the bootstrap also resamples the calibration successes and refits the threshold. SAFE-MLP's per-inference outputs exceed 0.9 on 85\% of success and 92\% of failure inferences. Choosing the path on the calibration successes raises the expected test FPR from 0.047 (P) to 0.055 (200 re-splits; probability above 0.075: 0.04 and 0.13).}
+\label{tab:a-uncertainty}
+\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+ & SAFE + P & Hide-and-Seek + P \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{95\% CIs of the gain over P}} \\
+\quad Same target, test only & [0.008, 0.057] & [0.002, 0.135] \\
+\quad Same target, + calibration & [0.007, 0.093] & [0.022, 0.157] \\
+\quad Matched, test only & [$-$0.007, 0.041] & [$-$0.014, 0.120] \\
+\quad Matched, + calibration & [$-$0.035, 0.063] & [$-$0.017, 0.130] \\
+\multicolumn{3}{@{}l}{\emph{Null fusions at matched false alarms (100 draws)}} \\
+\quad Random scores: mean / max & \multicolumn{2}{c}{$-$0.011 / 0.005} \\
+\quad Resampled scores: mean / max & $-$0.011 / 0.000 & $-$0.007 / $-$0.001 \\
+\quad Monitor minus mean random & 0.026 [0.003, 0.052] & 0.067 [$-$0.003, 0.131] \\
+\quad Rank among 100 random fusions & first (p 0.010) & first (p 0.010) \\
+\multicolumn{3}{@{}l}{\emph{Hide-and-Seek minus its ablation, same target (95\% CI)}} \\
+\quad zero input: adaptive / fixed path & \multicolumn{2}{c}{[0.013, 0.131] / [$-$0.069, 0.141]} \\
+\quad shuffle: adaptive / fixed path & \multicolumn{2}{c}{[0.004, 0.127] / [$-$0.061, 0.143]} \\
+\quad first step: adaptive / fixed path & \multicolumn{2}{c}{[0.014, 0.152] / [$-$0.063, 0.154]} \\
+\quad SAFE: adaptive / fixed path & \multicolumn{2}{c}{[$-$0.011, 0.102] / [$-$0.058, 0.226]} \\
+\multicolumn{3}{@{}l}{\emph{Episodes truncated at a fraction of the limit: same / matched}} \\
+\quad 0.8 $H_k$ (P lead 0.134) & 0.029 / 0.024 & 0.107 / 0.062 \\
+\quad 0.9 $H_k$ (P lead 0.171) & 0.024 / 0.010 & 0.097 / 0.110 \\
+\quad 1.0 $H_k$ (P lead 0.225) & 0.030 / 0.015 & 0.071 / 0.056 \\
+\multicolumn{3}{@{}l}{\emph{SAFE-MLP's summed score: time-free variants + P, same / matched}} \\
+\quad running mean (AUC 0.583) & 0.000 / $-$0.004 & -- \\
+\quad 8-inference window (AUC 0.781) & $-$0.005 / $-$0.027 & -- \\
+\bottomrule
+\end{tabular*}
+\end{table}

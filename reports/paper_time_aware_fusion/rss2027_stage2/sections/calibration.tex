@@ -1,0 +1,36 @@
+% Copied from the Stage 1 draft.
+A successful rollout $i$ of task $k_i$ and length $L_i$ (in inferences) raises a false alarm
+under $(\tau_s, c_1, \dots, c_K)$ if and only if $M_i = \max_{t \le L_i} s_t > \tau_s$ or
+$d_i = L_i/H_{k_i} \ge c_{k_i}$. Fix in advance a finite grid $\Lambda$ and a path
+$\gamma(\lambda) = (\tau_s(\lambda), c_1(\lambda), \dots, c_K(\lambda))$, $\lambda \in \Lambda$,
+with every coordinate nondecreasing and $c_k \le 1$, so that a larger $\lambda$ is more
+conservative and the alarm sets are nested. For each calibration success define
+\begin{equation}
+  V_i = \min\{\lambda \in \Lambda : M_i \le \tau_s(\lambda) \ \text{and}\ d_i < c_{k_i}(\lambda)\},
+\end{equation}
+the least conservative point on the path at which rollout $i$ stays silent, and $V_i = \infty$
+if none exists (e.g.\ a success lasting the whole limit).
+Because the alarm sets are nested, rollout $i$ is silent at $\lambda \in \Lambda$ exactly when
+$\lambda \ge V_i$.
+
+\begin{proposition}
+\label{prop:fpr}
+Let $n$ calibration successes and a new successful rollout be exchangeable, and let the path
+$\gamma$ not depend on the calibration successes. Set $\hat\lambda = V_{(r)}$, the $r$-th smallest
+$V_i$ with $r = \lceil (n+1)(1-\alpha) \rceil$, or $\hat\lambda = \infty$ if $r > n$. If
+$\hat\lambda = \infty$, the calibration rule cannot certify a usable point at the target and the
+monitor is disabled: it raises no alarm. Otherwise it runs at $\gamma(\hat\lambda)$. Then, over
+calibration draws, the probability that the monitor is enabled and raises a false alarm on the
+new success is at most $\alpha$.
+\end{proposition}
+\begin{IEEEproof}
+An enabled monitor alarms on the new success if and only if $V_{n+1} > \hat\lambda$, and a
+disabled one ($\hat\lambda = \infty$) never does, so the event is $\{V_{n+1} > V_{(r)}\}$ with
+$V_{(r)} = \infty$ for $r > n$. By exchangeability, the rank of $V_{n+1}$ among
+$V_1, \dots, V_{n+1}$ is uniform, so $\Pr(V_{n+1} > V_{(r)}) \le
+1 - r/(n+1) \le \alpha$: the split-conformal quantile lemma~\cite{angelopoulos2021gentle}.
+\end{IEEEproof}
+
+The path may use any data except calibration successes, such as training or validation rollouts or
+calibration \emph{failures}. The guarantee is per rollout and marginal over tasks and
+calibration draws, not a cap on a finite test set or on each task; a per-task version needs 19 calibration successes per task.

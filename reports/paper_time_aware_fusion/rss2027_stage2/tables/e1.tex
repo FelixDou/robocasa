@@ -1,0 +1,28 @@
+% E1 results: PLACEHOLDERS until the new RLDX-1 rollouts are collected and scored.
+\begin{table}[t]
+\centering
+\caption{Second policy on new rollouts (E1): RLDX-1, 20 tasks, 400 + 400 test rollouts;
+detectors, $\rho_k$ and paths fixed on the recorded rollouts. Three-seed ensembles + P;
+97.5\% CIs; FA of 400 successes. \tbd{All values pending.}}
+\label{tab:e1}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Monitor + P & FA & $\Delta\bar\ell$ same target & $\Delta\bar\ell$ matched & Nulls \\
+\midrule
+P alone & \tbd{--} & -- & -- & -- \\
+SAFE-LSTM & \tbd{--} & \tbd{-- [--, --]} & \tbd{-- [--, --]} & \tbd{--} \\
+Hide-and-Seek & \tbd{--} & \tbd{-- [--, --]} & \tbd{-- [--, --]} & \tbd{--} \\
+\midrule
+Hide-and-Seek, zero input & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
+Hide-and-Seek, first step & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
+Random (39 draws) & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
+Resampled (39 draws) & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Recorded rollouts:} SAFE-LSTM 0.034; Hide-and-Seek 0.083 (0.052 matched).} \\
+\bottomrule
+\end{tabular*}
+\vspace{-8pt}
+\end{table}

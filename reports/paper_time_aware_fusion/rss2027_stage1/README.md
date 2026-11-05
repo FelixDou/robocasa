@@ -1040,7 +1040,8 @@ Sensei's five points, and what changed:
    - **No progress** (slow or nearly succeeded, wandering, stuck; 24 failures): the Hide-and-Seek score crosses before P on 17; Hide-and-Seek + P gains 0.199 (SAFE + P 0.075).
    - **Wrong action** (wrong object or target, knocked over, dropped; 19): the score crosses first on 6; the gain is −0.001 (SAFE + P 0.024).
    - **Task type:** no-progress failures are 75% of atomic and 32% of composite failures. Within the no-progress family the gain is 0.234 on atomic and 0.140 on composite tasks.
-   - **Pending:** zero-input + P per family (dump rerun with the ablations).
+   - **Ablations per family (rerun with the ablation alarms; Table III reproduced: zero input 0.012 with 23 FA, shuffle 0.011 with 24, first step 0.001 with 21):** on no-progress failures, zero input 0.035, shuffle 0.029, first step 0.015; on wrong-action failures, at most 0.004. The paper adds "zero-input ablation: 0.04" for the no-progress family.
+   - `analysis/wrong_action_frames.py` (TSUBAME) extracted frames of three wrong-object failures where the score never crosses (`analysis/failure_types/frames/`), for the Stage 2 appendix.
 5. **One clean story** in the abstract and intro: (i) early warning matters (the recovery pilot moved into paragraph 1); (ii) the confound; (iii) credit only for earlier warning; (iv) most gains shrink; (v) Hide-and-Seek keeps the strongest evidence.
 - **Cut for space** (the Stage 2 draft keeps them all):
   - the time-varying-band gains (0.068 / 0.006);
@@ -1054,3 +1055,7 @@ Sensei's five points, and what changed:
   - Learn-then-Test;
   - FIPER from the contributions.
 - **Build:** 6 pages, page 5 full in column 1 (column 2 has about three lines of room).
+
+## Update 2026-11-05 (t): Stage 2 draft started (`../rss2027_stage2/`)
+
+At the author's request, the full Stage 2 paper (8 pages) and its appendix (the supplementary material) now exist as a draft for sensei. They contain every existing result; E1 and E2 are red placeholders. See `../rss2027_stage2/README.md`.

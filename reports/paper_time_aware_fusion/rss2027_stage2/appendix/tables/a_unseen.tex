@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Unseen tasks on XR-1 (top: per fold, gain over G at the same target for the ensemble and its ablations, and cosine k-NN; G overall: 9 false alarms, lead 0.126). Bottom: once $n$ successes of the new task exist, Hide-and-Seek (trained without the task) fused with P$_n$, against P$_n$ (20 draws of the $n$ successes; 95\% CI). Overall: Hide-and-Seek + G 0.127 (beyond zero input 0.094 [0.038, 0.165]; transfer loss against seen tasks 0.005 [$-$0.048, 0.100]); success-only k-NN + G 0.011; SAFE + G 0.017.}
+\label{tab:a-unseen}
+\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ccccccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{G} & \multicolumn{2}{c}{H\&S + G} & Zero & First & k-NN \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Fold & Tasks & FA & $\bar\ell$ & FA & $\Delta\bar\ell$ & $\Delta\bar\ell$ & $\Delta\bar\ell$ & $\Delta\bar\ell$ \\
+\midrule
+0 & 10 & 5 & 0.169 & 4 & 0.054 & 0.000 & 0.000 & 0.015 \\
+1 & 10 & 1 & 0.111 & 3 & 0.064 & 0.017 & 0.000 & 0.005 \\
+2 & 9 & 3 & 0.110 & 9 & 0.255 & 0.077 & 0.000 & 0.026 \\
+3 & 9 & 0 & 0.110 & 2 & 0.152 & 0.044 & 0.000 & $-$0.001 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+$n$ & P$_n$ $\bar\ell$ & P$_n$ FPR & Fused $\bar\ell$ & Fused FPR & Gain [95\% CI] \\
+\midrule
+1 & 0.169 & 0.041 & 0.268 & 0.052 & 0.099 [0.047, 0.188] \\
+3 & 0.186 & 0.048 & 0.283 & 0.061 & 0.098 [0.047, 0.189] \\
+5 & 0.201 & 0.052 & 0.289 & 0.064 & 0.088 [0.045, 0.189] \\
+all & 0.228 & 0.058 & 0.296 & 0.063 & 0.068 [0.048, 0.160] \\
+\bottomrule
+\end{tabular*}
+\end{table}

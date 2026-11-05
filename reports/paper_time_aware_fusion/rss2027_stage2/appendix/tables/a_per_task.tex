@@ -1,0 +1,56 @@
+\begin{table*}[p]
+\centering
+\caption{Per-task results on the XR-1 test set (10 failures and 10 successes per task; three-seed ensembles + P at the same target). $H_k$: time limit in inferences; $c_k$: P's cutoff as a fraction of $H_k$. E/L: failures on which Hide-and-Seek + P alarms earlier/later than P. FA P/F: false alarms of P and of Hide-and-Seek + P. Across tasks: 21 positive, 1 zero, 16 negative; median 0.053; between-task std 0.218; top-5 share 0.78; leaving out one task, the pooled gain stays in [0.058, 0.079]; Spearman correlation of SAFE's and Hide-and-Seek's task gains 0.71.}
+\label{tab:a-per-task}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Task & Type & $H_k$ & $c_k$ & $\Delta\bar\ell$ H\&S & E/L & $\Delta\bar\ell$ SAFE & FA P/F \\
+\midrule
+PickPlaceCounterToCabinet & A & 47 & 0.81 & 0.549 & 10/0 & 0.315 & 0/4 \\
+PickPlaceCounterToStove & A & 38 & 0.71 & 0.379 & 10/0 & 0.224 & 0/0 \\
+OpenCabinet & A & 66 & 0.54 & 0.304 & 10/0 & 0.094 & 0/0 \\
+TurnOnMicrowave & A & 29 & 0.76 & 0.297 & 9/1 & 0.069 & 0/1 \\
+TurnOnSinkFaucet & A & 38 & 0.62 & 0.166 & 10/0 & 0.026 & 0/0 \\
+TurnOffStove & A & 47 & 0.66 & 0.132 & 8/2 & 0.000 & 0/1 \\
+CloseToasterOvenDoor & A & 29 & 0.66 & 0.055 & 5/4 & 0.100 & 2/2 \\
+SlideDishwasherRack & A & 29 & 0.56 & 0.021 & 5/4 & 0.021 & 0/0 \\
+CloseBlenderLid & A & 57 & 0.91 & $-$0.088 & 0/10 & $-$0.018 & 0/0 \\
+CoffeeSetupMug & A & 38 & 0.67 & $-$0.210 & 0/10 & $-$0.026 & 2/0 \\
+StoreLeftoversInBowl & C & 160 & 0.73 & 0.430 & 10/0 & 0.199 & 0/0 \\
+SetUpCuttingStation & C & 150 & 0.87 & 0.370 & 9/0 & $-$0.020 & 1/3 \\
+PreSoakPan & C & 150 & 0.93 & 0.364 & 10/0 & 0.119 & 0/1 \\
+ScrubCuttingBoard & C & 75 & 0.93 & 0.297 & 9/1 & 0.008 & 0/1 \\
+WashLettuce & C & 104 & 0.75 & 0.278 & 10/0 & 0.016 & 1/1 \\
+KettleBoiling & C & 94 & 0.99 & 0.269 & 10/0 & 0.000 & 0/1 \\
+StackBowlsCabinet & C & 132 & 0.67 & 0.232 & 10/0 & 0.062 & 2/1 \\
+SteamInMicrowave & C & 132 & 0.74 & 0.221 & 9/1 & 0.002 & 1/0 \\
+LoadDishwasher & C & 113 & 0.88 & 0.206 & 10/0 & 0.139 & 1/1 \\
+\bottomrule
+\end{tabular}\hfill
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Task & Type & $H_k$ & $c_k$ & $\Delta\bar\ell$ H\&S & E/L & $\Delta\bar\ell$ SAFE & FA P/F \\
+\midrule
+WashFruitColander & C & 197 & 0.73 & 0.147 & 9/1 & $-$0.015 & 0/1 \\
+RinseSinkBasin & C & 85 & 0.81 & 0.113 & 7/3 & 0.034 & 1/1 \\
+GarnishPancake & C & 169 & 0.50 & 0.058 & 6/4 & $-$0.012 & 1/0 \\
+ArrangeTea & C & 141 & 0.90 & 0.052 & 5/4 & $-$0.014 & 0/0 \\
+BreadSelection & C & 122 & 1.00 & 0.000 & 0/0 & 0.000 & 0/0 \\
+WaffleReheat & C & 254 & 0.47 & $-$0.034 & 5/5 & $-$0.012 & 3/3 \\
+SearingMeat & C & 272 & 0.96 & $-$0.040 & 0/10 & $-$0.015 & 0/0 \\
+ArrangeBreadBasket & C & 272 & 0.62 & $-$0.051 & 4/6 & $-$0.015 & 0/0 \\
+PrepareCoffee & C & 113 & 0.94 & $-$0.053 & 0/10 & $-$0.009 & 0/0 \\
+PortionHotDogs & C & 141 & 0.93 & $-$0.071 & 0/10 & $-$0.014 & 2/1 \\
+CuttingToolSelection & C & 75 & 0.90 & $-$0.093 & 0/10 & $-$0.013 & 0/0 \\
+CategorizeCondiments & C & 104 & 0.83 & $-$0.164 & 0/10 & $-$0.010 & 0/0 \\
+StirVegetables & C & 150 & 0.82 & $-$0.180 & 0/10 & $-$0.013 & 0/0 \\
+DeliverStraw & C & 160 & 0.80 & $-$0.200 & 0/10 & $-$0.013 & 1/0 \\
+RecycleBottlesByType & C & 179 & 0.79 & $-$0.212 & 0/10 & $-$0.017 & 0/0 \\
+GetToastedBread & C & 188 & 0.75 & $-$0.213 & 0/10 & $-$0.016 & 0/0 \\
+MakeIceLemonade & C & 188 & 0.68 & $-$0.213 & 0/10 & $-$0.016 & 2/0 \\
+WeighIngredients & C & 188 & 0.65 & $-$0.213 & 0/10 & $-$0.016 & 0/0 \\
+PackIdenticalLunches & C & 244 & 0.71 & $-$0.213 & 0/10 & $-$0.012 & 1/0 \\
+\bottomrule
+\end{tabular}
+\end{table*}

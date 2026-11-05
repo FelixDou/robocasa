@@ -1,0 +1,70 @@
+% Copied from the Stage 1 draft (same numbers).
+\begin{table}[t]
+\centering
+\caption{Warning lead, monitors OR-fused with P (seen tasks) or G (unseen tasks) at a 5\% FPR
+target (adaptive path, Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain in mean lead over that
+timer. Mean $\pm$ std over 3 training seeds; bold/underline as in Table~\ref{tab:raw}. Abl.:
+Hide-and-Seek input ablations.}
+\label{tab:lead}
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clcccccc@{}}
+\toprule
+\multicolumn{8}{c}{\textbf{Policy: XR-1 (Success Rate: 55.6\%; 380 + 380 test rollouts)}} \\
+\midrule
+ & & \multicolumn{3}{c}{Seen tasks + P} & \multicolumn{3}{c}{Unseen tasks + G} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+ & Method & FPR$\downarrow$ & $\Delta\bar\ell{\uparrow}$ & TWA$\uparrow$ & FPR$\downarrow$ & $\Delta\bar\ell{\uparrow}$ & TWA$\uparrow$ \\
+\midrule
+ & Timer G & 0.024 & $-$0.102 & 0.550 & 0.024 & -- & 0.551 \\
+ & Timer P & 0.055 & -- & 0.585 & -- & -- & -- \\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
+ & Mahalanobis & 0.055 & \underline{0.034}\sd{0.000} & \underline{0.602}\sd{0.000} & 0.073 & 0.044\sd{0.001} & 0.549\sd{0.001} \\
+ & Cosine k-NN & 0.058 & 0.021\sd{0.000} & 0.594\sd{0.000} & 0.079 & 0.053\sd{0.000} & 0.550\sd{0.000} \\
+ & PCA-KMeans & 0.060 & 0.022\sd{0.001} & 0.594\sd{0.000} & 0.071 & 0.053\sd{0.001} & 0.554\sd{0.000} \\
+ & RND & 0.060 & 0.021\sd{0.001} & 0.593\sd{0.000} & 0.073 & 0.050\sd{0.001} & 0.551\sd{0.000} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
+ & SAFE-MLP & 0.058 & 0.024\sd{0.015} & 0.596\sd{0.006} & 0.053 & 0.028\sd{0.009} & 0.551\sd{0.005} \\
+ & SAFE-LSTM & 0.059 & 0.031\sd{0.013} & 0.599\sd{0.005} & 0.040 & \underline{0.058}\sd{0.020} & \underline{0.572}\sd{0.009} \\
+ & Hide-and-Seek & 0.055 & \textbf{0.039}\sd{0.006} & \textbf{0.605}\sd{0.005} & 0.059 & \textbf{0.122}\sd{0.005} & \textbf{0.595}\sd{0.004} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
+ & First step & 0.055 & 0.001\sd{0.001} & 0.586\sd{0.001} & 0.027 & 0.002\sd{0.003} & 0.550\sd{0.001} \\
+ & Zero input & 0.062 & 0.013\sd{0.003} & 0.588\sd{0.000} & 0.037 & 0.020\sd{0.008} & 0.554\sd{0.005} \\
+ & Shuffle & 0.058 & 0.005\sd{0.001} & 0.586\sd{0.002} & -- & -- & -- \\
+\midrule
+\multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 100 + 100 test rollouts)}} \\
+\midrule
+ & & \multicolumn{3}{c}{Seen tasks + P} & \multicolumn{3}{c}{Unseen tasks + G} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+ & Method & FPR$\downarrow$ & $\Delta\bar\ell{\uparrow}$ & TWA$\uparrow$ & FPR$\downarrow$ & $\Delta\bar\ell{\uparrow}$ & TWA$\uparrow$ \\
+\midrule
+ & Timer G & 0.010 & $-$0.239 & 0.511 & 0.000 & -- & 0.513 \\
+ & Timer P & 0.030 & -- & 0.621 & -- & -- & -- \\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
+ & Mahalanobis & 0.040 & 0.030\sd{0.000} & 0.631\sd{0.000} & 0.030 & 0.112\sd{0.000} & 0.554\sd{0.000} \\
+ & Cosine k-NN & 0.050 & 0.005\sd{0.000} & 0.613\sd{0.000} & 0.010 & 0.112\sd{0.000} & \underline{0.564}\sd{0.000} \\
+ & PCA-KMeans & 0.047 & 0.029\sd{0.004} & 0.627\sd{0.001} & 0.040 & \underline{0.115}\sd{0.004} & 0.550\sd{0.002} \\
+ & RND & 0.040 & 0.015\sd{0.007} & 0.623\sd{0.010} & 0.037 & 0.099\sd{0.013} & 0.544\sd{0.011} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
+ & SAFE-MLP & 0.053 & 0.008\sd{0.012} & 0.613\sd{0.007} & 0.070 & 0.044\sd{0.000} & 0.500\sd{0.000} \\
+ & SAFE-LSTM & 0.033 & \underline{0.036}\sd{0.003} & \underline{0.637}\sd{0.003} & 0.067 & 0.101\sd{0.006} & 0.530\sd{0.000} \\
+ & Hide-and-Seek & 0.050 & \textbf{0.074}\sd{0.030} & \textbf{0.648}\sd{0.004} & 0.057 & \textbf{0.196}\sd{0.013} & \textbf{0.583}\sd{0.021} \\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
+ & First step & 0.050 & $-$0.004\sd{0.014} & 0.609\sd{0.005} & 0.090 & 0.038\sd{0.025} & 0.487\sd{0.012} \\
+ & Zero input & 0.037 & 0.012\sd{0.010} & 0.623\sd{0.002} & 0.023 & 0.010\sd{0.024} & 0.506\sd{0.008} \\
+ & Shuffle & 0.030 & 0.007\sd{0.005} & 0.624\sd{0.002} & -- & -- & -- \\
+\bottomrule
+\end{tabular*}
+
+\vspace{1pt}
+\parbox{\columnwidth}{\scriptsize\raggedright Timer lead: XR-1 P 0.225, G 0.123/0.126 (seen/unseen); RLDX-1
+P 0.271, G 0.032/0.026. Unseen thresholds come from seen tasks, so FPR can exceed 0.05.}
+\vspace{-8pt}
+\end{table}

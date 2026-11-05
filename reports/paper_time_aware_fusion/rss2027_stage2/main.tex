@@ -1,0 +1,72 @@
+% RSS 2027 Stage 2 final paper (due 2027-04-16 AoE). Limit: 8 pages excluding references;
+% the appendix after the references becomes the supplementary material (due 2027-04-19). Anonymized: no author names, affiliations,
+% acknowledgements or links; PDF metadata anonymized too.
+% Template: official RSS LaTeX package (roboticsconference.org/docs/paper-template-latex.tar.gz,
+% downloaded 2026-10-23, copy in template/). The first block below is its preamble verbatim,
+% and IEEEtran.cls in this folder is the template's v1.7a (do not swap it for a newer one).
+% Compile with pdflatex (Type-1 fonts): pdflatex main; bibtex main; pdflatex main; pdflatex main
+\documentclass[conference]{IEEEtran}
+\usepackage{times}
+
+% numbers option provides compact numerical references in the text.
+\usepackage[numbers]{natbib}
+\usepackage{multicol}
+\usepackage[bookmarks=true]{hyperref}
+
+% Content packages (no layout, font or spacing changes).
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+\usepackage{pgfplotstable}
+
+\newtheorem{proposition}{Proposition}
+% Table std as a grey Times superscript (math-mode digits would be Computer Modern).
+\newcommand{\sd}[1]{\textsuperscript{\color{black!55}$\pm$#1}}
+\hyphenation{ActProbe RoboCasa}
+
+% Draft notes. Set \notesfalse for the submission build: every note disappears.
+\newif\ifnotes \notestrue
+\newcommand{\pending}[1]{\ifnotes\textcolor{red}{[PENDING: #1]}\fi}
+\newcommand{\verifynote}[1]{\ifnotes\textcolor{orange}{[CHECK: #1]}\fi}
+% Stage 2 results that do not exist yet: red placeholders, always shown.
+\newcommand{\tbd}[1]{\textcolor{red}{#1}}
+\newcommand{\todo}[1]{\ifnotes\textcolor{orange}{[TODO: #1]}\fi}
+
+\pdfinfo{
+   /Author ()
+   /Title  (Time Is the Baseline to Beat: Lead Time over a Timer as the Test for VLA Failure Monitors)
+   /Subject (Robot learning; failure detection)
+   /Keywords (vision-language-action;failure detection;conformal calibration;runtime monitoring)
+}
+% hyperref overwrites \pdfinfo at \begin{document}; keep the anonymous metadata explicit.
+\hypersetup{pdfauthor={}, pdftitle={Time Is the Baseline to Beat: Lead Time over a Timer as the Test for VLA Failure Monitors}}
+\hypersetup{hidelinks}
+
+\begin{document}
+
+\title{Time Is the Baseline to Beat:\\Lead Time over a Timer as the Test\\for VLA Failure Monitors}
+
+\author{Author Names Omitted for Anonymous Review. Paper-ID XXXX}
+
+\maketitle
+
+\input{main_body}
+
+% References, then the appendix (supplementary material).
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\input{appendix}
+
+\end{document}

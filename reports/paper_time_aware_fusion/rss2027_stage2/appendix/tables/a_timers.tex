@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\caption{Stronger timers, the methods' own bands and fixed paths (XR-1 test set, $\alpha = 0.05$). Same: gain at the same target; matched: at matched false alarms. Native bands standalone: SAFE TWA 0.582 (FPR 0.058), Hide-and-Seek TWA 0.619 (FPR 0.071); H\&S band + P matched 95\% CI [0.006, 0.126]. Fixed path, CI with path and calibration resampled: H\&S [$-$0.069, 0.143], SAFE [$-$0.222, 0.067].}
+\label{tab:a-timers}
+\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Rule & FA & Same & Matched \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Time-only timers (gain over P)}} \\
+\quad Budget-allocated timer, fixed & 20 & $-$0.013 & 0.002 \\
+\quad Budget-allocated timer, adaptive & 23 & 0.006 & $-$0.008 \\
+\quad Oracle timer (tuned on test successes) & 21 & 0.164 & -- \\
+\multicolumn{4}{@{}l}{\emph{Monitors against stronger timers}} \\
+\quad SAFE + A$_\text{fixed}$ over A$_\text{fixed}$ & -- & 0.043 & 0.037 \\
+\quad SAFE + A$_\text{adapt.}$ over A$_\text{adapt.}$ & -- & 0.023 & 0.022 \\
+\quad H\&S + P over A$_\text{fixed}$ & -- & 0.084 & 0.078 \\
+\quad H\&S + P over A$_\text{adapt.}$ & -- & 0.064 & 0.063 \\
+\quad H\&S + P minus oracle timer & 23 & $-$0.101 & -- \\
+\multicolumn{4}{@{}l}{\emph{Native time-varying bands, OR P}} \\
+\quad SAFE band + P & 21 & 0.009 & 0.005 \\
+\quad H\&S band + P & 26 & 0.101 & 0.068 \\
+\multicolumn{4}{@{}l}{\emph{Fixed path (chosen on validation)}} \\
+\quad SAFE + P & 16 & 0.007 & 0.039 \\
+\quad H\&S + P & 23 & 0.072 & 0.057 \\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -15,6 +15,21 @@
    "lam": 0.2844,
    "u": 0.0674,
    "s": 2.0
+  },
+  "hide_and_seek_zero": {
+   "lam": 0.0735,
+   "u": 1.5621,
+   "s": 2.0
+  },
+  "hide_and_seek_task_shuffle": {
+   "lam": 0.0913,
+   "u": 0.0743,
+   "s": 10.0
+  },
+  "hide_and_seek_first": {
+   "lam": 0.0726,
+   "u": -0.5,
+   "s": 50.0
   }
  },
  "tau_hs": 0.6362524610163938,
@@ -30,7 +45,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "b912edf6aa78d4e89f5eb02c",
@@ -43,7 +61,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "e3c4b9c5765d8f2d9913cb85",
@@ -56,7 +77,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": 175.0,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "69666ceb90309c645d741fda",
@@ -69,7 +93,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": 124.0,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "8ca221e57c0c0dfa11b402eb",
@@ -82,7 +109,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": 258.0,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "accb13e9066daf179ec03efe",
@@ -95,7 +125,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": 113.0,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "7acc608e0a3d7029cbdea82d",
@@ -108,7 +141,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": 141.0,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "bd31ab2b7610bc0d4b0052c0",
@@ -121,7 +157,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "59230e0c72a2aeedd60dae0f",
@@ -134,7 +173,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": 137.0,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "42919d31b550dd7598cb92a5",
@@ -147,7 +189,10 @@
    "alarm_P": 168.0,
    "alarm_hs_score": 262.0,
    "alarm_hs_timer": 226.0,
-   "alarm_safe_plus_P": 172.0
+   "alarm_safe_plus_P": 172.0,
+   "alarm_hide_and_seek_zero_plus_P": 168.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 173.0,
+   "alarm_hide_and_seek_first_plus_P": 168.0
   },
   {
    "rollout_id": "4f1754e0219cd83281714a82",
@@ -160,7 +205,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": 111.0,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "2ecd8560e793484b8fec4dbe",
@@ -173,7 +221,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "e85a53b1cc1b225c531a4423",
@@ -186,7 +237,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": 135.0,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "60efb266daf2b7aa6fe11de9",
@@ -199,7 +253,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": 127.0,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "a1bdebfccd7d962c7e891bc6",
@@ -212,7 +269,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": 111.0,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "1e2b91a8f43ef7125c9250b0",
@@ -225,7 +285,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": 82.0,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "e7ebf3e8d31c45c818eed740",
@@ -238,7 +301,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": 117.0,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "0782caba3852ccb786ec864c",
@@ -251,7 +317,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "75b141cbd6fe96f1a567f783",
@@ -264,7 +333,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "63c119c63a787e18a7a53ed9",
@@ -277,7 +349,10 @@
    "alarm_P": 127.0,
    "alarm_hs_score": 91.0,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 129.0
+   "alarm_safe_plus_P": 129.0,
+   "alarm_hide_and_seek_zero_plus_P": 127.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 130.0,
+   "alarm_hide_and_seek_first_plus_P": 127.0
   },
   {
    "rollout_id": "3daeb8906a38bf8a3192c273",
@@ -290,7 +365,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "af543473d6698b160b31d0cc",
@@ -303,7 +381,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "8436dd140a217ee4e63a7011",
@@ -316,7 +397,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "4aaaec690604a9adac19bd33",
@@ -329,7 +413,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "88b7f65cca3c502279d6b643",
@@ -342,7 +429,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "2e7af798407bffa600261815",
@@ -355,7 +445,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "2351ebef96cb5f29bef0edad",
@@ -368,7 +461,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "8e9bbedc90f421d8db4514b6",
@@ -381,7 +477,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "0615a965d50acf038b331d62",
@@ -394,7 +493,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "2e4aa76f5f3f99e22d399ed6",
@@ -407,7 +509,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 122.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 122.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "b72dae326c827e3ebe0fc68e",
@@ -420,7 +525,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "e670341e25bac0176736d255",
@@ -433,7 +541,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "3967f5894c8f7c785b7aa8cb",
@@ -446,7 +557,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "1f6f7fcad95b91b5affbaf99",
@@ -459,7 +573,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "9a9299fe88eab7e6cffe5269",
@@ -472,7 +589,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "e824d94bb6a84cc5b4fd7698",
@@ -485,7 +605,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "04a50f9c2fdc0fc2d87d4718",
@@ -498,7 +621,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "05bbb2640339982f572bd11c",
@@ -511,7 +637,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "128234943543d88513a98b9d",
@@ -524,7 +653,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "e6f4baa097441afb47cd4fcd",
@@ -537,7 +669,10 @@
    "alarm_P": 87.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 104.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 87.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 87.0
   },
   {
    "rollout_id": "98bf6b31066b1e7294ab167c",
@@ -550,7 +685,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "717dd1c135e6fb14f32209be",
@@ -563,7 +701,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "e01bfcf975a96b1ebc09a3d4",
@@ -576,7 +717,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "838330987ba1e9d183ddf1b6",
@@ -589,7 +733,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "722016e59327e431f71f6752",
@@ -602,7 +749,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "439d07d65eda6dfd97ff7232",
@@ -615,7 +765,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "700f605a4c52d67fc8848d69",
@@ -628,7 +781,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "939674036e51b9752991e2ad",
@@ -641,7 +797,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "d68c041f666a57dc3b02e405",
@@ -654,7 +813,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "34c818961211b66ce02d08d9",
@@ -667,7 +829,10 @@
    "alarm_P": 52.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 57.0,
-   "alarm_safe_plus_P": 53.0
+   "alarm_safe_plus_P": 53.0,
+   "alarm_hide_and_seek_zero_plus_P": 52.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 54.0,
+   "alarm_hide_and_seek_first_plus_P": 52.0
   },
   {
    "rollout_id": "6442e5e4c095f2c86562b7c7",
@@ -680,7 +845,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 22.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 18.0
+   "alarm_safe_plus_P": 18.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 20.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "53e630ecd6018f27ceca696c",
@@ -693,7 +861,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 16.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 16.0
+   "alarm_safe_plus_P": 16.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 18.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "d44191f5ad00055dc8077121",
@@ -706,7 +877,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 16.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 18.0
+   "alarm_safe_plus_P": 18.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 19.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "d5be410e4f86cbc95d554fe7",
@@ -719,7 +893,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 8.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 18.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "72ea69516ecf77ff8142408a",
@@ -732,7 +909,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 16.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 18.0
+   "alarm_safe_plus_P": 18.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 20.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "ee5cbaf56b603c7a1d03b6b1",
@@ -745,7 +925,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 23.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 18.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "0ec9dc9fd72849fbf03d61e7",
@@ -758,7 +941,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 24.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 16.0
+   "alarm_safe_plus_P": 16.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 19.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "d19ad11c927bff5083ba796e",
@@ -771,7 +957,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 18.0
+   "alarm_safe_plus_P": 18.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "7cff10291cd0a626e5f92098",
@@ -784,7 +973,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 21.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 18.0
+   "alarm_safe_plus_P": 18.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 18.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "31d50def5011587f27e1de89",
@@ -797,7 +989,10 @@
    "alarm_P": 20.0,
    "alarm_hs_score": 20.0,
    "alarm_hs_timer": 26.0,
-   "alarm_safe_plus_P": 19.0
+   "alarm_safe_plus_P": 19.0,
+   "alarm_hide_and_seek_zero_plus_P": 20.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 20.0,
+   "alarm_hide_and_seek_first_plus_P": 20.0
   },
   {
    "rollout_id": "0a25f257348e88ef41b8372f",
@@ -810,7 +1005,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "a712cc6440d39930f95521e8",
@@ -823,7 +1021,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "544c93c54e278ddd9c56f267",
@@ -836,7 +1037,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "da4204bc6a06d35d8d5aba63",
@@ -849,7 +1053,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "7245337a392d763bdd69b6e6",
@@ -862,7 +1069,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "c5775c78f4506e0c31654a75",
@@ -875,7 +1085,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "b80b9ae9ce58822401e19e5a",
@@ -888,7 +1101,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "9bf8eef95ab043a3c75b8255",
@@ -901,7 +1117,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "60a4b2cca481f486e3605c60",
@@ -914,7 +1133,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "0fde9e9f0f0013afe14e956a",
@@ -927,7 +1149,10 @@
    "alarm_P": 26.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 34.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 26.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 26.0
   },
   {
    "rollout_id": "5a3c7af6e88287bb10f60946",
@@ -940,7 +1165,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "df38434c697b57b79bd66a3f",
@@ -953,7 +1181,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "cfe6f6f6189798c8931b98b9",
@@ -966,7 +1197,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "4d674bc08606d8b086b415ae",
@@ -979,7 +1213,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "9b1f22ffe6d7f712613ff2be",
@@ -992,7 +1229,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "d51f41c1bd4917f14f04368d",
@@ -1005,7 +1245,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "7d9cd26bda96ee41b321d78a",
@@ -1018,7 +1261,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "defae24f3c6710c58d70bebf",
@@ -1031,7 +1277,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "f6d5e0b50d700f5e8cd810a8",
@@ -1044,7 +1293,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "d374863b806faf048aa1b3e4",
@@ -1057,7 +1309,10 @@
    "alarm_P": 68.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 68.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 68.0
   },
   {
    "rollout_id": "74717434c269675fe5e00a6f",
@@ -1070,7 +1325,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "fe353d63c1af251e94cc8726",
@@ -1083,7 +1341,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "73181d67f6f81a10f4247084",
@@ -1096,7 +1357,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "18493860326dfeee64e0b727",
@@ -1109,7 +1373,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "9c4723eebde880e4794e8e26",
@@ -1122,7 +1389,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "20b5c648e66137f00fefe2be",
@@ -1135,7 +1405,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "9fdaef58e090b19dc0386250",
@@ -1148,7 +1421,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "a0245d21da50a5a78113752b",
@@ -1161,7 +1437,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "09a511a0c1ae0fe8621bf8bd",
@@ -1174,7 +1453,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "931d273fb52c5dfa63a7c4dd",
@@ -1187,7 +1469,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 160.0,
-   "alarm_safe_plus_P": 130.0
+   "alarm_safe_plus_P": 130.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 131.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "af0abe268b3a37cdb9f2a199",
@@ -1200,7 +1485,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 74.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "b0662398d8fedee959541dd2",
@@ -1213,7 +1501,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 55.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "eb0b1e12bf1b0e98632ff646",
@@ -1226,7 +1517,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 48.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "010c3df0919fc6c13deca0cb",
@@ -1239,7 +1533,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 109.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "63a26a526a07ca14feb3c705",
@@ -1252,7 +1549,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 100.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "fbb40a54db0357dfc6e6a808",
@@ -1265,7 +1565,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 65.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "073f5d9a5f1b1d3af35d282a",
@@ -1278,7 +1581,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 65.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "5b99385531eddd1fbe58f38c",
@@ -1291,7 +1597,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 92.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "bf5e9c24f48ac4f66fc3bad4",
@@ -1304,7 +1613,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 49.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 83.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "7e72664c59ef43d9c6df0663",
@@ -1317,7 +1629,10 @@
    "alarm_P": 85.0,
    "alarm_hs_score": 95.0,
    "alarm_hs_timer": 121.0,
-   "alarm_safe_plus_P": 87.0
+   "alarm_safe_plus_P": 87.0,
+   "alarm_hide_and_seek_zero_plus_P": 85.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 88.0,
+   "alarm_hide_and_seek_first_plus_P": 85.0
   },
   {
    "rollout_id": "6d838d823cb386468e5b1289",
@@ -1330,7 +1645,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "ea54bd405fb65a57c239a507",
@@ -1343,7 +1661,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "6d35e0eaacce23fe38147614",
@@ -1356,7 +1677,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "14a4303fd1d8410cd8f3374e",
@@ -1369,7 +1693,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "8628d4b33ed233e6e21884f5",
@@ -1382,7 +1709,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "cb2815f589c0cf72204a8228",
@@ -1395,7 +1725,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "f10062db453eaaf4c49e5771",
@@ -1408,7 +1741,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "4b11f3cead42cf660692ed3b",
@@ -1421,7 +1757,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "1ac01c27639cc933c53ab363",
@@ -1434,7 +1773,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "a5ab768a9a8daf039ed359b6",
@@ -1447,7 +1789,10 @@
    "alarm_P": 142.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 182.0,
-   "alarm_safe_plus_P": 145.0
+   "alarm_safe_plus_P": 145.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 142.0
   },
   {
    "rollout_id": "6731b98e985809abaa7f88f5",
@@ -1460,7 +1805,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 34.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "11b55e637872be13408f833c",
@@ -1473,7 +1821,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 32.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "e63685fa81e9f4ab60a95279",
@@ -1486,7 +1837,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 91.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "64ecca158098f1a8ea5fdb66",
@@ -1499,7 +1853,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 55.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "b9e428a6b12314db3c5bcca9",
@@ -1512,7 +1869,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 85.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "ae2f664ed1d453f75755af80",
@@ -1525,7 +1885,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 93.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "18c9e1659c5f24325683023a",
@@ -1538,7 +1901,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 75.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "8bf3dc87f71b958b0d42f7a5",
@@ -1551,7 +1917,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 56.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "37e7ff5cea64f5f74f322210",
@@ -1564,7 +1933,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 75.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "2ce408ce3659711089e4b913",
@@ -1577,7 +1949,10 @@
    "alarm_P": 94.0,
    "alarm_hs_score": 91.0,
    "alarm_hs_timer": 94.0,
-   "alarm_safe_plus_P": 94.0
+   "alarm_safe_plus_P": 94.0,
+   "alarm_hide_and_seek_zero_plus_P": 94.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 94.0,
+   "alarm_hide_and_seek_first_plus_P": 94.0
   },
   {
    "rollout_id": "1f331d4171c4934b990dde93",
@@ -1590,7 +1965,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 82.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 78.0
+   "alarm_safe_plus_P": 78.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 93.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "4222c52822e7e79777d6c55f",
@@ -1603,7 +1981,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 64.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 89.0
+   "alarm_safe_plus_P": 89.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 80.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "a256661036a2b97f6d774788",
@@ -1616,7 +1997,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 99.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 86.0
+   "alarm_safe_plus_P": 86.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 103.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "f6278d166b98b7ff1fa5a5e0",
@@ -1629,7 +2013,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 78.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 95.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "3ad0f1ddfb0ecb6c03688395",
@@ -1642,7 +2029,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 74.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 93.0
+   "alarm_safe_plus_P": 93.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 90.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "aeeecaf0172dcaca990e3913",
@@ -1655,7 +2045,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 62.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 91.0
+   "alarm_safe_plus_P": 91.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 92.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "d9ca9ebaca3134f8ea5b6359",
@@ -1668,7 +2061,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 92.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 77.0
+   "alarm_safe_plus_P": 77.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 90.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "a8034996ad5789cab83be5ea",
@@ -1681,7 +2077,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 59.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 83.0
+   "alarm_safe_plus_P": 83.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 99.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "b2d83d1289bdba5a37d771b0",
@@ -1694,7 +2093,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 64.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 74.0
+   "alarm_safe_plus_P": 74.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 86.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "cf388e84b70a99a8a0bc656b",
@@ -1707,7 +2109,10 @@
    "alarm_P": 100.0,
    "alarm_hs_score": 93.0,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 84.0
+   "alarm_safe_plus_P": 84.0,
+   "alarm_hide_and_seek_zero_plus_P": 101.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 93.0,
+   "alarm_hide_and_seek_first_plus_P": 100.0
   },
   {
    "rollout_id": "cc13e2547a3903af79e5e473",
@@ -1720,7 +2125,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "708889f31697b5f5efa0b32e",
@@ -1733,7 +2141,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "dd6803831829194a02dc674f",
@@ -1746,7 +2157,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "72c6d373051f91857ee92de9",
@@ -1759,7 +2173,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "d24eafc9671068bc14b3ebe2",
@@ -1772,7 +2189,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "38d48fa582b5ddaec594351b",
@@ -1785,7 +2205,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "e65ba02bbb01cb1d58989767",
@@ -1798,7 +2221,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "045fdb07304749e801fdf177",
@@ -1811,7 +2237,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "d941eac964d301ebac5ff79c",
@@ -1824,7 +2253,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "7cf73a871c373f00484f4fc7",
@@ -1837,7 +2269,10 @@
    "alarm_P": 128.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 168.0,
-   "alarm_safe_plus_P": 131.0
+   "alarm_safe_plus_P": 131.0,
+   "alarm_hide_and_seek_zero_plus_P": 128.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 132.0,
+   "alarm_hide_and_seek_first_plus_P": 128.0
   },
   {
    "rollout_id": "e624c43dc36b2924f739c925",
@@ -1850,7 +2285,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 28.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 37.0
+   "alarm_safe_plus_P": 37.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 35.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "9335a590a6c73e636704ab27",
@@ -1863,7 +2301,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 30.0
+   "alarm_safe_plus_P": 30.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 32.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "d98c4e1013b1e86cfcf217d8",
@@ -1876,7 +2317,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 37.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "5de3ad56989cad95c1a7ff4e",
@@ -1889,7 +2333,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 15.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 28.0
+   "alarm_safe_plus_P": 28.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 36.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "df5c4cc7cae1d0df64b74e21",
@@ -1902,7 +2349,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 24.0
+   "alarm_safe_plus_P": 24.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 37.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "a3ad715ad73ebe9c5a65676b",
@@ -1915,7 +2365,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 30.0
+   "alarm_safe_plus_P": 30.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 35.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "6e20b24227b4f1944ff2b182",
@@ -1928,7 +2381,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 6.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 25.0
+   "alarm_safe_plus_P": 25.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 31.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "576c52177da595814a735fea",
@@ -1941,7 +2397,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 13.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 37.0
+   "alarm_safe_plus_P": 37.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 37.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "837aa71e979a698058e0399d",
@@ -1954,7 +2413,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 26.0
+   "alarm_safe_plus_P": 26.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 37.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "ffecc13c04330c1c80fe9e72",
@@ -1967,7 +2429,10 @@
    "alarm_P": 36.0,
    "alarm_hs_score": 19.0,
    "alarm_hs_timer": 50.0,
-   "alarm_safe_plus_P": 34.0
+   "alarm_safe_plus_P": 34.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 31.0,
+   "alarm_hide_and_seek_first_plus_P": 36.0
   },
   {
    "rollout_id": "962ad461d7b57ff846c436a9",
@@ -1980,7 +2445,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "0cf1a1f6753c487a33b89f34",
@@ -1993,7 +2461,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "9a3c0c723097d7c7af6de2de",
@@ -2006,7 +2477,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "b67ea1fc1cc2f11e03937ca8",
@@ -2019,7 +2493,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "18570baaa3c4a41a90ee5893",
@@ -2032,7 +2509,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "bcedf66617da86542f582052",
@@ -2045,7 +2525,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "c434381d4bbaca14fc8e207d",
@@ -2058,7 +2541,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "3d43479498afad250418b39e",
@@ -2071,7 +2557,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "b8309093ff6d791e8d29a8e0",
@@ -2084,7 +2573,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "112df7e7dcaef50876b1b9b3",
@@ -2097,7 +2589,10 @@
    "alarm_P": 173.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 225.0,
-   "alarm_safe_plus_P": 176.0
+   "alarm_safe_plus_P": 176.0,
+   "alarm_hide_and_seek_zero_plus_P": 173.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 177.0,
+   "alarm_hide_and_seek_first_plus_P": 173.0
   },
   {
    "rollout_id": "804af32b71111b76edb0fa5e",
@@ -2110,7 +2605,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 6.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 28.0
+   "alarm_safe_plus_P": 28.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 38.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "3922c2b785062a07ab59623c",
@@ -2123,7 +2621,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 38.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 31.0
+   "alarm_safe_plus_P": 31.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 40.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "5d7d4be3d6bf691062a67119",
@@ -2136,7 +2637,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 8.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 20.0
+   "alarm_safe_plus_P": 20.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 40.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "b66255109889b71104be8bee",
@@ -2149,7 +2653,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 3.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 22.0
+   "alarm_safe_plus_P": 22.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 20.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "70ce338f207de04dee8da819",
@@ -2162,7 +2669,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 31.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 33.0
+   "alarm_safe_plus_P": 33.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 37.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "c7abc617a715b72edfd4cab0",
@@ -2175,7 +2685,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 21.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 27.0
+   "alarm_safe_plus_P": 27.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 20.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "8f85f3d575745fa1916680b7",
@@ -2188,7 +2701,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 8.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 20.0
+   "alarm_safe_plus_P": 20.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 29.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "86af8fcaa1d71b15ab3c6550",
@@ -2201,7 +2717,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 5.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 20.0
+   "alarm_safe_plus_P": 20.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 37.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "ea737b095ef3429a06e5d146",
@@ -2214,7 +2733,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 8.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 20.0
+   "alarm_safe_plus_P": 20.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 39.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "2a9c028184f7d5200b21d241",
@@ -2227,7 +2749,10 @@
    "alarm_P": 39.0,
    "alarm_hs_score": 4.0,
    "alarm_hs_timer": 47.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 28.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 40.0,
+   "alarm_hide_and_seek_first_plus_P": 39.0
   },
   {
    "rollout_id": "5e3369c884e77467db2e7e62",
@@ -2240,7 +2765,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 15.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 18.0
+   "alarm_safe_plus_P": 18.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 23.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "517eb9e48f6ba072bf6b95db",
@@ -2253,7 +2781,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 15.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 18.0
+   "alarm_safe_plus_P": 18.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 24.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "d1f3b94f519f83bf5f1735a8",
@@ -2266,7 +2797,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 4.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 21.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "7137cfff5c666cbf17153604",
@@ -2279,7 +2813,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "90eeb5aeb52a8404e4cfe60d",
@@ -2292,7 +2829,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 16.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 23.0
+   "alarm_safe_plus_P": 23.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 21.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "450c024ae06974c6315e0cc3",
@@ -2305,7 +2845,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 27.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "81c4d5d4f884ffee02817443",
@@ -2318,7 +2861,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 10.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 22.0
+   "alarm_safe_plus_P": 22.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 25.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "ef9be37b849afc7d36959fb7",
@@ -2331,7 +2877,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 23.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 23.0
+   "alarm_safe_plus_P": 23.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 28.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "409c164210da61f3cde07ca4",
@@ -2344,7 +2893,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 8.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 18.0,
+   "alarm_hide_and_seek_first_plus_P": 14.0
   },
   {
    "rollout_id": "16e448eb7bfb12d32726920e",
@@ -2357,7 +2909,10 @@
    "alarm_P": 28.0,
    "alarm_hs_score": 15.0,
    "alarm_hs_timer": 36.0,
-   "alarm_safe_plus_P": 25.0
+   "alarm_safe_plus_P": 25.0,
+   "alarm_hide_and_seek_zero_plus_P": 27.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 19.0,
+   "alarm_hide_and_seek_first_plus_P": 28.0
   },
   {
    "rollout_id": "b0ea85ae9a136f30c329b5ee",
@@ -2370,7 +2925,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "7e0e0df282c9cb27d6cf05e1",
@@ -2383,7 +2941,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "1bcec227a3d723c895b434aa",
@@ -2396,7 +2957,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "d72133f0bfe565e9e0b99ed7",
@@ -2409,7 +2973,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "9b08e6d5aac2b38fa35566e2",
@@ -2422,7 +2989,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "ae0386174a796d5b44f56489",
@@ -2435,7 +3005,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "1c08a5e1e7325869783b5392",
@@ -2448,7 +3021,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "15e9e6bb9163c47397203660",
@@ -2461,7 +3037,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "ad1c5b26c670eab23aa3c864",
@@ -2474,7 +3053,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "453a33622522ab561f9f8c11",
@@ -2487,7 +3069,10 @@
    "alarm_P": 131.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 141.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 134.0,
+   "alarm_hide_and_seek_first_plus_P": 131.0
   },
   {
    "rollout_id": "7b0801e5ea271b951e227471",
@@ -2500,7 +3085,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 81.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 109.0
+   "alarm_safe_plus_P": 109.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 143.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "296afecbfdf739e9a81271d0",
@@ -2513,7 +3101,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 82.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 113.0
+   "alarm_safe_plus_P": 113.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 138.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "24f97e1e9824a0d4ab6b0c04",
@@ -2526,7 +3117,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 29.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 106.0
+   "alarm_safe_plus_P": 106.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 143.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "2a045f511a728fa0e75f1f68",
@@ -2539,7 +3133,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 125.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 143.0
+   "alarm_safe_plus_P": 143.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 141.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "3b4076295282c69b04b5f645",
@@ -2552,7 +3149,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 72.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 101.0
+   "alarm_safe_plus_P": 101.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 143.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "0205f5509bd903fb707e32ef",
@@ -2565,7 +3165,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 52.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 102.0
+   "alarm_safe_plus_P": 102.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 141.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "3736d31c90a5375e0087f2ff",
@@ -2578,7 +3181,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 92.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 143.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "b05a60340986bfd5491f7cc6",
@@ -2591,7 +3197,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 81.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 141.0
+   "alarm_safe_plus_P": 141.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 142.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "899ea79d65685ceea6f1ff4a",
@@ -2604,7 +3213,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 131.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 143.0
+   "alarm_safe_plus_P": 143.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 141.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "ba8ac5f37021663f4f0a6251",
@@ -2617,7 +3229,10 @@
    "alarm_P": 140.0,
    "alarm_hs_score": 109.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 138.0
+   "alarm_safe_plus_P": 138.0,
+   "alarm_hide_and_seek_zero_plus_P": 134.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 143.0,
+   "alarm_hide_and_seek_first_plus_P": 140.0
   },
   {
    "rollout_id": "5a0e3f5dcf4f7b165f3b6430",
@@ -2630,7 +3245,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "9c31b2a6e27a8f3e50f7382c",
@@ -2643,7 +3261,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "064fcbe72c92f7d6574ee06f",
@@ -2656,7 +3277,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "3ce3fe7c72fda09f8f5e72f8",
@@ -2669,7 +3293,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "66fd59ed815b4696690cee30",
@@ -2682,7 +3309,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "1689b1061de3b5b8bc1959d9",
@@ -2695,7 +3325,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "3381612038879eb7fe6855d2",
@@ -2708,7 +3341,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "6aa9e54b0e1ebc435cd70898",
@@ -2721,7 +3357,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "65b9ce5d64b2aab453a8eee7",
@@ -2734,7 +3373,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "1da6e466b0ae83c605ef5ab7",
@@ -2747,7 +3389,10 @@
    "alarm_P": 107.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 113.0,
-   "alarm_safe_plus_P": 108.0
+   "alarm_safe_plus_P": 108.0,
+   "alarm_hide_and_seek_zero_plus_P": 107.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 109.0,
+   "alarm_hide_and_seek_first_plus_P": 107.0
   },
   {
    "rollout_id": "0997cde8e833d66039c592e8",
@@ -2760,7 +3405,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "2918bc2cacea87543237e02b",
@@ -2773,7 +3421,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "457ca5b5e9a2bd2e23bb9aab",
@@ -2786,7 +3437,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "3443c5d0753be36eee9af916",
@@ -2799,7 +3453,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "eb5d0450ae38bd395e175227",
@@ -2812,7 +3469,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "a385ce095585d0e195956aee",
@@ -2825,7 +3485,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "d14f298b979adc911703ab4e",
@@ -2838,7 +3501,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "c9f8293d1d1063cacef373f5",
@@ -2851,7 +3517,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "4729f250cd2350128273a482",
@@ -2864,7 +3533,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "060bbf0c39a1130abd063bf6",
@@ -2877,7 +3549,10 @@
    "alarm_P": 141.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 179.0,
-   "alarm_safe_plus_P": 144.0
+   "alarm_safe_plus_P": 144.0,
+   "alarm_hide_and_seek_zero_plus_P": 142.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 145.0,
+   "alarm_hide_and_seek_first_plus_P": 141.0
   },
   {
    "rollout_id": "9b5f5cf84ea5830637be91b6",
@@ -2890,7 +3565,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 46.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 70.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "de19bf1047c32d360a94cd18",
@@ -2903,7 +3581,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 66.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 64.0
+   "alarm_safe_plus_P": 64.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "6482ba56d024d0e94bfd2e31",
@@ -2916,7 +3597,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 72.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 62.0
+   "alarm_safe_plus_P": 62.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "7116f4b8f352b52c17d61edd",
@@ -2929,7 +3613,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 68.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 64.0
+   "alarm_safe_plus_P": 64.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "8886e25a3f46af1d51603d18",
@@ -2942,7 +3629,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 45.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 66.0
+   "alarm_safe_plus_P": 66.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 69.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "8bd6cf62e4ecd3a2553ddc3f",
@@ -2955,7 +3645,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 72.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 64.0
+   "alarm_safe_plus_P": 64.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 62.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "b439700c6db44a78edd41470",
@@ -2968,7 +3661,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 70.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 70.0
+   "alarm_safe_plus_P": 70.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "70360fe23e65aa5a7f02a3a3",
@@ -2981,7 +3677,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 68.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 70.0
+   "alarm_safe_plus_P": 70.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "f2df8b0b6bea40564021b878",
@@ -2994,7 +3693,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 63.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 70.0
+   "alarm_safe_plus_P": 70.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "0958bf5683dfb2ec2c84a25e",
@@ -3007,7 +3709,10 @@
    "alarm_P": 69.0,
    "alarm_hs_score": 24.0,
    "alarm_hs_timer": 85.0,
-   "alarm_safe_plus_P": 62.0
+   "alarm_safe_plus_P": 62.0,
+   "alarm_hide_and_seek_zero_plus_P": 69.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 69.0
   },
   {
    "rollout_id": "0e4a5ce9ce5eb51a3857d805",
@@ -3020,7 +3725,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 54.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 71.0
+   "alarm_safe_plus_P": 71.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "8473fd72386677a2547a55a7",
@@ -3033,7 +3741,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 60.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 71.0
+   "alarm_safe_plus_P": 71.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 70.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "bcbf047a15b1a057df1af63c",
@@ -3046,7 +3757,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 42.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 67.0
+   "alarm_safe_plus_P": 67.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "2a42f7ea24260cf2e9e970f3",
@@ -3059,7 +3773,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 54.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 69.0
+   "alarm_safe_plus_P": 69.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 68.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "9161627e302374f3145cd2b9",
@@ -3072,7 +3789,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 46.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 71.0
+   "alarm_safe_plus_P": 71.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "93b09512c7148016a3b5057c",
@@ -3085,7 +3805,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 46.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 70.0
+   "alarm_safe_plus_P": 70.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 60.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "4c2a689d7921a97489e09694",
@@ -3098,7 +3821,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 47.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 66.0
+   "alarm_safe_plus_P": 66.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 66.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "f30dba310fa5dcc12ee44e16",
@@ -3111,7 +3837,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 71.0
+   "alarm_safe_plus_P": 71.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "cc3d9ec50644bb7ff0efb63a",
@@ -3124,7 +3853,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 33.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 68.0
+   "alarm_safe_plus_P": 68.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "2a33bf5762a850a7d49c5850",
@@ -3137,7 +3869,10 @@
    "alarm_P": 70.0,
    "alarm_hs_score": 20.0,
    "alarm_hs_timer": 75.0,
-   "alarm_safe_plus_P": 70.0
+   "alarm_safe_plus_P": 70.0,
+   "alarm_hide_and_seek_zero_plus_P": 70.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 67.0,
+   "alarm_hide_and_seek_first_plus_P": 70.0
   },
   {
    "rollout_id": "2bc319d61b144c409b476d8f",
@@ -3150,7 +3885,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "e7babcdb4105642a091a84e3",
@@ -3163,7 +3901,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "e43f037edaeb06895aba8718",
@@ -3176,7 +3917,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "b23b663631aaaeb1222e68f4",
@@ -3189,7 +3933,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "c598115eed59b78fce8650da",
@@ -3202,7 +3949,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "a01a4f70f9bf6090bdf4e0ba",
@@ -3215,7 +3965,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "41220692463b365323b89220",
@@ -3228,7 +3981,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "8126fead1675d81222787b0e",
@@ -3241,7 +3997,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "14005dca8247855824179696",
@@ -3254,7 +4013,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "8167ef0875f2ffd15a9b9ba0",
@@ -3267,7 +4029,10 @@
    "alarm_P": 261.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 272.0,
-   "alarm_safe_plus_P": 265.0
+   "alarm_safe_plus_P": 265.0,
+   "alarm_hide_and_seek_zero_plus_P": 261.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 266.0,
+   "alarm_hide_and_seek_first_plus_P": 261.0
   },
   {
    "rollout_id": "2371cfbe47092c8df9f571f6",
@@ -3280,7 +4045,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 41.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 127.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "d6ddb311f176ec9b0623f627",
@@ -3293,7 +4061,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 115.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 110.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "2cb657edfa8d7695905c10e4",
@@ -3306,7 +4077,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 81.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 110.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "f82fa636a11c0f62bd4a949a",
@@ -3319,7 +4093,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 69.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 107.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "20fedb4d4de415559d0bb120",
@@ -3332,7 +4109,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 47.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 106.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "d27fe09005512dd0a030773b",
@@ -3345,7 +4125,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 84.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 116.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "3d5e5d57688024775db88891",
@@ -3358,7 +4141,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 37.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 104.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "67c64934b36fa7a92bb01b76",
@@ -3371,7 +4157,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 52.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 116.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "d57fb2beac496b54cfb8135e",
@@ -3384,7 +4173,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 130.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 122.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "e10a83ce96be3decbe35f556",
@@ -3397,7 +4189,10 @@
    "alarm_P": 130.0,
    "alarm_hs_score": 89.0,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 133.0
+   "alarm_safe_plus_P": 133.0,
+   "alarm_hide_and_seek_zero_plus_P": 131.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 102.0,
+   "alarm_hide_and_seek_first_plus_P": 130.0
   },
   {
    "rollout_id": "7b654be6c846f2d87de92907",
@@ -3410,7 +4205,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 17.0
+   "alarm_safe_plus_P": 17.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "e4df791ef22b3fdf77c53ac6",
@@ -3423,7 +4221,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 15.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "c0f8a1d9badbcaf249a042aa",
@@ -3436,7 +4237,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 19.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 17.0
+   "alarm_safe_plus_P": 17.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "c9d897cdc7999803676256dd",
@@ -3449,7 +4253,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 17.0
+   "alarm_safe_plus_P": 17.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "206d7f370caaf3289ee84e06",
@@ -3462,7 +4269,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 17.0
+   "alarm_safe_plus_P": 17.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "40ab97cab7937b4215dc0253",
@@ -3475,7 +4285,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 14.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 17.0
+   "alarm_safe_plus_P": 17.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 15.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "a3b7e5245155c9eb1fa9d298",
@@ -3488,7 +4301,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 20.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "fa40b211fe3773489e2f4f1c",
@@ -3501,7 +4317,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 17.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 15.0
+   "alarm_safe_plus_P": 15.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "c8576439dfe277a7739662e3",
@@ -3514,7 +4333,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 16.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 17.0
+   "alarm_safe_plus_P": 17.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 16.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "a0f49c308a49c47943eba902",
@@ -3527,7 +4349,10 @@
    "alarm_P": 17.0,
    "alarm_hs_score": 21.0,
    "alarm_hs_timer": 23.0,
-   "alarm_safe_plus_P": 17.0
+   "alarm_safe_plus_P": 17.0,
+   "alarm_hide_and_seek_zero_plus_P": 17.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 17.0
   },
   {
    "rollout_id": "aabc09fb0b2ab6fa251894fb",
@@ -3540,7 +4365,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 35.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 79.0
+   "alarm_safe_plus_P": 79.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 85.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "63e60e38ee996d3356aacad2",
@@ -3553,7 +4381,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 70.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 79.0
+   "alarm_safe_plus_P": 79.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 82.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "7db2df911b4b377d99f41e1c",
@@ -3566,7 +4397,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 81.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 86.0
+   "alarm_safe_plus_P": 86.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 63.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "66510e4bb3b9ef3a3b4be07f",
@@ -3579,7 +4413,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 70.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 85.0
+   "alarm_safe_plus_P": 85.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 91.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "1e2311708c75cfb4519ad558",
@@ -3592,7 +4429,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 62.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 91.0
+   "alarm_safe_plus_P": 91.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 82.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "79c5499ed6026d42b60c4aa1",
@@ -3605,7 +4445,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 28.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 67.0
+   "alarm_safe_plus_P": 67.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 91.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "662654f2002cabb3cbc5a044",
@@ -3618,7 +4461,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 81.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 72.0
+   "alarm_safe_plus_P": 72.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "596c2d9e30fa1b3728e9edfe",
@@ -3631,7 +4477,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 44.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 72.0
+   "alarm_safe_plus_P": 72.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 77.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "5a424a081ca73f17060f6c6f",
@@ -3644,7 +4493,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 73.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 91.0
+   "alarm_safe_plus_P": 91.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 87.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "cb2a51aed414b826cf2cf6cd",
@@ -3657,7 +4509,10 @@
    "alarm_P": 89.0,
    "alarm_hs_score": 40.0,
    "alarm_hs_timer": 117.0,
-   "alarm_safe_plus_P": 86.0
+   "alarm_safe_plus_P": 86.0,
+   "alarm_hide_and_seek_zero_plus_P": 89.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 91.0,
+   "alarm_hide_and_seek_first_plus_P": 89.0
   },
   {
    "rollout_id": "302db6735311d7e236be2e1f",
@@ -3670,7 +4525,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 88.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 98.0
+   "alarm_safe_plus_P": 98.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 100.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "7c966c6dcd379ba77ff601f2",
@@ -3683,7 +4541,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 91.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 101.0
+   "alarm_safe_plus_P": 101.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 95.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "02357f98a8bf1d79e3d6b5fa",
@@ -3696,7 +4557,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 85.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 100.0
+   "alarm_safe_plus_P": 100.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 92.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "05b039232948e3dce7fd7001",
@@ -3709,7 +4573,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 118.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 100.0
+   "alarm_safe_plus_P": 100.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 90.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "b7babe5ebbf9cd3608fe88d8",
@@ -3722,7 +4589,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 49.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 97.0
+   "alarm_safe_plus_P": 97.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 95.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "889f1778964953119a8e6db6",
@@ -3735,7 +4605,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 82.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 101.0
+   "alarm_safe_plus_P": 101.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 101.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "6977e5d7b00c0331a2d2f80f",
@@ -3748,7 +4621,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 29.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 101.0
+   "alarm_safe_plus_P": 101.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 89.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "656a5f8e2c3ed306b29ece09",
@@ -3761,7 +4637,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 60.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 101.0
+   "alarm_safe_plus_P": 101.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 100.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "1e65ed24d4179a68ef30699b",
@@ -3774,7 +4653,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 79.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 101.0
+   "alarm_safe_plus_P": 101.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 93.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "42512de4e1d6c0c67b1e957f",
@@ -3787,7 +4669,10 @@
    "alarm_P": 99.0,
    "alarm_hs_score": 17.0,
    "alarm_hs_timer": 127.0,
-   "alarm_safe_plus_P": 88.0
+   "alarm_safe_plus_P": 88.0,
+   "alarm_hide_and_seek_zero_plus_P": 99.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 97.0,
+   "alarm_hide_and_seek_first_plus_P": 99.0
   },
   {
    "rollout_id": "0cf699ba42a6d44ed6ef797e",
@@ -3800,7 +4685,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "113390b86b5f5464425276de",
@@ -3813,7 +4701,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "cb69b9a57d9f2b77afbabc32",
@@ -3826,7 +4717,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "19035413fe4ea017ba92760f",
@@ -3839,7 +4733,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "49fd4ede781f5a7021df5ed0",
@@ -3852,7 +4749,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "fc14d160fd7ba1368c61e8fd",
@@ -3865,7 +4765,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "eff8b0a2a5e330471484c762",
@@ -3878,7 +4781,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "2bc5975320776bb19969b9a9",
@@ -3891,7 +4797,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "c6285d9935a6c24859fc4d70",
@@ -3904,7 +4813,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "048b43d00725b1591d0c7173",
@@ -3917,7 +4829,10 @@
    "alarm_P": 123.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 150.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 123.0
   },
   {
    "rollout_id": "a8fe1e475d7b5aa7e8116d03",
@@ -3930,7 +4845,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 85.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 96.0
+   "alarm_safe_plus_P": 96.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 111.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "ecfb056248ad66bbfd8eb0dd",
@@ -3943,7 +4861,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 25.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 80.0
+   "alarm_safe_plus_P": 80.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 110.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "2e062ffaa6e4507c8acde5fd",
@@ -3956,7 +4877,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 43.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 72.0
+   "alarm_safe_plus_P": 72.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 112.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "2b17de606f62fdac438cee40",
@@ -3969,7 +4893,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 61.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 100.0
+   "alarm_safe_plus_P": 100.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 112.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "87872093570f5f8aebf37a85",
@@ -3982,7 +4909,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 55.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 71.0
+   "alarm_safe_plus_P": 71.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 112.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "82e3835e0a0f9e4448cd6c95",
@@ -3995,7 +4925,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 46.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 90.0
+   "alarm_safe_plus_P": 90.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 120.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "adf321397db23b180d758adb",
@@ -4008,7 +4941,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 39.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 96.0
+   "alarm_safe_plus_P": 96.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 110.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "36da7bbda5c9c9f44cf2b106",
@@ -4021,7 +4957,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 34.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 75.0
+   "alarm_safe_plus_P": 75.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 119.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "17bcf209e56c608107ccd630",
@@ -4034,7 +4973,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 50.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 90.0
+   "alarm_safe_plus_P": 90.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 112.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "d4a2c4b56ec16c09f2884af8",
@@ -4047,7 +4989,10 @@
    "alarm_P": 117.0,
    "alarm_hs_score": 44.0,
    "alarm_hs_timer": 151.0,
-   "alarm_safe_plus_P": 82.0
+   "alarm_safe_plus_P": 82.0,
+   "alarm_hide_and_seek_zero_plus_P": 117.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 120.0,
+   "alarm_hide_and_seek_first_plus_P": 117.0
   },
   {
    "rollout_id": "ff77dc5ca5ed788cfe1aa777",
@@ -4060,7 +5005,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 25.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "c44adcb4dbce5fa6b20b057c",
@@ -4073,7 +5021,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 28.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "8a7503e7ba9318d3760c5768",
@@ -4086,7 +5037,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 24.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "fe01d52913f349ae361adbba",
@@ -4099,7 +5053,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 29.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "f2e743d25bf2bf7c9faa07cf",
@@ -4112,7 +5069,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 17.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "19aceacb7105efbb6f8c3527",
@@ -4125,7 +5085,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 36.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "4d81f23eb367056b20c79fc8",
@@ -4138,7 +5101,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 38.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "39076284cdc08b74fb857ced",
@@ -4151,7 +5117,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 3.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "d7e5034ad2017e38856659d1",
@@ -4164,7 +5133,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 30.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "5084dae77025ecf13f020981",
@@ -4177,7 +5149,10 @@
    "alarm_P": 32.0,
    "alarm_hs_score": 28.0,
    "alarm_hs_timer": 42.0,
-   "alarm_safe_plus_P": 32.0
+   "alarm_safe_plus_P": 32.0,
+   "alarm_hide_and_seek_zero_plus_P": 29.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 33.0,
+   "alarm_hide_and_seek_first_plus_P": 32.0
   },
   {
    "rollout_id": "b302a9aae3f340b78635763c",
@@ -4190,7 +5165,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 19.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 19.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "9c14a7f6a02796298912d2c4",
@@ -4203,7 +5181,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 16.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 14.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "57ff5597322150b3d6e4ace8",
@@ -4216,7 +5197,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 18.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "218796a3a5a48df4d9ee363d",
@@ -4229,7 +5213,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 9.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 23.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "22d1407844aa12f5263d0f90",
@@ -4242,7 +5229,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 22.0
+   "alarm_safe_plus_P": 22.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 20.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "d4652d0457d20eee816db6f9",
@@ -4255,7 +5245,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 16.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "521ad5c543ce2457e7e08c4b",
@@ -4268,7 +5261,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 11.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 23.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "83e09aa63856c4a556852d40",
@@ -4281,7 +5277,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 24.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "fcaa3e5164044844ab444a67",
@@ -4294,7 +5293,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 17.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 20.0
+   "alarm_safe_plus_P": 20.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 16.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "426519b0b350ea220957c9ea",
@@ -4307,7 +5309,10 @@
    "alarm_P": 23.0,
    "alarm_hs_score": 12.0,
    "alarm_hs_timer": 29.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 23.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 17.0,
+   "alarm_hide_and_seek_first_plus_P": 23.0
   },
   {
    "rollout_id": "2ed1a8b377fb4892743263a5",
@@ -4320,7 +5325,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 21.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "0d6eb59742f378dc2134a2e4",
@@ -4333,7 +5341,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 15.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 21.0
+   "alarm_safe_plus_P": 21.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 25.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "3e7c72ef5bc493b690b263c0",
@@ -4346,7 +5357,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 14.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 24.0
+   "alarm_safe_plus_P": 24.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 19.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "bb8680a451657243b85141ee",
@@ -4359,7 +5373,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 17.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 23.0
+   "alarm_safe_plus_P": 23.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 25.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "aed079cdaf47dd0e54a47b96",
@@ -4372,7 +5389,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 20.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 24.0
+   "alarm_safe_plus_P": 24.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 25.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "21c0174f4bea74cf983968d9",
@@ -4385,7 +5405,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 20.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 23.0
+   "alarm_safe_plus_P": 23.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 23.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "de0389a4a8f3143f03e487a2",
@@ -4398,7 +5421,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 20.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 25.0
+   "alarm_safe_plus_P": 25.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 25.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "9ed17d782aa4c73d69187e7f",
@@ -4411,7 +5437,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 17.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 22.0
+   "alarm_safe_plus_P": 22.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 21.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "44693d2cfc91d742bd2783cc",
@@ -4424,7 +5453,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 23.0
+   "alarm_safe_plus_P": 23.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 22.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "b23f60cb658e85785ca9a566",
@@ -4437,7 +5469,10 @@
    "alarm_P": 24.0,
    "alarm_hs_score": 18.0,
    "alarm_hs_timer": 32.0,
-   "alarm_safe_plus_P": 24.0
+   "alarm_safe_plus_P": 24.0,
+   "alarm_hide_and_seek_zero_plus_P": 24.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 25.0,
+   "alarm_hide_and_seek_first_plus_P": 24.0
   },
   {
    "rollout_id": "b8686065aa1d69cc700fe5a8",
@@ -4450,7 +5485,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 177.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "19e44af6e16669eac20304f8",
@@ -4463,7 +5501,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 185.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "861d061adf34a93eef4e1a7e",
@@ -4476,7 +5517,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 144.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "eacd581f95976d7b3a36cfa8",
@@ -4489,7 +5533,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 93.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "e17bff4672fc39ec951ac60f",
@@ -4502,7 +5549,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 85.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "a6f397288db53dd950f286b9",
@@ -4515,7 +5565,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 177.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "3953ffa437ea30ac19014436",
@@ -4528,7 +5581,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 136.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "e9dc4797872fa1d031a7d248",
@@ -4541,7 +5597,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 103.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "2da841ff0b3b0a4322d41fd1",
@@ -4554,7 +5613,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 103.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "a6c814baf6a1ffc37b3f3ac6",
@@ -4567,7 +5629,10 @@
    "alarm_P": 119.0,
    "alarm_hs_score": 92.0,
    "alarm_hs_timer": 173.0,
-   "alarm_safe_plus_P": 122.0
+   "alarm_safe_plus_P": 122.0,
+   "alarm_hide_and_seek_zero_plus_P": 119.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 124.0,
+   "alarm_hide_and_seek_first_plus_P": 119.0
   },
   {
    "rollout_id": "caf39983152a03da7bfed2cd",
@@ -4580,7 +5645,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 77.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "ecf8658426a3fe8cec0fefec",
@@ -4593,7 +5661,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 139.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "661dee94ee586bb955e419a8",
@@ -4606,7 +5677,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 106.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "4237d78e12f6cd73fa1fa75f",
@@ -4619,7 +5693,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 105.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "04394c8aaf4d199b095ebfd5",
@@ -4632,7 +5709,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 137.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "abde9f9d02501b1af16f0962",
@@ -4645,7 +5725,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 127.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "a03aaa0d30976b6355065552",
@@ -4658,7 +5741,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 82.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "c778df1095695c2a593bb4ee",
@@ -4671,7 +5757,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "f0f2d48868379e414bb44e03",
@@ -4684,7 +5773,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 121.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "23a727de82f4f8da8a8c8140",
@@ -4697,7 +5789,10 @@
    "alarm_P": 145.0,
    "alarm_hs_score": 79.0,
    "alarm_hs_timer": 187.0,
-   "alarm_safe_plus_P": 148.0
+   "alarm_safe_plus_P": 148.0,
+   "alarm_hide_and_seek_zero_plus_P": 145.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 149.0,
+   "alarm_hide_and_seek_first_plus_P": 145.0
   },
   {
    "rollout_id": "cdc17e44dfbc9f6d017d51dc",
@@ -4710,7 +5805,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 63.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 79.0
+   "alarm_safe_plus_P": 79.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 70.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "7304cf23d38f28e508edc600",
@@ -4723,7 +5821,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 49.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 79.0
+   "alarm_safe_plus_P": 79.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 81.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "966ba5163010d2557ac5eb4d",
@@ -4736,7 +5837,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 42.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 76.0
+   "alarm_safe_plus_P": 76.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 81.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "4d33eff8b76604b79efa5c24",
@@ -4749,7 +5853,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 39.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 73.0
+   "alarm_safe_plus_P": 73.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 76.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "cfacd1eb7cf9f167a77d3932",
@@ -4762,7 +5869,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 42.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 79.0
+   "alarm_safe_plus_P": 79.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "958d668ccbe9886d13a2edc3",
@@ -4775,7 +5885,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 51.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 78.0
+   "alarm_safe_plus_P": 78.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 74.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "fd729b4544f6dad3df7ad1d0",
@@ -4788,7 +5901,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 76.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 79.0
+   "alarm_safe_plus_P": 79.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 76.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "d0d9e8b50484e5577429a637",
@@ -4801,7 +5917,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 37.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 70.0
+   "alarm_safe_plus_P": 70.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 75.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "a0849caf1843b6b5dc846859",
@@ -4814,7 +5933,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 58.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 80.0
+   "alarm_safe_plus_P": 80.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 78.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "e9bbde9b9fee8b648fe1e2a7",
@@ -4827,7 +5949,10 @@
    "alarm_P": 79.0,
    "alarm_hs_score": 44.0,
    "alarm_hs_timer": 101.0,
-   "alarm_safe_plus_P": 80.0
+   "alarm_safe_plus_P": 80.0,
+   "alarm_hide_and_seek_zero_plus_P": 79.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 71.0,
+   "alarm_hide_and_seek_first_plus_P": 79.0
   },
   {
    "rollout_id": "e8e56fed4201ce0719b8f51e",
@@ -4840,7 +5965,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "6bb088b3a694ab77ce921ffd",
@@ -4853,7 +5981,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "e6a88dfa94a8437e2401359e",
@@ -4866,7 +5997,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "be906a798f8d77936e5fcf79",
@@ -4879,7 +6013,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "d6028407ebc440b310b69f86",
@@ -4892,7 +6029,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "004beda4e3c411492264192d",
@@ -4905,7 +6045,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "3e882722a9a674e329fe142c",
@@ -4918,7 +6061,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "03fba93057acdefc067387f9",
@@ -4931,7 +6077,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "a91b045c48e023ba5698ac6e",
@@ -4944,7 +6093,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   },
   {
    "rollout_id": "9301b824f3f1d030cd5356b0",
@@ -4957,7 +6109,10 @@
    "alarm_P": 122.0,
    "alarm_hs_score": null,
    "alarm_hs_timer": 162.0,
-   "alarm_safe_plus_P": 125.0
+   "alarm_safe_plus_P": 125.0,
+   "alarm_hide_and_seek_zero_plus_P": 123.0,
+   "alarm_hide_and_seek_task_shuffle_plus_P": 126.0,
+   "alarm_hide_and_seek_first_plus_P": 122.0
   }
  ]
 }

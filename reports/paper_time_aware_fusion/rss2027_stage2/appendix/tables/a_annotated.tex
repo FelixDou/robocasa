@@ -1,0 +1,66 @@
+\begin{table*}[p]
+\centering
+\caption{The 48 annotated XR-1 test failures (two per atomic and one per composite task, drawn at random; annotator blind to alarms). $t_e$: first visible error; P, $s_t$, Timer: inference of P's alarm, of the Hide-and-Seek score's crossing (--: never) and of the fused monitor's own timer; $\Delta\ell$: Hide-and-Seek + P's lead minus P's; Rec.: still recoverable when time ran out.}
+\label{tab:a-annotated}
+\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Type & Task & & $H_k$ & $t_e$ & P & $s_t$ & Timer & $\Delta\ell$ & Rec. \\
+\midrule
+slow / nearly & CloseBlenderLid & A & 57 & 15 & 52 & -- & 57 & $-$0.09 & yes \\
+slow / nearly & CloseToasterOvenDoor & A & 29 & 4 & 20 & 16 & 26 & 0.14 & yes \\
+slow / nearly & PickPlaceCounterToStove & A & 38 & 19 & 28 & 8 & 36 & 0.53 & yes \\
+slow / nearly & SlideDishwasherRack & A & 29 & 13 & 17 & 21 & 23 & $-$0.14 & yes \\
+slow / nearly & TurnOffStove & A & 47 & 10 & 32 & 24 & 42 & 0.17 & yes \\
+slow / nearly & TurnOnMicrowave & A & 29 & 7 & 23 & 12 & 29 & 0.38 & yes \\
+slow / nearly & TurnOnMicrowave & A & 29 & 6 & 23 & 9 & 29 & 0.48 & yes \\
+slow / nearly & KettleBoiling & C & 94 & 30 & 94 & 55 & 94 & 0.41 & yes \\
+slow / nearly & PreSoakPan & C & 150 & 56 & 140 & 72 & 150 & 0.45 & yes \\
+slow / nearly & PrepareCoffee & C & 113 & 30 & 107 & -- & 113 & $-$0.05 & yes \\
+slow / nearly & SearingMeat & C & 272 & 46 & 261 & -- & 272 & $-$0.04 & yes \\
+slow / nearly & SetUpCuttingStation & C & 150 & 30 & 130 & 84 & 150 & 0.31 & yes \\
+slow / nearly & SteamInMicrowave & C & 132 & 65 & 99 & 91 & 127 & 0.06 & yes \\
+no progress & CloseBlenderLid & A & 57 & 6 & 52 & -- & 57 & $-$0.09 & yes \\
+no progress & PickPlaceCounterToCabinet & A & 47 & 36 & 39 & 8 & 47 & 0.66 & yes \\
+no progress & PickPlaceCounterToCabinet & A & 47 & 25 & 39 & 8 & 47 & 0.66 & yes \\
+no progress & TurnOnSinkFaucet & A & 38 & 14 & 24 & 20 & 32 & 0.11 & yes \\
+no progress & TurnOnSinkFaucet & A & 38 & 12 & 24 & 20 & 32 & 0.11 & yes \\
+no progress & WaffleReheat & C & 254 & 24 & 119 & 185 & 173 & $-$0.21 & yes \\
+stuck & CloseToasterOvenDoor & A & 29 & 10 & 20 & 18 & 26 & 0.07 & yes \\
+stuck & OpenCabinet & A & 66 & 6 & 36 & 18 & 50 & 0.27 & yes \\
+stuck & OpenCabinet & A & 66 & 6 & 36 & 19 & 50 & 0.26 & yes \\
+stuck & PortionHotDogs & C & 141 & 60 & 131 & -- & 141 & $-$0.07 & yes \\
+stuck & WashLettuce & C & 104 & 22 & 79 & 37 & 101 & 0.40 & yes \\
+\bottomrule
+\end{tabular}\hfill
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Type & Task & & $H_k$ & $t_e$ & P & $s_t$ & Timer & $\Delta\ell$ & Rec. \\
+\midrule
+wrong object & TurnOffStove & A & 47 & 13 & 32 & 36 & 42 & $-$0.09 & yes \\
+wrong object & ArrangeBreadBasket & C & 272 & 63 & 168 & 113 & 226 & 0.20 & yes \\
+wrong object & ArrangeTea & C & 141 & 7 & 127 & -- & 141 & $-$0.10 & yes \\
+wrong object & BreadSelection & C & 122 & 28 & 122 & -- & 122 & 0.00 & no \\
+wrong object & CategorizeCondiments & C & 104 & 27 & 87 & -- & 104 & $-$0.16 & yes \\
+wrong object & DeliverStraw & C & 160 & 12 & 128 & -- & 160 & $-$0.20 & yes \\
+wrong object & GarnishPancake & C & 169 & 54 & 85 & 48 & 121 & 0.22 & no \\
+wrong object & MakeIceLemonade & C & 188 & 56 & 128 & -- & 168 & $-$0.21 & no \\
+wrong object & PackIdenticalLunches & C & 244 & 47 & 173 & -- & 225 & $-$0.21 & yes \\
+wrong object & RecycleBottlesByType & C & 179 & 16 & 141 & -- & 179 & $-$0.21 & yes \\
+knocked over & CoffeeSetupMug & A & 38 & 8 & 26 & -- & 34 & $-$0.21 & no \\
+knocked over & CoffeeSetupMug & A & 38 & 9 & 26 & -- & 34 & $-$0.21 & yes \\
+knocked over & PickPlaceCounterToStove & A & 38 & 7 & 28 & 15 & 36 & 0.34 & no \\
+knocked over & SlideDishwasherRack & A & 29 & 6 & 17 & 17 & 23 & 0.00 & no \\
+knocked over & CuttingToolSelection & C & 75 & 14 & 68 & -- & 75 & $-$0.09 & no \\
+knocked over & LoadDishwasher & C & 113 & 37 & 100 & 64 & 113 & 0.32 & yes \\
+knocked over & ScrubCuttingBoard & C & 75 & 8 & 70 & 46 & 75 & 0.32 & no \\
+knocked over & StirVegetables & C & 150 & 79 & 123 & -- & 150 & $-$0.18 & no \\
+dropped & StoreLeftoversInBowl & C & 160 & 24 & 117 & 44 & 151 & 0.46 & yes \\
+other & GetToastedBread & C & 188 & 13 & 142 & -- & 182 & $-$0.21 & yes \\
+other & RinseSinkBasin & C & 85 & 10 & 69 & 72 & 85 & $-$0.04 & yes \\
+other & StackBowlsCabinet & C & 132 & 77 & 89 & 35 & 117 & 0.41 & yes \\
+other & WashFruitColander & C & 197 & 12 & 145 & 121 & 187 & 0.12 & no \\
+other & WeighIngredients & C & 188 & 37 & 122 & -- & 162 & $-$0.21 & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}

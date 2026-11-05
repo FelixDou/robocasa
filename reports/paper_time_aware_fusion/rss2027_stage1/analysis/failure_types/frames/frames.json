@@ -1,0 +1,68 @@
+[
+ {
+  "vid": "v01",
+  "rollout_id": "75b141cbd6fe96f1a567f783",
+  "task": "ArrangeTea",
+  "H": 141,
+  "t_e": 7,
+  "alarm_P": 127,
+  "times": [
+   21,
+   7,
+   127,
+   141
+  ],
+  "frames": [
+   "v01_ArrangeTea_t21.png",
+   "v01_ArrangeTea_t7.png",
+   "v01_ArrangeTea_t127.png",
+   "v01_ArrangeTea_t141.png"
+  ],
+  "video": "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_confirmatory_fused_20261017_160220/confirmatory_collection/merged_all_retained/videos/ArrangeTea/75b141cbd6fe96f1a567f783.mp4",
+  "video_frames": 1126
+ },
+ {
+  "vid": "v07",
+  "rollout_id": "73181d67f6f81a10f4247084",
+  "task": "DeliverStraw",
+  "H": 160,
+  "t_e": 12,
+  "alarm_P": 128,
+  "times": [
+   24,
+   12,
+   128,
+   160
+  ],
+  "frames": [
+   "v07_DeliverStraw_t24.png",
+   "v07_DeliverStraw_t12.png",
+   "v07_DeliverStraw_t128.png",
+   "v07_DeliverStraw_t160.png"
+  ],
+  "video": "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_confirmatory_fused_20261017_160220/confirmatory_collection/merged_all_retained/videos/DeliverStraw/73181d67f6f81a10f4247084.mp4",
+  "video_frames": 1276
+ },
+ {
+  "vid": "v02",
+  "rollout_id": "d14f298b979adc911703ab4e",
+  "task": "RecycleBottlesByType",
+  "H": 179,
+  "t_e": 16,
+  "alarm_P": 141,
+  "times": [
+   27,
+   16,
+   141,
+   179
+  ],
+  "frames": [
+   "v02_RecycleBottlesByType_t27.png",
+   "v02_RecycleBottlesByType_t16.png",
+   "v02_RecycleBottlesByType_t141.png",
+   "v02_RecycleBottlesByType_t179.png"
+  ],
+  "video": "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_confirmatory_fused_20261017_160220/confirmatory_collection/merged_all_retained/videos/RecycleBottlesByType/d14f298b979adc911703ab4e.mp4",
+  "video_frames": 1426
+ }
+]

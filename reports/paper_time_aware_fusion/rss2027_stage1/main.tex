@@ -470,14 +470,14 @@ to 0.160) than on the 28 composite ones (0.008 to 0.039; Fig.~\ref{fig:pertask}a
 carry 78\% of Hide-and-Seek's gain. The type of failure explains much of this. An annotator blind
 to alarms labeled what went wrong in 48 test failures (two per atomic and one per composite
 task). When the policy stopped making progress (slow, wandering or stuck; 24 failures), the
-Hide-and-Seek score crossed before P on 17 and Hide-and-Seek + P gained 0.20 (SAFE + P: 0.08);
+Hide-and-Seek score crossed before P on 17 and Hide-and-Seek + P gained 0.20 (SAFE + P: 0.08;
+zero-input ablation: 0.04);
 when it acted wrongly (wrong object or target, knocked over or dropped; 19), the score crossed
-first on 6 and the gain was 0.00 (SAFE + P: 0.02).\pending{zero-input + P on the same two
-groups} These make up 75\% of atomic but 32\% of composite failures, and gain more on atomic
+first on 6 and the gain was 0.00 (SAFE + P: 0.02). These make up 75\% of atomic but 32\% of composite failures, and gain more on atomic
 tasks (0.23 against 0.14). Plausibly, a policy that stops making progress drifts from the states
 of its successes, while a wrong step is executed like a right one and is caught only by the timer. Where the score stays silent,
-Hide-and-Seek + P alarms later than P (16 tasks): calibration spends false alarms on the score
-and loosens the timer margin $\delta$ from 0.07 (P) to 0.28 (SAFE + P: 0.09). On average,
+Hide-and-Seek + P alarms later than P (16 tasks), as calibration loosens its timer margin
+$\delta$ from 0.07 to 0.28. On average,
 Hide-and-Seek + P warns 2.6\,s earlier than P (matched: 5.0\,s on atomic, 0\,s on composite tasks).
 
 \textbf{Stronger comparators and nulls.} A timer whose per-task margins maximize mean lead under

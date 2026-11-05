@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Ensemble size (XR-1 test set, + P at $\alpha = 0.05$). Score first: share of failures on which the score crosses before the fused timer. Averaging seeds leaves ROC-AUC flat but lets the score cross first on more failures.}
+\label{tab:a-ensemble}
+\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+Monitor & $k$ & Seeds & FA & Same & Matched & AUC & Score first \\
+\midrule
+Hide-and-Seek & 1 & 0 & 19 & 0.044 & 0.061 & 0.890 & 0.29 \\
+ & 1 & 1 & 22 & 0.041 & 0.028 & 0.879 & 0.17 \\
+ & 1 & 2 & 22 & 0.033 & 0.020 & 0.907 & 0.17 \\
+ & 2 & 0,1 & 23 & 0.054 & 0.039 & 0.886 & 0.27 \\
+ & 2 & 0,2 & 16 & 0.053 & 0.085 & 0.902 & 0.43 \\
+ & 2 & 1,2 & 20 & 0.057 & 0.072 & 0.893 & 0.58 \\
+ & 3 & 0,1,2 & 23 & 0.071 & 0.056 & 0.895 & 0.57 \\
+\midrule
+SAFE-MLP & 1 & 0 & 22 & 0.034 & 0.021 & 0.909 & 0.31 \\
+ & 1 & 1 & 23 & 0.030 & 0.015 & 0.910 & 0.26 \\
+ & 1 & 2 & 21 & 0.007 & 0.003 & 0.924 & 0.11 \\
+ & 2 & 0,1 & 22 & 0.032 & 0.019 & 0.910 & 0.30 \\
+ & 2 & 0,2 & 22 & 0.022 & 0.010 & 0.919 & 0.20 \\
+ & 2 & 1,2 & 23 & 0.024 & 0.009 & 0.918 & 0.30 \\
+ & 3 & 0,1,2 & 23 & 0.030 & 0.015 & 0.918 & 0.32 \\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,0 +1,23 @@
+% E2 results: PLACEHOLDERS until the closed-loop runs exist. "Simulated" = R9/R13 sizing on the
+% recorded rollouts (evidence/stage2_frozen_sizing_20261029_190042, xr1_list_c_20261103_211633/reset.json).
+\begin{table}[t]
+\centering
+\caption{Closed loop (E2): RLDX-1, 1,000 scenes, budget $1.25\,H_k$, one shared run per scene
+up to each alarm. $\Delta$: paired difference in success against resetting at P (95\% CI).
+Simulated: prediction from the recorded rollouts. \tbd{Observed values pending.}}
+\label{tab:e2}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Reset rule & Success & $\Delta$ vs P reset & Unneeded resets & Simulated $\Delta$ \\
+\midrule
+No reset & \tbd{--} & \tbd{--} & 0 & -- \\
+P & \tbd{--} & -- & \tbd{--} & -- \\
+Hide-and-Seek + P & \tbd{--} & \tbd{-- [--, --]} & \tbd{--} & $+$0.011 \\
+Success-tuned timer & \tbd{--} & \tbd{-- [--, --]} & \tbd{--} & $+$0.006 \\
+\bottomrule
+\end{tabular*}
+\vspace{-8pt}
+\end{table}

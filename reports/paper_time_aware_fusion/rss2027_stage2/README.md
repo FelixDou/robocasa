@@ -1,0 +1,45 @@
+# RSS 2027 Stage 2 draft (final paper due 16 Apr 2027, supplementary 19 Apr 2027 AoE)
+
+Started 2026-11-05 at the author's request: one document showing every result to Prof. Shinoda.
+- **Main text:** 8 pages max, excluding references.
+- **Appendix:** after the references; it becomes the supplementary material.
+
+**Status.**
+- Every result that exists is filled in.
+- The two Stage 2 experiments have not run:
+  - **E1:** new RLDX-1 rollouts, 20 + 20 per task.
+  - **E2:** closed-loop reset and retry, 1,000 RLDX-1 scenes.
+- Their numbers are red `\tbd{}` placeholders in the abstract, intro, Tables V–VI, Secs. IX–X and the conclusion.
+- Orange `\verifynote`/`\todo` and red `\pending` notes are hidden by `\notesfalse`. `\tbd` is always shown.
+
+## Build
+
+```bash
+export PATH=$HOME/Library/TinyTeX/bin/universal-darwin:$PATH
+python3 -I appendix/make_appendix.py      # appendix tables + plot data from evidence/
+pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+## Layout
+
+| File | What |
+|---|---|
+| `main.tex` | Preamble (Stage 1's, plus `pgfplotstable`, `groupplots`, `\tbd`), then `\input{main_body}`, references, `\appendix`, `\input{appendix}` |
+| `main_body.tex` | Paper text |
+| `sections/related_work.tex` | Complete related work (Stage 1's plus the 8 citations it cut for space) |
+| `sections/calibration.tex`, `tables/{raw,lead,h1}.tex` | Copied from Stage 1 (same numbers) |
+| `tables/types.tex` | Failure types (new; from `../rss2027_stage1/analysis/failure_types.json`) |
+| `tables/{e1,e2}.tex` | Placeholders for E1 and E2 (E2 has the simulated prediction) |
+| `figures/` | Link to `../rss2027_stage1/figures` (Figs. 1–3) |
+| `appendix.tex` | Appendix text. FIPER and pilot numbers are quoted from `docs/safe_robocasa_experiment_report.md` §15.18, §15.23–15.26 on main |
+| `appendix/make_appendix.py` | Writes `appendix/tables/*.tex` and `appendix/data/*.csv` from `evidence/` and the failure-type analysis. No appendix table number is typed by hand |
+| `appendix/figures/frames/` | 12 frames of three annotated no-progress failures (from Stage 1's `figures/qualitative/hs2/frames`) |
+| `evidence/` | Result JSONs copied from branch `claude/review-analyses` (each from a cluster run with its own reproduction checks) |
+
+## Open items
+
+- **E1 and E2:** run, then fill every `\tbd`.
+- **Calibration grid (App. A):** list the exact $(a, b)$ grid.
+- **Retry pilot:** confirm its policy (XR-1, 10 tasks?).
+- **Qualitative descriptions:** describe what the robot does at each alarm, from the videos.
+- **Main text length:** 7 pages now, so about one page is left for the E1/E2 results.
