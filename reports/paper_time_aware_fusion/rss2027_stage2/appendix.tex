@@ -285,7 +285,14 @@ on average). The continuation pilot also showed that RLDX-1's evaluation script 
 each task's first scene after a reset, so E2's reset restores the scene from a saved simulator
 state and checks the first frame.
 
+\textbf{E1's result in detail.} Table~\ref{tab:a-e1} gives the margins, false alarms and timing
+of each fused monitor on the new test set. Hide-and-Seek + P's matched CI is wider than the
+design simulation predicted (half-width 0.058 against 0.033 in Table~\ref{tab:a-e1rule}), while
+SAFE-LSTM + P's is 0.021. One of the 400 test successes reached its time limit; every failure
+ran to it.
+
 \input{appendix/tables/a_e1rule}
+\input{appendix/tables/a_e1}
 \input{appendix/tables/a_reset}
 
 \begin{figure}[t]

@@ -1,27 +1,27 @@
-% E1 results: PLACEHOLDERS until the new RLDX-1 rollouts are collected and scored.
+% E1 results: evidence/e1/e1_result.json (run rldx1_e1_20261105_210723, code 94f38ccd); details in
+% appendix Table a-e1, generated from the same file.
 \begin{table}[t]
 \centering
 \caption{Second policy on new rollouts (E1): RLDX-1, 20 tasks, 400 + 400 test rollouts;
 detectors, $\rho_k$ and paths fixed on the recorded rollouts. Three-seed ensembles + P;
-97.5\% CIs; FA of 400 successes. \tbd{All values pending.}}
+97.5\% CIs; FA of 400 successes (at most 39 allowed). H3: every condition of the test met. P alone leads by $\bar\ell = 0.242$.}
 \label{tab:e1}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Monitor + P & FA & $\Delta\bar\ell$ same target & $\Delta\bar\ell$ matched & Nulls \\
+Monitor + P & FA & $\Delta\bar\ell$ same target & $\Delta\bar\ell$ matched & H3 \\
 \midrule
-P alone & \tbd{--} & -- & -- & -- \\
-SAFE-LSTM & \tbd{--} & \tbd{-- [--, --]} & \tbd{-- [--, --]} & \tbd{--} \\
-Hide-and-Seek & \tbd{--} & \tbd{-- [--, --]} & \tbd{-- [--, --]} & \tbd{--} \\
+P alone & 24 & -- & -- & -- \\
+SAFE-LSTM & 25 & 0.044 [0.032, 0.064] & 0.036 [0.017, 0.059] & yes \\
+Hide-and-Seek & 20 & 0.032 [$-$0.001, 0.111] & 0.052 [$-$0.017, 0.099] & no \\
 \midrule
-Hide-and-Seek, zero input & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
-Hide-and-Seek, first step & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
-Random (39 draws) & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
-Resampled (39 draws) & \tbd{--} & \tbd{--} & \tbd{--} & -- \\
+Random (max of 39) & & 0.014 & & \\
+Resampled (max of 39) & & 0.000 & & \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Recorded rollouts:} SAFE-LSTM 0.034; Hide-and-Seek 0.083 (0.052 matched).} \\
+\multicolumn{5}{@{}p{\columnwidth}@{}}{\emph{Atomic / composite failures:} SAFE-LSTM 0.064 / 0.000; Hide-and-Seek 0.052 / $-$0.013.} \\
+\multicolumn{5}{@{}p{\columnwidth}@{}}{\emph{Recorded rollouts:} SAFE-LSTM 0.034; Hide-and-Seek 0.083 (0.052 matched).} \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}

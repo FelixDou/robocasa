@@ -397,3 +397,49 @@ for r in ("0.245", "0.17"):
             m = bv["multi"]
             w.writerow([b, m["none"], m["P"], m["hs_plus_P"], m["R_opt"], m["R_oracle"]])
 print("wrote reset_all csv")
+
+# ---------------------------------------------------------------- E1 result (new RLDX-1 rollouts)
+E1 = L("e1/e1_result.json")
+E1N = {"safe": "SAFE-LSTM + P", "hide_and_seek": "H\\&S + P"}
+yn = lambda b: "yes" if b else "no"
+rows = []
+pt = E1["P"]["test"]
+rows.append(f"P alone & {f(E1['P']['path']['lam'], 3)} & {pt['fp']} & {ci(pt['fpr_wilson95'])} & {f(pt['mean_lead'])} & "
+            f"{f(pt['by50'], 2)} & {f(pt['by75'], 2)} & {pt['alarms_at_final_inference']} \\\\")
+for k, n in E1N.items():
+    d = E1["detectors"][k]
+    t = d["test"]
+    rows.append(f"{n} & {f(d['path']['lam'], 3)} & {t['fp']} & {ci(t['fpr_wilson95'])} & {f(t['mean_lead'])} & "
+                f"{f(t['by50'], 2)} & {f(t['by75'], 2)} & {t['alarms_at_final_inference']} \\\\")
+rule = []
+for k, n in E1N.items():
+    d = E1["detectors"][k]
+    hw = (d["matched_ci"][1] - d["matched_ci"][0]) / 2
+    rule.append(f"{n} & {f(d['gain'])} {ci(d['gain_ci'])} & {f(d['matched_gain'])} {ci(d['matched_ci'])} & "
+                f"{f(hw)} & "
+                f"{yn(d['H3'])}{'' if d['H3'] else ' (' + ', '.join(c for c, key in zip('abcd', ('a_gain_ci_above_zero', 'b_matched_ci_above_zero', 'c_false_alarms_within_bound', 'd_beats_null_fusions')) if not d[key]) + ')'} \\\\")
+pfmt = lambda k: f"{f(E1['detectors'][k]['null_p']['noise'])} / {f(E1['detectors'][k]['null_p']['safe_resampled'])}"
+nr = E1["null_references"]
+ty, sec = E1["by_type"], E1["seconds"]
+tex("a_e1", "\\begin{table}[t]\n\\centering\n\\caption{E1 in detail: new RLDX-1 rollouts (20 tasks; "
+    f"{E1['counts']['test']['successes']} test successes and {E1['counts']['test']['failures']} test failures; calibration set "
+    f"of the same size), seeds {E1['e1_seeds']['calibration']} and {E1['e1_seeds']['test']}. Top: $\\hat\\lambda$ set on the new "
+    "calibration successes, test false alarms (FA) with Wilson 95\\% interval of the FPR, mean warning lead $\\bar\\ell$, share of "
+    "failures flagged by 50\\% and 75\\% of the limit, and failures flagged only at the final inference. Bottom: gain over P at the "
+    f"same target and at matched false alarms with {int(E1['level'] * 100 * 10) / 10}\\% CIs ({E1['replicates']} replicates), "
+    f"half-width hw of the matched CI, and the conditions of the rule that fail.}}\n"
+    "\\label{tab:a-e1}\n\\scriptsize\\setlength{\\tabcolsep}{1.5pt}\n"
+    "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}lccccccc@{}}\n\\toprule\n"
+    "Monitor & $\\hat\\lambda$ & FA & FPR 95\\% & $\\bar\\ell$ & by 50\\% & by 75\\% & at end \\\\\n\\midrule\n"
+    + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular*}\n\n\\vspace{4pt}\n"
+    "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}lcccc@{}}\n\\toprule\n"
+    "Monitor & Same target & Matched & hw & H3 \\\\\n\\midrule\n" + "\n".join(rule) + "\n\\midrule\n"
+    f"\\multicolumn{{5}}{{@{{}}p{{\\columnwidth}}@{{}}}}{{Against {E1['k_null']} random / resampled fusions: largest gain "
+    f"{f(max(nr['noise']))} / {f(max(nr['safe_resampled']))}; Monte Carlo $p$ {pfmt('safe')} for SAFE-LSTM and "
+    f"{pfmt('hide_and_seek')} for Hide-and-Seek.}} \\\\\n"
+    f"\\multicolumn{{5}}{{@{{}}p{{\\columnwidth}}@{{}}}}{{Atomic / composite failures: SAFE-LSTM {f(ty['atomic']['safe'])} / {f(ty['composite']['safe'])}; "
+    f"Hide-and-Seek {f(ty['atomic']['hide_and_seek'])} / {f(ty['composite']['hide_and_seek'])}.}} \\\\\n"
+    f"\\multicolumn{{5}}{{@{{}}p{{\\columnwidth}}@{{}}}}{{Mean gain in seconds (0.4 s per inference): SAFE-LSTM {sec['safe']['gain_seconds']:.1f}, "
+    f"Hide-and-Seek {sec['hide_and_seek']['gain_seconds']:.1f}.}} \\\\\n"
+    "\\bottomrule\n\\end{tabular*}\n\\end{table}\n")
+print("E1 limit checks:", {s: (len(c["failures_not_at_limit"]), len(c["successes_at_or_past_limit"])) for s, c in E1["counts"].items()})

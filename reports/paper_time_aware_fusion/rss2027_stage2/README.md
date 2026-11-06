@@ -5,11 +5,12 @@ Started 2026-11-05 at the author's request: one document showing every result to
 - **Appendix:** after the references; it becomes the supplementary material.
 
 **Status.**
-- Every result that exists is filled in.
-- The two Stage 2 experiments have not run:
-  - **E1:** new RLDX-1 rollouts, 20 + 20 per task.
-  - **E2:** closed-loop reset and retry, 1,000 RLDX-1 scenes.
-- Their numbers are red `\tbd{}` placeholders in the abstract, intro, Tables V–VI, Secs. IX–X and the conclusion.
+- Every result that exists is filled in, including **E1** (2026-11-06): new RLDX-1 rollouts, 20 + 20 per task,
+  `evidence/e1/e1_result.json` (cluster run `rldx1_e1_20261105_210723`, code `94f38ccd` on branch `claude/rldx-e1`).
+  H3 holds for SAFE-LSTM + P (matched 0.036, 97.5% CI [0.017, 0.059]) and not for Hide-and-Seek + P
+  (matched 0.052, CI [−0.017, 0.099]). Main Table V and appendix Table `a_e1` come from the same file.
+- **E2** (closed-loop reset and retry, 1,000 RLDX-1 scenes) has not run. Its numbers are red `\tbd{}`
+  placeholders in the abstract, intro, Table VI, Sec. X and the conclusion.
 - Orange `\verifynote`/`\todo` and red `\pending` notes are hidden by `\notesfalse`. `\tbd` is always shown.
 
 ## Build
@@ -29,7 +30,8 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 | `sections/related_work.tex` | Complete related work (Stage 1's plus the 8 citations it cut for space) |
 | `sections/calibration.tex`, `tables/{raw,lead,h1}.tex` | Copied from Stage 1 (same numbers) |
 | `tables/types.tex` | Failure types (new; from `../rss2027_stage1/analysis/failure_types.json`) |
-| `tables/{e1,e2}.tex` | Placeholders for E1 and E2 (E2 has the simulated prediction) |
+| `tables/e1.tex` | E1 result (from `evidence/e1/e1_result.json`) |
+| `tables/e2.tex` | Placeholder for E2, with the simulated prediction |
 | `figures/` | Link to `../rss2027_stage1/figures` (Figs. 1–3) |
 | `appendix.tex` | Appendix text. FIPER and pilot numbers are quoted from `docs/safe_robocasa_experiment_report.md` §15.18, §15.23–15.26 on main |
 | `appendix/make_appendix.py` | Writes `appendix/tables/*.tex` and `appendix/data/*.csv` from `evidence/` and the failure-type analysis. No appendix table number is typed by hand |

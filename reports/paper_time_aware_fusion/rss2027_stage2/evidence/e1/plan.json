@@ -1,0 +1,383 @@
+{
+ "attempt_cap": 300,
+ "cost": {
+  "env_steps": 1634249,
+  "inferences": 204282,
+  "rollouts": 2500,
+  "rollouts_per_set": 1250,
+  "tasks_over_cap": []
+ },
+ "freeze_manifest": "/gs/bs/tga-shinoda/felid/robocasa_checkpoints/safe/e2_freeze_20261029_205743/e2_freeze_manifest.json",
+ "plan": "docs/rldx_e1_plan.md",
+ "quota": 20,
+ "seeds": {
+  "calibration": 1201,
+  "test": 1301
+ },
+ "settings": {
+  "checkpoint": "RLWRLD/RLDX-1-FT-RC365",
+  "model_family": "rldx1",
+  "original_videos_present": 1000,
+  "original_videos_total": 1000,
+  "policy_config": {
+   "embodiment_tag": "GENERAL_EMBODIMENT"
+  },
+  "policy_module": "robocasa.recovery.rldx_zmq_policy:make_policy",
+  "policy_name": "RLDX-1-FT-RC365",
+  "record_actions": true,
+  "record_safe_features": true,
+  "record_subtask_trace": false,
+  "record_videos": true,
+  "replan_steps": 8,
+  "seed": 20,
+  "seed_protocol": "official_rldx",
+  "split": "target",
+  "video_frame_stride": 4,
+  "video_height": 512,
+  "video_width": 768
+ },
+ "shards": [
+  {
+   "expected_env_steps": 414333,
+   "gpu": 0,
+   "port": 20150,
+   "set": "calibration",
+   "shard": 0,
+   "tasks": [
+    "CloseFridge",
+    "CloseToasterOvenDoor",
+    "CoffeeSetupMug",
+    "NavigateKitchen",
+    "OpenDrawer",
+    "PickPlaceCounterToCabinet",
+    "PreSoakPan",
+    "RinseSinkBasin",
+    "TurnOnElectricKettle",
+    "WashLettuce"
+   ]
+  },
+  {
+   "expected_env_steps": 402791,
+   "gpu": 1,
+   "port": 20151,
+   "set": "calibration",
+   "shard": 1,
+   "tasks": [
+    "LoadDishwasher",
+    "OpenCabinet",
+    "OpenStandMixerHead",
+    "PickPlaceCounterToStove",
+    "PickPlaceDrawerToCounter",
+    "ScrubCuttingBoard",
+    "SlideDishwasherRack",
+    "StackBowlsCabinet",
+    "TurnOnMicrowave",
+    "TurnOnSinkFaucet"
+   ]
+  },
+  {
+   "expected_env_steps": 414333,
+   "gpu": 2,
+   "port": 20152,
+   "set": "test",
+   "shard": 0,
+   "tasks": [
+    "CloseFridge",
+    "CloseToasterOvenDoor",
+    "CoffeeSetupMug",
+    "NavigateKitchen",
+    "OpenDrawer",
+    "PickPlaceCounterToCabinet",
+    "PreSoakPan",
+    "RinseSinkBasin",
+    "TurnOnElectricKettle",
+    "WashLettuce"
+   ]
+  },
+  {
+   "expected_env_steps": 402791,
+   "gpu": 3,
+   "port": 20153,
+   "set": "test",
+   "shard": 1,
+   "tasks": [
+    "LoadDishwasher",
+    "OpenCabinet",
+    "OpenStandMixerHead",
+    "PickPlaceCounterToStove",
+    "PickPlaceDrawerToCounter",
+    "ScrubCuttingBoard",
+    "SlideDishwasherRack",
+    "StackBowlsCabinet",
+    "TurnOnMicrowave",
+    "TurnOnSinkFaucet"
+   ]
+  }
+ ],
+ "source": "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_original_safe35_natural50_20260808_203158/filtered_supported20_natural50",
+ "summaries": [
+  "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_original_safe35_natural50_20260808_203158/shard0/summary.json",
+  "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_original_safe35_natural50_20260808_203158/shard1/summary.json"
+ ],
+ "tasks": {
+  "CloseFridge": {
+   "H": 900,
+   "H_inferences": 113,
+   "expected_attempts": 62.6,
+   "expected_env_steps": 28643,
+   "mean_success_length": 249.3,
+   "p": 0.68,
+   "p95_attempts": 83.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "CloseToasterOvenDoor": {
+   "H": 450,
+   "H_inferences": 57,
+   "expected_attempts": 59.0,
+   "expected_env_steps": 18551,
+   "mean_success_length": 244.9,
+   "p": 0.66,
+   "p95_attempts": 78.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "CoffeeSetupMug": {
+   "H": 600,
+   "H_inferences": 75,
+   "expected_attempts": 43.8,
+   "expected_env_steps": 17809,
+   "mean_success_length": 197.8,
+   "p": 0.48,
+   "p95_attempts": 54.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "LoadDishwasher": {
+   "H": 1800,
+   "H_inferences": 225,
+   "expected_attempts": 55.5,
+   "expected_env_steps": 87860,
+   "mean_success_length": 1196.8,
+   "p": 0.36,
+   "p95_attempts": 73.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "composite"
+  },
+  "NavigateKitchen": {
+   "H": 450,
+   "H_inferences": 57,
+   "expected_attempts": 62.3,
+   "expected_env_steps": 22989,
+   "mean_success_length": 196.0,
+   "p": 0.32,
+   "p95_attempts": 83.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "OpenCabinet": {
+   "H": 1050,
+   "H_inferences": 132,
+   "expected_attempts": 55.6,
+   "expected_env_steps": 34498,
+   "mean_success_length": 379.1,
+   "p": 0.64,
+   "p95_attempts": 74.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "OpenDrawer": {
+   "H": 750,
+   "H_inferences": 94,
+   "expected_attempts": 77.1,
+   "expected_env_steps": 25531,
+   "mean_success_length": 184.1,
+   "p": 0.74,
+   "p95_attempts": 104.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "OpenStandMixerHead": {
+   "H": 450,
+   "H_inferences": 57,
+   "expected_attempts": 100.1,
+   "expected_env_steps": 16986,
+   "mean_success_length": 99.7,
+   "p": 0.8,
+   "p95_attempts": 136.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "PickPlaceCounterToCabinet": {
+   "H": 750,
+   "H_inferences": 94,
+   "expected_attempts": 71.6,
+   "expected_env_steps": 27207,
+   "mean_success_length": 235.9,
+   "p": 0.72,
+   "p95_attempts": 96.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "PickPlaceCounterToStove": {
+   "H": 600,
+   "H_inferences": 75,
+   "expected_attempts": 77.1,
+   "expected_env_steps": 24325,
+   "mean_success_length": 215.7,
+   "p": 0.74,
+   "p95_attempts": 104.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "PickPlaceDrawerToCounter": {
+   "H": 750,
+   "H_inferences": 94,
+   "expected_attempts": 55.6,
+   "expected_env_steps": 26473,
+   "mean_success_length": 322.3,
+   "p": 0.64,
+   "p95_attempts": 74.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "PreSoakPan": {
+   "H": 2400,
+   "H_inferences": 300,
+   "expected_attempts": 62.3,
+   "expected_env_steps": 131781,
+   "mean_success_length": 1505.0,
+   "p": 0.32,
+   "p95_attempts": 83.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "composite"
+  },
+  "RinseSinkBasin": {
+   "H": 1350,
+   "H_inferences": 169,
+   "expected_attempts": 43.8,
+   "expected_env_steps": 47128,
+   "mean_success_length": 781.2,
+   "p": 0.48,
+   "p95_attempts": 54.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "composite"
+  },
+  "ScrubCuttingBoard": {
+   "H": 1200,
+   "H_inferences": 150,
+   "expected_attempts": 52.7,
+   "expected_env_steps": 48449,
+   "mean_success_length": 746.4,
+   "p": 0.62,
+   "p95_attempts": 69.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "composite"
+  },
+  "SlideDishwasherRack": {
+   "H": 450,
+   "H_inferences": 57,
+   "expected_attempts": 71.6,
+   "expected_env_steps": 18338,
+   "mean_success_length": 180.6,
+   "p": 0.72,
+   "p95_attempts": 96.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "StackBowlsCabinet": {
+   "H": 2100,
+   "H_inferences": 263,
+   "expected_attempts": 55.5,
+   "expected_env_steps": 96169,
+   "mean_success_length": 1079.2,
+   "p": 0.36,
+   "p95_attempts": 73.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "composite"
+  },
+  "TurnOnElectricKettle": {
+   "H": 450,
+   "H_inferences": 57,
+   "expected_attempts": 55.6,
+   "expected_env_steps": 12916,
+   "mean_success_length": 109.9,
+   "p": 0.64,
+   "p95_attempts": 74.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "TurnOnMicrowave": {
+   "H": 450,
+   "H_inferences": 57,
+   "expected_attempts": 66.6,
+   "expected_env_steps": 27708,
+   "mean_success_length": 336.3,
+   "p": 0.3,
+   "p95_attempts": 89.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "TurnOnSinkFaucet": {
+   "H": 600,
+   "H_inferences": 75,
+   "expected_attempts": 62.6,
+   "expected_env_steps": 21986,
+   "mean_success_length": 234.1,
+   "p": 0.68,
+   "p95_attempts": 83.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "atomic"
+  },
+  "WashLettuce": {
+   "H": 1650,
+   "H_inferences": 207,
+   "expected_attempts": 58.8,
+   "expected_env_steps": 81779,
+   "mean_success_length": 887.9,
+   "p": 0.34,
+   "p95_attempts": 78.0,
+   "p_over_cap": 0.0,
+   "recorded_n": 50,
+   "type": "composite"
+  }
+ },
+ "types": {
+  "atomic": 14,
+  "composite": 6
+ },
+ "used_seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  19,
+  20,
+  31,
+  32,
+  39000,
+  39001
+ ]
+}

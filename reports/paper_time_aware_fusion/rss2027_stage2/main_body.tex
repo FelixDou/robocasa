@@ -1,7 +1,7 @@
 % RSS 2027 Stage 2 final paper (due 2027-04-16 AoE): at most 8 pages excluding references.
-% DRAFT 2026-11-05 for discussion with the supervisor. Every result that exists is filled in;
-% the Stage 2 experiments E1 (new RLDX-1 rollouts) and E2 (closed-loop reset and retry) have not
-% run yet, so their numbers are red placeholders (\tbd) and their text states the plan.
+% DRAFT 2026-11-06 for discussion with the supervisor. Every result that exists is filled in,
+% including E1 (new RLDX-1 rollouts, evidence/e1/e1_result.json). E2 (closed-loop reset and retry)
+% has not run yet, so its numbers are red placeholders (\tbd) and its text states the plan.
 % Tables I-III and Figs. 1-3 are shared with the Stage 1 draft (figures/ is a link to it).
 % The appendix (appendix.tex, after the references) collects every other result; for the
 % submission it becomes the supplementary material (due 2027-04-19).
@@ -19,11 +19,12 @@ bounds the FPR for a threshold path fixed in advance. On 760 test rollouts of on
 tasks, most apparent gains shrink under this test: the SAFE failure score adds 0.015 of the
 time limit at matched false alarms, and on unseen tasks no more than random noise. A three-seed
 ensemble of the sequence detector Hide-and-Seek adds 0.056, mostly on failures in which the
-policy stops making progress, while its input ablations add nothing. On \tbd{2,500} new rollouts
-of a second VLA, with every detector and threshold path fixed in advance, Hide-and-Seek adds
-\tbd{X} of the time limit at matched false alarms (97.5\% CI \tbd{[X, X]}). In closed loop on
-1,000 scenes, resetting at its alarm rather than at the timer's changes success by \tbd{X}
-(95\% CI \tbd{[X, X]}).
+policy stops making progress, while its input ablations add nothing. On 1,600 new rollouts
+of a second VLA, with every detector and threshold path fixed in advance, SAFE-LSTM adds 0.036
+of the time limit at matched false alarms (97.5\% CI [0.017, 0.059]) and passes every condition
+of the test; Hide-and-Seek's 0.052 has a CI that includes zero. Both gains come from atomic
+tasks. In closed loop on 1,000 scenes, resetting at Hide-and-Seek's alarm rather than at the
+timer's changes success by \tbd{X} (95\% CI \tbd{[X, X]}).
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
@@ -65,9 +66,10 @@ Under this test, most monitors add at most a few hundredths of the time limit, a
 apparent gains vanish: SAFE's summed score mostly counts inferences, and on unseen tasks it adds
 no more than random noise. A sequence detector, Hide-and-Seek, keeps the strongest evidence of
 extra warning, on the failures in which the policy stops making progress rather than on wrong
-actions. On a second VLA's new rollouts, with every choice fixed in advance, its gain is
-\tbd{[E1 result]}, and in closed loop, resetting at its alarm changes success by \tbd{[E2
-result]}. Our contributions are:
+actions. On a second VLA's new rollouts, with every choice fixed in advance, the test separates
+SAFE-LSTM's gain from zero (0.036 at matched false alarms) but not Hide-and-Seek's (0.052, CI
+including zero), and both gains come from atomic tasks. In closed loop, resetting at
+Hide-and-Seek's alarm changes success by \tbd{[E2 result]}. Our contributions are:
 \begin{itemize}
   \item \textbf{A test for the duration confound:} warning lead over a duration-only timer at
   matched false alarms, on seen and unseen tasks, with input ablations that separate
@@ -212,7 +214,7 @@ failures per task served to test H1 and H2.
 \textbf{RLDX-1 data.} Recorded rollouts (740 for training, 60 calibration successes, and a test
 set of 100 successes and 100 failures) fix every E1 choice: detectors, $\rho_k$ and threshold
 paths. E1 then collects new calibration and test sets of 20 successes and 20 failures per task
-(\tbd{2,500} rollouts in all).
+(1,600 rollouts in all).
 
 \textbf{Unseen tasks.} Each task is held out once (4 folds): monitors are retrained and
 thresholds calibrated without it, with OOD references and score normalization pooled over the
@@ -358,15 +360,29 @@ exact binomial bound (at most 39 of 400). In simulation on the recorded rollouts
 never fired under either null (0 of 2,000) and detected Hide-and-Seek's recorded gain with
 probability at least 0.94.
 
-\textbf{Results.} \tbd{On the new test set, Hide-and-Seek + P gains X at the same target and X at
-matched false alarms (Table~\ref{tab:e1}); SAFE-LSTM + P gains X and X. Write which parts of the
-rule each detector meets, the per-task-type split, and the input ablations.}
+\textbf{Results.} Every new failure ran to its limit, so P again flags all of them
+(Table~\ref{tab:e1}). SAFE-LSTM + P warns 0.044 of the time limit earlier than P at the same
+target (97.5\% CI [0.032, 0.064]) and 0.036 at matched false alarms ([0.017, 0.059]), with 25
+false alarms of 400, and beats all 39 random and all 39 resampled fusions (the largest of which
+gains 0.014): it meets every condition, so H3 holds for SAFE-LSTM. Hide-and-Seek + P gains 0.032
+at the same target and 0.052 at matched false alarms, with 20 false alarms, and also beats every
+reference fusion, but both CIs include zero ([$-$0.001, 0.111] and [$-$0.017, 0.099]), so H3 does
+not hold for it. Its matched CI is wider than the design simulation predicted (half-width 0.058
+against 0.033; Appendix~\ref{app:stage2}). Both recorded gains lie inside the new CIs, so the
+recorded and new rollouts agree; the new sets separate SAFE-LSTM's gain from zero but not
+Hide-and-Seek's. As on the recorded rollouts, the gain comes from atomic tasks: on their failures SAFE-LSTM + P
+leads P by 0.064 and Hide-and-Seek + P by 0.052, against 0.000 and $-$0.013 on composite tasks.
+By half the limit, P has flagged 10\% of failures, SAFE-LSTM + P 23\% and Hide-and-Seek + P 20\%;
+at 0.4\,s per inference, the mean gains are 1.4\,s and 0.9\,s. Hide-and-Seek's input ablations
+were not fixed with its models, so they are not part of E1.
 
 \section{Closed Loop: Reset and Retry (E2)}
 \label{sec:e2}
 
 \input{tables/e2}
 
+% E1 (2026-11-06): H3 holds for SAFE-LSTM + P only. Author decision before E2 runs: keep the
+% frozen Hide-and-Seek + P condition alone, or add SAFE-LSTM + P as a second condition.
 \textbf{Design.} On 1,000 RLDX-1 scenes (50 per task) with a shared budget of $1.25\,H_k$, each
 scene runs once without reset to $1.25\,H_k$. Each monitor branches from this run at its first
 alarm, restores the initial simulator state, and retries with a seed that differs from the first
@@ -412,7 +428,8 @@ monitors that judge the scene~\cite{liu2023reflect,duan2025aha} may complement p
 features there.
 
 \textbf{Limitations.} XR-1 results come from one policy in simulation; E1 adds a second policy
-but not a real robot. The XR-1 matched gains remain uncertain, and the adaptive path weakens
+but not a real robot. The XR-1 matched gains remain uncertain, and on RLDX-1 the detector with
+the largest XR-1 gain, Hide-and-Seek, is not separated from zero. The adaptive path weakens
 the FPR bound (fixed paths restore it). The failure types come from 48 failures labeled by one
 annotator. Monitors assume a known task, a time limit and a success check.
 
@@ -421,6 +438,9 @@ annotator. Monitors assume a known task, a time limit and a success check.
 Success-terminated, time-limited benchmarks confound failure prediction with episode duration.
 Credited only for warning earlier than a per-task timer at matched false alarms, policy
 monitors add 0.015 to 0.056 of the time limit on XR-1, and the largest gain, Hide-and-Seek's,
-comes from failures in which the policy stops making progress. \tbd{E1 and E2 conclusion.}
+comes from failures in which the policy stops making progress. On new rollouts of a second
+VLA, with every choice fixed in advance, SAFE-LSTM + P warns 0.036 earlier at matched false
+alarms, a gain the test separates from zero, while Hide-and-Seek's is not; there, the gain comes
+from atomic tasks. \tbd{E2 conclusion.}
 Wherever failures are timeouts, we suggest reporting timeliness against such a timer, at
 matched false alarms, with a zero-input ablation for sequence monitors.
