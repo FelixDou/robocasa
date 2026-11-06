@@ -343,16 +343,17 @@ for r in ("0.245", "0.17"):
     for ty, tv in runs[r]["by_type"].items():
         for b, bv in tv["budgets"].items():
             m, c = bv["multi"], bv["contrasts"]
-            lines.append(f"{r} & {ty} & {b} & {f(m['none'])} & {f(m['P'])} & {f(m['hs_plus_P'])} & {f(m['R_opt'])} & "
-                         f"{f(m['R_oracle'])} & {f(c['hs_plus_P_vs_P']['delta'], 3, True)} ({f(c['hs_plus_P_vs_P']['hw_branching_1000'])}) \\\\")
-tex("a_reset", "\\begin{table*}[t]\n\\centering\n\\caption{E2 predicted from the recorded RLDX-1 rollouts (not yet run). Each "
+            lines.append(f"{r} & {ty} & {b} & {f(m['none'])} & {f(m['P'])} & {f(m['safe_lstm_plus_P'])} & {f(m['hs_plus_P'])} & "
+                         f"{f(m['R_opt'])} & {f(m['R_oracle'])} & {f(m['safe_lstm_plus_P'] - m['P'], 3, True)} & "
+                         f"{f(c['hs_plus_P_vs_P']['delta'], 3, True)} ({f(c['hs_plus_P_vs_P']['hw_branching_1000'])}) \\\\")
+tex("a_reset", "\\begin{table*}[t]\n\\centering\n\\caption{Closed-loop success predicted from the recorded RLDX-1 rollouts (not yet run). Each "
     "cell is the expected gain in success from the reset rule over the failed first attempt, per task type and budget; $r$: "
     "assumed success of a retry relative to the task's success rate (0.245 from the retry pilot; 0.17 from the continuation "
     "pilot's scenes). R$_\\text{opt}$: per-task cutoffs that maximize success on the recorded rollouts; R$_\\text{oracle}$: "
-    "the same on the evaluation scenes. Last column: paired difference H\\&S + P minus P (CI half-width at 1,000 scenes with "
-    "branching).}\n\\label{tab:a-reset}\n\\scriptsize\\setlength{\\tabcolsep}{4pt}\n"
-    "\\begin{tabular}{@{}cccccccccc@{}}\n\\toprule\n$r$ & Tasks & Budget & No reset & P & H\\&S + P & R$_\\text{opt}$ & "
-    "R$_\\text{oracle}$ & H\\&S + P $-$ P \\\\\n\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
+    "the same on the evaluation scenes. Last columns: SAFE-LSTM + P minus P, and H\\&S + P minus P (CI half-width at 1,000 "
+    "scenes with a shared first attempt).}\n\\label{tab:a-reset}\n\\scriptsize\\setlength{\\tabcolsep}{4pt}\n"
+    "\\begin{tabular}{@{}ccccccccccc@{}}\n\\toprule\n$r$ & Tasks & Budget & No reset & P & SAFE-LSTM + P & H\\&S + P & "
+    "R$_\\text{opt}$ & R$_\\text{oracle}$ & SAFE-LSTM + P $-$ P & H\\&S + P $-$ P \\\\\n\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
 
 # ---------------------------------------------------------------- E1 decision rule under nulls and power (frozen paths)
 def find(obj, pred, path=()):
@@ -373,7 +374,7 @@ for n in ("10", "20", "30"):
                  f"{ti['safe_resampled'][n]['full']['rate']:.3f} & {E2R['power']['safe']['plug_in'][n]['full']:.3f} & "
                  f"{E2R['power']['hide_and_seek']['plug_in'][n]['full']:.3f} & {E2R['nested']['hide_and_seek'][n]['nested_abc']:.2f} & "
                  f"{E2R['power']['hide_and_seek']['plug_in'][n]['hw_matched']:.3f} \\\\")
-tex("a_e1rule", "\\begin{table}[t]\n\\centering\n\\caption{E1's decision rule simulated on the recorded RLDX-1 rollouts with "
+tex("a_e1rule", "\\begin{table}[t]\n\\centering\n\\caption{The second-policy test's decision rule simulated on the recorded RLDX-1 rollouts with "
     f"every path fixed ({E2R['replicates']} simulated studies per cell). $n$: successes and failures per task in each new set; "
     "FA: largest number of test false alarms the binomial rule accepts. Type I: rate at which the full rule declares early "
     "warning for random or resampled scores. Power: rate for SAFE-LSTM and Hide-and-Seek at their recorded gains (plug-in), "
@@ -392,10 +393,10 @@ print("done")
 for r in ("0.245", "0.17"):
     with open(D / f"reset_all_{r.replace('.', '')}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["budget", "none", "P", "hs_plus_P", "R_opt", "R_oracle"])
+        w.writerow(["budget", "none", "P", "safe_lstm_plus_P", "hs_plus_P", "R_opt", "R_oracle"])
         for b, bv in RS["runs"][r]["by_type"]["all"]["budgets"].items():
             m = bv["multi"]
-            w.writerow([b, m["none"], m["P"], m["hs_plus_P"], m["R_opt"], m["R_oracle"]])
+            w.writerow([b, m["none"], m["P"], m["safe_lstm_plus_P"], m["hs_plus_P"], m["R_opt"], m["R_oracle"]])
 print("wrote reset_all csv")
 
 # ---------------------------------------------------------------- E1 result (new RLDX-1 rollouts)
@@ -421,19 +422,19 @@ for k, n in E1N.items():
 pfmt = lambda k: f"{f(E1['detectors'][k]['null_p']['noise'])} / {f(E1['detectors'][k]['null_p']['safe_resampled'])}"
 nr = E1["null_references"]
 ty, sec = E1["by_type"], E1["seconds"]
-tex("a_e1", "\\begin{table}[t]\n\\centering\n\\caption{E1 in detail: new RLDX-1 rollouts (20 tasks; "
+tex("a_e1", "\\begin{table}[t]\n\\centering\n\\caption{Second-policy test in detail: new RLDX-1 rollouts (20 tasks; "
     f"{E1['counts']['test']['successes']} test successes and {E1['counts']['test']['failures']} test failures; calibration set "
     f"of the same size), seeds {E1['e1_seeds']['calibration']} and {E1['e1_seeds']['test']}. Top: $\\hat\\lambda$ set on the new "
     "calibration successes, test false alarms (FA) with Wilson 95\\% interval of the FPR, mean warning lead $\\bar\\ell$, share of "
     "failures flagged by 50\\% and 75\\% of the limit, and failures flagged only at the final inference. Bottom: gain over P at the "
     f"same target and at matched false alarms with {int(E1['level'] * 100 * 10) / 10}\\% CIs ({E1['replicates']} replicates), "
-    f"half-width hw of the matched CI, and the conditions of the rule that fail.}}\n"
+    f"half-width hw of the matched CI, and whether the monitor passes the test (if not, the conditions of the rule it fails).}}\n"
     "\\label{tab:a-e1}\n\\scriptsize\\setlength{\\tabcolsep}{1.5pt}\n"
     "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}lccccccc@{}}\n\\toprule\n"
     "Monitor & $\\hat\\lambda$ & FA & FPR 95\\% & $\\bar\\ell$ & by 50\\% & by 75\\% & at end \\\\\n\\midrule\n"
     + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular*}\n\n\\vspace{4pt}\n"
     "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}lcccc@{}}\n\\toprule\n"
-    "Monitor & Same target & Matched & hw & H3 \\\\\n\\midrule\n" + "\n".join(rule) + "\n\\midrule\n"
+    "Monitor & Same target & Matched & hw & Passes \\\\\n\\midrule\n" + "\n".join(rule) + "\n\\midrule\n"
     f"\\multicolumn{{5}}{{@{{}}p{{\\columnwidth}}@{{}}}}{{Against {E1['k_null']} random / resampled fusions: largest gain "
     f"{f(max(nr['noise']))} / {f(max(nr['safe_resampled']))}; Monte Carlo $p$ {pfmt('safe')} for SAFE-LSTM and "
     f"{pfmt('hide_and_seek')} for Hide-and-Seek.}} \\\\\n"

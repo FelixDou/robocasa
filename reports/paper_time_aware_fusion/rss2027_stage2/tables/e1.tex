@@ -2,16 +2,16 @@
 % appendix Table a-e1, generated from the same file.
 \begin{table}[t]
 \centering
-\caption{Second policy on new rollouts (E1): RLDX-1, 20 tasks, 400 + 400 test rollouts;
+\caption{Second policy on new rollouts: RLDX-1, 20 tasks, 400 + 400 test rollouts;
 detectors, $\rho_k$ and paths fixed on the recorded rollouts. Three-seed ensembles + P;
-97.5\% CIs; FA of 400 successes (at most 39 allowed). H3: every condition of the test met. P alone leads by $\bar\ell = 0.242$.}
+97.5\% CIs; FA of 400 successes (at most 39 allowed). Passes: meets every condition of the test fixed in advance. P alone leads by $\bar\ell = 0.242$.}
 \label{tab:e1}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Monitor + P & FA & $\Delta\bar\ell$ same target & $\Delta\bar\ell$ matched & H3 \\
+Monitor + P & FA & $\Delta\bar\ell$ same target & $\Delta\bar\ell$ matched & Passes \\
 \midrule
 P alone & 24 & -- & -- & -- \\
 SAFE-LSTM & 25 & 0.044 [0.032, 0.064] & 0.036 [0.017, 0.059] & yes \\

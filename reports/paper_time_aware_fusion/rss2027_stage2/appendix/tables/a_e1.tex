@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{E1 in detail: new RLDX-1 rollouts (20 tasks; 400 test successes and 400 test failures; calibration set of the same size), seeds 1201 and 1301. Top: $\hat\lambda$ set on the new calibration successes, test false alarms (FA) with Wilson 95\% interval of the FPR, mean warning lead $\bar\ell$, share of failures flagged by 50\% and 75\% of the limit, and failures flagged only at the final inference. Bottom: gain over P at the same target and at matched false alarms with 97.5\% CIs (2000 replicates), half-width hw of the matched CI, and the conditions of the rule that fail.}
+\caption{Second-policy test in detail: new RLDX-1 rollouts (20 tasks; 400 test successes and 400 test failures; calibration set of the same size), seeds 1201 and 1301. Top: $\hat\lambda$ set on the new calibration successes, test false alarms (FA) with Wilson 95\% interval of the FPR, mean warning lead $\bar\ell$, share of failures flagged by 50\% and 75\% of the limit, and failures flagged only at the final inference. Bottom: gain over P at the same target and at matched false alarms with 97.5\% CIs (2000 replicates), half-width hw of the matched CI, and whether the monitor passes the test (if not, the conditions of the rule it fails).}
 \label{tab:a-e1}
 \scriptsize\setlength{\tabcolsep}{1.5pt}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccccc@{}}
@@ -16,7 +16,7 @@ H\&S + P & 0.096 & 20 & [0.033, 0.076] & 0.275 & 0.20 & 0.47 & 92 \\
 \vspace{4pt}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Monitor & Same target & Matched & hw & H3 \\
+Monitor & Same target & Matched & hw & Passes \\
 \midrule
 SAFE-LSTM + P & 0.044 [0.032, 0.064] & 0.036 [0.017, 0.059] & 0.021 & yes \\
 H\&S + P & 0.032 [$-$0.001, 0.111] & 0.052 [$-$0.017, 0.099] & 0.058 & no (a, b) \\

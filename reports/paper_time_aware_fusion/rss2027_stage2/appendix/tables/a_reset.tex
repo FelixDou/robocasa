@@ -1,30 +1,30 @@
 \begin{table*}[t]
 \centering
-\caption{E2 predicted from the recorded RLDX-1 rollouts (not yet run). Each cell is the expected gain in success from the reset rule over the failed first attempt, per task type and budget; $r$: assumed success of a retry relative to the task's success rate (0.245 from the retry pilot; 0.17 from the continuation pilot's scenes). R$_\text{opt}$: per-task cutoffs that maximize success on the recorded rollouts; R$_\text{oracle}$: the same on the evaluation scenes. Last column: paired difference H\&S + P minus P (CI half-width at 1,000 scenes with branching).}
+\caption{Closed-loop success predicted from the recorded RLDX-1 rollouts (not yet run). Each cell is the expected gain in success from the reset rule over the failed first attempt, per task type and budget; $r$: assumed success of a retry relative to the task's success rate (0.245 from the retry pilot; 0.17 from the continuation pilot's scenes). R$_\text{opt}$: per-task cutoffs that maximize success on the recorded rollouts; R$_\text{oracle}$: the same on the evaluation scenes. Last columns: SAFE-LSTM + P minus P, and H\&S + P minus P (CI half-width at 1,000 scenes with a shared first attempt).}
 \label{tab:a-reset}
 \scriptsize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}cccccccccc@{}}
+\begin{tabular}{@{}ccccccccccc@{}}
 \toprule
-$r$ & Tasks & Budget & No reset & P & H\&S + P & R$_\text{opt}$ & R$_\text{oracle}$ & H\&S + P $-$ P \\
+$r$ & Tasks & Budget & No reset & P & SAFE-LSTM + P & H\&S + P & R$_\text{opt}$ & R$_\text{oracle}$ & SAFE-LSTM + P $-$ P & H\&S + P $-$ P \\
 \midrule
-0.245 & atomic & 1.25 & 0.017 & 0.070 & 0.084 & 0.073 & 0.103 & +0.014 (0.027) \\
-0.245 & atomic & 1.5 & 0.069 & 0.085 & 0.107 & 0.100 & 0.131 & +0.023 (0.029) \\
-0.245 & atomic & 2.0 & 0.091 & 0.147 & 0.166 & 0.177 & 0.186 & +0.019 (0.032) \\
-0.245 & composite & 1.25 & 0.000 & $-$0.011 & $-$0.007 & 0.001 & 0.049 & +0.005 (0.008) \\
-0.245 & composite & 1.5 & 0.042 & 0.080 & 0.069 & 0.085 & 0.114 & $-$0.011 (0.043) \\
-0.245 & composite & 2.0 & 0.143 & 0.139 & 0.133 & 0.114 & 0.184 & $-$0.006 (0.053) \\
-0.245 & all & 1.25 & 0.012 & 0.046 & 0.057 & 0.051 & 0.086 & +0.011 (0.019) \\
-0.245 & all & 1.5 & 0.061 & 0.083 & 0.096 & 0.095 & 0.126 & +0.013 (0.024) \\
-0.245 & all & 2.0 & 0.107 & 0.144 & 0.156 & 0.158 & 0.185 & +0.012 (0.027) \\
-0.17 & atomic & 1.25 & 0.011 & 0.046 & 0.055 & 0.040 & 0.074 & +0.009 (0.025) \\
-0.17 & atomic & 1.5 & 0.048 & 0.057 & 0.073 & 0.056 & 0.095 & +0.016 (0.026) \\
-0.17 & atomic & 2.0 & 0.063 & 0.104 & 0.119 & 0.110 & 0.139 & +0.015 (0.030) \\
-0.17 & composite & 1.25 & 0.000 & $-$0.011 & $-$0.008 & $-$0.003 & 0.034 & +0.004 (0.007) \\
-0.17 & composite & 1.5 & 0.029 & 0.052 & 0.044 & 0.040 & 0.076 & $-$0.007 (0.037) \\
-0.17 & composite & 2.0 & 0.100 & 0.094 & 0.090 & 0.094 & 0.128 & $-$0.004 (0.047) \\
-0.17 & all & 1.25 & 0.008 & 0.029 & 0.036 & 0.027 & 0.062 & +0.007 (0.017) \\
-0.17 & all & 1.5 & 0.043 & 0.055 & 0.064 & 0.051 & 0.089 & +0.009 (0.021) \\
-0.17 & all & 2.0 & 0.074 & 0.101 & 0.110 & 0.105 & 0.136 & +0.009 (0.025) \\
+0.245 & atomic & 1.25 & 0.017 & 0.070 & 0.079 & 0.084 & 0.073 & 0.103 & +0.009 & +0.014 (0.027) \\
+0.245 & atomic & 1.5 & 0.069 & 0.085 & 0.099 & 0.107 & 0.100 & 0.131 & +0.014 & +0.023 (0.029) \\
+0.245 & atomic & 2.0 & 0.091 & 0.147 & 0.159 & 0.166 & 0.177 & 0.186 & +0.012 & +0.019 (0.032) \\
+0.245 & composite & 1.25 & 0.000 & $-$0.011 & $-$0.011 & $-$0.007 & 0.001 & 0.049 & +0.000 & +0.005 (0.008) \\
+0.245 & composite & 1.5 & 0.042 & 0.080 & 0.080 & 0.069 & 0.085 & 0.114 & +0.000 & $-$0.011 (0.043) \\
+0.245 & composite & 2.0 & 0.143 & 0.139 & 0.139 & 0.133 & 0.114 & 0.184 & +0.000 & $-$0.006 (0.053) \\
+0.245 & all & 1.25 & 0.012 & 0.046 & 0.052 & 0.057 & 0.051 & 0.086 & +0.006 & +0.011 (0.019) \\
+0.245 & all & 1.5 & 0.061 & 0.083 & 0.093 & 0.096 & 0.095 & 0.126 & +0.010 & +0.013 (0.024) \\
+0.245 & all & 2.0 & 0.107 & 0.144 & 0.153 & 0.156 & 0.158 & 0.185 & +0.009 & +0.012 (0.027) \\
+0.17 & atomic & 1.25 & 0.011 & 0.046 & 0.053 & 0.055 & 0.040 & 0.074 & +0.007 & +0.009 (0.025) \\
+0.17 & atomic & 1.5 & 0.048 & 0.057 & 0.068 & 0.073 & 0.056 & 0.095 & +0.011 & +0.016 (0.026) \\
+0.17 & atomic & 2.0 & 0.063 & 0.104 & 0.115 & 0.119 & 0.110 & 0.139 & +0.011 & +0.015 (0.030) \\
+0.17 & composite & 1.25 & 0.000 & $-$0.011 & $-$0.011 & $-$0.008 & $-$0.003 & 0.034 & +0.000 & +0.004 (0.007) \\
+0.17 & composite & 1.5 & 0.029 & 0.052 & 0.052 & 0.044 & 0.040 & 0.076 & +0.000 & $-$0.007 (0.037) \\
+0.17 & composite & 2.0 & 0.100 & 0.094 & 0.094 & 0.090 & 0.094 & 0.128 & +0.000 & $-$0.004 (0.047) \\
+0.17 & all & 1.25 & 0.008 & 0.029 & 0.034 & 0.036 & 0.027 & 0.062 & +0.005 & +0.007 (0.017) \\
+0.17 & all & 1.5 & 0.043 & 0.055 & 0.063 & 0.064 & 0.051 & 0.089 & +0.008 & +0.009 (0.021) \\
+0.17 & all & 2.0 & 0.074 & 0.101 & 0.108 & 0.110 & 0.105 & 0.136 & +0.007 & +0.009 (0.025) \\
 \bottomrule
 \end{tabular}
 \end{table*}

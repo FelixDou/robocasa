@@ -130,7 +130,7 @@ any time-only rule could reach, but it is not achievable without the test data.
 constant threshold, Hide-and-Seek alone reaches TWA 0.619 and, fused with P (Bonferroni split of
 $\alpha$), gains 0.068 at matched false alarms with a 95\% CI above zero; SAFE's band adds 0.006.
 These band results were computed after the main analysis, so we report them here rather than
-as evidence for H1. With a fixed path chosen on the validation set, Hide-and-Seek's gain is the
+as main evidence. With a fixed path chosen on the validation set, Hide-and-Seek's gain is the
 same (0.072), but once the path's selection and the calibration are resampled, its CI and the
 CIs of its leads over the ablations include zero (Table~\ref{tab:a-uncertainty}).
 
@@ -259,22 +259,27 @@ RND & 0.597 & 0.673 & 0.172 & 0.559 & 0.576 \\
 calibration successes.}
 \end{table}
 
-\section{Stage 2 Design and Pilots}
+\section{Design of the Second-Policy and Closed-Loop Tests}
 \label{app:stage2}
 
-\textbf{E1's decision rule.} Table~\ref{tab:a-e1rule} simulates the full rule on the recorded
-RLDX-1 rollouts with every path fixed. With 20 successes and 20 failures per task, the rule never
-declares early warning for random or resampled scores and detects both monitors' recorded gains;
-with 10, Hide-and-Seek's power drops below 0.6, which set E1's size.
+\textbf{The second-policy test's decision rule.} Table~\ref{tab:a-e1rule} simulates the full
+rule on the recorded RLDX-1 rollouts with every path fixed. With 20 successes and 20 failures per
+task, the rule never declares early warning for random or resampled scores and detects both
+monitors' recorded gains; with 10, Hide-and-Seek's power drops below 0.6, which set the size of
+the new sets.
 
-\textbf{E2's design.} The branching design shares one run per scene up to each condition's alarm,
-so the conditions differ only after their resets; this more than halves the CI half-width of the
-paired difference compared with independent runs at the same cost (0.019 against 0.043). Table~\ref{tab:a-reset} and
-Fig.~\ref{fig:a-reset} predict E2's outcome from the recorded rollouts, a retry success
-estimated in pilots, and each rule's alarm times. At $1.25\,H_k$ no reset rule gains much: the
-retry has less than half a time limit left, and a retried scene succeeds less often than a new
-one. With more budget the gains grow, and the success-tuned timer catches up with
-Hide-and-Seek + P.
+\textbf{The closed-loop design.} Each scene's first attempt is shared by every reset rule up to
+its alarm, and its second attempt, run from the restored initial state, is shared by every rule
+after it, so the rules differ only in when they reset. RLDX-1's policy samples its actions
+without a seed we control, so one shared second attempt is how the retry is kept the same across
+rules. Compared with independent runs at the same cost, this more than halves the CI half-width
+of the paired difference (0.019 against 0.043 in simulation). A second attempt is not reset
+again. Table~\ref{tab:a-reset} and Fig.~\ref{fig:a-reset} predict the outcome from the recorded
+rollouts, a retry success estimated in pilots, and each rule's alarm times. At $1.25\,H_k$ no
+reset rule gains much: the retry has less than half a time limit left, and a retried scene
+succeeds less often than a new one. With more budget the gains grow, and the success-tuned timer
+catches up with the fused monitors. Results with a full inference (0.4\,s) of latency charged
+per monitor reset will be reported alongside.
 
 \textbf{Pilots.} (i) Recoverability: branches resampled from 40 failed XR-1 parents on five tasks
 succeeded 31\% of the time from the start of the failing stage and 9\% from the point a
@@ -282,10 +287,10 @@ stage-progress rule flagged them. (ii) Continuation: left running to $1.25\,H_k$
 RLDX-1 failures (4\%, 95\% CI [2\%, 7\%]) succeeded. (iii) Retry: re-running a scene that had
 failed succeeded 24 of 98 times (0.245), below the task's success rate on all 10 tasks (0.486
 on average). The continuation pilot also showed that RLDX-1's evaluation script recreates only
-each task's first scene after a reset, so E2's reset restores the scene from a saved simulator
-state and checks the first frame.
+each task's first scene after a reset, so the closed-loop experiment restores each scene from a
+saved simulator state and checks its first observation.
 
-\textbf{E1's result in detail.} Table~\ref{tab:a-e1} gives the margins, false alarms and timing
+\textbf{The second-policy test in detail.} Table~\ref{tab:a-e1} gives the margins, false alarms and timing
 of each fused monitor on the new test set. Hide-and-Seek + P's matched CI is wider than the
 design simulation predicted (half-width 0.058 against 0.033 in Table~\ref{tab:a-e1rule}), while
 SAFE-LSTM + P's is 0.021. One of the 400 test successes reached its time limit; every failure
@@ -307,7 +312,9 @@ ran to it.
 \addlegendentry{no reset}
 \addplot[orange!85!black, thick, mark=square*, mark size=1pt] table[x=budget, y=P, col sep=comma] {appendix/data/reset_all_0245.csv};
 \addlegendentry{reset at P}
-\addplot[blue!65!black, thick, mark=*, mark size=1.2pt] table[x=budget, y=hs_plus_P, col sep=comma] {appendix/data/reset_all_0245.csv};
+\addplot[red!70!black, thick, mark=diamond*, mark size=1.4pt] table[x=budget, y=safe_lstm_plus_P, col sep=comma] {appendix/data/reset_all_0245.csv};
+\addlegendentry{reset at SAFE-LSTM + P}
+\addplot[blue!65!black, mark=*, mark size=1.2pt] table[x=budget, y=hs_plus_P, col sep=comma] {appendix/data/reset_all_0245.csv};
 \addlegendentry{reset at Hide-and-Seek + P}
 \addplot[green!45!black, mark=triangle*, mark size=1.3pt] table[x=budget, y=R_opt, col sep=comma] {appendix/data/reset_all_0245.csv};
 \addlegendentry{success-tuned timer}
@@ -315,8 +322,8 @@ ran to it.
 \addlegendentry{oracle timer}
 \end{axis}
 \end{tikzpicture}
-\caption{E2 predicted from the recorded RLDX-1 rollouts (all 20 tasks, retry success $r = 0.245$):
-task-averaged success gained above the first attempt, by budget. \tbd{Observed E2 points to be
-added.}}
+\caption{Closed-loop success predicted from the recorded RLDX-1 rollouts (all 20 tasks, retry
+success $r = 0.245$): task-averaged success gained above the first attempt, by budget.
+\tbd{Observed points to be added.}}
 \label{fig:a-reset}
 \end{figure}

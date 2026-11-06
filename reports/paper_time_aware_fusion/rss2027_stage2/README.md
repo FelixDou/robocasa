@@ -5,6 +5,13 @@ Started 2026-11-05 at the author's request: one document showing every result to
 - **Appendix:** after the references; it becomes the supplementary material.
 
 **Status.**
+- **Written as a regular paper (2026-11-06, author's decision).** No hypothesis (H1–H4) or experiment
+  (E1/E2) labels. Mapping to Stage 1: H1/H2 → Sec. VI (results on XR-1); H3/E1 → Sec. VIII (a second
+  policy, tested on new rollouts); H4/E2 → Sec. IX (reset and retry). The RSS call reviews Stage 2 against
+  the Extension Charter (26 Feb 2027), so final section wording should follow the Charter's items.
+- **Closed loop resets at SAFE-LSTM + P** (author, 2026-11-06), the monitor the new rollouts confirmed;
+  Hide-and-Seek + P is reported alongside. Design and code: `docs/rldx_e2_plan.md` on branch `claude/rldx-e1`
+  (`0810b17f`). Stage 1's H4 still names Hide-and-Seek + P.
 - Every result that exists is filled in, including **E1** (2026-11-06): new RLDX-1 rollouts, 20 + 20 per task,
   `evidence/e1/e1_result.json` (cluster run `rldx1_e1_20261105_210723`, code `94f38ccd` on branch `claude/rldx-e1`).
   H3 holds for SAFE-LSTM + P (matched 0.036, 97.5% CI [0.017, 0.059]) and not for Hide-and-Seek + P
