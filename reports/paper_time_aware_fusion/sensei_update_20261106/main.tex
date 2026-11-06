@@ -1,0 +1,300 @@
+% Progress note for Shinoda sensei (2026-11-06): Stage 2 results so far and the H_k analysis.
+% Uses the RSS template class (IEEEtran v1.7a from the official RSS package, as in rss2027_stage2).
+% Not the submission: the Stage 1 paper (rss2027_stage1) is unchanged.
+% Sources: E1 = rss2027_stage2/evidence/e1/e1_result.json (run rldx1_e1_20261105_210723);
+% H_k analysis = claude/review-analyses evidence/xr1_r14_hk_free_20261106_191531
+% (seen_unseen_tables_r14.json, rldx_unseen_r14.json; plan section R14).
+% Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main
+\documentclass[conference]{IEEEtran}
+\usepackage{times}
+\usepackage[numbers]{natbib}
+\usepackage[bookmarks=true]{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+\newcommand{\sd}[1]{\textsuperscript{\color{black!55}$\pm$#1}}
+\hyphenation{ActProbe RoboCasa}
+\hypersetup{hidelinks, pdftitle={Stage 2 Progress and the Time-Limit Question}}
+
+\begin{document}
+
+\title{Stage 2 Progress and the Time-Limit Question}
+
+\author{\authorblockN{Felix Doublet}
+\authorblockA{Progress note for Shinoda sensei, 6 November 2026}}
+
+\maketitle
+
+\begin{abstract}
+On a second policy, in a test fixed before any of its rollouts were collected, SAFE-LSTM fused
+with the per-task timer P warns 0.044 of the time limit earlier than P (97.5\% CI 0.032 to
+0.064). Hide-and-Seek's gain there, 0.032, has a CI that includes zero. The closed-loop
+reset-and-retry experiment therefore resets at SAFE-LSTM + P; its rollouts are being collected.
+On your question about the time limit $H_k$: the global timer G we compare against on unseen
+tasks does use information a new task would not have. Without $H_k$, a timer needs about twice
+the false alarms for the same lead, and an LLM's duration estimate from the instruction does not
+recover it. Hide-and-Seek still warns earlier than every timer we tried.
+\end{abstract}
+
+\section{Second Policy on New Rollouts}
+\label{sec:e1}
+
+\textbf{Design.} Everything was fixed on the earlier recorded RLDX-1~\cite{kim2026rldx} rollouts
+before new ones were collected: the detectors, P's per-task quantiles $\rho_k$ and each fused
+monitor's threshold path. Only the conformal margin $\hat\lambda$ is set on the new calibration
+successes. The new sets hold 400 successes and 400 failures each, over the same 20 tasks. A fused
+monitor passes only if all four hold:
+(a) the 97.5\% CI of its lead gain over P is above zero;
+(b) the same at matched false alarms;
+(c) its false alarms stay within the binomial bound, at most 39 of 400;
+(d) it beats 38 of 39 random and 38 of 39 resampled fusions.
+
+\begin{table}[!h]
+\centering
+\caption{Second policy on new rollouts (RLDX-1, 20 tasks, 400 + 400 test rollouts). Three-seed
+ensembles fused with P; 97.5\% CIs; FA = false alarms on the 400 test successes. P alone leads by
+$\bar\ell = 0.242$.}
+\label{tab:e1}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Monitor + P & FA & $\Delta\bar\ell$ same target & $\Delta\bar\ell$ matched & Pass \\
+\midrule
+P alone & 24 & -- & -- & -- \\
+SAFE-LSTM & 25 & 0.044 [0.032, 0.064] & 0.036 [0.017, 0.059] & yes \\
+Hide-and-Seek & 20 & 0.032 [$-$0.001, 0.111] & 0.052 [$-$0.017, 0.099] & no (a, b) \\
+\midrule
+Random (max of 39) & & 0.014 & & \\
+Resampled (max of 39) & & 0.000 & & \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Result} (Table~\ref{tab:e1}). SAFE-LSTM + P passes all four conditions; its gain is
+1.4\,s of warning on average. Hide-and-Seek + P has the larger matched gain but fails (a) and (b):
+its matched CI is about twice as wide as the sizing predicted (half-width 0.058 against 0.033). As on the
+recorded rollouts, both gains come from atomic tasks: SAFE-LSTM 0.064 on atomic and 0.000 on
+composite failures, Hide-and-Seek 0.052 and $-$0.013.
+
+\section{Reset and Retry in Closed Loop}
+\label{sec:e2}
+
+\textbf{Design.} Since only SAFE-LSTM passed, the closed-loop experiment resets at SAFE-LSTM + P,
+with the margin and path of Sec.~\ref{sec:e1}; Hide-and-Seek + P is reported alongside. Each of
+1,000 new RLDX-1 scenes (50 per task) is attempted twice from the same initial simulator state,
+and both attempts run to a budget of $1.25\,H_k$. A rule is applied to the first attempt: if it
+alarms, the scene succeeds when the second attempt succeeds within the budget left after the
+alarm; otherwise the first attempt's outcome counts. The second attempt is shared by all rules, so
+they differ only in when they reset. Compared rules: no reset, P, SAFE-LSTM + P, a time-only rule
+whose per-task cutoffs maximize success on the recorded rollouts, and Hide-and-Seek + P.
+
+\textbf{Expected effect.} Simulated from the recorded rollouts, the paired difference between
+SAFE-LSTM + P and P is about $+$0.006 in success, with a 95\% CI half-width of about 0.02. The
+experiment therefore estimates the effect rather than tests it.
+
+\textbf{Status.} A two-scene check passed: the second attempt restored the first attempt's state
+exactly (residual 0; first-image difference 0.015 on a 0--255 scale). Collection started on 6 November on four
+GPUs, one task at a time per GPU, so a session cut short loses only the tasks in progress. It
+needs about 12 to 16 GPU-hours in total, over two or three sessions.
+
+\section{Is $H_k$ Available for an Unseen Task?}
+\label{sec:hk}
+
+\textbf{Your comment.} ``$H_k$ is a heuristic and cannot be used for unknown tasks. Can it be
+estimated from the text input with an LLM?''
+
+\textbf{What $H_k$ is.} On XR-1, $H_k$ is RoboCasa's per-task time limit~\cite{robocasa365}, fixed
+per task in its dataset registry (29 to 272 inferences, or 23 to 218\,s). On RLDX-1 it is
+the longest training failure. It plays three roles in our papers:
+\begin{enumerate}
+\item it defines failure: a rollout fails when it reaches $H_k$;
+\item it is the unit of the warning lead, $\ell = (L-T)/H_k$;
+\item it is an input to the timers. The global timer G alarms at $c\,H_k$, one fraction $c$ for
+all tasks. P uses $H_k$ only in its margin: its cutoff is $\min(H_k, \rho_k H_k + \delta H_k)$,
+where $\rho_k H_k$ is a duration measured on the task's own successes.
+\end{enumerate}
+Roles 1 and 2 are part of the benchmark. Role 3 is the problem you point to: on unseen tasks, G is
+told each new task's limit.
+
+\begin{table}[t]
+\centering
+\caption{How related monitors use the time limit.}
+\label{tab:lit}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}p{0.2\columnwidth}p{0.4\columnwidth}p{0.32\columnwidth}@{}}
+\toprule
+Method & Time limit used for & New task's timing given to the monitor? \\
+\midrule
+SAFE~\cite{gu2025safe} & failure at the maximum rollout length (LIBERO) & no: thresholds per timestep, set on seen tasks \\
+Hide-and-Seek~\cite{park2026hideseek} & detection time divided by the rollout's length, for reporting & no: thresholds per timestep, set on seen tasks \\
+FIPER~\cite{romer2025fiper} & failure within $T$; detection time divided by $T$ & no unseen tasks \\
+Ours (Stage 1) & failure at $H_k$; lead divided by $H_k$ & yes: G alarms at $c\,H_k$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Related work} (Table~\ref{tab:lit}). All three methods keep a time limit to define failure
+or to report detection time, as we do. None gives its monitor a new task's timing: SAFE and
+Hide-and-Seek apply thresholds set per timestep on seen tasks. Our unseen-task timer G is
+therefore told more than their monitors are.
+
+\section{Timers without $H_k$}
+\label{sec:method}
+
+We keep roles 1 and 2 and remove $H_k$ from the timers. Each timer alarms at
+$\lceil (\rho + \lambda) D \rceil$ inferences (capped at the rollout's end), with time unit $D$,
+offset $\rho$, and $\lambda$ set by the same conformal rule as G on the seen tasks' calibration
+successes:
+\begin{itemize}
+\item \textbf{G}: $D = H_k$, $\rho = 0$; the current global timer.
+\item \textbf{Elapsed time}: $D = 1$ inference, $\rho = 0$; one cutoff for all tasks. It uses the
+same information as SAFE's and Hide-and-Seek's thresholds.
+\item \textbf{LLM, instruction only}: $D$ = an LLM's estimate of a successful attempt's duration,
+from the task's instruction.
+\item \textbf{LLM, with examples}: the same, with the seen tasks' instructions and median success
+durations given as examples. A task never appears among its own examples.
+\item \textbf{P without $H_k$} (seen tasks): $D = \rho_k H_k$, $\rho = 1$, so the margin is a
+fraction of the task's own duration quantile.
+\end{itemize}
+The LLM is Qwen3-8B~\cite{yang2025qwen3}, with greedy decoding, prompts fixed before any call, and
+no mention of the benchmark. Each task's instruction is the one of its first scene at a fixed seed,
+e.g.\ ``Pick the kettle from the counter and place it on the tray. Then pick the mug from the
+cabinet and place it on the tray. Then close the cabinet doors.'' All 348 answers were numbers.
+
+The analysis reuses the unseen-task folds of the paper (each task held out once; detectors
+retrained without it) on the existing XR-1 and RLDX-1 rollouts; no rollout is new. As checks, G
+and P here reproduce the paper's numbers exactly, and the paper's tables are unchanged. ``Matched''
+below tunes one timer margin on the test successes to the fused monitor's false-alarm count, so
+it is descriptive and carries no CI.
+
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=0.9cm},
+  width=0.53\columnwidth, height=4.3cm, xlabel={False alarms}, ymin=0, ymax=0.29,
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize},
+  every axis plot/.append style={thick, mark size=1.2pt}, grid=major, grid style={black!10}]
+\nextgroupplot[title={XR-1 (380 successes)}, ylabel={Mean lead $\bar\ell$}, xmin=0, xmax=38,
+  legend to name=timerlegend, legend columns=4, legend style={font=\scriptsize, draw=none}]
+\addplot[black, mark=*] coordinates {(4,0.0712) (6,0.0899) (7,0.1223) (10,0.1418) (11,0.1445) (13,0.1771) (14,0.1798) (15,0.182) (16,0.1878) (17,0.1905) (18,0.2051) (20,0.2277) (21,0.2328) (24,0.241) (27,0.2474) (28,0.2545) (30,0.2642)};
+\addlegendentry{G ($H_k$)}
+\addplot[blue!70!black, mark=square*] coordinates {(3,0.0478) (9,0.1038) (12,0.1088) (15,0.1162) (19,0.1274) (20,0.1476) (22,0.1507) (24,0.1538) (25,0.16) (27,0.1631)};
+\addlegendentry{Elapsed time}
+\addplot[orange!85!black, mark=triangle*] coordinates {(1,0.0408) (4,0.0533) (9,0.0823) (11,0.0925) (14,0.1002) (15,0.106) (19,0.1126) (21,0.1294) (22,0.1349) (24,0.1366) (26,0.1539) (27,0.1618) (29,0.1771) (30,0.179) (31,0.1799) (33,0.1862) (35,0.1912) (37,0.2017)};
+\addlegendentry{LLM, instruction}
+\addplot[green!50!black, mark=diamond*] coordinates {(3,0.0506) (7,0.1132) (8,0.1354) (10,0.1426) (11,0.1518) (14,0.1557) (18,0.1622) (19,0.1643) (20,0.165) (21,0.1712) (22,0.1717) (24,0.1801)};
+\addlegendentry{LLM, examples}
+\nextgroupplot[title={RLDX-1 (100 successes)}, xmin=0, xmax=15.5]
+\addplot[black, mark=*] coordinates {(0,0.0199) (1,0.0621) (2,0.0797) (3,0.0857) (4,0.115) (5,0.1326) (7,0.14) (8,0.1978) (9,0.213) (10,0.2435)};
+\addplot[blue!70!black, mark=square*] coordinates {(5,0.0647) (6,0.0714) (7,0.0781) (8,0.0803) (9,0.1057) (10,0.1072) (11,0.1105) (12,0.1159) (13,0.1178) (15,0.1415)};
+\addplot[orange!85!black, mark=triangle*] coordinates {(0,0.0314) (1,0.0336) (2,0.038) (3,0.041) (4,0.0826) (6,0.0869) (9,0.1096) (10,0.123) (11,0.1251)};
+\addplot[green!50!black, mark=diamond*] coordinates {(0,0.094) (1,0.1069) (2,0.1228) (4,0.1551) (5,0.1604) (7,0.1768) (8,0.1846) (10,0.1882)};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\ref{timerlegend}
+\caption{Timers alone on unseen tasks: lead at each false-alarm count, one margin tuned on the
+test successes per point. On XR-1, at 20 false alarms, G leads by 0.23 and the timers without
+$H_k$ by 0.12 to 0.17.}
+\label{fig:timers}
+\end{figure}
+
+\textbf{Without $H_k$ the timer is weaker} (Fig.~\ref{fig:timers}). On XR-1, the elapsed-time
+timer reaches G's lead at 10 false alarms (0.14) only at about 20. At its own calibrated margin it
+gives 19 false alarms and a lead of 0.122, against G's 9 and 0.126. On RLDX-1, with only 100
+test successes, the curves are noisier, and the LLM timer with examples comes close to G (above it at very few false alarms).
+
+\begin{table}[t]
+\centering
+\caption{LLM duration estimates against the observed 95th percentile of each task's success
+durations. Ratio = estimate / observed.}
+\label{tab:llm}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llccl@{}}
+\toprule
+Policy & Prompt & Spearman & Median ratio & Worst task (estimate / observed) \\
+\midrule
+XR-1 & instruction & 0.43 & 0.68 & CoffeeSetupMug (120 / 18\,s) \\
+XR-1 & with examples & 0.63 & 0.56 & PrepareCoffee (18 / 78\,s) \\
+RLDX-1 & instruction & 0.33 & 0.84 & CoffeeSetupMug (120 / 11\,s) \\
+RLDX-1 & with examples & 0.31 & 0.81 & SlideDishwasherRack (45 / 12\,s) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{The LLM does not recover $H_k$} (Table~\ref{tab:llm}). Its ranking of tasks by duration
+agrees only weakly with the observed one, and a typical estimate is off by a factor of 1.7 to 2.1.
+The worst miss on both policies is CoffeeSetupMug, a short atomic task estimated at two minutes.
+
+\begin{table}[t]
+\centering
+\caption{Unseen tasks: lead gain of each score fused with each timer, over that timer alone.
+Matched gain in brackets. Seed-averaged three-seed ensembles.}
+\label{tab:gains}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Score & G ($H_k$) & Elapsed time & LLM, instr. & LLM, examples \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{XR-1, 38 tasks}} \\
+Hide-and-Seek & 0.127 [0.048] & 0.126 [0.097] & 0.127 [0.129] & 0.169 [0.073] \\
+SAFE-LSTM & 0.061 [$-$0.003] & 0.045 [0.013] & 0.073 [0.068] & 0.088 [0.009] \\
+SAFE-MLP & 0.017 [$-$0.085] & 0.002 [$-$0.004] & 0.017 [$-$0.005] & 0.036 [$-$0.040] \\
+Mahalanobis & 0.045 [$-$0.076] & 0.023 [$-$0.015] & 0.059 [0.010] & 0.062 [$-$0.043] \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{RLDX-1, 20 tasks}} \\
+Hide-and-Seek & 0.191 [0.084] & 0.162 [0.122] & 0.180 [0.140] & 0.180 [0.058] \\
+SAFE-LSTM & 0.104 [$-$0.068] & 0.073 [0.033] & 0.091 [0.047] & 0.093 [$-$0.052] \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Hide-and-Seek warns earlier than every timer} (Table~\ref{tab:gains}). Its matched gain is
+larger when the timer is not given $H_k$: 0.097 over elapsed time against 0.048 over G on XR-1.
+The same holds for single training seeds (0.087\sd{0.015} against 0.012\sd{0.009}). SAFE-MLP and
+the out-of-distribution scores (Mahalanobis shown; k-NN, PCA-KMeans and RND are alike) lose 0.07 to
+0.09 to G at matched false alarms and are even with the elapsed-time timer. Their gains over G
+at the same target come from extra false alarms. SAFE-LSTM is even with G when matched and
+slightly ahead of elapsed time.
+
+\textbf{P without $H_k$} (seen tasks). Making P's margin a fraction of the task's own duration
+quantile changes the gains of the main scores by at most 0.009 on both policies (Hide-and-Seek +
+P 0.071 to 0.080 on XR-1, 0.083 to 0.078 on RLDX-1; SAFE-LSTM + P 0.033 to 0.034 and 0.034 to
+0.035). Two secondary RLDX-1 rows move more: ActProbe by $+$0.017 and the zero-input ablation by
+$-$0.012. P's use of $H_k$ is therefore not what drives the seen-task results.
+
+\section{What This Means, and Questions}
+\label{sec:discussion}
+
+Your concern holds for unseen tasks. G is given a hand-set limit that carries task timing, worth
+about 0.06 to 0.11 of lead at 20 false alarms on XR-1. An LLM reading the instruction does not
+replace it. The fair comparator for a monitor that sees no rollout of a task is a timer without
+$H_k$, as in SAFE's and Hide-and-Seek's evaluations. Against it, the unseen-task picture changes
+in one direction: Hide-and-Seek's advantage grows, and the out-of-distribution scores' apparent
+gains disappear. On seen tasks nothing changes, so the second-policy test and the closed-loop
+experiment are unaffected. I have not changed the Stage 1 submission.
+
+Questions for you:
+\begin{enumerate}
+\item For the final paper, should the unseen-task comparison use the elapsed-time timer as the
+main comparator, with G as the variant that is given the limit?
+\item Should the LLM estimate appear as a result (it does not recover $H_k$), or only in the
+appendix?
+\item Should P's margin switch to the $H_k$-free form, given that it changes the main gains by at
+most 0.009?
+\end{enumerate}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
