@@ -1,23 +1,27 @@
-% Closed-loop results: PLACEHOLDERS until the closed-loop runs exist. "Simulated" = R9/R13 sizing on the
-% recorded rollouts (evidence/stage2_frozen_sizing_20261029_190042, xr1_list_c_20261103_211633/reset.json).
+% Closed-loop results: evidence/e2/e2_result.json (run rldx1_e2_20261106_143309; code 6a3a40f3; sha 0df32ba9).
+% "Simulated" = R9/R13 sizing on the recorded rollouts (evidence/stage2_frozen_sizing_20261029_190042,
+% xr1_list_c_20261103_211633/reset.json; appendix/data/reset_all_0245.csv at 1.25).
 \begin{table}[t]
 \centering
-\caption{Reset and retry in closed loop: RLDX-1, 1,000 scenes, budget $1.25\,H_k$, a second
-attempt per scene shared by all reset rules. $\Delta$: paired difference in success against resetting at P (95\% CI).
-Simulated: prediction from the recorded rollouts. \tbd{Observed values pending.}}
+\caption{Reset and retry in closed loop: RLDX-1, 1,000 new scenes, budget $1.25\,H_k$, a second
+attempt per scene shared by all reset rules. $\Delta$: paired difference in success against
+resetting at P (95\% CI, scenes resampled within task). Resets: all, and of attempts that would
+have succeeded. Sim.\ $\Delta$: prediction from the recorded rollouts.}
 \label{tab:e2}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Reset rule & Success & $\Delta$ vs P reset & Unneeded resets & Simulated $\Delta$ \\
+Reset rule & Success & $\Delta$ vs P & Resets (unneeded) & Sim.\ $\Delta$ \\
 \midrule
-No reset & \tbd{--} & \tbd{--} & 0 & -- \\
-P & \tbd{--} & -- & \tbd{--} & -- \\
-SAFE-LSTM + P & \tbd{--} & \tbd{-- [--, --]} & \tbd{--} & $+$0.006 \\
-Hide-and-Seek + P & \tbd{--} & \tbd{-- [--, --]} & \tbd{--} & $+$0.011 \\
-Success-tuned timer & \tbd{--} & \tbd{-- [--, --]} & \tbd{--} & $+$0.006 \\
+No reset & 0.508 & $+$0.008 [$-$0.010, 0.026] & 0 & $-$0.034 \\
+P & 0.500 & -- & 540 (48) & -- \\
+SAFE-LSTM + P & 0.496 & $-$0.004 [$-$0.008, $-$0.001] & 547 (55) & $+$0.006 \\
+Hide-and-Seek + P & 0.504 & $+$0.004 [$-$0.001, 0.010] & 539 (47) & $+$0.011 \\
+Success-tuned & 0.496 & $-$0.004 [$-$0.012, 0.004] & 541 (49) & $+$0.006 \\
+\midrule
+\multicolumn{5}{@{}p{\columnwidth}@{}}{\emph{Retry success} after a failed first attempt: 0.148 (pilot: 0.245); after a successful one: 0.628.} \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}

@@ -278,8 +278,15 @@ again. Table~\ref{tab:a-reset} and Fig.~\ref{fig:a-reset} predict the outcome fr
 rollouts, a retry success estimated in pilots, and each rule's alarm times. At $1.25\,H_k$ no
 reset rule gains much: the retry has less than half a time limit left, and a retried scene
 succeeds less often than a new one. With more budget the gains grow, and the success-tuned timer
-catches up with the fused monitors. Results with a full inference (0.4\,s) of latency charged
-per monitor reset will be reported alongside.
+catches up with the fused monitors. Charging a full inference (0.4\,s) of latency per monitor
+reset left every observed rate unchanged (Sec.~\ref{sec:e2}).
+
+\textbf{One deviation.} The first collection's check excluded 30 of the 50 OpenDrawer pairs.
+Restoring a scene reloads the simulator model, which drew the side named in the instruction
+(``Open the left/right drawer.'') again, so a retry could be told the wrong side; the robot pose
+and the target drawer were restored exactly. Before any outcome was read, we gave each retry its
+first attempt's instruction and collected that task again with a reserved seed. No pair is then
+excluded (1,000 of 1,000; restore residual 0).
 
 \textbf{Pilots.} (i) Recoverability: branches resampled from 40 failed XR-1 parents on five tasks
 succeeded 31\% of the time from the start of the failing stage and 9\% from the point a
@@ -324,6 +331,7 @@ ran to it.
 \end{tikzpicture}
 \caption{Closed-loop success predicted from the recorded RLDX-1 rollouts (all 20 tasks, retry
 success $r = 0.245$): task-averaged success gained above the first attempt, by budget.
-\tbd{Observed points to be added.}}
+Observed rates at $1.25\,H_k$ are in Table~\ref{tab:e2}; the observed retry success after a
+failure was 0.148, below the 0.245 assumed here.}
 \label{fig:a-reset}
 \end{figure}

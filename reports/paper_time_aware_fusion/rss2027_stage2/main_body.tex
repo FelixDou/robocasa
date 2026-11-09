@@ -25,7 +25,8 @@ of a second VLA, with every detector and threshold path fixed in advance, SAFE-L
 of the time limit at matched false alarms (97.5\% CI [0.017, 0.059]) and passes every condition
 of the test; Hide-and-Seek's 0.052 has a CI that includes zero. Both gains come from atomic
 tasks. In closed loop on 1,000 scenes, resetting at SAFE-LSTM's alarm rather than at the
-timer's changes success by \tbd{X} (95\% CI \tbd{[X, X]}).
+timer's changes success by $-$0.004 (95\% CI [$-$0.008, $-$0.001]), and no reset rule beats not
+resetting: after a failure, a retry succeeds only 15\% of the time.
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
@@ -72,7 +73,8 @@ extra warning, on the failures in which the policy stops making progress rather 
 actions. On a second VLA's new rollouts, with every choice fixed in advance, the test separates
 SAFE-LSTM's gain from zero (0.036 at matched false alarms) but not Hide-and-Seek's (0.052, CI
 including zero), and both gains come from atomic tasks. In closed loop, resetting at
-SAFE-LSTM's alarm rather than the timer's changes success by \tbd{[closed-loop result]}. Our
+SAFE-LSTM's alarm rather than the timer's changes success by $-$0.004 (CI [$-$0.008, $-$0.001]):
+earlier warning does not help when a retry rarely succeeds. Our
 contributions are:
 \begin{itemize}
   \item \textbf{A test for the duration confound:} warning lead over a duration-only timer at
@@ -368,7 +370,7 @@ were not fixed with its models, so they are not part of this test.
 
 % Author's decision 2026-11-06 (after the second-policy test): reset at SAFE-LSTM + P, the monitor
 % that test confirmed; Hide-and-Seek + P is reported alongside. Plan: docs/rldx_e2_plan.md
-% (branch claude/rldx-e1, 0810b17f).
+% (branch claude/rldx-e1, 0810b17f; result recorded in 322664e7, OpenDrawer recollected with 6a3a40f3).
 \textbf{Design.} We reset at SAFE-LSTM + P, the monitor the new rollouts confirmed, with the
 margin and path of Sec.~\ref{sec:e1}. Each of 1,000 new RLDX-1 scenes (50 per task) is attempted
 twice from the same initial simulator state, and both attempts run to a budget of $1.25\,H_k$.
@@ -388,9 +390,20 @@ the paired difference at about $+$0.006 for SAFE-LSTM + P and $+$0.011 for Hide-
 the success-tuned timer comes within 0.01 of P at $1.25\,H_k$ and matches the fused monitors at
 larger budgets. The experiment therefore estimates the effect rather than tests it.
 
-\textbf{Results.} \tbd{Fill from Table~\ref{tab:e2}: success rates per condition, the paired
-difference with its 95\% CI, resets against no reset, unnecessary resets, and the comparison with
-the success-tuned timer.}
+\textbf{Results} (Table~\ref{tab:e2}). Resetting at SAFE-LSTM + P lowers success by 0.004
+against resetting at P (95\% CI [$-$0.008, $-$0.001]). The two rules give the same outcome on 996
+scenes; on the other 4, SAFE-LSTM's earlier reset cut short an attempt that would have succeeded.
+No rule beats not resetting. Against no reset, resetting at P wins 37 scenes and loses 45
+($-$0.008, CI [$-$0.026, 0.010]); it hurts on composite tasks (0.450 against 0.503) and helps
+slightly on atomic ones (0.521 against 0.510). The success-tuned timer does no better than P
+($-$0.004), Hide-and-Seek + P gains 0.004 (CI [$-$0.001, 0.010]), and charging a full inference
+of latency changes nothing.
+
+The prediction failed on the retry. After a failed first attempt, the second succeeded 15\% of
+the time, not the pilot's 25\%, and a scene the policy had solved was solved again only 63\% of
+the time. With retries this weak, 1.4\,s more warning has little to convert, while a reset on a
+slow success costs it. For this policy, turning warning into success needs a better recovery
+action than starting over.
 
 \section{When Do Failures Become Hopeless?}
 \label{sec:noreturn}
@@ -420,7 +433,8 @@ features there.
 another VLA but not a real robot. The XR-1 matched gains remain uncertain, and on RLDX-1 the detector with
 the largest XR-1 gain, Hide-and-Seek, is not separated from zero. The adaptive path weakens
 the FPR bound (fixed paths restore it). The failure types come from 48 failures labeled by one
-annotator. Monitors assume a known task, a time limit and a success check.
+annotator. The closed-loop test uses one recovery action, a restart from the initial state, at
+one budget. Monitors assume a known task, a time limit and a success check.
 
 \section{Conclusion}
 
@@ -430,6 +444,7 @@ monitors add 0.015 to 0.056 of the time limit on XR-1, and the largest gain, Hid
 comes from failures in which the policy stops making progress. On new rollouts of a second
 VLA, with every choice fixed in advance, SAFE-LSTM + P warns 0.036 earlier at matched false
 alarms, a gain the test separates from zero, while Hide-and-Seek's is not; there, the gain comes
-from atomic tasks. \tbd{Closed-loop conclusion.}
+from atomic tasks. In closed loop, that warning did not raise success: restarting recovers too
+few failures (15\%) for the time gained to matter.
 Wherever failures are timeouts, we suggest reporting timeliness against such a timer, at
 matched false alarms, with a zero-input ablation for sequence monitors.
