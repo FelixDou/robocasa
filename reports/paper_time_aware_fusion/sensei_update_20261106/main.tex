@@ -1,5 +1,6 @@
-% Progress note for Shinoda sensei (2026-11-06; closed-loop results added 2026-11-09): Stage 2 results and the H_k analysis.
-% E2 = rss2027_stage2/evidence/e2/e2_result.json (run rldx1_e2_20261106_143309, code 6a3a40f3).
+% Progress note for Shinoda sensei (2026-11-06; closed-loop results 2026-11-11, second collection): Stage 2 results and the H_k analysis.
+% E2 = rss2027_stage2/evidence/e2b/e2_result.json (run rldx1_e2b_20261110_150955, code 22461afd).
+% The first collection (evidence/e2/, 9 Nov) is not used: its retries were not valid second attempts.
 % Uses the RSS template class (IEEEtran v1.7a from the official RSS package, as in rss2027_stage2).
 % Not the submission: the Stage 1 paper (rss2027_stage1) is unchanged.
 % Sources: E1 = rss2027_stage2/evidence/e1/e1_result.json (run rldx1_e1_20261105_210723);
@@ -26,7 +27,7 @@
 \title{Stage 2 Progress and the Time-Limit Question}
 
 \author{\authorblockN{Felix Doublet}
-\authorblockA{Progress note for Shinoda sensei, 9 November 2026}}
+\authorblockA{Progress note for Shinoda sensei, 11 November 2026}}
 
 \maketitle
 
@@ -34,9 +35,9 @@
 On a second policy, in a test fixed before any of its rollouts were collected, SAFE-LSTM fused
 with the per-task timer P warns 0.044 of the time limit earlier than P (97.5\% CI 0.032 to
 0.064). Hide-and-Seek's gain there, 0.032, has a CI that includes zero. In closed loop on 1,000
-new scenes, resetting at SAFE-LSTM + P's alarm rather than P's changes success by $-$0.004 (95\% CI
-$-$0.008 to $-$0.001), and no reset rule beats not resetting: after a failure, a retry succeeds
-only 15\% of the time.
+new scenes, resetting at SAFE-LSTM + P's alarm rather than P's leaves success unchanged (0.000,
+95\% CI $-$0.004 to 0.004), and no reset rule beats not resetting: after a failure, a retry
+succeeds only 18\% of the time.
 On your question about the time limit $H_k$: the global timer G we compare against on unseen
 tasks does use information a new task would not have. Without $H_k$, a timer needs about twice
 the false alarms for the same lead, and an LLM's duration estimate from the instruction does not
@@ -90,7 +91,9 @@ composite failures, Hide-and-Seek 0.052 and $-$0.013.
 \textbf{Design.} Since only SAFE-LSTM passed, the closed-loop experiment resets at SAFE-LSTM + P,
 with the margin and path of Sec.~\ref{sec:e1}; Hide-and-Seek + P is reported alongside. Each of
 1,000 new RLDX-1 scenes (50 per task) is attempted twice from the same initial simulator state,
-and both attempts run to a budget of $1.25\,H_k$. A rule is applied to the first attempt: if it
+and both attempts run to a budget of $1.25\,H_k$. Both start from a restored copy of the built
+scene; on all 20 tasks, replaying the same actions from the two starts gives identical
+trajectories. A rule is applied to the first attempt: if it
 alarms, the scene succeeds when the second attempt succeeds within the budget left after the
 alarm; otherwise the first attempt's outcome counts. The second attempt is shared by all rules, so
 they differ only in when they reset. Compared rules: no reset, P, SAFE-LSTM + P, a time-only rule
@@ -112,34 +115,40 @@ attempts that would have succeeded.}
 \toprule
 Reset rule & Success & $\Delta$ vs P & Resets (unneeded) & Sim.\ $\Delta$ \\
 \midrule
-No reset & 0.508 & $+$0.008 [$-$0.010, 0.026] & 0 & $-$0.034 \\
-P & 0.500 & -- & 540 (48) & -- \\
-SAFE-LSTM + P & 0.496 & $-$0.004 [$-$0.008, $-$0.001] & 547 (55) & $+$0.006 \\
-Hide-and-Seek + P & 0.504 & $+$0.004 [$-$0.001, 0.010] & 539 (47) & $+$0.011 \\
-Success-tuned & 0.496 & $-$0.004 [$-$0.012, 0.004] & 541 (49) & $+$0.006 \\
+No reset & 0.516 & $+$0.002 [$-$0.015, 0.019] & 0 & $-$0.034 \\
+P & 0.514 & -- & 529 (45) & -- \\
+SAFE-LSTM + P & 0.514 & 0.000 [$-$0.004, 0.004] & 535 (51) & $+$0.006 \\
+Hide-and-Seek + P & 0.513 & $-$0.001 [$-$0.004, 0.002] & 531 (47) & $+$0.011 \\
+Success-tuned & 0.512 & $-$0.002 [$-$0.008, 0.004] & 545 (61) & $+$0.006 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\textbf{Result} (Table~\ref{tab:e2}). Resetting at SAFE-LSTM + P lowers success by 0.004 against
-resetting at P. The two rules give the same outcome on 996 scenes; on the other 4, SAFE-LSTM's
-earlier reset cut short an attempt that would have succeeded. No rule beats not resetting:
-against no reset, resetting at P wins 37 scenes and loses 45. Resets hurt on composite tasks
-(0.450 against 0.503 without) and help slightly on atomic ones (0.521 against 0.510). Charging a
-full inference of latency per reset changes nothing.
+\textbf{Result} (Table~\ref{tab:e2}). Resetting at SAFE-LSTM + P rather than at P leaves success
+unchanged (0.000). The two rules give the same outcome on 996 scenes; of the other 4, SAFE-LSTM's
+earlier reset saved 2 and cut short a success in 2. No rule beats not resetting: against no
+reset, resetting at P wins 38 scenes and loses 40. Resets help on atomic tasks (0.641 against
+0.627 without) and hurt on composite ones (0.217 against 0.257). Charging a full inference of
+latency per reset changes nothing.
 
 \textbf{Why.} The simulation assumed the pilot's retry success of 25\%. After a failed first
-attempt, the second succeeded only 15\% of the time, and a scene the policy had solved was solved
-again only 63\% of the time. With retries this weak, 1.4\,s more warning has little to convert,
-while a reset on a slow success costs it. Restarting is the wrong recovery action for this
-policy; earlier warning would need a better one, such as a retry from the failing stage, to pay.
+attempt, the second succeeded only 18\% of the time, while a scene the policy had solved was
+solved again 83\% of the time: failure is largely a property of the scene (within tasks, odds
+ratio 10.2, 95\% CI 7.4 to 14.6). Even a perfect detector, resetting exactly the attempts that
+would fail, would gain only 0.038 over no reset at the timer's alarm, and 0.087 at the first step.
+Restarting is the wrong recovery action for this policy. Earlier warning does help a different
+action, stopping the attempt: stopping at SAFE-LSTM + P rather than P saves 0.3\,s of robot time
+per scene (95\% CI 0.2 to 0.4) and stops 0.6 more successes per 100 scenes.
 
-\textbf{One deviation.} The first collection's check excluded 30 of the 50 OpenDrawer pairs.
-Restoring a scene reloads the simulator model, which drew the drawer side named in the
-instruction again, so a retry could be told the wrong side. Before any outcome was read, we gave
-each retry its first attempt's instruction and collected that task again with a reserved seed.
-Every other check passed: 1,000 of 1,000 pairs, restore residual 0, and every frozen score
-reproduced exactly.
+\textbf{A first collection was discarded.} Restoring a scene reloads the simulator model, and in
+the first collection (9 November) this also redrew parts of the task outside the simulator state
+(the instruction's drawer side, navigation targets, controller goals). Its retries were not true
+second attempts: run to the full budget, they succeeded 39\% of the time against 51\% for first
+attempts. I fixed the restore, checked on all 20 tasks that identical actions give identical
+trajectories from both starts, and collected all 1,000 scenes again with new seeds and the rules
+unchanged. Now the full-budget retry succeeds as often as the first attempt (0.515 against 0.516),
+every pair passes, and every frozen score reproduces exactly. The first collection's estimate was
+$-$0.004 (CI $-$0.008 to $-$0.001), with the same conclusions.
 
 \section{Is $H_k$ Available for an Unseen Task?}
 \label{sec:hk}
