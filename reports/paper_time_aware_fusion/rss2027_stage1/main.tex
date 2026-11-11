@@ -232,7 +232,8 @@ $V_1, \dots, V_{n+1}$ is uniform, so $\Pr(V_{n+1} > V_{(r)}) \le
 
 The path may use any data except calibration successes, such as training or validation rollouts or
 calibration \emph{failures}. The guarantee is per rollout and marginal over tasks and
-calibration draws, not a cap on a finite test set or on each task; a per-task version needs 19 calibration successes per task.
+calibration draws, not a cap on a finite test set or on each task (on the test set, one task
+had 4 of 10 successes alarmed); a per-task version needs 19 calibration successes per task.
 
 \textbf{Adaptive and fixed paths.} Our Stage~1 results use \emph{adaptive-path calibration}:
 every monitor fused with P uses the path $\delta = \lambda$, $\tau_s = a + b\lambda$, with
@@ -456,7 +457,8 @@ Hide-and-Seek (0.754). On unseen tasks, Hide-and-Seek and SAFE-LSTM exceed the g
 \textbf{SAFE and Hide-and-Seek (H1, H2).} Fused with P as single models (Table~\ref{tab:lead}),
 every OOD and classifier score gains 0.021 to 0.039 over P at the same target, Hide-and-Seek
 most; its input ablations gain at most 0.013. Averaging three seeds leaves Hide-and-Seek's ROC-AUC
-near 0.89 but lets it alarm before the timer on more failures (from 21\% to 57\%). As ensembles (Table~\ref{tab:h1}, Fig.~\ref{fig:pertask}b), SAFE and
+near 0.89 but lets it alarm before the timer on more failures (from 21\% to 57\%; matched gains
+0.036, 0.065, 0.056 for one to three models). As ensembles (Table~\ref{tab:h1}, Fig.~\ref{fig:pertask}b), SAFE and
 Hide-and-Seek warn 0.030 and 0.071 of the time limit earlier than P at the same target, and
 0.015 (95\% CI [$-$0.007, 0.041]) and 0.056 ([$-$0.014, 0.120]) at matched false alarms. At the
 same target, random and within-task resampled scores gain at most 0.009 and 0.012. Hide-and-Seek's
@@ -492,7 +494,9 @@ Hide-and-Seek's ROC-AUC (Sec.~\ref{sec:intro}), yet no ablation gains over P at 
 \textbf{Unseen tasks (Tables~\ref{tab:raw} and~\ref{tab:lead}).} With no rollout of the task, as in SAFE's setting~\cite{gu2025safe},
 Hide-and-Seek keeps the largest gain over G on XR-1: 0.127 as an ensemble (zero-input
 ablation: 0.033), 0.11 more than SAFE. SAFE's ensemble gains 0.017, no more than random
-scores (up to 0.019), and $-$0.079 matched (Hide-and-Seek: 0.051).
+scores (up to 0.019), and $-$0.079 matched (Hide-and-Seek: 0.051). Once 1 to 5 successes of the
+new task exist, a per-task timer can be built, and Hide-and-Seek still adds 0.088 to 0.099 over it
+(SAFE about 0.01).
 
 \textbf{Second policy.} On previously recorded RLDX-1 rollouts~\cite{kim2026rldx}
 (Table~\ref{tab:lead}, bottom), all failures again ran to the limit. As ensembles, SAFE-LSTM + P

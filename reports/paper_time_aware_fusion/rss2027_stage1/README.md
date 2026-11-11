@@ -1086,3 +1086,7 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   timer as one more method (bACC 0.810 vs 0.780, TWA 0.611 vs 0.642, test FPR 0.087 vs 0.346;
   report §15.23a) and FIPER's matched-FPR lead gain 0.146 [0.104, 0.188] (§15.23b). Length AUC
   stays in the text only; the per-task rows stay in the Stage 2 appendix. Page 5 still full.
+- **Page 5 filled exactly (same day).** "has run" moves Related Work to the top of page 2; three cut
+  details come back: the unseen-task gain once 1–5 successes exist (0.088–0.099; SAFE about 0.01),
+  "one task had 4 of 10 successes alarmed", and matched gains 0.036/0.065/0.056 for one to three
+  models. Both columns of page 5 end on the same line.
