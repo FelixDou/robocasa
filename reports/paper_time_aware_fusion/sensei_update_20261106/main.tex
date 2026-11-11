@@ -24,47 +24,16 @@
 
 \begin{document}
 
-\title{Stage 2 Results, Your Point 1, and the Time-Limit Question}
+\title{Stage 2 Experiments and the Time-Limit Question}
 
 \author{\authorblockN{Felix Doublet}
 \authorblockA{Progress note for Shinoda sensei, 11 November 2026}}
 
 \maketitle
 
-Draft v2 of the Stage 1 paper, sent with this note, addresses your points 2 to 5: the sharper
-claim, the conservative statistics, where the gain comes from, and one story. This note covers
-your point 1, completing Stage 2 before submission (Sec.~\ref{sec:rss}), the results of the two
-Stage 2 experiments (Secs.~\ref{sec:e1} and~\ref{sec:e2}), and your question on whether $H_k$,
-and so the global timer G, can be used for an unknown task (Secs.~\ref{sec:hk}
-to~\ref{sec:discussion}).
-
-\section{Your Point 1: What RSS 2027 Asks of Stage 1}
-\label{sec:rss}
-
-The RSS 2027 call for papers (roboticsconference.org/information/cfp) describes a two-stage
-cycle.
-\begin{itemize}
-\item \textbf{Stage 1} (extended abstract, 4 December 2026): 5 pages of content plus 1 of
-references. The problem statement, hypotheses and methodology must be fully worked out, and
-the call states that ``experiments or empirical validations will be missing or preliminary''.
-Reviewers and area chairs evaluate the hypothesis and the methodology. Appendices and other
-material beyond the 6 pages are not reviewed.
-\item \textbf{From Stage 1 to Stage 2:} reviewers give feedback (5 February 2027), authors
-answer in a rebuttal (12 February), and the area chairs turn the metareview into an
-\emph{Extension Charter} (26 February). The Charter lists the clarifications, evaluations and
-methodological extensions the final paper must contain. The Stage 2 experiments are therefore
-settled with the reviewers, through their reviews and our rebuttal, not by us alone.
-\item \textbf{Stage 2} (final paper, 16 April 2027; 8 pages plus references): we execute the
-Charter, and the program committee checks that it was followed. The call adds that papers will
-not be rejected for negative experimental results, and that rigorously falsifying a hypothesis
-counts as a contribution.
-\end{itemize}
-
-So the Stage 1 paper is judged on its hypotheses and method, and draft v2 presents the two
-experiments below as its Stage 2 plan. Both have now been run, with every choice fixed before
-the new rollouts were collected, and their results are in the Stage 2 draft. If the Charter
-asks for changes, their rollouts remain valid new data, and the Charter decides what the final
-paper must add.
+This note reports the two Stage 2 experiments (Secs.~\ref{sec:e1} and~\ref{sec:e2}) and the
+analyses for your question on whether $H_k$, and so the global timer G, can be used for an
+unknown task (Secs.~\ref{sec:hk} to~\ref{sec:discussion}).
 
 \section{Second Policy on New Rollouts}
 \label{sec:e1}
@@ -72,7 +41,8 @@ paper must add.
 \textbf{Design.} Everything was fixed on the earlier recorded RLDX-1~\cite{kim2026rldx} rollouts
 before new ones were collected: the detectors, P's per-task quantiles $\rho_k$ and each fused
 monitor's threshold path. Only the conformal margin $\hat\lambda$ is set on the new calibration
-successes. The new sets hold 400 successes and 400 failures each, over the same 20 tasks. A fused
+successes. SAFE is tested in its LSTM form: on the recorded RLDX-1 rollouts, the fit of SAFE-MLP
++ P fell back to the timer alone (gain 0.000), while SAFE-LSTM + P gained 0.034. The new sets hold 400 successes and 400 failures each, over the same 20 tasks. A fused
 monitor passes only if all four hold:
 (a) the 97.5\% CI of its lead gain over P is above zero;
 (b) the same at matched false alarms;
@@ -357,8 +327,7 @@ it for this question.
 
 The closed-loop result is negative. A monitor can warn earlier on new rollouts, as SAFE-LSTM does,
 without that warning raising success through reset and retry: here the retry, not the warning,
-is the bottleneck. The Stage 2 draft reports this as it is, which the call explicitly allows
-(Sec.~\ref{sec:rss}).
+is the bottleneck. The Stage 2 draft reports this as it is.
 
 
 \bibliographystyle{plainnat}

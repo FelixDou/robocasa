@@ -1,0 +1,47 @@
+Subject: RSS 2027 Stage 1 draft v2 and Stage 2 experiments
+
+Dear Shinoda sensei,
+
+Thank you for your comments on the RSS draft. I attach two documents:
+
+1. RSS2027_Stage1_draft_v2.pdf: the Stage 1 paper revised for your points 2 to 5 (a sharper claim
+   about the duration confound, more conservative statistics, where the gain comes from, and one
+   story through the abstract and introduction).
+2. Note_Shinoda_sensei_20261111.pdf: the two Stage 2 experiments, which are now finished, and the
+   analyses for your question on whether H_k (and so the global timer G) can be used for an
+   unknown task.
+
+About your point 1 (completing Stage 2 before submission), I checked what the RSS 2027 call for
+papers asks (https://roboticsconference.org/information/cfp/):
+
+- Stage 1 (extended abstract, deadline 4 December 2026, 5 pages + 1 page of references): the
+  problem statement, hypotheses and methodology must be fully worked out, and the call says it is
+  "expected that experiments or empirical validations will be missing or preliminary". Reviewers
+  and area chairs evaluate the hypothesis and methodology. Material beyond the 6 pages is not
+  reviewed.
+- Between the two stages, the Stage 2 experiments are discussed with the reviewers: they send
+  their reviews (5 February 2027), we answer in a rebuttal (12 February), and the area chairs turn
+  the metareview into an "Extension Charter" (26 February) listing the evaluations and
+  extensions the final paper must contain.
+- Stage 2 (final paper, 16 April 2027, 8 pages): we carry out the Charter, and the program
+  committee checks that it was followed. The call also states that papers will not be rejected
+  for negative experimental results.
+
+So draft v2 presents the second-policy test and the reset-and-retry experiment as the Stage 2
+plan, as the call expects. Both experiments are nevertheless already done, with every choice
+fixed before the new rollouts were collected, so we are ready whatever the Charter asks:
+
+- Second policy (RLDX-1, new rollouts): SAFE-LSTM + P warns 0.044 of the time limit earlier than
+  the timer P and passes every condition of the test; Hide-and-Seek's gain has a CI that includes
+  zero.
+- Reset and retry (1,000 new scenes): resetting at SAFE-LSTM + P's alarm rather than P's leaves
+  success unchanged (0.000, 95% CI -0.004 to 0.004). A retry after a failure succeeds only 18% of
+  the time, so restarting, not the warning, is the bottleneck.
+- H_k: as you suspected, G uses information an unknown task would not have, and an LLM's estimate
+  from the instruction does not replace it. Against a timer without H_k, Hide-and-Seek's advantage
+  on unseen tasks grows. Results on seen tasks are unchanged.
+
+I would be grateful for your comments before the 4 December deadline.
+
+Best regards,
+Felix
