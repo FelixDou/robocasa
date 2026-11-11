@@ -501,33 +501,29 @@ Hide-and-Seek again gains most over G.
 
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
 on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks. In FIPER's code (results
-reproduced), the timer has the best balanced accuracy (0.81 against 0.78), yet FIPER warns 0.146 earlier at its own FPR (Table~\ref{tab:fiper}): the test credits
-early warning wherever it occurs.
+reproduced; Table~\ref{tab:fiper}), the timer has the best balanced accuracy, as FIPER alarms
+on 35\% of successes, yet at FIPER's FPR, FIPER warns 0.146 earlier, with a CI above zero on four
+of five tasks: the test credits early warning wherever it occurs.
 
-% FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.18 (FIPER public code, pinned
-% commit, plus a step-index timer); same values as Stage 2 appendix Table a-fiper.
+% FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.23 (FIPER's public code, pinned
+% commit, plus a step-index timer): Table 15.23a (bACC, TWA, test FPR) and 15.23b (matched FPR).
 \begin{table}[!t]
 \centering
-\caption{FIPER's benchmark~\cite{romer2025fiper} with a timer: lead of each at FIPER's FPR
+\caption{FIPER's benchmark~\cite{romer2025fiper} in FIPER's code, with a timer added as one more
+method (mean over its five tasks; each method at the configuration FIPER's rule selects; bACC and
+TWA as defined by FIPER). $\Delta\bar\ell$ matched: FIPER's lead minus the timer's at FIPER's FPR
 (95\% CI over test rollouts).}
 \label{tab:fiper}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Task & Length AUC & FPR & FIPER & Timer & FIPER $-$ timer \\
+Method & bACC$\uparrow$ & TWA$\uparrow$ & FPR$\downarrow$ & $\Delta\bar\ell$ matched$\uparrow$ \\
 \midrule
-Sorting & 0.617 & 0.430 & 0.386 & 0.215 & 0.170 [0.132, 0.208] \\
-Stacking & 0.994 & 0.377 & 0.470 & 0.395 & 0.075 [0.044, 0.108] \\
-PushT & 0.995 & 0.558 & 0.664 & 0.586 & 0.079 [0.021, 0.161] \\
-Pretzel (real) & 0.915 & 0.300 & 0.499 & 0.114 & 0.385 [0.208, 0.569] \\
-PushChair (real) & 1.000 & 0.064 & 0.348 & 0.329$^\ast$ & 0.019 [$-$0.062, 0.089] \\
-\midrule
-Average & & & & & 0.146 [0.104, 0.188] \\
+Timer (elapsed time) & \textbf{0.810} & 0.611 & \textbf{0.087} & -- \\
+FIPER & 0.780 & \textbf{0.642} & 0.346 & 0.146 [0.104, 0.188] \\
 \bottomrule
 \end{tabular*}
-\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$At FPR 0.20, the lowest the timer reaches
-with 10 calibration successes.}
 \vspace{-8pt}
 \end{table}
 

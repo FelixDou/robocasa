@@ -1082,3 +1082,7 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   unseen result, "4 of 10 successes alarmed". The FIPER caption is shorter and the conclusion's
   Stage 2 clause reads "Stage 2 tests it on a second VLA and in closed loop". Content ends at the
   bottom of page 5; references on page 6; Type 1 fonts only.
+- **Table IV redone (same day, author).** Same terms as Tables I–II: FIPER's own summary with the
+  timer as one more method (bACC 0.810 vs 0.780, TWA 0.611 vs 0.642, test FPR 0.087 vs 0.346;
+  report §15.23a) and FIPER's matched-FPR lead gain 0.146 [0.104, 0.188] (§15.23b). Length AUC
+  stays in the text only; the per-task rows stay in the Stage 2 appendix. Page 5 still full.
