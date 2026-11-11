@@ -1,4 +1,5 @@
-% Closed-loop results: evidence/e2/e2_result.json (run rldx1_e2_20261106_143309; code 6a3a40f3; sha 0df32ba9).
+% Closed-loop results: evidence/e2b/e2_result.json (run rldx1_e2b_20261110_150955; code 22461afd; sha ff8ba95f).
+% The first collection (evidence/e2/) is not used: its retries were not valid second attempts.
 % "Simulated" = R9/R13 sizing on the recorded rollouts (evidence/stage2_frozen_sizing_20261029_190042,
 % xr1_list_c_20261103_211633/reset.json; appendix/data/reset_all_0245.csv at 1.25).
 \begin{table}[t]
@@ -15,13 +16,13 @@ have succeeded. Sim.\ $\Delta$: prediction from the recorded rollouts.}
 \toprule
 Reset rule & Success & $\Delta$ vs P & Resets (unneeded) & Sim.\ $\Delta$ \\
 \midrule
-No reset & 0.508 & $+$0.008 [$-$0.010, 0.026] & 0 & $-$0.034 \\
-P & 0.500 & -- & 540 (48) & -- \\
-SAFE-LSTM + P & 0.496 & $-$0.004 [$-$0.008, $-$0.001] & 547 (55) & $+$0.006 \\
-Hide-and-Seek + P & 0.504 & $+$0.004 [$-$0.001, 0.010] & 539 (47) & $+$0.011 \\
-Success-tuned & 0.496 & $-$0.004 [$-$0.012, 0.004] & 541 (49) & $+$0.006 \\
+No reset & 0.516 & $+$0.002 [$-$0.015, 0.019] & 0 & $-$0.034 \\
+P & 0.514 & -- & 529 (45) & -- \\
+SAFE-LSTM + P & 0.514 & 0.000 [$-$0.004, 0.004] & 535 (51) & $+$0.006 \\
+Hide-and-Seek + P & 0.513 & $-$0.001 [$-$0.004, 0.002] & 531 (47) & $+$0.011 \\
+Success-tuned & 0.512 & $-$0.002 [$-$0.008, 0.004] & 545 (61) & $+$0.006 \\
 \midrule
-\multicolumn{5}{@{}p{\columnwidth}@{}}{\emph{Retry success} after a failed first attempt: 0.148 (pilot: 0.245); after a successful one: 0.628.} \\
+\multicolumn{5}{@{}p{\columnwidth}@{}}{\emph{Retry success} after a failed first attempt: 0.180 (pilot: 0.245); after a successful one: 0.830.} \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}

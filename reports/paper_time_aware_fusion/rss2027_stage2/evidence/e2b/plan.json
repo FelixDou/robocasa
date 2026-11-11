@@ -1,0 +1,418 @@
+{
+ "analysis_seed": 20261106,
+ "bootstrap": 2000,
+ "budget_scale": 1.25,
+ "conditions": {
+  "P": {
+   "kind": "fused",
+   "lam": 0.0739,
+   "latency_steps": 0,
+   "s": 0.0,
+   "u": Infinity
+  },
+  "R_opt": {
+   "cutoffs": {
+    "CloseFridge": 0.4,
+    "CloseToasterOvenDoor": 1.0,
+    "CoffeeSetupMug": 0.4,
+    "LoadDishwasher": 1.0,
+    "NavigateKitchen": 0.75,
+    "OpenCabinet": 0.8,
+    "OpenDrawer": 0.3,
+    "OpenStandMixerHead": 0.25,
+    "PickPlaceCounterToCabinet": 0.95,
+    "PickPlaceCounterToStove": 0.7,
+    "PickPlaceDrawerToCounter": 0.8,
+    "PreSoakPan": 1.0,
+    "RinseSinkBasin": 1.0,
+    "ScrubCuttingBoard": 1.0,
+    "SlideDishwasherRack": 0.75,
+    "StackBowlsCabinet": 0.9,
+    "TurnOnElectricKettle": 0.3,
+    "TurnOnMicrowave": 0.95,
+    "TurnOnSinkFaucet": 0.75,
+    "WashLettuce": 0.7
+   },
+   "kind": "time",
+   "latency_steps": 0
+  },
+  "hide_and_seek_plus_P": {
+   "descriptive": true,
+   "detector": "hide_and_seek",
+   "kind": "fused",
+   "lam": 0.0956,
+   "latency_steps": 1,
+   "s": 20.0,
+   "u": -0.17
+  },
+  "none": {
+   "kind": "none"
+  },
+  "safe_lstm_plus_P": {
+   "detector": "safe",
+   "kind": "fused",
+   "lam": 0.0739,
+   "latency_steps": 1,
+   "s": 0.0,
+   "u": 7.9314
+  }
+ },
+ "contrasts": [
+  [
+   "safe_lstm_plus_P",
+   "P"
+  ],
+  [
+   "P",
+   "none"
+  ],
+  [
+   "safe_lstm_plus_P",
+   "none"
+  ],
+  [
+   "R_opt",
+   "P"
+  ],
+  [
+   "safe_lstm_plus_P",
+   "R_opt"
+  ],
+  [
+   "hide_and_seek_plus_P",
+   "P"
+  ]
+ ],
+ "cost": {
+  "env_steps": 1629671,
+  "rollouts": 2000
+ },
+ "descriptive": [
+  "hide_and_seek_plus_P"
+ ],
+ "inputs": {
+  "e1_plan": {
+   "path": "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_e1_20261105_210723/plan.json",
+   "sha256": "05b0e9c9738775a7fcec9a89257993140472dd7afec117ace4898d1dc80af525"
+  },
+  "e1_result": {
+   "path": "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_e1_20261105_210723/e1_result.json",
+   "sha256": "c619419ed0d99a7b7378600e3cdb41ba256f6cb1709026925a763efb329e1bce"
+  },
+  "freeze_manifest": {
+   "path": "/gs/bs/tga-shinoda/felid/robocasa_checkpoints/safe/e2_freeze_20261029_205743/e2_freeze_manifest.json",
+   "sha256": "917c06e6ab701f9f2dcc81f4e54086e210c67cebd35aa39aebd9444d9f431f68"
+  },
+  "reset_sim": {
+   "path": "/gs/bs/tga-shinoda/felid/robocasa_checkpoints/safe/xr1_list_c_20261103_211633/reset.json",
+   "sha256": "3dac81554929372482fd323a433cc7239c5a704754d62e352b62138fd742a02d"
+  }
+ },
+ "latency_sensitivity_steps": 8,
+ "level": 0.95,
+ "plan": "docs/rldx_e2_plan.md",
+ "primary": [
+  "safe_lstm_plus_P",
+  "P"
+ ],
+ "rerun_seeds": [
+  1511,
+  1521,
+  1531,
+  1541,
+  1551,
+  1561,
+  1571,
+  1581,
+  1591
+ ],
+ "retry_rate_for_cutoffs": 0.245,
+ "rollouts_per_task": 100,
+ "scenes_per_task": 50,
+ "seed": 1501,
+ "settings": {
+  "checkpoint": "RLWRLD/RLDX-1-FT-RC365",
+  "model_family": "rldx1",
+  "original_videos_present": 1000,
+  "original_videos_total": 1000,
+  "policy_config": {
+   "embodiment_tag": "GENERAL_EMBODIMENT"
+  },
+  "policy_module": "robocasa.recovery.rldx_zmq_policy:make_policy",
+  "policy_name": "RLDX-1-FT-RC365",
+  "record_actions": true,
+  "record_safe_features": true,
+  "record_subtask_trace": false,
+  "record_videos": true,
+  "replan_steps": 8,
+  "seed": 20,
+  "seed_protocol": "official_rldx",
+  "split": "target",
+  "video_frame_stride": 4,
+  "video_height": 512,
+  "video_width": 768
+ },
+ "shards": [
+  {
+   "expected_env_steps": 405809,
+   "gpu": 0,
+   "port": 20150,
+   "set": "e2",
+   "shard": 0,
+   "tasks": [
+    "NavigateKitchen",
+    "OpenStandMixerHead",
+    "PickPlaceCounterToStove",
+    "PickPlaceDrawerToCounter",
+    "PreSoakPan"
+   ]
+  },
+  {
+   "expected_env_steps": 409888,
+   "gpu": 1,
+   "port": 20151,
+   "set": "e2",
+   "shard": 1,
+   "tasks": [
+    "CloseFridge",
+    "CloseToasterOvenDoor",
+    "OpenCabinet",
+    "PickPlaceCounterToCabinet",
+    "StackBowlsCabinet"
+   ]
+  },
+  {
+   "expected_env_steps": 407081,
+   "gpu": 2,
+   "port": 20152,
+   "set": "e2",
+   "shard": 2,
+   "tasks": [
+    "LoadDishwasher",
+    "ScrubCuttingBoard",
+    "TurnOnElectricKettle",
+    "TurnOnMicrowave",
+    "TurnOnSinkFaucet"
+   ]
+  },
+  {
+   "expected_env_steps": 406893,
+   "gpu": 3,
+   "port": 20153,
+   "set": "e2",
+   "shard": 3,
+   "tasks": [
+    "CoffeeSetupMug",
+    "OpenDrawer",
+    "RinseSinkBasin",
+    "SlideDishwasherRack",
+    "WashLettuce"
+   ]
+  }
+ ],
+ "smoke_seed": 1103,
+ "source": "/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_original_safe35_natural50_20260808_203158/filtered_supported20_natural50",
+ "tasks": {
+  "CloseFridge": {
+   "H": 900,
+   "H_k": 113,
+   "budget_steps": 1125,
+   "expected_env_steps": 52952,
+   "p": 0.68,
+   "rho_k": 0.5442477876106194,
+   "type": "atomic"
+  },
+  "CloseToasterOvenDoor": {
+   "H": 450,
+   "H_k": 57,
+   "budget_steps": 563,
+   "expected_env_steps": 35305,
+   "p": 0.66,
+   "rho_k": 0.9228070175438591,
+   "type": "atomic"
+  },
+  "CoffeeSetupMug": {
+   "H": 600,
+   "H_k": 75,
+   "budget_steps": 750,
+   "expected_env_steps": 48494,
+   "p": 0.48,
+   "rho_k": 0.3766666666666667,
+   "type": "atomic"
+  },
+  "LoadDishwasher": {
+   "H": 1800,
+   "H_k": 225,
+   "budget_steps": 2250,
+   "expected_env_steps": 187085,
+   "p": 0.36,
+   "rho_k": 0.9637777777777777,
+   "type": "composite"
+  },
+  "NavigateKitchen": {
+   "H": 450,
+   "H_k": 57,
+   "budget_steps": 563,
+   "expected_env_steps": 44556,
+   "p": 0.32,
+   "rho_k": 0.6587719298245613,
+   "type": "atomic"
+  },
+  "OpenCabinet": {
+   "H": 1050,
+   "H_k": 132,
+   "budget_steps": 1313,
+   "expected_env_steps": 71530,
+   "p": 0.64,
+   "rho_k": 0.5829545454545454,
+   "type": "atomic"
+  },
+  "OpenDrawer": {
+   "H": 750,
+   "H_k": 94,
+   "budget_steps": 938,
+   "expected_env_steps": 38011,
+   "p": 0.74,
+   "rho_k": 0.45744680851063807,
+   "type": "atomic"
+  },
+  "OpenStandMixerHead": {
+   "H": 450,
+   "H_k": 57,
+   "budget_steps": 563,
+   "expected_env_steps": 19236,
+   "p": 0.8,
+   "rho_k": 0.27719298245614027,
+   "type": "atomic"
+  },
+  "PickPlaceCounterToCabinet": {
+   "H": 750,
+   "H_k": 94,
+   "budget_steps": 938,
+   "expected_env_steps": 43249,
+   "p": 0.72,
+   "rho_k": 0.6579787234042552,
+   "type": "atomic"
+  },
+  "PickPlaceCounterToStove": {
+   "H": 600,
+   "H_k": 75,
+   "budget_steps": 750,
+   "expected_env_steps": 35462,
+   "p": 0.74,
+   "rho_k": 0.6053333333333331,
+   "type": "atomic"
+  },
+  "PickPlaceDrawerToCounter": {
+   "H": 750,
+   "H_k": 94,
+   "budget_steps": 938,
+   "expected_env_steps": 54395,
+   "p": 0.64,
+   "rho_k": 0.6920212765957444,
+   "type": "atomic"
+  },
+  "PreSoakPan": {
+   "H": 2400,
+   "H_k": 300,
+   "budget_steps": 3000,
+   "expected_env_steps": 252160,
+   "p": 0.32,
+   "rho_k": 0.9145,
+   "type": "composite"
+  },
+  "RinseSinkBasin": {
+   "H": 1350,
+   "H_k": 169,
+   "budget_steps": 1688,
+   "expected_env_steps": 125274,
+   "p": 0.48,
+   "rho_k": 0.7943786982248521,
+   "type": "composite"
+  },
+  "ScrubCuttingBoard": {
+   "H": 1200,
+   "H_k": 150,
+   "budget_steps": 1500,
+   "expected_env_steps": 103277,
+   "p": 0.62,
+   "rho_k": 0.9193333333333333,
+   "type": "composite"
+  },
+  "SlideDishwasherRack": {
+   "H": 450,
+   "H_k": 57,
+   "budget_steps": 563,
+   "expected_env_steps": 28767,
+   "p": 0.72,
+   "rho_k": 0.5078947368421052,
+   "type": "atomic"
+  },
+  "StackBowlsCabinet": {
+   "H": 2100,
+   "H_k": 263,
+   "budget_steps": 2625,
+   "expected_env_steps": 206851,
+   "p": 0.36,
+   "rho_k": 0.8693916349809886,
+   "type": "composite"
+  },
+  "TurnOnElectricKettle": {
+   "H": 450,
+   "H_k": 57,
+   "budget_steps": 563,
+   "expected_env_steps": 27302,
+   "p": 0.64,
+   "rho_k": 0.623684210526315,
+   "type": "atomic"
+  },
+  "TurnOnMicrowave": {
+   "H": 450,
+   "H_k": 57,
+   "budget_steps": 563,
+   "expected_env_steps": 49499,
+   "p": 0.3,
+   "rho_k": 0.9263157894736841,
+   "type": "atomic"
+  },
+  "TurnOnSinkFaucet": {
+   "H": 600,
+   "H_k": 75,
+   "budget_steps": 750,
+   "expected_env_steps": 39919,
+   "p": 0.68,
+   "rho_k": 0.6733333333333333,
+   "type": "atomic"
+  },
+  "WashLettuce": {
+   "H": 1650,
+   "H_k": 207,
+   "budget_steps": 2063,
+   "expected_env_steps": 166347,
+   "p": 0.34,
+   "rho_k": 0.6608695652173913,
+   "type": "composite"
+  }
+ },
+ "used_seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  19,
+  20,
+  31,
+  32,
+  1101,
+  1102,
+  1201,
+  1301,
+  1401,
+  1411,
+  39000,
+  39001
+ ]
+}

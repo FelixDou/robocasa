@@ -1,0 +1,236 @@
+{
+ "plan": "docs/rldx_e2_plan.md",
+ "status": "E2 (rules fixed before collection)",
+ "excluded_pairs": 0,
+ "conditions": {
+  "P": {
+   "kind": "fused",
+   "lam": 0.0739,
+   "latency_steps": 0,
+   "s": 0.0,
+   "u": Infinity
+  },
+  "R_opt": {
+   "cutoffs": {
+    "CloseFridge": 0.4,
+    "CloseToasterOvenDoor": 1.0,
+    "CoffeeSetupMug": 0.4,
+    "LoadDishwasher": 1.0,
+    "NavigateKitchen": 0.75,
+    "OpenCabinet": 0.8,
+    "OpenDrawer": 0.3,
+    "OpenStandMixerHead": 0.25,
+    "PickPlaceCounterToCabinet": 0.95,
+    "PickPlaceCounterToStove": 0.7,
+    "PickPlaceDrawerToCounter": 0.8,
+    "PreSoakPan": 1.0,
+    "RinseSinkBasin": 1.0,
+    "ScrubCuttingBoard": 1.0,
+    "SlideDishwasherRack": 0.75,
+    "StackBowlsCabinet": 0.9,
+    "TurnOnElectricKettle": 0.3,
+    "TurnOnMicrowave": 0.95,
+    "TurnOnSinkFaucet": 0.75,
+    "WashLettuce": 0.7
+   },
+   "kind": "time",
+   "latency_steps": 0
+  },
+  "hide_and_seek_plus_P": {
+   "descriptive": true,
+   "detector": "hide_and_seek",
+   "kind": "fused",
+   "lam": 0.0956,
+   "latency_steps": 1,
+   "s": 20.0,
+   "u": -0.17
+  },
+  "none": {
+   "kind": "none"
+  },
+  "safe_lstm_plus_P": {
+   "detector": "safe",
+   "kind": "fused",
+   "lam": 0.0739,
+   "latency_steps": 1,
+   "s": 0.0,
+   "u": 7.9314
+  }
+ },
+ "scenes": 1000,
+ "per_task": {
+  "CloseFridge": 50,
+  "CloseToasterOvenDoor": 50,
+  "CoffeeSetupMug": 50,
+  "LoadDishwasher": 50,
+  "NavigateKitchen": 50,
+  "OpenCabinet": 50,
+  "OpenDrawer": 50,
+  "OpenStandMixerHead": 50,
+  "PickPlaceCounterToCabinet": 50,
+  "PickPlaceCounterToStove": 50,
+  "PickPlaceDrawerToCounter": 50,
+  "PreSoakPan": 50,
+  "RinseSinkBasin": 50,
+  "ScrubCuttingBoard": 50,
+  "SlideDishwasherRack": 50,
+  "StackBowlsCabinet": 50,
+  "TurnOnElectricKettle": 50,
+  "TurnOnMicrowave": 50,
+  "TurnOnSinkFaucet": 50,
+  "WashLettuce": 50
+ },
+ "rates": {
+  "P": {
+   "success": 0.514,
+   "ci": [
+    0.488,
+    0.54
+   ],
+   "resets": 529,
+   "unnecessary_resets": 45,
+   "resets_that_lost_a_success": 40
+  },
+  "R_opt": {
+   "success": 0.512,
+   "ci": [
+    0.486,
+    0.536
+   ],
+   "resets": 545,
+   "unnecessary_resets": 61,
+   "resets_that_lost_a_success": 37
+  },
+  "hide_and_seek_plus_P": {
+   "success": 0.513,
+   "ci": [
+    0.487,
+    0.538
+   ],
+   "resets": 531,
+   "unnecessary_resets": 47,
+   "resets_that_lost_a_success": 41
+  },
+  "none": {
+   "success": 0.516,
+   "ci": [
+    0.489,
+    0.542
+   ],
+   "resets": 0,
+   "unnecessary_resets": 0,
+   "resets_that_lost_a_success": 0
+  },
+  "safe_lstm_plus_P": {
+   "success": 0.514,
+   "ci": [
+    0.489,
+    0.539
+   ],
+   "resets": 535,
+   "unnecessary_resets": 51,
+   "resets_that_lost_a_success": 41
+  }
+ },
+ "contrasts": {
+  "safe_lstm_plus_P_minus_P": {
+   "delta": 0.0,
+   "ci": [
+    -0.004,
+    0.004
+   ],
+   "x_wins_only": 2,
+   "y_wins_only": 2,
+   "primary": true,
+   "descriptive": false
+  },
+  "P_minus_none": {
+   "delta": -0.002,
+   "ci": [
+    -0.019,
+    0.015
+   ],
+   "x_wins_only": 38,
+   "y_wins_only": 40,
+   "primary": false,
+   "descriptive": false
+  },
+  "safe_lstm_plus_P_minus_none": {
+   "delta": -0.002,
+   "ci": [
+    -0.019,
+    0.015
+   ],
+   "x_wins_only": 39,
+   "y_wins_only": 41,
+   "primary": false,
+   "descriptive": false
+  },
+  "R_opt_minus_P": {
+   "delta": -0.002,
+   "ci": [
+    -0.008,
+    0.004
+   ],
+   "x_wins_only": 4,
+   "y_wins_only": 6,
+   "primary": false,
+   "descriptive": false
+  },
+  "safe_lstm_plus_P_minus_R_opt": {
+   "delta": 0.002,
+   "ci": [
+    -0.005,
+    0.009
+   ],
+   "x_wins_only": 7,
+   "y_wins_only": 5,
+   "primary": false,
+   "descriptive": false
+  },
+  "hide_and_seek_plus_P_minus_P": {
+   "delta": -0.001,
+   "ci": [
+    -0.004,
+    0.002
+   ],
+   "x_wins_only": 1,
+   "y_wins_only": 2,
+   "primary": false,
+   "descriptive": true
+  }
+ },
+ "latency_sensitivity": {
+  "hide_and_seek_plus_P": {
+   "success": 0.513,
+   "minus_P": -0.001
+  },
+  "safe_lstm_plus_P": {
+   "success": 0.514,
+   "minus_P": 0.0
+  }
+ },
+ "by_type": {
+  "atomic": {
+   "scenes": 700,
+   "P": 0.6414,
+   "R_opt": 0.6357,
+   "hide_and_seek_plus_P": 0.64,
+   "none": 0.6271,
+   "safe_lstm_plus_P": 0.6414
+  },
+  "composite": {
+   "scenes": 300,
+   "P": 0.2167,
+   "R_opt": 0.2233,
+   "hide_and_seek_plus_P": 0.2167,
+   "none": 0.2567,
+   "safe_lstm_plus_P": 0.2167
+  }
+ },
+ "restore_check": {
+  "first_attempt_success": 0.516,
+  "retry_success_after_success": 0.8295,
+  "retry_success_after_failure": 0.1798
+ }
+}

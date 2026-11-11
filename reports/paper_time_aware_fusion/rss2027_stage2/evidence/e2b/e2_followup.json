@@ -1,0 +1,337 @@
+{
+ "plan": "docs/rldx_e2_plan.md (Follow-up)",
+ "status": "descriptive, after E2's result",
+ "scenes": 1000,
+ "F0": "E2 success rates reproduced",
+ "F1": {
+  "success": {
+   "none": {
+    "rate": 0.516,
+    "ci": [
+     0.489,
+     0.542
+    ]
+   },
+   "P": {
+    "rate": 0.514,
+    "ci": [
+     0.488,
+     0.54
+    ]
+   },
+   "oracle@P": {
+    "rate": 0.554,
+    "ci": [
+     0.527,
+     0.58
+    ]
+   },
+   "oracle@SAFE": {
+    "rate": 0.555,
+    "ci": [
+     0.529,
+     0.58
+    ]
+   },
+   "oracle@0": {
+    "rate": 0.603,
+    "ci": [
+     0.578,
+     0.628
+    ]
+   }
+  },
+  "oracle@P_minus_none": {
+   "delta": 0.038,
+   "ci": [
+    0.027,
+    0.05
+   ]
+  },
+  "oracle@P_minus_P": {
+   "delta": 0.04,
+   "ci": [
+    0.029,
+    0.052
+   ]
+  },
+  "oracle@SAFE_minus_none": {
+   "delta": 0.039,
+   "ci": [
+    0.028,
+    0.051
+   ]
+  },
+  "oracle@SAFE_minus_P": {
+   "delta": 0.041,
+   "ci": [
+    0.03,
+    0.053
+   ]
+  },
+  "oracle@0_minus_none": {
+   "delta": 0.087,
+   "ci": [
+    0.071,
+    0.104
+   ]
+  },
+  "oracle@0_minus_P": {
+   "delta": 0.089,
+   "ci": [
+    0.072,
+    0.106
+   ]
+  },
+  "failed_first_attempts": 484,
+  "their_full_budget_retry_success": 0.1798
+ },
+ "F2": {
+  "all": {
+   "scenes": 1000,
+   "first_success": 0.516,
+   "retry_success": 0.515,
+   "retry_after_failure": 0.1798,
+   "retry_after_success": 0.8295,
+   "both_failed": 397
+  },
+  "by_type": {
+   "atomic": {
+    "scenes": 700,
+    "first_success": 0.6271,
+    "retry_success": 0.6257,
+    "retry_after_failure": 0.2184,
+    "retry_after_success": 0.8679,
+    "both_failed": 204
+   },
+   "composite": {
+    "scenes": 300,
+    "first_success": 0.2567,
+    "retry_success": 0.2567,
+    "retry_after_failure": 0.1345,
+    "retry_after_success": 0.6104,
+    "both_failed": 193
+   }
+  },
+  "by_task": {
+   "CloseFridge": {
+    "scenes": 50,
+    "first_success": 0.66,
+    "retry_success": 0.68,
+    "retry_after_failure": 0.2353,
+    "retry_after_success": 0.9091,
+    "both_failed": 13
+   },
+   "CloseToasterOvenDoor": {
+    "scenes": 50,
+    "first_success": 0.44,
+    "retry_success": 0.44,
+    "retry_after_failure": 0.1786,
+    "retry_after_success": 0.7727,
+    "both_failed": 23
+   },
+   "CoffeeSetupMug": {
+    "scenes": 50,
+    "first_success": 0.14,
+    "retry_success": 0.18,
+    "retry_after_failure": 0.1395,
+    "retry_after_success": 0.4286,
+    "both_failed": 37
+   },
+   "LoadDishwasher": {
+    "scenes": 50,
+    "first_success": 0.04,
+    "retry_success": 0.08,
+    "retry_after_failure": 0.0417,
+    "retry_after_success": 1.0,
+    "both_failed": 46
+   },
+   "NavigateKitchen": {
+    "scenes": 50,
+    "first_success": 0.46,
+    "retry_success": 0.48,
+    "retry_after_failure": 0.2222,
+    "retry_after_success": 0.7826,
+    "both_failed": 21
+   },
+   "OpenCabinet": {
+    "scenes": 50,
+    "first_success": 0.6,
+    "retry_success": 0.6,
+    "retry_after_failure": 0.2,
+    "retry_after_success": 0.8667,
+    "both_failed": 16
+   },
+   "OpenDrawer": {
+    "scenes": 50,
+    "first_success": 0.78,
+    "retry_success": 0.76,
+    "retry_after_failure": 0.2727,
+    "retry_after_success": 0.8974,
+    "both_failed": 8
+   },
+   "OpenStandMixerHead": {
+    "scenes": 50,
+    "first_success": 0.88,
+    "retry_success": 0.82,
+    "retry_after_failure": 0.0,
+    "retry_after_success": 0.9318,
+    "both_failed": 6
+   },
+   "PickPlaceCounterToCabinet": {
+    "scenes": 50,
+    "first_success": 0.8,
+    "retry_success": 0.82,
+    "retry_after_failure": 0.4,
+    "retry_after_success": 0.925,
+    "both_failed": 6
+   },
+   "PickPlaceCounterToStove": {
+    "scenes": 50,
+    "first_success": 0.72,
+    "retry_success": 0.68,
+    "retry_after_failure": 0.2143,
+    "retry_after_success": 0.8611,
+    "both_failed": 11
+   },
+   "PickPlaceDrawerToCounter": {
+    "scenes": 50,
+    "first_success": 0.62,
+    "retry_success": 0.58,
+    "retry_after_failure": 0.5263,
+    "retry_after_success": 0.6129,
+    "both_failed": 9
+   },
+   "PreSoakPan": {
+    "scenes": 50,
+    "first_success": 0.32,
+    "retry_success": 0.34,
+    "retry_after_failure": 0.2353,
+    "retry_after_success": 0.5625,
+    "both_failed": 26
+   },
+   "RinseSinkBasin": {
+    "scenes": 50,
+    "first_success": 0.5,
+    "retry_success": 0.46,
+    "retry_after_failure": 0.4,
+    "retry_after_success": 0.52,
+    "both_failed": 15
+   },
+   "ScrubCuttingBoard": {
+    "scenes": 50,
+    "first_success": 0.48,
+    "retry_success": 0.42,
+    "retry_after_failure": 0.2308,
+    "retry_after_success": 0.625,
+    "both_failed": 20
+   },
+   "SlideDishwasherRack": {
+    "scenes": 50,
+    "first_success": 0.68,
+    "retry_success": 0.7,
+    "retry_after_failure": 0.125,
+    "retry_after_success": 0.9706,
+    "both_failed": 14
+   },
+   "StackBowlsCabinet": {
+    "scenes": 50,
+    "first_success": 0.0,
+    "retry_success": 0.0,
+    "retry_after_failure": 0.0,
+    "retry_after_success": null,
+    "both_failed": 50
+   },
+   "TurnOnElectricKettle": {
+    "scenes": 50,
+    "first_success": 0.86,
+    "retry_success": 0.86,
+    "retry_after_failure": 0.4286,
+    "retry_after_success": 0.9302,
+    "both_failed": 4
+   },
+   "TurnOnMicrowave": {
+    "scenes": 50,
+    "first_success": 0.4,
+    "retry_success": 0.38,
+    "retry_after_failure": 0.1,
+    "retry_after_success": 0.8,
+    "both_failed": 27
+   },
+   "TurnOnSinkFaucet": {
+    "scenes": 50,
+    "first_success": 0.74,
+    "retry_success": 0.78,
+    "retry_after_failure": 0.3077,
+    "retry_after_success": 0.9459,
+    "both_failed": 9
+   },
+   "WashLettuce": {
+    "scenes": 50,
+    "first_success": 0.2,
+    "retry_success": 0.24,
+    "retry_after_failure": 0.1,
+    "retry_after_success": 0.8,
+    "both_failed": 36
+   }
+  },
+  "retry_after_failure_if_independent": 0.3818,
+  "odds_ratio": 10.186,
+  "odds_ratio_ci": [
+   7.421,
+   14.581
+  ]
+ },
+ "F3": {
+  "failed_first_attempts": 484,
+  "successful_first_attempts": 516,
+  "mean_failure_length_s": 72.78,
+  "rules": {
+   "P": {
+    "seconds_saved_per_failure": 22.89,
+    "share_of_failure_time_saved": 0.3589,
+    "failures_stopped": 484,
+    "successes_stopped": 45,
+    "share_of_successes_stopped": 0.0872
+   },
+   "safe_lstm_plus_P": {
+    "seconds_saved_per_failure": 23.52,
+    "share_of_failure_time_saved": 0.3739,
+    "failures_stopped": 484,
+    "successes_stopped": 51,
+    "share_of_successes_stopped": 0.0988,
+    "minus_P": {
+     "seconds_saved_per_scene": 0.308,
+     "seconds_saved_per_scene_ci": [
+      0.21,
+      0.422
+     ],
+     "successes_stopped_per_scene": 0.006,
+     "successes_stopped_per_scene_ci": [
+      0.002,
+      0.011
+     ]
+    }
+   },
+   "hide_and_seek_plus_P": {
+    "seconds_saved_per_failure": 22.98,
+    "share_of_failure_time_saved": 0.3681,
+    "failures_stopped": 484,
+    "successes_stopped": 47,
+    "share_of_successes_stopped": 0.0911,
+    "minus_P": {
+     "seconds_saved_per_scene": 0.048,
+     "seconds_saved_per_scene_ci": [
+      -0.075,
+      0.191
+     ],
+     "successes_stopped_per_scene": 0.002,
+     "successes_stopped_per_scene_ci": [
+      0.0,
+      0.005
+     ]
+    }
+   }
+  }
+ }
+}
