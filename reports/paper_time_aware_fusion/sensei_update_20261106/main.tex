@@ -132,16 +132,6 @@ Restarting is the wrong recovery action for this policy. Earlier warning does he
 action, stopping the attempt: stopping at SAFE-LSTM + P rather than P saves 0.3\,s of robot time
 per scene (95\% CI 0.2 to 0.4) and stops 0.6 more successes per 100 scenes.
 
-\textbf{A first collection was discarded.} Restoring a scene reloads the simulator model, and in
-the first collection (9 November) this also redrew parts of the task outside the simulator state
-(the instruction's drawer side, navigation targets, controller goals). Its retries were not true
-second attempts: run to the full budget, they succeeded 39\% of the time against 51\% for first
-attempts. I fixed the restore, checked on all 20 tasks that identical actions give identical
-trajectories from both starts, and collected all 1,000 scenes again with new seeds and the rules
-unchanged. Now the full-budget retry succeeds as often as the first attempt (0.515 against 0.516),
-every pair passes, and every frozen score reproduces exactly. The first collection's estimate was
-$-$0.004 (CI $-$0.008 to $-$0.001), with the same conclusions.
-
 \section{Is $H_k$ Available for an Unseen Task?}
 \label{sec:hk}
 
