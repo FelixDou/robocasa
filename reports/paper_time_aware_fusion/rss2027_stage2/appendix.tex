@@ -144,53 +144,6 @@ per-inference outputs that are near 1 on most inferences of both classes; its ti
 \input{appendix/tables/a_timers}
 \input{appendix/tables/a_uncertainty}
 
-\section{Failure Types and Qualitative Examples}
-\label{app:types}
-
-\textbf{Annotation.} The 48 test failures were drawn at random within each task (two per atomic
-and one per composite task, seed 0). The annotator saw the video, the task's instruction and its
-time limit, and labeled the first visible error, the point of no return, whether the failure was
-still recoverable at the limit, and one category; alarm times were kept in a separate file opened
-only after all labels were saved. Table~\ref{tab:a-annotated} lists every failure with its alarms.
-A second annotator relabeled 12 videos (6 atomic, 6 composite) for recoverability.
-
-\textbf{What the examples show.} In the no-progress failures of Fig.~\ref{fig:a-qual}, the
-Hide-and-Seek score crosses well before successes of the task would have finished, so P is still
-silent. In 7 of the 10 wrong-object failures, the score never crosses its threshold and only the
-timer alarms.\todo{describe what the robot does at each alarm, from the videos}
-
-\input{appendix/tables/a_annotated}
-
-\begin{figure*}[t]
-\centering
-\newcommand{\fr}[1]{\includegraphics[width=0.235\textwidth]{appendix/figures/frames/#1}}
-\newcommand{\lab}[1]{\parbox{0.235\textwidth}{\centering\scriptsize #1}}
-\setlength{\tabcolsep}{1pt}
-\begin{tabular}{cccc}
-\multicolumn{4}{l}{\scriptsize\textbf{TurnOnMicrowave} (atomic, $H_k = 29$), \emph{slow or nearly succeeded}: score crosses at $t = 9$, P alarms at $t = 23$.} \\
-\fr{r2_TurnOnMicrowave_t4} & \fr{r2_TurnOnMicrowave_t9} & \fr{r2_TurnOnMicrowave_t23} & \fr{r2_TurnOnMicrowave_t29} \\
-\lab{$t = 4$} & \lab{$t = 9$: Hide-and-Seek alarm} & \lab{$t = 23$: P alarm} & \lab{$t = 29$: time limit} \\[2pt]
-\multicolumn{4}{l}{\scriptsize\textbf{PickPlaceCounterToStove} (atomic, $H_k = 38$), \emph{slow or nearly succeeded}: score at $t = 8$, P at $t = 28$.} \\
-\fr{r1_PickPlaceCounterToStove_t6} & \fr{r1_PickPlaceCounterToStove_t8} & \fr{r1_PickPlaceCounterToStove_t28} & \fr{r1_PickPlaceCounterToStove_t38} \\
-\lab{$t = 6$} & \lab{$t = 8$: Hide-and-Seek alarm} & \lab{$t = 28$: P alarm} & \lab{$t = 38$: time limit} \\[2pt]
-\multicolumn{4}{l}{\scriptsize\textbf{OpenCabinet} (atomic, $H_k = 66$), \emph{stuck or collision}: score at $t = 19$, P at $t = 36$.} \\
-\fr{r19_OpenCabinet_t10} & \fr{r19_OpenCabinet_t19} & \fr{r19_OpenCabinet_t36} & \fr{r19_OpenCabinet_t66} \\
-\lab{$t = 10$} & \lab{$t = 19$: Hide-and-Seek alarm} & \lab{$t = 36$: P alarm} & \lab{$t = 66$: time limit} \\[2pt]
-\multicolumn{4}{l}{\scriptsize\textbf{DeliverStraw} (composite, $H_k = 160$), \emph{wrong object or target}: first visible error at $t = 12$; the score never crosses; P alarms at $t = 128$.} \\
-\fr{v07_DeliverStraw_t12} & \fr{v07_DeliverStraw_t24} & \fr{v07_DeliverStraw_t128} & \fr{v07_DeliverStraw_t160} \\
-\lab{$t = 12$: first visible error} & \lab{$t = 24$} & \lab{$t = 128$: P alarm (first alarm)} & \lab{$t = 160$: time limit} \\[2pt]
-\multicolumn{4}{l}{\scriptsize\textbf{ArrangeTea} (composite, $H_k = 141$), \emph{wrong object or target}: first visible error at $t = 7$; the score never crosses; P alarms at $t = 127$.} \\
-\fr{v01_ArrangeTea_t7} & \fr{v01_ArrangeTea_t21} & \fr{v01_ArrangeTea_t127} & \fr{v01_ArrangeTea_t141} \\
-\lab{$t = 7$: first visible error} & \lab{$t = 21$} & \lab{$t = 127$: P alarm (first alarm)} & \lab{$t = 141$: time limit} \\
-\end{tabular}
-\caption{Annotated XR-1 test failures. Top three: no-progress failures, with frames at an early step,
-at the Hide-and-Seek + P alarm, at P's alarm and at the time limit; the fused monitor warns 0.48,
-0.53 and 0.26 of the time limit before P. Bottom two: wrong-object failures, with frames at the
-first visible error and an early step; the score never crosses, and the first alarm is P's
-(Hide-and-Seek + P alarms only at the limit, as its timer is looser).}
-\label{fig:a-qual}
-\end{figure*}
-
 \section{Unseen Tasks}
 \label{app:unseen}
 

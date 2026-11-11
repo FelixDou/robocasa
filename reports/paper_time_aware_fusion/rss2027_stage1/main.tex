@@ -69,8 +69,7 @@ tasks, most apparent gains shrink under this test: the SAFE failure score adds 0
 time limit at matched false alarms, and on unseen tasks no more than random noise. A three-seed
 ensemble of the sequence detector Hide-and-Seek keeps the strongest evidence of extra warning,
 0.071 at the same FPR target and 0.056 at matched false alarms (95\% CI includes zero), while
-its input ablations add nothing. Its warning comes mostly from failures in which the policy
-stops making progress, not from wrong actions.
+its input ablations add nothing.
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
@@ -117,7 +116,7 @@ Our contributions are:
   the calibration successes (Proposition~\ref{prop:fpr}).
   \item \textbf{A re-evaluation on 38 RoboCasa365 tasks:} under the test, most monitors add at
   most a few hundredths of the time limit (SAFE: 0.015 at matched false alarms). Hide-and-Seek
-  keeps the largest gain (0.056), mostly on failures in which the policy stops making progress, and
+  keeps the largest gain (0.056), mostly on atomic tasks, and
   leads on unseen tasks and a second VLA's recorded rollouts, but its CI includes zero
   (Sec.~\ref{sec:results}).
 \end{itemize}
@@ -466,15 +465,7 @@ nothing over P.
 \textbf{Where the gain comes from.} SAFE-MLP, Hide-and-Seek and the four OOD scores all gain
 more on the 10 atomic tasks (0.045
 to 0.160) than on the 28 composite ones (0.008 to 0.039; Fig.~\ref{fig:pertask}a), and five tasks
-carry 78\% of Hide-and-Seek's gain. The type of failure explains much of this. An annotator blind
-to alarms labeled what went wrong in 48 test failures (two per atomic and one per composite
-task). When the policy stopped making progress (slow, wandering or stuck; 24 failures), the
-Hide-and-Seek score crossed before P on 17 and Hide-and-Seek + P gained 0.20 (SAFE + P: 0.08;
-zero-input ablation: 0.04);
-when it acted wrongly (wrong object or target, knocked over or dropped; 19), the score crossed
-first on 6 and the gain was 0.00 (SAFE + P: 0.02). These make up 75\% of atomic but 32\% of composite failures, and gain more on atomic
-tasks (0.23 against 0.14). Plausibly, a policy that stops making progress drifts from the states
-of its successes, while a wrong step is executed like a right one and is caught only by the timer. Where the score stays silent,
+carry 78\% of Hide-and-Seek's gain. Where the score stays silent,
 Hide-and-Seek + P alarms later than P (16 tasks), as calibration loosens its timer margin
 $\delta$ from 0.07 to 0.28. On average,
 Hide-and-Seek + P warns 2.6\,s earlier than P (matched: 5.0\,s on atomic, 0\,s on composite tasks).
@@ -507,7 +498,34 @@ Hide-and-Seek again gains most over G.
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
 on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and in FIPER's code the
 timer has the best balanced accuracy (0.81 against 0.78), yet FIPER warns 0.146 earlier at its
-own FPR: the test credits early warning wherever it occurs.
+own FPR (Table~\ref{tab:fiper}): the test credits early warning wherever it occurs.
+
+% FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.18 (FIPER public code, pinned
+% commit, plus a step-index timer); same values as Stage 2 appendix Table a-fiper.
+\begin{table}[!t]
+\centering
+\caption{FIPER's benchmark~\cite{romer2025fiper} with an added timer: length's ROC-AUC, and the
+lead of FIPER and of a timer at FIPER's FPR (95\% CI over test rollouts).}
+\label{tab:fiper}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Task & Length AUC & FPR & FIPER & Timer & FIPER $-$ timer \\
+\midrule
+Sorting & 0.617 & 0.430 & 0.386 & 0.215 & 0.170 [0.132, 0.208] \\
+Stacking & 0.994 & 0.377 & 0.470 & 0.395 & 0.075 [0.044, 0.108] \\
+PushT & 0.995 & 0.558 & 0.664 & 0.586 & 0.079 [0.021, 0.161] \\
+Pretzel (real) & 0.915 & 0.300 & 0.499 & 0.114 & 0.385 [0.208, 0.569] \\
+PushChair (real) & 1.000 & 0.064 & 0.348 & 0.329$^\ast$ & 0.019 [$-$0.062, 0.089] \\
+\midrule
+Average & & & & & 0.146 [0.104, 0.188] \\
+\bottomrule
+\end{tabular*}
+\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$At FPR 0.20, the lowest the timer reaches
+with 10 calibration successes.}
+\vspace{-8pt}
+\end{table}
 
 
 \section{Stage 2: Planned Experiments}
@@ -547,8 +565,7 @@ blind to alarms.
 
 Success-terminated, time-limited benchmarks confound failure prediction with episode duration.
 Credited only for warning earlier than a per-task timer at matched false alarms, policy monitors
-add 0.015 to 0.056 of the time limit. Hide-and-Seek's gain, concentrated in failures where the
-policy stops making progress, holds against a lead-optimized timer, null fusions and truncated
+add 0.015 to 0.056 of the time limit. Hide-and-Seek's gain, concentrated on atomic tasks, holds against a lead-optimized timer, null fusions and truncated
 episodes, but its 95\% CI includes zero, so early warning (H1) remains open: E1 tests it on new
 rollouts of a second VLA, and E2 whether acting on it raises success.
 Wherever failures are timeouts, we suggest reporting timeliness against such a timer, at matched

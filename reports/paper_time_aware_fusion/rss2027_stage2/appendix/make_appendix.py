@@ -297,10 +297,8 @@ for d, nm in (("P", "P"), ("safe_plus_P", "SAFE + P"), ("hide_and_seek_plus_P", 
                   "--" if v["matched_gain_seconds"] is None else f"{v['matched_gain_seconds']:.1f}"]
     lines.append(" & ".join(cells).replace("-", "$-$").replace("$-$$-$", "--") + " \\\\")
 tex("a_seconds", "\\begin{table*}[t]\n\\centering\n\\caption{Lead in seconds (0.8\\,s per inference; XR-1 test failures). Lead: "
-    "seconds from the alarm to the time limit; gain and matched gain: over P. Point of no return (48 annotated failures, "
-    f"{nr['decided']} decided before the limit): alarms before it, P {nr['P']['before_no_return']}, SAFE + P "
-    f"{nr['safe_plus_P']['before_no_return']}, Hide-and-Seek + P {nr['hide_and_seek_plus_P']['before_no_return']} of "
-    f"{nr['decided']}.}}\n\\label{{tab:a-seconds}}\n\\scriptsize\\setlength{{\\tabcolsep}}{{4pt}}\n"
+    "seconds from the alarm to the time limit; gain and matched gain: over P.}\n\\label{tab:a-seconds}\n"
+    "\\scriptsize\\setlength{\\tabcolsep}{4pt}\n"
     "\\begin{tabular}{@{}lccccccccc@{}}\n\\toprule\n & \\multicolumn{3}{c}{All (380)} & \\multicolumn{3}{c}{Atomic (100)} & "
     "\\multicolumn{3}{c}{Composite (280)} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(l){8-10}\nMonitor & Lead & Gain & "
     "Matched & Lead & Gain & Matched & Lead & Gain & Matched \\\\\n\\midrule\n" + "\n".join(lines)

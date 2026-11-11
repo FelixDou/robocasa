@@ -1059,3 +1059,17 @@ Sensei's five points, and what changed:
 ## Update 2026-11-05 (t): Stage 2 draft started (`../rss2027_stage2/`)
 
 At the author's request, the full Stage 2 paper (8 pages) and its appendix (the supplementary material) now exist as a draft for sensei. They contain every existing result; E1 and E2 are red placeholders. See `../rss2027_stage2/README.md`.
+
+## Update 2026-11-11 (u): draft v2 for the supervisor
+
+- **Abstract:** the Stage 2 sentence is removed.
+- **Failure types removed** (author): one annotator on 48 failures is too thin, the same reason the
+  irreversibility paragraph was cut on 2026-11-04. Removed from the abstract, the third
+  contribution, Sec. V-B "Where the gain comes from" (which keeps the atomic/composite split, the
+  five tasks with 78% of the gain, and the seconds) and the conclusion ("concentrated on atomic
+  tasks"). The Stage 2 draft drops the same results (Table `types`, the point-of-no-return
+  section, appendix "Failure Types and Qualitative Examples", the point-of-no-return clause of
+  `a_seconds`).
+- **Table IV (new):** FIPER's benchmark per task (length AUC, FPR, FIPER and timer lead,
+  difference with CI), from report §15.18, same values as the Stage 2 appendix table. Under
+  Fig. 3; content still ends on page 5, references on page 6.

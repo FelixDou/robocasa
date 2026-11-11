@@ -19,8 +19,8 @@ lead over a per-task timer, fusing the two by an OR rule whose split-conformal c
 bounds the FPR for a threshold path fixed in advance. On 760 test rollouts of one VLA on 38
 tasks, most apparent gains shrink under this test: the SAFE failure score adds 0.015 of the
 time limit at matched false alarms, and on unseen tasks no more than random noise. A three-seed
-ensemble of the sequence detector Hide-and-Seek adds 0.056, mostly on failures in which the
-policy stops making progress, while its input ablations add nothing. On 1,600 new rollouts
+ensemble of the sequence detector Hide-and-Seek adds 0.056, mostly on atomic tasks, while its input
+ablations add nothing. On 1,600 new rollouts
 of a second VLA, with every detector and threshold path fixed in advance, SAFE-LSTM adds 0.036
 of the time limit at matched false alarms (97.5\% CI [0.017, 0.059]) and passes every condition
 of the test; Hide-and-Seek's 0.052 has a CI that includes zero. Both gains come from atomic
@@ -69,8 +69,7 @@ success.
 Under this test, most monitors add at most a few hundredths of the time limit, and several
 apparent gains vanish: SAFE's summed score mostly counts inferences, and on unseen tasks it adds
 no more than random noise. A sequence detector, Hide-and-Seek, keeps the strongest evidence of
-extra warning, on the failures in which the policy stops making progress rather than on wrong
-actions. On a second VLA's new rollouts, with every choice fixed in advance, the test separates
+extra warning, mostly on atomic tasks. On a second VLA's new rollouts, with every choice fixed in advance, the test separates
 SAFE-LSTM's gain from zero (0.036 at matched false alarms) but not Hide-and-Seek's (0.052, CI
 including zero), and both gains come from atomic tasks. In closed loop, resetting at
 SAFE-LSTM's alarm rather than the timer's leaves success unchanged (0.000, CI [$-$0.004, 0.004]):
@@ -84,7 +83,7 @@ contributions are:
   split-conformal calibration bounds the FPR in finite samples for a threshold path fixed
   independently of the calibration successes (Proposition~\ref{prop:fpr}).
   \item \textbf{A re-evaluation of eight monitors and three input ablations} on 38 RoboCasa365 tasks, unseen tasks, a
-  second VLA and FIPER's benchmark, with an analysis of which failures give early warning
+  second VLA and FIPER's benchmark, with an analysis of where the gain comes from
   (Sec.~\ref{sec:results}).
   \item \textbf{Tests fixed in advance, on new rollouts and in closed loop:} on a second VLA,
   every detector, threshold path and decision rule is fixed before the data are collected
@@ -268,24 +267,10 @@ first-step ablations by 0.059, 0.060 and 0.070, each with a 95\% CI above zero w
 is resampled: the warning appears to develop during the rollout and to be specific to it. With a
 fixed path, these CIs widen to include zero (App.~\ref{app:robust}).
 
-\input{tables/types}
-
 \textbf{Where the gain comes from.} SAFE-MLP, Hide-and-Seek and the four OOD scores all gain
 more on the 10 atomic tasks (0.045 to 0.160) than on the 28 composite ones (0.008 to 0.039;
 Fig.~\ref{fig:pertask}a), and five tasks carry 78\% of Hide-and-Seek's gain; removing any one
-task leaves at least 0.058. The type of failure explains much of this (Table~\ref{tab:types}).
-An annotator blind to alarms labeled what went wrong in 48 test failures (two per atomic and one
-per composite task). When the policy stopped making progress (slow, wandering or stuck), the
-Hide-and-Seek score crossed before P on 17 of 24 failures and Hide-and-Seek + P gained 0.20;
-when it acted wrongly (wrong object or target, knocked over or dropped), the score crossed first
-on 6 of 19 and the gain was 0.00. On the no-progress failures, the zero-input, shuffle and
-first-step ablations gain only 0.035, 0.029 and 0.015: elapsed time, the task's typical trajectory
-or the initial scene do not explain this warning. These no-progress failures make up 75\% of atomic but 32\% of composite failures, and gain more on
-atomic tasks (0.23 against 0.14). Plausibly, a policy that stops making progress drifts from the
-states of its successes, while a wrong step is executed like a right one and is caught only by
-the timer. All 24 no-progress failures were still recoverable when time ran out
-(Sec.~\ref{sec:noreturn}), so an alarm on them calls for a new attempt, or more time, rather
-than a rescue. Where the score stays silent, Hide-and-Seek + P alarms later than P (16 tasks):
+task leaves at least 0.058. Where the score stays silent, Hide-and-Seek + P alarms later than P (16 tasks):
 calibration spends false alarms on the score and loosens the timer margin $\delta$ from 0.07
 (P) to 0.28 (SAFE + P: 0.09). On average, Hide-and-Seek + P warns 2.6\,s earlier than P
 (matched: 1.3\,s; 5.0\,s on atomic and 0\,s on composite tasks).
@@ -414,35 +399,20 @@ help a different action, stopping the attempt: stopping at SAFE-LSTM + P rather 
 0.3\,s of robot time per scene (CI [0.2, 0.4]) and stops 0.6 more successes per 100 scenes. For
 this policy, turning warning into success needs a better recovery action than starting over.
 
-\section{When Do Failures Become Hopeless?}
-\label{sec:noreturn}
-
-The lead we measure runs to the time limit, but a failure may be decided earlier. On the same 48
-test failures, the annotator also marked the point of no return, the first state from which the
-task cannot be completed unaided. Most failures were still recoverable when time ran out (38,
-79\%); the 10 decided ones were all decided before 75\% of the limit. P never alarmed before the
-point of no return, SAFE + P and Hide-and-Seek + P each did on 2 of the 10. A second annotator
-agreed on 11 of 12 recoverability calls ($\kappa = 0.80$), but placed the point of no return
-0.24 to 0.34 of the limit apart, so its timing is not yet reliable. On these tasks, then, a
-failure is mostly an attempt that did not finish in time, which is what a timer models and what
-a reset or more time can address.
-
 \section{Discussion and Limitations}
 
 \textbf{When is a timer the right comparator?} Whenever an episode ends at success or a time
 limit and a deployed robot knows the elapsed time. Where every rollout runs to a fixed horizon,
 as in SAFE's real-robot data, length is uninformative and standard comparisons suffice.
 
-\textbf{What a policy monitor adds.} The extra warning comes from failures in which the policy
-stops making progress. Wrong actions, executed like right ones, are left to the timer; progress
-monitors that judge the scene~\cite{liu2023reflect,duan2025aha} may complement policy
-features there.
+\textbf{What a policy monitor adds.} The extra warning comes mostly from atomic tasks; on
+composite tasks, policy features add little over the timer, and progress monitors that judge the
+scene~\cite{liu2023reflect,duan2025aha} may complement them there.
 
 \textbf{Limitations.} XR-1 results come from one policy in simulation; the second policy adds
 another VLA but not a real robot. The XR-1 matched gains remain uncertain, and on RLDX-1 the detector with
 the largest XR-1 gain, Hide-and-Seek, is not separated from zero. The adaptive path weakens
-the FPR bound (fixed paths restore it). The failure types come from 48 failures labeled by one
-annotator. The closed-loop test uses one recovery action, a restart from the initial state, at
+the FPR bound (fixed paths restore it). The closed-loop test uses one recovery action, a restart from the initial state, at
 one budget. Monitors assume a known task, a time limit and a success check.
 
 \section{Conclusion}
@@ -450,7 +420,7 @@ one budget. Monitors assume a known task, a time limit and a success check.
 Success-terminated, time-limited benchmarks confound failure prediction with episode duration.
 Credited only for warning earlier than a per-task timer at matched false alarms, policy
 monitors add 0.015 to 0.056 of the time limit on XR-1, and the largest gain, Hide-and-Seek's,
-comes from failures in which the policy stops making progress. On new rollouts of a second
+comes mostly from atomic tasks. On new rollouts of a second
 VLA, with every choice fixed in advance, SAFE-LSTM + P warns 0.036 earlier at matched false
 alarms, a gain the test separates from zero, while Hide-and-Seek's is not; there, the gain comes
 from atomic tasks. In closed loop, that warning did not raise success: restarting recovers too

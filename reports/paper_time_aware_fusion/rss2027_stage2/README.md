@@ -39,7 +39,7 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 | `main_body.tex` | Paper text |
 | `sections/related_work.tex` | Complete related work (Stage 1's plus the 8 citations it cut for space) |
 | `sections/calibration.tex`, `tables/{raw,lead,h1}.tex` | Copied from Stage 1 (same numbers) |
-| `tables/types.tex` | Failure types (new; from `../rss2027_stage1/analysis/failure_types.json`) |
+| `tables/types.tex` | Failure types; no longer included (2026-11-11: annotation results removed, one annotator on 48 failures is too thin) |
 | `tables/e1.tex` | E1 result (from `evidence/e1/e1_result.json`) |
 | `tables/e2.tex` | E2 result (from `evidence/e2b/e2_result.json`), with the simulated prediction |
 | `figures/` | Link to `../rss2027_stage1/figures` (Figs. 1–3) |
