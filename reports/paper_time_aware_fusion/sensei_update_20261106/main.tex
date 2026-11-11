@@ -24,25 +24,47 @@
 
 \begin{document}
 
-\title{Stage 2 Progress and the Time-Limit Question}
+\title{Stage 2 Results, Your Point 1, and the Time-Limit Question}
 
 \author{\authorblockN{Felix Doublet}
 \authorblockA{Progress note for Shinoda sensei, 11 November 2026}}
 
 \maketitle
 
-\begin{abstract}
-On a second policy, in a test fixed before any of its rollouts were collected, SAFE-LSTM fused
-with the per-task timer P warns 0.044 of the time limit earlier than P (97.5\% CI 0.032 to
-0.064). Hide-and-Seek's gain there, 0.032, has a CI that includes zero. In closed loop on 1,000
-new scenes, resetting at SAFE-LSTM + P's alarm rather than P's leaves success unchanged (0.000,
-95\% CI $-$0.004 to 0.004), and no reset rule beats not resetting: after a failure, a retry
-succeeds only 18\% of the time.
-On your question about the time limit $H_k$: the global timer G we compare against on unseen
-tasks does use information a new task would not have. Without $H_k$, a timer needs about twice
-the false alarms for the same lead, and an LLM's duration estimate from the instruction does not
-recover it. Hide-and-Seek still warns earlier than every timer we tried.
-\end{abstract}
+Draft v2 of the Stage 1 paper, sent with this note, addresses your points 2 to 5: the sharper
+claim, the conservative statistics, where the gain comes from, and one story. This note covers
+your point 1, completing Stage 2 before submission (Sec.~\ref{sec:rss}), the results of the two
+Stage 2 experiments (Secs.~\ref{sec:e1} and~\ref{sec:e2}), and your question on whether $H_k$,
+and so the global timer G, can be used for an unknown task (Secs.~\ref{sec:hk}
+to~\ref{sec:discussion}).
+
+\section{Your Point 1: What RSS 2027 Asks of Stage 1}
+\label{sec:rss}
+
+The RSS 2027 call for papers (roboticsconference.org/information/cfp) describes a two-stage
+cycle.
+\begin{itemize}
+\item \textbf{Stage 1} (extended abstract, 4 December 2026): 5 pages of content plus 1 of
+references. The problem statement, hypotheses and methodology must be fully worked out, and
+the call states that ``experiments or empirical validations will be missing or preliminary''.
+Reviewers and area chairs evaluate the hypothesis and the methodology. Appendices and other
+material beyond the 6 pages are not reviewed.
+\item \textbf{From Stage 1 to Stage 2:} reviewers give feedback (5 February 2027), authors
+answer in a rebuttal (12 February), and the area chairs turn the metareview into an
+\emph{Extension Charter} (26 February). The Charter lists the clarifications, evaluations and
+methodological extensions the final paper must contain. The Stage 2 experiments are therefore
+settled with the reviewers, through their reviews and our rebuttal, not by us alone.
+\item \textbf{Stage 2} (final paper, 16 April 2027; 8 pages plus references): we execute the
+Charter, and the program committee checks that it was followed. The call adds that papers will
+not be rejected for negative experimental results, and that rigorously falsifying a hypothesis
+counts as a contribution.
+\end{itemize}
+
+So the Stage 1 paper is judged on its hypotheses and method, and draft v2 presents the two
+experiments below as its Stage 2 plan. Both have now been run, with every choice fixed before
+the new rollouts were collected, and their results are in the Stage 2 draft. If the Charter
+asks for changes, their rollouts remain valid new data, and the Charter decides what the final
+paper must add.
 
 \section{Second Policy on New Rollouts}
 \label{sec:e1}
@@ -321,7 +343,7 @@ P 0.071 to 0.080 on XR-1, 0.083 to 0.078 on RLDX-1; SAFE-LSTM + P 0.033 to 0.034
 0.035). Two secondary RLDX-1 rows move more: ActProbe by $+$0.017 and the zero-input ablation by
 $-$0.012. P's use of $H_k$ is therefore not what drives the seen-task results.
 
-\section{What This Means, and Questions}
+\section{What This Means}
 \label{sec:discussion}
 
 Your concern holds for unseen tasks. G is given a hand-set limit that carries task timing, worth
@@ -330,23 +352,14 @@ replace it. The fair comparator for a monitor that sees no rollout of a task is 
 $H_k$, as in SAFE's and Hide-and-Seek's evaluations. Against it, the unseen-task picture changes
 in one direction: Hide-and-Seek's advantage grows, and the out-of-distribution scores' apparent
 gains disappear. On seen tasks nothing changes, so the second-policy test and the closed-loop
-experiment are unaffected. I have not changed the Stage 1 submission.
+experiment are unaffected. Draft v2 still compares against G on unseen tasks; I have not changed
+it for this question.
 
 The closed-loop result is negative. A monitor can warn earlier on new rollouts, as SAFE-LSTM does,
 without that warning raising success through reset and retry: here the retry, not the warning,
-is the bottleneck. The Stage 2 draft now reports this as it is.
+is the bottleneck. The Stage 2 draft reports this as it is, which the call explicitly allows
+(Sec.~\ref{sec:rss}).
 
-Questions for you:
-\begin{enumerate}
-\item For the final paper, should the unseen-task comparison use the elapsed-time timer as the
-main comparator, with G as the variant that is given the limit?
-\item Should the LLM estimate appear as a result (it does not recover $H_k$), or only in the
-appendix?
-\item Should P's margin switch to the $H_k$-free form, given that it changes the main gains by at
-most 0.009?
-\item Is the negative closed-loop result enough for the paper, or should we test a recovery
-action that keeps the progress made, such as a retry from the failing stage?
-\end{enumerate}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
