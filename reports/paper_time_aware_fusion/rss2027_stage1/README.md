@@ -1073,3 +1073,12 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
 - **Table IV (new):** FIPER's benchmark per task (length AUC, FPR, FIPER and timer lead,
   difference with CI), from report §15.18, same values as the Stage 2 appendix table. Under
   Fig. 3; content still ends on page 5, references on page 6.
+- **Page 5 filled (same day).** With the failure types gone, details cut on 2026-11-05 for space
+  come back: the abstract's last sentence (gain mostly on atomic tasks; leads on unseen tasks and a
+  second VLA's recorded rollouts), FIPER's DT convention, the ensemble-size note on ROC-AUC, the
+  SAFE + P margin trade-off ($\delta$ 0.09, −0.015 vs −0.141), FIPER "results reproduced", and
+  "SAFE-MLP adds no lead on the recorded rollouts" in E1. Still cut: time-varying bands, the
+  7/3-split remark, SAFE's fixed-path numbers, one-to-three-model matched gains, the 1–5-success
+  unseen result, "4 of 10 successes alarmed". The FIPER caption is shorter and the conclusion's
+  Stage 2 clause reads "Stage 2 tests it on a second VLA and in closed loop". Content ends at the
+  bottom of page 5; references on page 6; Type 1 fonts only.

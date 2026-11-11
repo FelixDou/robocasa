@@ -69,7 +69,8 @@ tasks, most apparent gains shrink under this test: the SAFE failure score adds 0
 time limit at matched false alarms, and on unseen tasks no more than random noise. A three-seed
 ensemble of the sequence detector Hide-and-Seek keeps the strongest evidence of extra warning,
 0.071 at the same FPR target and 0.056 at matched false alarms (95\% CI includes zero), while
-its input ablations add nothing.
+its input ablations add nothing. Its gain comes mostly from atomic tasks, and it also leads on
+unseen tasks and on recorded rollouts of a second VLA.
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
@@ -240,8 +241,8 @@ calibration failures. This choice also uses the calibration successes, so Propos
 bounds each candidate path, not the chosen one; over 200 re-splits of the successes, the choice
 raised the expected test FPR from 0.047 (P) to about 0.055. A \emph{fixed path}, chosen
 independently of the calibration successes, restores the bound: selected on the validation set,
-it gives Hide-and-Seek + P a similar gain (0.072 at 0.061 FPR; 0.057 matched). Stage~2 uses fixed
-paths only (Sec.~\ref{sec:plan}).
+it gives Hide-and-Seek + P a similar gain (0.072 at 0.061 FPR; 0.057 matched, uncertain).
+Stage~2 uses fixed paths only (Sec.~\ref{sec:plan}).
 
 \section{Hypotheses}
 \label{sec:hypotheses}
@@ -296,7 +297,8 @@ reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 \textbf{Metrics.} Following~\cite{romer2025fiper,park2026hideseek}, at thresholds calibrated for
 FPR $\le 0.05$ we report test FPR, balanced accuracy (bACC; equal to weighted accuracy on our
 balanced sets), time-weighted accuracy $\mathrm{TWA} = \frac{1}{2}(\bar\ell + 1 -
-\mathrm{FPR})$ and detection time $\mathrm{DT} = 1 - \bar\ell$, a miss counting as 1. As
+\mathrm{FPR})$ and detection time $\mathrm{DT} = 1 - \bar\ell$, a miss counting as 1 (FIPER averages DT
+over detected failures only). As
 in~\cite{park2026hideseek}, each learned detector is trained with three random seeds, and Tables~\ref{tab:raw} and~\ref{tab:lead} give
 the mean $\pm$ std of single models across these seeds. For H1 and H2 we use
 \emph{three-seed ensembles}, which average the three models' scores (Table~\ref{tab:h1}); the input
@@ -453,8 +455,8 @@ Hide-and-Seek (0.754). On unseen tasks, Hide-and-Seek and SAFE-LSTM exceed the g
 
 \textbf{SAFE and Hide-and-Seek (H1, H2).} Fused with P as single models (Table~\ref{tab:lead}),
 every OOD and classifier score gains 0.021 to 0.039 over P at the same target, Hide-and-Seek
-most; its input ablations gain at most 0.013. Averaging three seeds lets Hide-and-Seek alarm
-before the timer on more failures (21\% to 57\%) at a similar ROC-AUC (0.89). As ensembles (Table~\ref{tab:h1}, Fig.~\ref{fig:pertask}b), SAFE and
+most; its input ablations gain at most 0.013. Averaging three seeds leaves Hide-and-Seek's ROC-AUC
+near 0.89 but lets it alarm before the timer on more failures (from 21\% to 57\%). As ensembles (Table~\ref{tab:h1}, Fig.~\ref{fig:pertask}b), SAFE and
 Hide-and-Seek warn 0.030 and 0.071 of the time limit earlier than P at the same target, and
 0.015 (95\% CI [$-$0.007, 0.041]) and 0.056 ([$-$0.014, 0.120]) at matched false alarms. At the
 same target, random and within-task resampled scores gain at most 0.009 and 0.012. Hide-and-Seek's
@@ -465,16 +467,18 @@ nothing over P.
 \textbf{Where the gain comes from.} SAFE-MLP, Hide-and-Seek and the four OOD scores all gain
 more on the 10 atomic tasks (0.045
 to 0.160) than on the 28 composite ones (0.008 to 0.039; Fig.~\ref{fig:pertask}a), and five tasks
-carry 78\% of Hide-and-Seek's gain. Where the score stays silent,
-Hide-and-Seek + P alarms later than P (16 tasks), as calibration loosens its timer margin
-$\delta$ from 0.07 to 0.28. On average,
-Hide-and-Seek + P warns 2.6\,s earlier than P (matched: 5.0\,s on atomic, 0\,s on composite tasks).
+carry 78\% of Hide-and-Seek's gain. Hide-and-Seek + P alarms later than P on 16 tasks:
+calibration spends false alarms on the score and loosens the timer margin $\delta$ from 0.07 (P)
+to 0.28, so, where the score stays silent, its own timer alarms late. SAFE + P loosens $\delta$
+only to 0.09, so it loses less there ($-$0.015 against $-$0.141) but gains less elsewhere. On
+average, Hide-and-Seek + P warns 2.6\,s earlier than P (matched: 5.0\,s on atomic, 0\,s on
+composite tasks).
 
 \textbf{Stronger comparators and nulls.} A timer whose per-task margins maximize mean lead under
 a pooled false-alarm budget, chosen as adaptively as the fused path, does not beat P at matched
 false alarms ($-$0.008); Hide-and-Seek + P gains 0.063 over it. Both scores beat all 100 noise and
-within-task resampled fusions at matched false alarms, and matched gains stay uncertain when calibration is
-also resampled. With episodes
+within-task resampled fusions at matched false alarms, and matched gains stay uncertain when
+calibration is also resampled. With episodes
 truncated at 0.8 or 0.9 of the limit, Hide-and-Seek's matched gain stays positive (0.062, 0.110).
 P is realistic, not optimal: cutoffs tuned on the test successes themselves would lead it by 0.16.
 
@@ -496,16 +500,16 @@ gains 0.034 and Hide-and-Seek + P 0.083 (0.052 matched), both from atomic tasks 
 Hide-and-Seek again gains most over G.
 
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
-on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and in FIPER's code the
-timer has the best balanced accuracy (0.81 against 0.78), yet FIPER warns 0.146 earlier at its
-own FPR (Table~\ref{tab:fiper}): the test credits early warning wherever it occurs.
+on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks. In FIPER's code (results
+reproduced), the timer has the best balanced accuracy (0.81 against 0.78), yet FIPER warns 0.146 earlier at its own FPR (Table~\ref{tab:fiper}): the test credits
+early warning wherever it occurs.
 
 % FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.18 (FIPER public code, pinned
 % commit, plus a step-index timer); same values as Stage 2 appendix Table a-fiper.
 \begin{table}[!t]
 \centering
-\caption{FIPER's benchmark~\cite{romer2025fiper} with an added timer: length's ROC-AUC, and the
-lead of FIPER and of a timer at FIPER's FPR (95\% CI over test rollouts).}
+\caption{FIPER's benchmark~\cite{romer2025fiper} with a timer: lead of each at FIPER's FPR
+(95\% CI over test rollouts).}
 \label{tab:fiper}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -540,7 +544,7 @@ or earlier warning would not raise success (E2).
 
 \textbf{Second policy (E1).} We test H3 on new RLDX-1 rollouts: fresh calibration and test sets
 of 20 successes and 20 failures for each of its 20 tasks (about 2,500 rollouts). The detectors
-(SAFE-LSTM and Hide-and-Seek), $H_k$,
+(SAFE-LSTM and Hide-and-Seek; SAFE-MLP adds no lead on the recorded rollouts), $H_k$,
 $\rho_k$ and each fused path are fixed on the existing rollouts, so only $\hat\lambda$ is set on
 new successes and Proposition~\ref{prop:fpr} applies. A gain over P counts as early warning if
 its 97.5\% CI (Bonferroni over two detectors) is above zero at the same target and at matched
@@ -566,8 +570,8 @@ blind to alarms.
 Success-terminated, time-limited benchmarks confound failure prediction with episode duration.
 Credited only for warning earlier than a per-task timer at matched false alarms, policy monitors
 add 0.015 to 0.056 of the time limit. Hide-and-Seek's gain, concentrated on atomic tasks, holds against a lead-optimized timer, null fusions and truncated
-episodes, but its 95\% CI includes zero, so early warning (H1) remains open: E1 tests it on new
-rollouts of a second VLA, and E2 whether acting on it raises success.
+episodes, but its 95\% CI includes zero, so early warning (H1) remains open: Stage~2 tests it on a
+second VLA and in closed loop.
 Wherever failures are timeouts, we suggest reporting timeliness against such a timer, at matched
 false alarms, with a zero-input ablation for sequence monitors.
 
