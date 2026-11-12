@@ -393,36 +393,38 @@ Hide-and-Seek input ablations.}
  & Zero input & 0.062 & 0.013\sd{0.003} & 0.588\sd{0.000} & 0.037 & 0.020\sd{0.008} & 0.554\sd{0.005} \\
  & Shuffle & 0.058 & 0.005\sd{0.001} & 0.586\sd{0.002} & -- & -- & -- \\
 \midrule
-\multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 100 + 100 validation rollouts)}} \\
+% RLDX-1 test set: R15, branch claude/rldx-test-table, evidence/rldx1_test_table_20261112_172731/
+% rldx_test_table_r2.json (sha256 6ce4a39c...), table2.calibration (path chosen on calibration failures).
+\multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 400 + 400 test rollouts)}} \\
 \midrule
  & & \multicolumn{3}{c}{Seen tasks + P} & \multicolumn{3}{c}{Unseen tasks + G} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & TWA$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & TWA$\uparrow$ \\
 \midrule
- & Timer G & 0.010 & $-$0.239 & 0.511 & 0.000 & -- & 0.513 \\
- & Timer P & 0.030 & -- & 0.621 & -- & -- & -- \\
+ & Timer G & 0.075 & $-$0.078 & 0.544 & 0.077 & -- & 0.542 \\
+ & Timer P & 0.060 & -- & 0.591 & -- & -- & -- \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
- & Mahalanobis & 0.040 & 0.030\sd{0.000} & 0.631\sd{0.000} & 0.030 & 0.112\sd{0.000} & 0.554\sd{0.000} \\
- & Cosine k-NN & 0.050 & 0.005\sd{0.000} & 0.613\sd{0.000} & 0.010 & 0.112\sd{0.000} & \underline{0.564}\sd{0.000} \\
- & PCA-KMeans & 0.047 & 0.029\sd{0.004} & 0.627\sd{0.001} & 0.040 & \underline{0.115}\sd{0.004} & 0.550\sd{0.002} \\
- & RND & 0.040 & 0.015\sd{0.007} & 0.623\sd{0.010} & 0.037 & 0.099\sd{0.013} & 0.544\sd{0.011} \\
+ & Mahalanobis & 0.070 & 0.011\sd{0.000} & 0.592\sd{0.000} & 0.084 & 0.014\sd{0.004} & 0.546\sd{0.001} \\
+ & Cosine k-NN & 0.068 & $-$0.010\sd{0.000} & 0.582\sd{0.000} & 0.085 & 0.022\sd{0.000} & \underline{0.550}\sd{0.000} \\
+ & PCA-KMeans & 0.070 & 0.005\sd{0.005} & 0.589\sd{0.003} & 0.082 & 0.012\sd{0.002} & 0.547\sd{0.000} \\
+ & RND & 0.062 & 0.001\sd{0.004} & 0.590\sd{0.003} & 0.089 & 0.018\sd{0.010} & 0.546\sd{0.008} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
- & SAFE-MLP & 0.053 & 0.008\sd{0.012} & 0.613\sd{0.007} & 0.070 & 0.044\sd{0.000} & 0.500\sd{0.000} \\
- & SAFE-LSTM & 0.033 & \underline{0.036}\sd{0.003} & \underline{0.637}\sd{0.003} & 0.067 & 0.101\sd{0.006} & 0.530\sd{0.000} \\
- & Hide-and-Seek & 0.050 & \textbf{0.074}\sd{0.030} & \textbf{0.648}\sd{0.004} & 0.057 & \textbf{0.196}\sd{0.013} & \textbf{0.583}\sd{0.021} \\
+ & SAFE-MLP & 0.061 & 0.002\sd{0.003} & 0.592\sd{0.001} & 0.090 & 0.009\sd{0.000} & 0.541\sd{0.000} \\
+ & SAFE-LSTM & 0.075 & \underline{0.054}\sd{0.002} & \underline{0.611}\sd{0.002} & 0.118 & \underline{0.043}\sd{0.005} & 0.544\sd{0.002} \\
+ & Hide-and-Seek & 0.064 & \textbf{0.096}\sd{0.003} & \textbf{0.637}\sd{0.001} & 0.083 & \textbf{0.108}\sd{0.013} & \textbf{0.593}\sd{0.006} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
- & First step & 0.050 & $-$0.004\sd{0.014} & 0.609\sd{0.005} & 0.090 & 0.038\sd{0.025} & 0.487\sd{0.012} \\
- & Zero input & 0.037 & 0.012\sd{0.010} & 0.623\sd{0.002} & 0.023 & 0.010\sd{0.024} & 0.506\sd{0.008} \\
- & Shuffle & 0.030 & 0.007\sd{0.005} & 0.624\sd{0.002} & -- & -- & -- \\
+ & First step & 0.060 & 0.001\sd{0.001} & 0.591\sd{0.000} & 0.079 & 0.003\sd{0.004} & 0.543\sd{0.001} \\
+ & Zero input & 0.063 & 0.017\sd{0.014} & 0.598\sd{0.006} & 0.079 & 0.002\sd{0.004} & 0.543\sd{0.000} \\
+ & Shuffle & 0.062 & 0.022\sd{0.016} & 0.601\sd{0.011} & -- & -- & -- \\
 \bottomrule
 \end{tabular*}
 
 \vspace{1pt}
 \parbox{\columnwidth}{\scriptsize\raggedright Timer lead: XR-1 P 0.225, G 0.123/0.126 (seen/unseen); RLDX-1
-P 0.271, G 0.032/0.026. Unseen thresholds come from seen tasks, so FPR can exceed 0.05.}
+P 0.242, G 0.164/0.162. Unseen thresholds come from seen tasks, so FPR can exceed 0.05.}
 \vspace{-8pt}
 \end{table}
 

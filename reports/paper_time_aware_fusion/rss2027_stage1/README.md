@@ -1131,3 +1131,16 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
 - **Cut for space:** "matched gains stay uncertain when calibration is also resampled", the FIPER DT
   remark, "(0.036 at matched false alarms)" in the conclusion. Page 5 columns level, references on
   page 6.
+
+## Update 2026-11-12 (x): Table II's RLDX-1 block on the test set
+
+- **R15** (branch `claude/rldx-test-table`, run `rldx1_test_table_20261112_172731`,
+  `rldx_test_table_r2.json` sha256 `6ce4a39c…`, mode `calibration`): the same models as the
+  validation block (R7), scored on E1's calibration and test sets; the calibration failures choose
+  the path, as on XR-1.
+- **Gates:** retrained models reproduce R7 to ≤ 1.8e-14; the code reproduces all 9 published
+  validation rows; P and the SAFE-LSTM and Hide-and-Seek trajectories equal E1's.
+- **Header:** "400 + 400 test rollouts". The footnote's timer leads are now RLDX-1 P 0.242 and
+  G 0.164/0.162 (validation: 0.271 and 0.032/0.026).
+- **Rows (seen + P):** Hide-and-Seek 0.096, SAFE-LSTM 0.054, the others ≤ 0.022.
+- **Text:** no text cited the old block's numbers, so no sentence changes. Page layout unchanged.
