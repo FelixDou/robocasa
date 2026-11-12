@@ -134,7 +134,7 @@ executes each 16-step action chunk in full, so \emph{policy inferences} $t = 1, 
 $N_k$ control steps is $H_k = \lceil N_k/16 \rceil$ inferences (29 to 272, or 22.5 to 217.5\,s).
 Every fraction of time ($t/H_k$, $c$, $\ell$) is a fraction of $H_k$.
 
-\textbf{Monitoring.} A monitor watches a rollout of a known task $k$ and decides at each
+\textbf{Monitoring.} A monitor watches a rollout of a given task $k$ and decides at each
 inference $t$ whether to alarm, using only the policy features so far, $t$, the task and $H_k$.
 The first alarm is at $T$ (in inferences). FPR is the fraction of successful rollouts with any
 alarm. A rollout of length $L$ ends at success or at $H_k$. For a failure ($L = H_k$) the
