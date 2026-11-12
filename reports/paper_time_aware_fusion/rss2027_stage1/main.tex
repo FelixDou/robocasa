@@ -79,24 +79,25 @@ unseen tasks and on recorded rollouts of a second VLA.
 \label{sec:intro}
 
 Vision-language-action (VLA) policies~\cite{kim2024openvla,black2025pi0} fail often enough that
-a deployed robot must notice when an attempt is going wrong, and early: in a pilot on five of
-our tasks, continuations resampled from 40 failing rollouts succeeded 31\% of the time from the
-start of the failing stage, but only 9\% once a stage-progress rule flagged them. Runtime
+a deployed robot must notice when an attempt is going wrong, and early: in a pilot study with XR-1~\cite{xiaomi2026robotics}
+on five of our tasks, continuations resampled from 40 failing
+rollouts succeeded 31\% of the time from the start of the failing stage, but only 9\% once an
+overdue-stage rule fired. Runtime
 monitors map the policy's hidden state to a failure score (SAFE~\cite{gu2025safe}), or score how
 unusual its embeddings or actions are relative to successful rollouts~\cite{xu2025faildetect,romer2025fiper}.
-They are compared with each other on ROC-AUC, balanced accuracy and, increasingly, timeliness
+They are compared on ROC-AUC, balanced accuracy and, increasingly, timeliness
 (FIPER~\cite{romer2025fiper}, Hide-and-Seek~\cite{park2026hideseek}), but rarely with what the
 robot knows for free: how long the attempt has run.
 
 This omission matters under success-terminated, time-limited protocols such as those of
 RoboCasa365~\cite{robocasa365} and LIBERO~\cite{liu2023libero}. An episode ends at the first
 success or at a fixed time limit, so a failure is, by construction, an episode that ran out of
-time, and evaluation confounds failure prediction with episode duration. In RoboCasa365 every
-one of our failed rollouts ran to its limit, and on our validation set a timer at 90\% of the
+time, and evaluation confounds failure prediction with episode duration. In RoboCasa365 all
+our failed rollouts ran to the limit, and on our validation set a timer at 90\% of the
 limit flags all of them at an FPR of 0.047. Hide-and-Seek's LSTM trained on zero inputs, which
 sees only elapsed time, matches the ROC-AUC of the same LSTM trained on the policy's features
 (0.888 against 0.878). Comparing rollouts of equal length~\cite{gu2025safe} removes duration
-from offline metrics, but a deployed robot does know elapsed time: the question is what a
+from offline metrics, but a deployed robot knows elapsed time: the question is what a
 monitor adds to it.
 
 We therefore credit a monitor only for warning \emph{earlier} than a duration-only comparator at
