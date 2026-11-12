@@ -1090,3 +1090,24 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   details come back: the unseen-task gain once 1–5 successes exist (0.088–0.099; SAFE about 0.01),
   "one task had 4 of 10 successes alarmed", and matched gains 0.036/0.065/0.056 for one to three
   models. Both columns of page 5 end on the same line.
+
+## Update 2026-11-12 (v): E1 moved into the Stage 1 results
+
+- **Author decision:** the second-policy test on new RLDX-1 rollouts (E1, design fixed before the
+  rollouts were collected) is reported as a result. E2, E3 and a new E4 stay the Stage 2 plan.
+- **Sec. VI-C:** "Second policy (H3)" now names the existing RLDX-1 rollouts (was "previously
+  recorded"); a new paragraph "New rollouts (E1)" gives the protocol and the result
+  (SAFE-LSTM + P 0.044 [0.032, 0.064] same target, 0.036 [0.017, 0.059] matched, 25 of 400 false
+  alarms, passes; Hide-and-Seek + P 0.032 / 0.052, CIs include zero; atomic 0.064 / 0.052 vs
+  composite 0.000 / −0.013). Numbers from `../rss2027_stage2/evidence/e1/e1_result.json`.
+- **Hypotheses:** H4 resets at SAFE-LSTM + P (the monitor that passed E1), as E2's design does;
+  Sec. VI tests H1–H3, Stage 2 addresses H4.
+- **Stage 2 plan:** E1 paragraph removed; E2 names SAFE-LSTM + P (Hide-and-Seek + P alongside) and
+  the design simulation's +0.006 (was Hide-and-Seek's +0.01); new E4 "Unknown time limit"
+  (timers without H_k: elapsed time, LLM duration estimate from the instruction), the supervisor's
+  H_k question.
+- **Abstract, contribution 3, conclusion:** report E1. Abstract drops "0.071 at the same FPR target".
+- **Cut for space:** the 1–5-successes unseen result, the per-task FPR example (4 of 10), matched
+  gains for one to three models, the seconds sentence, "P is realistic, not optimal", the SAFE + P
+  δ trade-off, "0.11 more than SAFE". Content still ends on page 5 (columns level), Related Work
+  at the top of page 2, references on page 6.

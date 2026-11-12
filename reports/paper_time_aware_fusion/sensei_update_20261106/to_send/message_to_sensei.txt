@@ -6,7 +6,8 @@ Thank you for your comments on the RSS draft. I attach two documents:
 
 1. RSS2027_Stage1_draft_v2.pdf: the Stage 1 paper revised for your points 2 to 5 (a sharper claim
    about the duration confound, more conservative statistics, where the gain comes from, and one
-   story through the abstract and introduction).
+   story through the abstract and introduction). It now also reports the second-policy test on
+   new rollouts as a result.
 2. Note_Shinoda_sensei_20261111.pdf: the two Stage 2 experiments, which are now finished, and the
    analyses for your question on whether H_k (and so the global timer G) can be used for an
    unknown task.
@@ -27,13 +28,15 @@ papers asks (https://roboticsconference.org/information/cfp/):
   committee checks that it was followed. The call also states that papers will not be rejected
   for negative experimental results.
 
-So draft v2 presents the second-policy test and the reset-and-retry experiment as the Stage 2
-plan, as the call expects. Both experiments are nevertheless already done, with every choice
-fixed before the new rollouts were collected, so we are ready whatever the Charter asks:
+So draft v2 reports the second-policy test as a result, because its design was fixed before the
+new rollouts were collected, and presents three experiments as the Stage 2 plan, as the call
+expects: reset and retry, further analyses, and the unknown time limit you raised. Reset and retry
+and the time-limit analyses are nevertheless already done (see the note), so we are ready
+whatever the Charter asks:
 
-- Second policy (RLDX-1, new rollouts): SAFE-LSTM + P warns 0.044 of the time limit earlier than
-  the timer P and passes every condition of the test; Hide-and-Seek's gain has a CI that includes
-  zero.
+- Second policy (RLDX-1, new rollouts; in draft v2): SAFE-LSTM + P warns 0.036 of the time limit
+  earlier than the timer P at matched false alarms and passes every condition of the test;
+  Hide-and-Seek's gain has a CI that includes zero.
 - Reset and retry (1,000 new scenes): resetting at SAFE-LSTM + P's alarm rather than P's leaves
   success unchanged (0.000, 95% CI -0.004 to 0.004). A retry after a failure succeeds only 18% of
   the time, so restarting, not the warning, is the bottleneck.
