@@ -502,15 +502,17 @@ Hide-and-Seek's ROC-AUC (Sec.~\ref{sec:intro}), yet no ablation gains over P at 
 \textbf{Unseen tasks (Tables~\ref{tab:raw} and~\ref{tab:lead}).} With no rollout of the task, as in SAFE's setting~\cite{gu2025safe},
 Hide-and-Seek keeps the largest gain over G on XR-1: 0.127 as an ensemble (zero-input
 ablation: 0.033). SAFE's ensemble gains 0.017, no more than random
-ones (up to 0.019), and $-$0.079 matched (Hide-and-Seek: 0.051).
+ones ($\le$0.019), and $-$0.079 matched (Hide-and-Seek: 0.051).
 
 \textbf{Second policy (H3; Table~\ref{tab:h1}, bottom).}\label{sec:h3} On RLDX-1's test set, every
 failure again ran to the limit. The test uses SAFE-LSTM and Hide-and-Seek
 (SAFE-MLP added no lead on validation). SAFE-LSTM + P passes: it warns 0.044 of the time limit earlier than P
 at the same target (97.5\% CI [0.032, 0.064]) and 0.036 at matched false alarms ([0.017, 0.059]), and beats
 every null fusion. Hide-and-Seek + P gains
-0.032 and 0.052, but both CIs include zero. As on XR-1, the gain comes from atomic tasks (0.064 and
-0.052, against 0.000 and $-$0.013 on composite ones).
+0.032 and 0.052, but both CIs include zero. With its path re-chosen on the new calibration rollouts, as on XR-1,
+Hide-and-Seek + P gains 0.094 with 23 false alarms (P: 24): the path fixed on 60 validation
+successes, not the score, appears to limit it. As on XR-1, the gain comes from atomic tasks (composite:
+0.000 and $-$0.013).
 
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
 on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks. In FIPER's code (results
@@ -548,11 +550,9 @@ FIPER & 0.780 & \textbf{0.642} & 0.346 & 0.146 [0.104, 0.188] \\
 % (branch claude/review-analyses; runs stage2_frozen_sizing_20261029_190042, e2_freeze_20261029_205743).
 % Author decisions 2026-10-29: E1 rule = 97.5% CIs (same target and matched), binomial FPR rule,
 % frozen null test; E2 = branching design at 1,000 scenes, estimated with CIs.
-A null result would be informative too: earlier warning would not raise success (E1).
-
 \textbf{Reset and retry (E1).} We evaluate H4 in closed loop on 1,000 RLDX-1 scenes (50 per
 task) with a shared budget of $1.25\,H_k$. At a monitor's first alarm, the scene is restored to its initial
-state and retried with a new seed shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between SAFE-LSTM + P, which passed the test of H3, and P resets
+state and retried with a new seed shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between SAFE-LSTM + P and P resets
 with a 95\% CI (Hide-and-Seek + P alongside), plus no reset, unnecessary resets and a time-only reset with per-task cutoffs tuned on the
 training set. Simulations put the paired difference at about $+$0.006
 (half-width 0.02), so E1 estimates rather than tests H4; in a pilot, only 4\% of failures succeeded if left running.

@@ -1144,3 +1144,8 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   G 0.164/0.162 (validation: 0.271 and 0.032/0.026).
 - **Rows (seen + P):** Hide-and-Seek 0.096, SAFE-LSTM 0.054, the others ≤ 0.022.
 - **Text:** no text cited the old block's numbers, so no sentence changes. Page layout unchanged.
+- **2026-11-12 (x2):** "Second policy (H3)" adds one sentence: with its path re-chosen on the new
+  calibration rollouts (R15, `table2.calibration`, seed average), Hide-and-Seek + P gains 0.094 with
+  23 false alarms (P: 24), so the path fixed on 60 validation successes appears to limit it. The
+  H3 verdict and Table III are unchanged. For space: the null-result sentence of the Stage 2 plan,
+  "which passed the test of H3" and the atomic-task numbers (composite kept) are cut.
