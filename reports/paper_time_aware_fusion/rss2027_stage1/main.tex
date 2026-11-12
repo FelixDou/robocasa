@@ -69,7 +69,7 @@ tasks, most apparent gains shrink under this test: the SAFE failure score adds 0
 time limit at matched false alarms, and on unseen tasks no more than random noise. A three-seed
 ensemble of Hide-and-Seek keeps the strongest evidence of extra warning,
 0.056 at matched false alarms (95\% CI includes zero), while its input ablations add nothing. Its gain comes mostly from atomic tasks and also appears on
-unseen tasks. On new rollouts of a second VLA, a test fixed in advance credits SAFE's LSTM variant
+unseen tasks. On a second VLA, a test fixed in advance credits SAFE's LSTM variant
 with 0.036 (CI above zero), but not Hide-and-Seek.
 \end{abstract}
 
@@ -119,7 +119,7 @@ Our contributions are:
   \item \textbf{A re-evaluation on 38 RoboCasa365 tasks:} under the test, most
   monitors add at most a few hundredths of the time limit (SAFE: 0.015).
   Hide-and-Seek keeps the largest gain (0.056), mostly on atomic tasks, but its CI includes zero;
-  on the second VLA's new rollouts, a test fixed in advance credits SAFE-LSTM (Sec.~\ref{sec:results}).
+  on a second VLA, a test fixed in advance credits SAFE-LSTM (Sec.~\ref{sec:results}).
 \end{itemize}
 
 \input{sections/related_work}
@@ -242,7 +242,7 @@ bounds each candidate path, not the chosen one; over 200 re-splits of the succes
 raised the expected test FPR from 0.047 (P) to about 0.055. A \emph{fixed path}, chosen
 independently of the calibration successes, restores the bound: selected on the validation set,
 it gives Hide-and-Seek + P a similar gain (0.072 at 0.061 FPR; 0.057 matched, uncertain).
-The new-rollout test (Sec.~\ref{sec:e1}) and Stage~2 use fixed paths only.
+The test of H3 (Sec.~\ref{sec:h3}) and Stage~2 use fixed paths only.
 
 \section{Hypotheses}
 \label{sec:hypotheses}
@@ -260,8 +260,8 @@ Hide-and-Seek + P also lead P, including at matched false alarms.
 \textbf{Value of earlier warning (H4).} Within a budget of $1.25\,H_k$, resetting and retrying
 when SAFE-LSTM + P alarms yields a higher success rate than resetting when P alarms.
 
-Sec.~\ref{sec:results} tests H1 and H2 on XR-1 and H3 on new RLDX-1 rollouts (E1); Stage~2
-addresses H4 (Sec.~\ref{sec:plan}).
+Sec.~\ref{sec:results} tests H1 and H2 on XR-1 and H3 on RLDX-1; Stage~2 addresses H4
+(Sec.~\ref{sec:plan}).
 
 \section{Experiments}
 \label{sec:results}
@@ -279,7 +279,9 @@ rollouts) fits every learned detector and P's $\rho_k$. A \emph{validation set} 
 and 380 failures, 10 per class per task), with its own, smaller calibration set (3 successes and 3
 failures per task), was used to develop the timers and the fused monitors. A \emph{test set} of
 the same size, with new seeds, and a new calibration set of 10 successes and 10 failures per
-task served to test H1 and H2.
+task served to test H1 and H2. For H3, RLDX-1~\cite{kim2026rldx} (20 tasks, 14 atomic) has sets
+with the same roles: training (740 rollouts), validation (100 successes and 100 failures, 60
+calibration successes), and test and new calibration sets (20 + 20 per task each, new seeds).
 
 \textbf{Unseen tasks.} Each task is held out once (4 folds): monitors are retrained and
 thresholds calibrated without it, with OOD references and score normalization pooled over the
@@ -298,8 +300,7 @@ reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 \textbf{Metrics.} Following~\cite{romer2025fiper,park2026hideseek}, at thresholds calibrated for
 FPR $\le 0.05$ we report test FPR, balanced accuracy (bACC; equal to weighted accuracy on our
 balanced sets), time-weighted accuracy $\mathrm{TWA} = \frac{1}{2}(\bar\ell + 1 -
-\mathrm{FPR})$ and detection time $\mathrm{DT} = 1 - \bar\ell$, a miss counting as 1 (FIPER averages DT
-over detected failures only). As
+\mathrm{FPR})$ and detection time $\mathrm{DT} = 1 - \bar\ell$, a miss counting as 1. As
 in~\cite{park2026hideseek}, each learned detector is trained with three random seeds, and Tables~\ref{tab:raw} and~\ref{tab:lead} give
 the mean $\pm$ std of single models across these seeds. For H1 and H2 we use
 \emph{three-seed ensembles}, which average the three models' scores (Table~\ref{tab:h1}); the input
@@ -308,6 +309,10 @@ favors the timer. For
 the two central matched gains, 95\% bootstrap CIs resample the test set's tasks, then failures
 within each task (2,000 resamples, paired across methods). They are conditional on the fitted
 thresholds and the matched timer, so they exclude calibration and matching uncertainty.
+The test of H3 was fixed on RLDX-1's validation set before its test set was collected: only
+$\hat\lambda$ is set on the new calibration successes (Proposition~\ref{prop:fpr} applies), and a gain counts if its 97.5\% CI (Bonferroni
+over two detectors) is above zero at the same target and at matched false alarms, it beats 38 of
+39 random and resampled fusions, and test false alarms stay within an exact binomial bound.
 
 \begin{table}[t]
 \centering
@@ -388,7 +393,7 @@ Hide-and-Seek input ablations.}
  & Zero input & 0.062 & 0.013\sd{0.003} & 0.588\sd{0.000} & 0.037 & 0.020\sd{0.008} & 0.554\sd{0.005} \\
  & Shuffle & 0.058 & 0.005\sd{0.001} & 0.586\sd{0.002} & -- & -- & -- \\
 \midrule
-\multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 100 + 100 test rollouts)}} \\
+\multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 100 + 100 validation rollouts)}} \\
 \midrule
  & & \multicolumn{3}{c}{Seen tasks + P} & \multicolumn{3}{c}{Unseen tasks + G} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
@@ -423,8 +428,8 @@ P 0.271, G 0.032/0.026. Unseen thresholds come from seen tasks, so FPR can excee
 
 \begin{table}[t]
 \centering
-\caption{Three-seed ensembles + P (XR-1 test set). $\Delta\bar\ell$: gain in mean lead over P;
-FA: false alarms (P~alone: 21).}
+\caption{Three-seed ensembles + P on each policy's test set. $\Delta\bar\ell$: gain in mean lead over
+P; FA: false alarms. RLDX-1 uses the paths fixed for H3.}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -433,7 +438,9 @@ FA: false alarms (P~alone: 21).}
 % R1 alpha 0.05 (gain, matched_P.gain, test.fp).
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-Monitor + P & FA (of 380) & $\Delta\bar\ell$, same target & $\Delta\bar\ell$, matched FA \\
+Monitor + P & FA & $\Delta\bar\ell$, same target & $\Delta\bar\ell$, matched FA \\
+\midrule
+\multicolumn{4}{c}{\textbf{XR-1 (380 successes; P alone: 21 FA)}} \\
 \midrule
 SAFE-MLP & 23 & 0.030 & \phantom{$-$}0.015 \\
 Hide-and-Seek & 23 & \textbf{0.071} & \phantom{$-$}\textbf{0.056} \\
@@ -442,6 +449,12 @@ Mahalanobis (one model) & 21 & 0.034 & \phantom{$-$}0.030 \\
 Hide-and-Seek, first step & 21 & 0.001 & $-$0.003 \\
 Hide-and-Seek, zero input & 23 & 0.012 & $-$0.003 \\
 Hide-and-Seek, shuffle & 24 & 0.011 & $-$0.011 \\
+\midrule
+% RLDX-1 test set: ../rss2027_stage2/evidence/e1/e1_result.json (run rldx1_e1_20261105_210723).
+\multicolumn{4}{c}{\textbf{RLDX-1 (400 successes; P alone: 24 FA)}} \\
+\midrule
+SAFE-LSTM & 25 & \textbf{0.044} & \phantom{$-$}0.036 \\
+Hide-and-Seek & 20 & 0.032 & \phantom{$-$}\textbf{0.052} \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}
@@ -474,8 +487,7 @@ to 0.28, so, where the score stays silent, its own timer alarms late.
 \textbf{Stronger comparators and nulls.} A timer whose per-task margins maximize mean lead under
 a pooled false-alarm budget, chosen as adaptively as the fused path, does not beat P at matched
 false alarms ($-$0.008); Hide-and-Seek + P gains 0.063 over it. Both scores beat all 100 noise and
-within-task resampled fusions at matched false alarms, and matched gains stay uncertain when
-calibration is also resampled. With episodes
+within-task resampled fusions at matched false alarms. With episodes
 truncated at 0.8 or 0.9 of the limit, Hide-and-Seek's matched gain stays positive (0.062, 0.110).
 
 \input{figures/per_task}
@@ -488,22 +500,15 @@ Hide-and-Seek's ROC-AUC (Sec.~\ref{sec:intro}), yet no ablation gains over P at 
 \textbf{Unseen tasks (Tables~\ref{tab:raw} and~\ref{tab:lead}).} With no rollout of the task, as in SAFE's setting~\cite{gu2025safe},
 Hide-and-Seek keeps the largest gain over G on XR-1: 0.127 as an ensemble (zero-input
 ablation: 0.033). SAFE's ensemble gains 0.017, no more than random
-scores (up to 0.019), and $-$0.079 matched (Hide-and-Seek: 0.051).
+ones (up to 0.019), and $-$0.079 matched (Hide-and-Seek: 0.051).
 
-\textbf{Second policy (H3).} On existing RLDX-1 rollouts~\cite{kim2026rldx} (20 tasks;
-Table~\ref{tab:lead}, bottom), all failures again ran to the limit. As ensembles, SAFE-LSTM + P
-gains 0.034 and Hide-and-Seek + P 0.083 (0.052 matched), both from atomic tasks only; SAFE-MLP adds
-no lead.
-
-\textbf{New rollouts (E1).}\label{sec:e1} We then fixed the two detectors, $H_k$, $\rho_k$ and each
-fused path on these rollouts and tested H3 on new ones (20 successes and 20 failures per task for
-calibration, as many for test). Only $\hat\lambda$ is set on new successes, so
-Proposition~\ref{prop:fpr} applies. A gain counts if its 97.5\% CI (Bonferroni over two detectors)
-is above zero at the same target and at matched false alarms, it beats 38 of 39 random and
-resampled fusions, and test false alarms stay within an exact binomial bound (39 of 400).
-SAFE-LSTM + P passes: it warns 0.044 earlier than P at the same target ([0.032, 0.064]) and 0.036
-at matched false alarms ([0.017, 0.059]), with 25 false alarms. Hide-and-Seek + P gains
-0.032 and 0.052, but both CIs include zero. Again, the gain comes from atomic tasks (0.064 and 0.052, against 0.000 and $-$0.013 on composite ones).
+\textbf{Second policy (H3; Table~\ref{tab:h1}, bottom).}\label{sec:h3} On RLDX-1's test set, every
+failure again ran to the limit. The test uses SAFE-LSTM and Hide-and-Seek
+(SAFE-MLP added no lead on validation). SAFE-LSTM + P passes: it warns 0.044 of the time limit earlier than P
+at the same target (97.5\% CI [0.032, 0.064]) and 0.036 at matched false alarms ([0.017, 0.059]), and beats
+every null fusion. Hide-and-Seek + P gains
+0.032 and 0.052, but both CIs include zero. As on XR-1, the gain comes from atomic tasks (0.064 and
+0.052, against 0.000 and $-$0.013 on composite ones).
 
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
 on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks. In FIPER's code (results
@@ -541,21 +546,21 @@ FIPER & 0.780 & \textbf{0.642} & 0.346 & 0.146 [0.104, 0.188] \\
 % (branch claude/review-analyses; runs stage2_frozen_sizing_20261029_190042, e2_freeze_20261029_205743).
 % Author decisions 2026-10-29: E1 rule = 97.5% CIs (same target and matched), binomial FPR rule,
 % frozen null test; E2 = branching design at 1,000 scenes, estimated with CIs.
-A null result would be informative too: earlier warning would not raise success (E2).
+A null result would be informative too: earlier warning would not raise success (E1).
 
-\textbf{Reset and retry (E2).} We evaluate H4 in closed loop on 1,000 RLDX-1 scenes (50 per
+\textbf{Reset and retry (E1).} We evaluate H4 in closed loop on 1,000 RLDX-1 scenes (50 per
 task) with a shared budget of $1.25\,H_k$. At a monitor's first alarm, the scene is restored to its initial
-state and retried with a new seed shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between SAFE-LSTM + P, which passed E1, and P resets
+state and retried with a new seed shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between SAFE-LSTM + P, which passed the test of H3, and P resets
 with a 95\% CI (Hide-and-Seek + P alongside), plus no reset, unnecessary resets and a time-only reset with per-task cutoffs tuned on the
-existing rollouts. Simulations put the paired difference at about $+$0.006
-(half-width 0.02), so E2 estimates rather than tests H4; in a pilot, only 4\% of failures succeeded if left running.
+training set. Simulations put the paired difference at about $+$0.006
+(half-width 0.02), so E1 estimates rather than tests H4; in a pilot, only 4\% of failures succeeded if left running.
 
-\textbf{Further analyses (E3).} We evaluate action-only and multi-sample monitors and,
+\textbf{Further analyses (E2).} We evaluate action-only and multi-sample monitors and,
 as recoverability decays early (Sec.~\ref{sec:intro}), lead to the point of no return
-(the first state from which the task cannot be completed unaided), marked by two annotators
+(after which the task cannot be completed unaided), marked by two annotators
 blind to alarms.
 
-\textbf{Unknown time limit (E4).} On unseen tasks, G is told the new task's limit $H_k$, unlike
+\textbf{Unknown time limit (E3).} On unseen tasks, G is told the new task's limit $H_k$, unlike
 SAFE's and Hide-and-Seek's monitors~\cite{gu2025safe,park2026hideseek}. Keeping $H_k$ only to
 define failure and lead, we replace G's unit by elapsed time or by an LLM's estimate of the task's
 duration from its instruction, and repeat the unseen-task comparison on both policies.
@@ -565,8 +570,8 @@ duration from its instruction, and repeat the unseen-task comparison on both pol
 Success-terminated, time-limited benchmarks confound failure prediction with episode duration.
 Credited only for warning earlier than a per-task timer at matched false alarms, policy monitors
 add 0.015 to 0.056 of the time limit. Hide-and-Seek's gain, concentrated on atomic tasks, holds against a lead-optimized timer, null fusions and truncated
-episodes, but its 95\% CI includes zero. On new rollouts of a second VLA, SAFE-LSTM + P passes a test fixed
-in advance (0.036 at matched false alarms): the policy carries some warning that elapsed time does
+episodes, but its 95\% CI includes zero. On a second VLA, SAFE-LSTM + P passes a test fixed
+in advance: the policy carries some warning that elapsed time does
 not. Stage~2 tests whether acting on it raises success, and removes the known time limit.
 Wherever failures are timeouts, we suggest reporting timeliness against such a timer, at matched
 false alarms, with a zero-input ablation for sequence monitors.

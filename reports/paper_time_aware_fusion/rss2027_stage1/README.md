@@ -1111,3 +1111,23 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   gains for one to three models, the seconds sentence, "P is realistic, not optimal", the SAFE + P
   δ trade-off, "0.11 more than SAFE". Content still ends on page 5 (columns level), Related Work
   at the top of page 2, references on page 6.
+
+## Update 2026-11-12 (w): RLDX-1 follows XR-1's data logic; Stage 2 renumbered
+
+- **Author decision:** no "existing" vs "new" rollouts. RLDX-1 has the same three roles as XR-1:
+  training (740 rollouts), validation (the recorded 100 + 100 held-out rollouts with 60
+  calibration successes; the H3 test was fixed there) and test (the E1 collection: new
+  calibration and test sets, 20 + 20 per task each, new seeds). Described in Sec. VI-A "Data";
+  the H3 rule (97.5% CIs, nulls, binomial bound) is in the statistics paragraph, as XR-1's tests are.
+- **Results:** one paragraph "Second policy (H3; Table III, bottom)" on the test set. Table III
+  gets an RLDX-1 block (SAFE-LSTM 25 FA, 0.044 / 0.036; Hide-and-Seek 20 FA, 0.032 / 0.052; P 24 FA).
+- **Table II's RLDX-1 block** is relabelled "100 + 100 validation rollouts": it is the recorded
+  set. To match XR-1 it should report the test set; that needs every Table II method (OOD,
+  SAFE-MLP/LSTM, Hide-and-Seek, ablations, unseen folds) scored on the E1 calibration and test
+  sets (cluster).
+- **Stage 2 renumbered** (the second-policy test is no longer an experiment label): reset and
+  retry E1, further analyses E2, unknown time limit E3. E1's time-only reset uses cutoffs tuned
+  on the training set.
+- **Cut for space:** "matched gains stay uncertain when calibration is also resampled", the FIPER DT
+  remark, "(0.036 at matched false alarms)" in the conclusion. Page 5 columns level, references on
+  page 6.
