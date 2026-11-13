@@ -1149,3 +1149,35 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   23 false alarms (P: 24), so the path fixed on 60 validation successes appears to limit it. The
   H3 verdict and Table III are unchanged. For space: the null-result sentence of the Stage 2 plan,
   "which passed the test of H3" and the atomic-task numbers (composite kept) are cut.
+
+## Update 2026-11-13 (y): H3 reported for Hide-and-Seek, with the second test (E1b)
+
+- **E1b** (branch `claude/rldx-e1b`, d7ca3913; run `rldx1_e1b_20261112_195208`;
+  `reports/rldx_e1b_evidence/e1b_result.json` sha256 `bd0aab11…`):
+  - **Design:** Hide-and-Seek + P, with the path (u 0.2301, s 5) fixed on E1's 1,600 rollouts,
+    tested with E1's rule on 1,600 new rollouts (seeds 1601/1701).
+  - **Result:**
+    - 19 false alarms (P: 27, bound 39);
+    - gain 0.054 [0.001, 0.129] and matched gain 0.113 [0.049, 0.141] (97.5% CIs);
+    - the gain beats all 39 noise and 39 resampled fusions, so H3 holds;
+    - by type, atomic 0.092 and composite −0.036.
+- **Author's decision (2026-11-12, before collection):** the paper reports H3 for Hide-and-Seek
+  only. SAFE-LSTM's first-test result stays in E1's record (`docs/rldx_e1_plan.md`, Stage 2
+  evidence) and is no longer discussed.
+- **Text changes:**
+  - **H3:** now "On RLDX-1, Hide-and-Seek + P also leads P".
+  - **Data:** RLDX-1 has two test sets, each with a calibration set; Table II uses the first.
+  - **Statistics:** each test of H3 was fixed before its rollouts were collected, and
+    "Bonferroni over two detectors" is dropped. The 97.5% level is kept.
+  - **The H3 paragraph** reports, in order:
+    - the first test (0.032 and 0.052, CIs include zero);
+    - R15's re-chosen path (0.094), which motivated the second test;
+    - the second test's numbers.
+  - **Abstract, contributions and conclusion:** Hide-and-Seek fails a first test fixed in
+    advance and passes a second.
+- **Table III:** the RLDX-1 block holds E1b's single row, "Hide-and-Seek 19 / 0.054 / 0.113",
+  with P alone at 27 FA. The caption reads "RLDX-1: the second test of H3, on its second test
+  set".
+- **Unchanged:** H4 and Stage 2's E1 still name SAFE-LSTM + P, as frozen on 2026-10-29.
+- **Page check:** pdflatex gives 6 pages, with content ending on page 5 and the references on
+  page 6.

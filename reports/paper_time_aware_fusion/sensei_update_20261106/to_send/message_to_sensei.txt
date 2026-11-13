@@ -6,8 +6,8 @@ Thank you for your comments on the RSS draft. I attach two documents:
 
 1. RSS2027_Stage1_draft_v2.pdf: the Stage 1 paper revised for your points 2 to 5 (a sharper claim
    about the duration confound, more conservative statistics, where the gain comes from, and one
-   story through the abstract and introduction). It now also reports the second-policy test on
-   new rollouts as a result.
+   story through the abstract and introduction). It now also reports the tests on a second policy
+   (RLDX-1) as results.
 2. Note_Shinoda_sensei_20261111.pdf: the two Stage 2 experiments, which are now finished, and the
    analyses for your question on whether H_k (and so the global timer G) can be used for an
    unknown task.
@@ -28,15 +28,18 @@ papers asks (https://roboticsconference.org/information/cfp/):
   committee checks that it was followed. The call also states that papers will not be rejected
   for negative experimental results.
 
-So draft v2 reports the second-policy test as a result, because its design was fixed before the
-new rollouts were collected, and presents three experiments as the Stage 2 plan, as the call
+So draft v2 reports the second-policy tests as results, because each test's design was fixed
+before its rollouts were collected, and presents three experiments as the Stage 2 plan, as the call
 expects: reset and retry, further analyses, and the unknown time limit you raised. Reset and retry
 and the time-limit analyses are nevertheless already done (see the note), so we are ready
 whatever the Charter asks:
 
-- Second policy (RLDX-1, new rollouts; in draft v2): SAFE-LSTM + P warns 0.036 of the time limit
-  earlier than the timer P at matched false alarms and passes every condition of the test;
-  Hide-and-Seek's gain has a CI that includes zero.
+- Second policy (RLDX-1; in draft v2): in a first test, with Hide-and-Seek's threshold path fixed
+  on 60 validation successes, its gain had a CI that includes zero (SAFE-LSTM + P passed that
+  test). A second test fixed the path on the first test's 1,600 rollouts and ran on 1,600 new
+  ones: Hide-and-Seek + P warns 0.113 of the time limit earlier than the timer P at matched false
+  alarms (97.5% CI 0.049 to 0.141), with fewer false alarms (19 vs 27), and passes every
+  condition. The draft now reports the second policy for Hide-and-Seek only.
 - Reset and retry (1,000 new scenes): resetting at SAFE-LSTM + P's alarm rather than P's leaves
   success unchanged (0.000, 95% CI -0.004 to 0.004). A retry after a failure succeeds only 18% of
   the time, so restarting, not the warning, is the bottleneck.
