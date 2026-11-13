@@ -258,7 +258,7 @@ rollouts of the task.
 including at matched false alarms.
 
 \textbf{Value of earlier warning (H4).} Within a budget of $1.25\,H_k$, resetting and retrying
-when SAFE-LSTM + P alarms yields a higher success rate than resetting when P alarms.
+when Hide-and-Seek + P alarms yields a higher success rate than resetting when P alarms.
 
 Sec.~\ref{sec:results} tests H1 and H2 on XR-1 and H3 on RLDX-1; Stage~2 addresses H4
 (Sec.~\ref{sec:plan}).
@@ -552,11 +552,14 @@ FIPER & 0.780 & \textbf{0.642} & 0.346 & 0.146 [0.104, 0.188] \\
 % (branch claude/review-analyses; runs stage2_frozen_sizing_20261029_190042, e2_freeze_20261029_205743).
 % Author decisions 2026-10-29: E1 rule = 97.5% CIs (same target and matched), binomial FPR rule,
 % frozen null test; E2 = branching design at 1,000 scenes, estimated with CIs.
+% Author decision 2026-11-13 (after the reset run, rldx_e2_plan.md "Result, second collection"):
+% H4's monitor is Hide-and-Seek + P again, as before 2026-11-06; sizing R9 Table R9b (+0.011, branching
+% half-width 0.019 at 1,000 scenes, r = 0.245).
 \textbf{Reset and retry (E1).} We evaluate H4 in closed loop on 1,000 RLDX-1 scenes (50 per
 task) with a shared budget of $1.25\,H_k$. At a monitor's first alarm, the scene is restored to its initial
-state and retried with a new seed shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between SAFE-LSTM + P and P resets
-with a 95\% CI (Hide-and-Seek + P alongside), plus no reset, unnecessary resets and a time-only reset with per-task cutoffs tuned on the
-training set. Simulations put the paired difference at about $+$0.006
+state and retried with a new seed shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between Hide-and-Seek + P and P resets
+with a 95\% CI (SAFE-LSTM + P alongside), plus no reset, unnecessary resets and a time-only reset with per-task cutoffs tuned on the
+training set. Simulations put the paired difference at about $+$0.011
 (half-width 0.02), so E1 estimates rather than tests H4; in a pilot, only 4\% of failures succeeded if left running.
 
 \textbf{Further analyses (E2).} We evaluate action-only and multi-sample monitors and,

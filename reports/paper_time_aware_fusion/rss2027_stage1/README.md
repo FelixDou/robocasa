@@ -1181,3 +1181,19 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
 - **Unchanged:** H4 and Stage 2's E1 still name SAFE-LSTM + P, as frozen on 2026-10-29.
 - **Page check:** pdflatex gives 6 pages, with content ending on page 5 and the references on
   page 6.
+
+## Update 2026-11-13 (z): H4 names Hide-and-Seek + P again
+
+- **Author's decision (2026-11-13):** H4 and Stage 2's E1 use Hide-and-Seek + P as the main
+  monitor, with SAFE-LSTM + P alongside. This restores the design that held before the
+  2026-11-06 decision (`docs/rldx_e2_plan.md`), which had switched to SAFE-LSTM + P after the
+  first H3 test.
+- **The decision came after the reset run.** Its result (`rldx_e2_plan.md`, "Result, second
+  collection") was already known:
+  - Hide-and-Seek + P − P = −0.001 [−0.004, +0.002];
+  - SAFE-LSTM + P − P = 0.000 [−0.004, +0.004].
+  Both are null, so the switch does not favor a positive result.
+- **Sizing:** the simulated difference is now +0.011, from R9's Table R9b, which sized
+  Hide-and-Seek + P vs P (all tasks, r = 0.245, branching half-width 0.019 at 1,000 scenes).
+  The +0.006 was SAFE + P's reference value.
+- **Page check:** 6 pages; content ends on page 5.

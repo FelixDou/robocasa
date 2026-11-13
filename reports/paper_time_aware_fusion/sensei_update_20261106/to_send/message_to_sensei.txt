@@ -40,8 +40,9 @@ whatever the Charter asks:
   ones: Hide-and-Seek + P warns 0.113 of the time limit earlier than the timer P at matched false
   alarms (97.5% CI 0.049 to 0.141), with fewer false alarms (19 vs 27), and passes every
   condition. The draft now reports the second policy for Hide-and-Seek only.
-- Reset and retry (1,000 new scenes): resetting at SAFE-LSTM + P's alarm rather than P's leaves
-  success unchanged (0.000, 95% CI -0.004 to 0.004). A retry after a failure succeeds only 18% of
+- Reset and retry (1,000 new scenes): resetting at Hide-and-Seek + P's alarm rather than P's
+  leaves success unchanged (-0.001, 95% CI -0.004 to 0.002; SAFE-LSTM + P: 0.000, -0.004 to
+  0.004). A retry after a failure succeeds only 18% of
   the time, so restarting, not the warning, is the bottleneck.
 - H_k: as you suspected, G uses information an unknown task would not have, and an LLM's estimate
   from the instruction does not replace it. Against a timer without H_k, Hide-and-Seek's advantage
