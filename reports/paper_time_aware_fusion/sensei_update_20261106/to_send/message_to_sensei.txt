@@ -8,7 +8,7 @@ Thank you for your comments on the RSS draft. I attach two documents:
    about the duration confound, more conservative statistics, where the gain comes from, and one
    story through the abstract and introduction). It now also reports the tests on a second policy
    (RLDX-1) as results.
-2. Note_Shinoda_sensei_20261111.pdf: the two Stage 2 experiments, which are now finished, and the
+2. Note_Shinoda_sensei_20261113.pdf: the reset-and-retry experiment, which is finished, and the
    analyses for your question on whether H_k (and so the global timer G) can be used for an
    unknown task.
 

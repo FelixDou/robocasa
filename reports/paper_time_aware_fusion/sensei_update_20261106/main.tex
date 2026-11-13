@@ -1,9 +1,11 @@
 % Progress note for Shinoda sensei (2026-11-06; closed-loop results 2026-11-11, second collection): Stage 2 results and the H_k analysis.
+% 2026-11-13: the second-policy section is removed (draft v2 reports both tests of H3); the reset
+% section lists Hide-and-Seek + P first, as H4 in draft v2 (author's decision, rss2027_stage1/README (z)).
 % E2 = rss2027_stage2/evidence/e2b/e2_result.json (run rldx1_e2b_20261110_150955, code 22461afd).
 % The first collection (evidence/e2/, 9 Nov) is not used: its retries were not valid second attempts.
 % Uses the RSS template class (IEEEtran v1.7a from the official RSS package, as in rss2027_stage2).
 % Not the submission: the Stage 1 paper (rss2027_stage1) is unchanged.
-% Sources: E1 = rss2027_stage2/evidence/e1/e1_result.json (run rldx1_e1_20261105_210723);
+% Sources: the reset rules' paths and margins = rss2027_stage2/evidence/e1/e1_result.json (run rldx1_e1_20261105_210723);
 % H_k analysis = claude/review-analyses evidence/xr1_r14_hk_free_20261106_191531
 % (seen_unseen_tables_r14.json, rldx_unseen_r14.json; plan section R14).
 % Compile: pdflatex main; bibtex main; pdflatex main; pdflatex main
@@ -27,73 +29,33 @@
 \title{Stage 2 Experiments and the Time-Limit Question}
 
 \author{\authorblockN{Felix Doublet}
-\authorblockA{Progress note for Shinoda sensei, 11 November 2026}}
+\authorblockA{Progress note for Shinoda sensei, 13 November 2026}}
 
 \maketitle
 
-This note reports the two Stage 2 experiments (Secs.~\ref{sec:e1} and~\ref{sec:e2}) and the
-analyses for your question on whether $H_k$, and so the global timer G, can be used for an
-unknown task (Secs.~\ref{sec:hk} to~\ref{sec:discussion}).
-
-\section{Second Policy on New Rollouts}
-\label{sec:e1}
-
-\textbf{Design.} Everything was fixed on the earlier recorded RLDX-1~\cite{kim2026rldx} rollouts
-before new ones were collected: the detectors, P's per-task quantiles $\rho_k$ and each fused
-monitor's threshold path. Only the conformal margin $\hat\lambda$ is set on the new calibration
-successes. SAFE is tested in its LSTM form: on the recorded RLDX-1 rollouts, the fit of SAFE-MLP
-+ P fell back to the timer alone (gain 0.000), while SAFE-LSTM + P gained 0.034. The new sets hold 400 successes and 400 failures each, over the same 20 tasks. A fused
-monitor passes only if all four hold:
-(a) the 97.5\% CI of its lead gain over P is above zero;
-(b) the same at matched false alarms;
-(c) its false alarms stay within the binomial bound, at most 39 of 400;
-(d) it beats 38 of 39 random and 38 of 39 resampled fusions.
-
-\begin{table}[!h]
-\centering
-\caption{Second policy on new rollouts (RLDX-1, 20 tasks, 400 + 400 test rollouts). Three-seed
-ensembles fused with P; 97.5\% CIs; FA = false alarms on the 400 test successes. P alone leads by
-$\bar\ell = 0.242$.}
-\label{tab:e1}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-Monitor + P & FA & $\Delta\bar\ell$ same target & $\Delta\bar\ell$ matched & Pass \\
-\midrule
-P alone & 24 & -- & -- & -- \\
-SAFE-LSTM & 25 & 0.044 [0.032, 0.064] & 0.036 [0.017, 0.059] & yes \\
-Hide-and-Seek & 20 & 0.032 [$-$0.001, 0.111] & 0.052 [$-$0.017, 0.099] & no (a, b) \\
-\midrule
-Random (max of 39) & & 0.014 & & \\
-Resampled (max of 39) & & 0.000 & & \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-\textbf{Result} (Table~\ref{tab:e1}). SAFE-LSTM + P passes all four conditions; its gain is
-1.4\,s of warning on average. Hide-and-Seek + P has the larger matched gain but fails (a) and (b):
-its matched CI is about twice as wide as the sizing predicted (half-width 0.058 against 0.033). As on the
-recorded rollouts, both gains come from atomic tasks: SAFE-LSTM 0.064 on atomic and 0.000 on
-composite failures, Hide-and-Seek 0.052 and $-$0.013.
+This note reports the closed-loop reset experiment (Sec.~\ref{sec:e2}) and the analyses for
+your question on whether $H_k$, and so the global timer G, can be used for an unknown task
+(Secs.~\ref{sec:hk} to~\ref{sec:discussion}), experiments E1 and E3 of draft v2's Stage 2 plan.
+The tests on a second policy are reported in draft v2 itself (Sec.~\mbox{VI-C}).
 
 \section{Reset and Retry in Closed Loop}
 \label{sec:e2}
 
-\textbf{Design.} Since only SAFE-LSTM passed, the closed-loop experiment resets at SAFE-LSTM + P,
-with the margin and path of Sec.~\ref{sec:e1}; Hide-and-Seek + P is reported alongside. Each of
+\textbf{Design.} The experiment compares resetting at the timer P with resetting at a fused
+monitor, Hide-and-Seek + P, with SAFE-LSTM + P alongside. Each uses the threshold path and margin
+of the first second-policy test in draft v2 (Sec.~\mbox{VI-C}). Each of
 1,000 new RLDX-1 scenes (50 per task) is attempted twice from the same initial simulator state,
 and both attempts run to a budget of $1.25\,H_k$. Both start from a restored copy of the built
 scene; on all 20 tasks, replaying the same actions from the two starts gives identical
 trajectories. A rule is applied to the first attempt: if it
 alarms, the scene succeeds when the second attempt succeeds within the budget left after the
 alarm; otherwise the first attempt's outcome counts. The second attempt is shared by all rules, so
-they differ only in when they reset. Compared rules: no reset, P, SAFE-LSTM + P, a time-only rule
-whose per-task cutoffs maximize success on the recorded rollouts, and Hide-and-Seek + P.
+they differ only in when they reset. Compared rules: no reset, P, Hide-and-Seek + P, SAFE-LSTM +
+P, and a time-only rule whose per-task cutoffs maximize success on the recorded rollouts.
 
 \textbf{Expected effect.} Simulated from the recorded rollouts, the paired difference between
-SAFE-LSTM + P and P is about $+$0.006 in success, with a 95\% CI half-width of about 0.02. The
-experiment therefore estimates the effect rather than tests it.
+Hide-and-Seek + P and P is about $+$0.011 in success (SAFE-LSTM + P: $+$0.006), with a 95\% CI
+half-width of about 0.02. The experiment therefore estimates the effect rather than tests it.
 
 \begin{table}[t]
 \centering
@@ -109,16 +71,17 @@ Reset rule & Success & $\Delta$ vs P & Resets (unneeded) & Sim.\ $\Delta$ \\
 \midrule
 No reset & 0.516 & $+$0.002 [$-$0.015, 0.019] & 0 & $-$0.034 \\
 P & 0.514 & -- & 529 (45) & -- \\
-SAFE-LSTM + P & 0.514 & 0.000 [$-$0.004, 0.004] & 535 (51) & $+$0.006 \\
 Hide-and-Seek + P & 0.513 & $-$0.001 [$-$0.004, 0.002] & 531 (47) & $+$0.011 \\
+SAFE-LSTM + P & 0.514 & 0.000 [$-$0.004, 0.004] & 535 (51) & $+$0.006 \\
 Success-tuned & 0.512 & $-$0.002 [$-$0.008, 0.004] & 545 (61) & $+$0.006 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\textbf{Result} (Table~\ref{tab:e2}). Resetting at SAFE-LSTM + P rather than at P leaves success
-unchanged (0.000). The two rules give the same outcome on 996 scenes; of the other 4, SAFE-LSTM's
-earlier reset saved 2 and cut short a success in 2. No rule beats not resetting: against no
+\textbf{Result} (Table~\ref{tab:e2}). Resetting at Hide-and-Seek + P rather than at P leaves
+success unchanged ($-$0.001): the two rules give the same outcome on 997 scenes, and of the other 3,
+Hide-and-Seek + P won 1 and P won 2. SAFE-LSTM + P is also even with P (0.000; 2 scenes won, 2
+lost). No rule beats not resetting: against no
 reset, resetting at P wins 38 scenes and loses 40. Resets help on atomic tasks (0.641 against
 0.627 without) and hurt on composite ones (0.217 against 0.257). Charging a full inference of
 latency per reset changes nothing.
@@ -128,9 +91,10 @@ attempt, the second succeeded only 18\% of the time, while a scene the policy ha
 solved again 83\% of the time: failure is largely a property of the scene (within tasks, odds
 ratio 10.2, 95\% CI 7.4 to 14.6). Even a perfect detector, resetting exactly the attempts that
 would fail, would gain only 0.038 over no reset at the timer's alarm, and 0.087 at the first step.
-Restarting is the wrong recovery action for this policy. Earlier warning does help a different
-action, stopping the attempt: stopping at SAFE-LSTM + P rather than P saves 0.3\,s of robot time
-per scene (95\% CI 0.2 to 0.4) and stops 0.6 more successes per 100 scenes.
+Restarting is the wrong recovery action for this policy. If the attempt is stopped instead, the
+fused monitors save little robot time over P: 0.05\,s per scene for Hide-and-Seek + P (95\% CI
+$-$0.08 to 0.19) and 0.3\,s for SAFE-LSTM + P (0.2 to 0.4), stopping 0.2 and 0.6 more successes
+per 100 scenes.
 
 \section{Is $H_k$ Available for an Unseen Task?}
 \label{sec:hk}
@@ -311,13 +275,13 @@ about 0.06 to 0.11 of lead at 20 false alarms on XR-1. An LLM reading the instru
 replace it. The fair comparator for a monitor that sees no rollout of a task is a timer without
 $H_k$, as in SAFE's and Hide-and-Seek's evaluations. Against it, the unseen-task picture changes
 in one direction: Hide-and-Seek's advantage grows, and the out-of-distribution scores' apparent
-gains disappear. On seen tasks nothing changes, so the second-policy test and the closed-loop
+gains disappear. On seen tasks nothing changes, so the second-policy tests and the closed-loop
 experiment are unaffected. Draft v2 still compares against G on unseen tasks; I have not changed
 it for this question.
 
-The closed-loop result is negative. A monitor can warn earlier on new rollouts, as SAFE-LSTM does,
-without that warning raising success through reset and retry: here the retry, not the warning,
-is the bottleneck. The Stage 2 draft reports this as it is.
+The closed-loop result is negative. A monitor can warn earlier than the timer on new rollouts,
+as Hide-and-Seek does in draft v2, without that warning raising success through reset and retry:
+even a perfect detector would gain little, because the retry, not the warning, is the bottleneck. The Stage 2 draft reports this as it is.
 
 
 \bibliographystyle{plainnat}
