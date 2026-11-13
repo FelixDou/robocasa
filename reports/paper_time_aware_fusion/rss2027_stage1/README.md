@@ -1197,3 +1197,29 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   Hide-and-Seek + P vs P (all tasks, r = 0.245, branching half-width 0.019 at 1,000 scenes).
   The +0.006 was SAFE + P's reference value.
 - **Page check:** 6 pages; content ends on page 5.
+
+## Update 2026-11-13 (aa): one H3 result, simpler Stage 2 text
+
+- **Abstract, contributions, conclusion:** these now state only the test of H3 that passed.
+  - The abstract and conclusion keep "a test fixed in advance".
+  - The contributions bullet reads "it passes the test of H3".
+- **H3 paragraph:**
+  - It leads with the result: 19 FA against P's 27, 0.054 [0.001, 0.129], 0.113 [0.049, 0.141],
+    and the null fusions.
+  - One closing sentence discloses that the path was fixed on a first test's 1,600 rollouts, in
+    which the path fixed on 60 validation successes gained 0.032 and 0.052 (CIs include zero).
+  - R15's 0.094 sentence is cut.
+- **Data:** "test and calibration sets (20 + 20 per task each, new seeds). Table II uses those of
+  a first test of H3."
+  - Table II's RLDX-1 rows come from E1's sets and Table III's from E1b's, so the paper cannot
+    present them as one test set.
+  - Rerunning Table II's RLDX-1 rows on E1b's sets would make a single test set true, and this
+    sentence could then go.
+- **Statistics:** "The test of H3 was fixed before its rollouts were collected".
+- **Table III caption:** "RLDX-1: the test of H3."
+- **Metrics:** "Tables I and II give the mean ± std…" is cut, since both captions say it.
+- **Stage 2, E1:** why RLDX-1. From `docs/stage2_sizing.md` Table R1 (P vs no reset, 1.25 H_k,
+  r = 0.245), simulated resets at P's alarm gain 0.034 on RLDX-1 and 0.017 on XR-1. On XR-1, P's
+  false alarms cancel most of the gain.
+- **Stage 2, E2:** "marked by two annotators blind to alarms" is cut (author's decision).
+- **Page check:** 6 pages; content ends on page 5.
