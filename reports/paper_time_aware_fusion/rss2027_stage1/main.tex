@@ -281,8 +281,8 @@ failures per task), was used to develop the timers and the fused monitors. A \em
 the same size, with new seeds, and a new calibration set of 10 successes and 10 failures per
 task served to test H1 and H2. For H3, RLDX-1~\cite{kim2026rldx} (20 tasks, 14 atomic) has sets
 with the same roles: training (740 rollouts); validation (100 + 100 with 60 calibration
-successes, plus the 1,600 rollouts of a first test of H3, Sec.~\ref{sec:h3}); and test and
-calibration sets (20 + 20 per task each, new seeds).
+successes, plus the 1,600 rollouts of an earlier test of H3, which Hide-and-Seek did not pass with
+a path fixed on those 60); and test and calibration sets (20 + 20 per task each, new seeds).
 
 \textbf{Unseen tasks.} Each task is held out once (4 folds): monitors are retrained and
 thresholds calibrated without it, with OOD references and score normalization pooled over the
@@ -509,9 +509,7 @@ ones ($\le$0.019), and $-$0.079 matched (Hide-and-Seek: 0.051).
 every failure again ran to the limit. Hide-and-Seek + P raises fewer false alarms than P (19
 vs.~27), warns 0.054 of the time limit earlier at the same target (97.5\% CI [0.001, 0.129]) and
 0.113 at matched false alarms ([0.049, 0.141]), and beats every null fusion. As on XR-1, the gain
-comes from atomic tasks (composite: $-$0.036). Its path was fixed on the 1,600 rollouts of a first
-test, in which a path fixed on 60 validation successes gained 0.032 and 0.052 (matched), with CIs
-including zero.
+comes from atomic tasks (composite: $-$0.036).
 
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
 on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks. In FIPER's code (results

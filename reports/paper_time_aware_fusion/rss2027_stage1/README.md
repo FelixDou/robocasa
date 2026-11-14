@@ -1240,3 +1240,15 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   first test of H3". "Table II uses those of a first test" is cut, since the paper now has one
   RLDX-1 test set. The H3 paragraph keeps its sentence on the first test.
 - **Page check:** 6 pages; content ends on page 5.
+
+## Update 2026-11-14 (cc): no first-test results in the paper
+
+- **Author's decision:** Table II no longer uses the first test's sets, so the paper reports no
+  result from that test.
+- **H3 paragraph:** the closing sentence on the first test (0.032 and 0.052, CIs including zero) is
+  cut.
+- **Data:** one clause remains, without numbers. Validation includes "the 1,600 rollouts of an
+  earlier test of H3, which Hide-and-Seek did not pass with a path fixed on those 60".
+  - This clause discloses that the test the abstract calls "fixed in advance" is a second attempt,
+    with its path fit on the failed test's rollouts.
+- **Page check:** 6 pages; content ends on page 5.
