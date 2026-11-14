@@ -1270,3 +1270,12 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
 - **Record:** the full history stays in `docs/rldx_e1_plan.md`, `docs/rldx_e1b_plan.md` and
   `docs/rldx_e1b_test_table_plan.md`, on the research branches.
 - **Page check:** 6 pages; content ends on page 5.
+
+## Update 2026-11-14 (ee): message to sensei
+
+- **Author's decision:** the message no longer mentions the first test of H3.
+- **Second-policy bullet:** "on 1,600 new rollouts, Hide-and-Seek + P warns 0.113 … and passes
+  every condition of the test".
+- **Item 1 and the framing paragraph:** both now speak of one second-policy test.
+- **Record:** the first test is now described only in the research plans (`docs/rldx_e1_plan.md`,
+  `docs/rldx_e1b_plan.md`, `docs/rldx_e1b_test_table_plan.md`).
