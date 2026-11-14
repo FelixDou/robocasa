@@ -1279,3 +1279,18 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
 - **Item 1 and the framing paragraph:** both now speak of one second-policy test.
 - **Record:** the first test is now described only in the research plans (`docs/rldx_e1_plan.md`,
   `docs/rldx_e1b_plan.md`, `docs/rldx_e1b_test_table_plan.md`).
+
+## Update 2026-11-14 (ff): page 5 filled
+
+About 10 lines of page 5 were empty. Two additions fill it exactly: 6 pages, and both columns of
+page 5 end at the bottom margin.
+- **Transfer, second policy:** Table II's RLDX-1 rows are now discussed in the text. "As single
+  models (Table II), Hide-and-Seek again leads on seen tasks (0.072; SAFE-LSTM: 0.031), while OOD
+  scores, SAFE-MLP and the input ablations add at most 0.013; on unseen tasks it gains 0.068
+  over G (zero input: 0.002)." Source: R16, `table2.calibration`.
+- **Limitations:** two sentences are added.
+  - Both policies were evaluated on one simulated benchmark, and the monitors read a single layer
+    of the action head. The RLDX-1 layer is `action_model_msat_action_suffix_pre_action_decoder`
+    (`robocasa/recovery/safe/schema.py`).
+  - Where failures end before the limit, the timer is a weaker comparator, and lead should be
+    measured to that end.

@@ -508,7 +508,9 @@ ones ($\le$0.019), and $-$0.079 matched (Hide-and-Seek: 0.051).
 every failure again ran to the limit. Hide-and-Seek + P raises fewer false alarms than P (19
 vs.~27), warns 0.054 of the time limit earlier at the same target (97.5\% CI [0.001, 0.129]) and
 0.113 at matched false alarms ([0.049, 0.141]), and beats every null fusion. As on XR-1, the gain
-comes from atomic tasks (composite: $-$0.036).
+comes from atomic tasks (composite: $-$0.036). As single models (Table~\ref{tab:lead}),
+Hide-and-Seek again leads on seen tasks (0.072; SAFE-LSTM: 0.031), while OOD scores, SAFE-MLP and
+the input ablations add at most 0.013; on unseen tasks it gains 0.068 over G (zero input: 0.002).
 
 \textbf{FIPER's benchmark.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks, two
 on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks. In FIPER's code (results
@@ -578,6 +580,9 @@ false alarms, with a zero-input ablation for sequence monitors.
 
 \textbf{Limitations.} Alarms were recorded in simulation, not acted on; lead runs to the time
 limit, not to irreversibility; monitors assume a known task, a time limit and a success check.
+Both policies were evaluated on one simulated benchmark, and monitors read a single layer of the
+action head. Where failures end before the limit (a drop, a collision), the timer is a weaker
+comparator, and lead should be measured to that end.
 
 % References start on page 6 (RSS: up to 5 pages of content and 1 page of references).
 \clearpage
