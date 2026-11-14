@@ -1223,3 +1223,20 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   false alarms cancel most of the gain.
 - **Stage 2, E2:** "marked by two annotators blind to alarms" is cut (author's decision).
 - **Page check:** 6 pages; content ends on page 5.
+
+## Update 2026-11-14 (bb): one RLDX-1 test set
+
+- **Table II, RLDX-1 block:** R16's rows (`table2.calibration`) replace R15's. They are computed on
+  E1b's sets, the same test set as Table III. All gates passed, and P equals E1b's
+  (FPR 0.0675, lead 0.2686).
+  - Source: branch `claude/rldx-e1b-table` (196584e7), file
+    `reports/rldx_e1b_test_table_evidence/rldx_e1b_test_table.json` (sha256 `9f41e264…`).
+  - Hide-and-Seek + P now gains 0.072 (R15: 0.096) and SAFE-LSTM + P 0.031 (R15: 0.054). The
+    ranking is unchanged.
+  - The four OOD scores and SAFE-MLP sit at P's FPR with zero gain on seen tasks.
+  - Bold and underline: Hide-and-Seek and SAFE-LSTM in all four columns.
+- **Footnote:** RLDX-1 P 0.269, G 0.154/0.156 (was 0.242, 0.164/0.162).
+- **Data:** RLDX-1's validation set is now the recorded 100 + 100 "plus the 1,600 rollouts of a
+  first test of H3". "Table II uses those of a first test" is cut, since the paper now has one
+  RLDX-1 test set. The H3 paragraph keeps its sentence on the first test.
+- **Page check:** 6 pages; content ends on page 5.
