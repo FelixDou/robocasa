@@ -1252,3 +1252,21 @@ At the author's request, the full Stage 2 paper (8 pages) and its appendix (the 
   - This clause discloses that the test the abstract calls "fixed in advance" is a second attempt,
     with its path fit on the failed test's rollouts.
 - **Page check:** 6 pages; content ends on page 5.
+
+## Update 2026-11-14 (dd): no mention of the first test
+
+- **Author's decision:** the paper no longer mentions the first test of H3. This replaces (cc)'s
+  clause.
+- **Data:** RLDX-1's validation set is "100 + 100 with 60 calibration successes, plus 1,600
+  further rollouts". These are the first test's sets, on which the H3 path was fixed.
+- **Abstract:** "On a second VLA, it adds 0.113 at matched false alarms (CI above zero)." This
+  replaces "a test fixed in advance credits it with…".
+- **Conclusion:** "On a second VLA, its matched gain has a CI above zero". This replaces "it passes
+  a test fixed in advance".
+- **Statistics:** the description of how the reported test was run is unchanged ("The test of H3
+  was fixed before its rollouts were collected…").
+- **Message to sensei:** it still describes both tests, and now adds that the draft reports only
+  the second and counts the first test's rollouts as validation data.
+- **Record:** the full history stays in `docs/rldx_e1_plan.md`, `docs/rldx_e1b_plan.md` and
+  `docs/rldx_e1b_test_table_plan.md`, on the research branches.
+- **Page check:** 6 pages; content ends on page 5.

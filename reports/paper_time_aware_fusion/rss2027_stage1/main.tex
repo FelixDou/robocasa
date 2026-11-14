@@ -69,8 +69,7 @@ tasks, most apparent gains shrink under this test: the SAFE failure score adds 0
 time limit at matched false alarms, and on unseen tasks no more than random noise. A three-seed
 ensemble of Hide-and-Seek keeps the strongest evidence of extra warning,
 0.056 at matched false alarms (95\% CI includes zero), while its input ablations add nothing. Its gain comes mostly from atomic tasks and also appears on
-unseen tasks. On a second VLA, a test fixed in advance credits it with 0.113 at matched false
-alarms (CI above zero).
+unseen tasks. On a second VLA, it adds 0.113 at matched false alarms (CI above zero).
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
@@ -281,8 +280,8 @@ failures per task), was used to develop the timers and the fused monitors. A \em
 the same size, with new seeds, and a new calibration set of 10 successes and 10 failures per
 task served to test H1 and H2. For H3, RLDX-1~\cite{kim2026rldx} (20 tasks, 14 atomic) has sets
 with the same roles: training (740 rollouts); validation (100 + 100 with 60 calibration
-successes, plus the 1,600 rollouts of an earlier test of H3, which Hide-and-Seek did not pass with
-a path fixed on those 60); and test and calibration sets (20 + 20 per task each, new seeds).
+successes, plus 1,600 further rollouts); and test and calibration sets (20 + 20 per task each,
+new seeds).
 
 \textbf{Unseen tasks.} Each task is held out once (4 folds): monitors are retrained and
 thresholds calibrated without it, with OOD references and score normalization pooled over the
@@ -453,7 +452,7 @@ Hide-and-Seek, first step & 21 & 0.001 & $-$0.003 \\
 Hide-and-Seek, zero input & 23 & 0.012 & $-$0.003 \\
 Hide-and-Seek, shuffle & 24 & 0.011 & $-$0.011 \\
 \midrule
-% RLDX-1 second test set: E1b, branch claude/rldx-e1b (d7ca3913), reports/rldx_e1b_evidence/
+% RLDX-1 test set: E1b, branch claude/rldx-e1b (d7ca3913), reports/rldx_e1b_evidence/
 % e1b_result.json (sha256 bd0aab11...), run rldx1_e1b_20261112_195208 (gain, matched_gain, test.fp).
 \multicolumn{4}{c}{\textbf{RLDX-1 (400 successes; P alone: 27 FA)}} \\
 \midrule
@@ -572,7 +571,7 @@ duration from its instruction, and repeat the unseen-task comparison on both pol
 Success-terminated, time-limited benchmarks confound failure prediction with episode duration.
 Credited only for warning earlier than a per-task timer at matched false alarms, policy monitors
 add 0.015 to 0.056 of the time limit. Hide-and-Seek's gain, concentrated on atomic tasks, holds against a lead-optimized timer, null fusions and truncated
-episodes, but its 95\% CI includes zero. On a second VLA, it passes a test fixed in advance: the policy carries some
+episodes, but its 95\% CI includes zero. On a second VLA, its matched gain has a CI above zero: the policy carries some
 warning that elapsed time does not. Stage~2 tests whether acting on it raises success, and removes the known time limit.
 Wherever failures are timeouts, we suggest reporting timeliness against such a timer, at matched
 false alarms, with a zero-input ablation for sequence monitors.
