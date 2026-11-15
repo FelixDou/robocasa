@@ -1449,3 +1449,19 @@ marked R17 are still to be filled.
 - **Fig. 3b** is no longer called "the lead–FPR curve".
 - **Layout:** `\usepgfplotslibrary{groupplots}` added. 6 pages; the introduction ends on page 1;
   page 5 is full.
+
+## Update 2026-11-16 (ll): Table I back; per-task figure dropped
+
+- **Author's decision:** keep Table I (standalone bACC and lead, XR-1) next to the R18 lead-vs-FPR
+  figure (Fig. 2), and drop the old per-task figure's panel (b); panel (a) too if needed.
+- **Table I** is restored as in (ii), with the E row from R14. Fig. 2's α = 0.05 points equal its
+  monitor and G rows (R18 gate C1).
+- **The per-task figure is dropped entirely:** without (b), the paper was still 10 lines over.
+  - `figures/per_task.tex` now holds panel (a) only, and is no longer included.
+  - Its numbers stay in the text: atomic 0.045–0.160 vs composite 0.008–0.039; five tasks carry
+    78% of the gain.
+  - "Positive at every FPR target from 0.02 to 0.10" stays as text, without a figure
+    (`matched_sweep.csv`, R1).
+- **Numbering:** Table I standalone, Table II fused lead, Table III ensembles, Table IV FIPER;
+  Fig. 1 teaser, Fig. 2 lead vs FPR.
+- **Page check:** 6 pages; the introduction ends on page 1; page 5 is full.

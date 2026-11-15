@@ -1,6 +1,7 @@
-% Fig. 3: where the gain over P comes from (XR-1, test set). Data: figures/per_task_gains.csv
-% and figures/matched_sweep.csv, written by analysis/per_task_figure.py from review_analyses.json
-% (run xr1_review_analyses_20261028_155557). Needs pgfplots.
+% Fig. 3: where the gain over P comes from (XR-1, test set). Data: figures/per_task_gains.csv, written
+% by analysis/per_task_figure.py from review_analyses.json (run xr1_review_analyses_20261028_155557).
+% Draft v3: panel (b), matched gain by FPR target (figures/matched_sweep.csv), is dropped; the
+% lead-FPR figure (figures/lead_fpr.tex) replaces it. Needs pgfplots.
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
@@ -31,42 +32,8 @@
   table[x=rank, y=safe, col sep=comma] {figures/per_task_gains.csv};
 \addlegendentry{SAFE + P}
 \end{axis}
-\node[anchor=south west, inner sep=0pt, font=\scriptsize] at ([xshift=-9.5mm, yshift=2pt]pt.north west) {(a)};
-\begin{axis}[
-  name=mt, at={(pt.south west)}, yshift=-1.25cm, anchor=north west,
-  width=\columnwidth, height=2.6cm,
-  xmin=0.007, xmax=0.1, ymin=-0.075, ymax=0.08,
-  xtick={0.01,0.02,0.03,0.04,0.05,0.06,0.075,0.1},
-  xticklabels={0.01,,0.03,,0.05,,0.075,0.10},
-  ytick={-0.05,0,0.05}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=2},
-  xlabel={FPR target $\alpha$}, xlabel shift=-4pt,
-  ylabel={matched $\Delta\bar\ell$}, ylabel shift=-5pt,
-  legend style={at={(1,1.02)}, anchor=south east, legend columns=3}]
-\draw[gray!50, densely dotted] (axis cs:0.05,-0.075) -- (axis cs:0.05,0.08);
-\addplot[blue!65!black, thick, mark=*, mark size=0.9pt]
-  table[x=alpha, y=hide_and_seek, col sep=comma] {figures/matched_sweep.csv};
-\addlegendentry{Hide-and-Seek}
-\addplot[black, thick, mark=square*, mark size=0.8pt]
-  table[x=alpha, y=safe, col sep=comma] {figures/matched_sweep.csv};
-\addlegendentry{SAFE}
-\addplot[teal!70!black, mark=triangle*, mark size=1pt]
-  table[x=alpha, y=mahalanobis, col sep=comma] {figures/matched_sweep.csv};
-\addlegendentry{Mahalanobis}
-\addplot[gray!75, densely dashed]
-  table[x=alpha, y=hide_and_seek_zero, col sep=comma] {figures/matched_sweep.csv};
-\addlegendentry{H\&S zero input}
-\addplot[gray!75, densely dotted, thick]
-  table[x=alpha, y=hide_and_seek_first, col sep=comma] {figures/matched_sweep.csv};
-\addlegendentry{H\&S first step}
-\addplot[gray!75, dashdotted]
-  table[x=alpha, y=hide_and_seek_task_shuffle, col sep=comma] {figures/matched_sweep.csv};
-\addlegendentry{H\&S shuffle}
-\end{axis}
-\node[anchor=south west, inner sep=0pt, font=\scriptsize] at ([xshift=-9.5mm, yshift=9pt]mt.north west) {(b)};
 \end{tikzpicture}
-\caption{Lead gain over P, three-seed ensembles, XR-1 test set. (a) Per task at the 5\% target:
-atomic tasks gain about four times as much as composite ones. (b) At matched false alarms, by FPR
-target $\alpha$ (dotted: 0.05); H\&S: Hide-and-Seek.}
+\caption{Lead gain over P per task, three-seed ensembles at the 5\% target, XR-1 test set: atomic
+tasks gain about four times as much as composite ones.}
 \label{fig:pertask}
-\vspace{-6pt}
 \end{figure}
