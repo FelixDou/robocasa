@@ -389,36 +389,38 @@ Hide-and-Seek input ablations.}
 \midrule
 % RLDX-1 test set (E1b's sets, as Table III): seen FPR and gain from R16, branch claude/rldx-e1b-table
 % (196584e7), reports/rldx_e1b_test_table_evidence/rldx_e1b_test_table.json (sha256 9f41e264...),
-% table2.calibration. Matched gains and unseen + E: R17 (claude/r17-elapsed-time), pending.
+% table2.calibration. Matched gains and unseen + E: R17, branch claude/r17-elapsed-time (4a943868),
+% reports/r17_elapsed_time_evidence/rldx_e1b_r17.json (sha256 f531fd5a...), r17.seen[d].P and
+% r17.unseen[d].G_abs, mean_std_over_seeds; E's lead from r17.timers_alone.unseen.G_abs.
 \multicolumn{8}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 400 + 400 test rollouts)}} \\
 \midrule
  & & \multicolumn{3}{c}{Seen tasks + P} & \multicolumn{3}{c}{Unseen tasks + E} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ \\
 \midrule
- & Timer P / E & 0.068 & -- & -- & \pend & -- & -- \\
+ & Timer P / E & 0.068 & -- & -- & 0.075 & -- & -- \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
- & Mahalanobis & 0.068 & 0.000\sd{0.000} & \pend & \pend & \pend & \pend \\
- & Cosine k-NN & 0.068 & 0.000\sd{0.000} & \pend & \pend & \pend & \pend \\
- & PCA-KMeans & 0.068 & 0.000\sd{0.000} & \pend & \pend & \pend & \pend \\
- & RND & 0.068 & 0.001\sd{0.001} & \pend & \pend & \pend & \pend \\
+ & Mahalanobis & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.068 & 0.013\sd{0.000} & 0.010\sd{0.000} \\
+ & Cosine k-NN & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.085 & 0.035\sd{0.000} & 0.022\sd{0.000} \\
+ & PCA-KMeans & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.054 & 0.011\sd{0.007} & 0.017\sd{0.008} \\
+ & RND & 0.068 & 0.001\sd{0.001} & 0.001\sd{0.001} & 0.099 & 0.050\sd{0.012} & 0.026\sd{0.004} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
- & SAFE-MLP & 0.068 & 0.000\sd{0.000} & \pend & \pend & \pend & \pend \\
- & SAFE-LSTM & 0.070 & \underline{0.031}\sd{0.003} & \pend & \pend & \pend & \pend \\
- & Hide-and-Seek & 0.055 & \textbf{0.072}\sd{0.017} & \pend & \pend & \pend & \pend \\
+ & SAFE-MLP & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.075 & 0.000\sd{0.000} & $-$0.005\sd{0.000} \\
+ & SAFE-LSTM & 0.070 & \underline{0.031}\sd{0.003} & \underline{0.029}\sd{0.003} & 0.078 & \underline{0.083}\sd{0.008} & \underline{0.075}\sd{0.011} \\
+ & Hide-and-Seek & 0.055 & \textbf{0.072}\sd{0.017} & \textbf{0.110}\sd{0.017} & 0.056 & \textbf{0.136}\sd{0.023} & \textbf{0.140}\sd{0.013} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
- & First step & 0.069 & 0.004\sd{0.004} & \pend & \pend & \pend & \pend \\
- & Zero input & 0.073 & 0.013\sd{0.011} & \pend & \pend & \pend & \pend \\
- & Shuffle & 0.067 & 0.011\sd{0.006} & \pend & -- & -- & -- \\
+ & First step & 0.069 & 0.004\sd{0.004} & 0.002\sd{0.002} & 0.081 & $-$0.007\sd{0.005} & $-$0.019\sd{0.003} \\
+ & Zero input & 0.073 & 0.013\sd{0.011} & 0.006\sd{0.006} & 0.075 & 0.000\sd{0.000} & $-$0.005\sd{0.000} \\
+ & Shuffle & 0.067 & 0.011\sd{0.006} & 0.013\sd{0.011} & -- & -- & -- \\
 \bottomrule
 \end{tabular*}
 
 \vspace{1pt}
 \parbox{\columnwidth}{\scriptsize\raggedright Timer lead: XR-1 P 0.225, E 0.122 (unseen); RLDX-1
-P 0.269, E \pend. Unseen thresholds come from seen tasks, so FPR can exceed 0.05.}
+P 0.269, E 0.071. Unseen thresholds come from seen tasks, so FPR can exceed 0.05.}
 \vspace{-8pt}
 \end{table}
 
@@ -514,8 +516,8 @@ vs.~27), warns 0.054 of the time limit earlier at the same target (97.5\% CI [0.
 0.113 at matched false alarms ([0.049, 0.141]), and beats every null fusion. As on XR-1, the gain
 comes from atomic tasks (composite: $-$0.036). As single models (Table~\ref{tab:lead}),
 Hide-and-Seek again leads on seen tasks (0.072; SAFE-LSTM: 0.031), while OOD scores, SAFE-MLP and
-the input ablations add at most 0.013; on unseen tasks it gains \pend{} over E (\pend{} matched;
-zero input: \pend).
+the input ablations add at most 0.013; on unseen tasks it gains 0.136 over E (0.140 matched;
+zero input: 0.000).
 
 \textbf{A monitor outside the policy: FIPER.} FIPER~\cite{romer2025fiper} scores
 out-of-distribution observations in the policy's embedding space and the entropy of its action

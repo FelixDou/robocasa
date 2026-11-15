@@ -1417,3 +1417,15 @@ does a VLA failure monitor give early warning beyond elapsed time alone? Point b
 
 **Page check:** 6 pages; both columns of page 5 end at the bottom margin. The RLDX-1 cells
 marked R17 are still to be filled.
+
+## Update 2026-11-15 (jj): R17 filled in
+
+- **Table II, RLDX-1:** the matched and unseen + E cells now come from R17
+  (`claude/r17-elapsed-time`, `rldx_e1b_r17.json`, sha256 `f531fd5a…`). All gates passed: R16's,
+  K0, K1 (0.0) and K5.
+- **Footnote:** RLDX-1's E lead is 0.071.
+- **Second policy:** on unseen tasks, single-model Hide-and-Seek gains 0.136 over E (0.140
+  matched; zero input 0.000).
+- **Not added, for space:** removing H_k from P (P_mult) moves no gain by more than 0.014 on
+  XR-1 (R14) and 0.004 on RLDX-1 (R17). As one clause in Sec. IV-B, it pushed content to page 6.
+- **Page check:** 6 pages; page 5 full.
