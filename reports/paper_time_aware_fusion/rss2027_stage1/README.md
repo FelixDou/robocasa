@@ -1294,3 +1294,11 @@ page 5 end at the bottom margin.
     (`robocasa/recovery/safe/schema.py`).
   - Where failures end before the limit, the timer is a weaker comparator, and lead should be
     measured to that end.
+
+## Update 2026-11-15 (gg): no hypothesis label in the introduction
+
+- **Contributions:** "on a second VLA, it gains 0.113 at matched false alarms, with a CI above
+  zero (Sec. VI-C)". This replaces "it passes the test of H3". The abstract and introduction
+  now name no hypothesis.
+- **Page check:** 6 pages; both columns of page 5 end at the bottom margin.
+- **Author's review:** the author approved the rest of the draft on 2026-11-15.
