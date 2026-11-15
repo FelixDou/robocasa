@@ -1,3 +1,4 @@
+% 2026-11-15: renamed stage2-experiments; no mention of a Stage 2 draft or of the first second-policy test.
 % Progress note for Shinoda sensei (2026-11-06; closed-loop results 2026-11-11, second collection): Stage 2 results and the H_k analysis.
 % 2026-11-13: the second-policy section is removed (draft v2 reports both tests of H3); the reset
 % section lists Hide-and-Seek + P first, as H4 in draft v2 (author's decision, rss2027_stage1/README (z)).
@@ -22,28 +23,28 @@
 \usepgfplotslibrary{groupplots}
 \newcommand{\sd}[1]{\textsuperscript{\color{black!55}$\pm$#1}}
 \hyphenation{ActProbe RoboCasa}
-\hypersetup{hidelinks, pdftitle={Stage 2 Progress and the Time-Limit Question}}
+\hypersetup{hidelinks, pdftitle={Stage 2 Experiments and the Time-Limit Question}}
 
 \begin{document}
 
 \title{Stage 2 Experiments and the Time-Limit Question}
 
 \author{\authorblockN{Felix Doublet}
-\authorblockA{Progress note for Shinoda sensei, 13 November 2026}}
+\authorblockA{Progress note for Shinoda sensei, 15 November 2026}}
 
 \maketitle
 
 This note reports the closed-loop reset experiment (Sec.~\ref{sec:e2}) and the analyses for
 your question on whether $H_k$, and so the global timer G, can be used for an unknown task
-(Secs.~\ref{sec:hk} to~\ref{sec:discussion}), experiments E1 and E3 of draft v2's Stage 2 plan.
-The tests on a second policy are reported in draft v2 itself (Sec.~\mbox{VI-C}).
+(Secs.~\ref{sec:hk} to~\ref{sec:discussion}), experiments E1 and E3 of the Stage 2 plan in draft v2.
+The test on a second policy is reported in draft v2 itself (Sec.~\mbox{VI-C}).
 
 \section{Reset and Retry in Closed Loop}
 \label{sec:e2}
 
 \textbf{Design.} The experiment compares resetting at the timer P with resetting at a fused
-monitor, Hide-and-Seek + P, with SAFE-LSTM + P alongside. Each uses the threshold path and margin
-of the first second-policy test in draft v2 (Sec.~\mbox{VI-C}). Each of
+monitor, Hide-and-Seek + P, with SAFE-LSTM + P alongside. Each uses a threshold path and margin
+fixed on RLDX-1's validation rollouts before this experiment. Each of
 1,000 new RLDX-1 scenes (50 per task) is attempted twice from the same initial simulator state,
 and both attempts run to a budget of $1.25\,H_k$. Both start from a restored copy of the built
 scene; on all 20 tasks, replaying the same actions from the two starts gives identical
@@ -104,7 +105,7 @@ estimated from the text input with an LLM?''
 
 \textbf{What $H_k$ is.} On XR-1, $H_k$ is RoboCasa's per-task time limit~\cite{robocasa365}, fixed
 per task in its dataset registry (29 to 272 inferences, or 23 to 218\,s). On RLDX-1 it is
-the longest training failure. It plays three roles in our papers:
+the longest training failure. It plays three roles in the paper:
 \begin{enumerate}
 \item it defines failure: a rollout fails when it reaches $H_k$;
 \item it is the unit of the warning lead, $\ell = (L-T)/H_k$;
@@ -275,13 +276,13 @@ about 0.06 to 0.11 of lead at 20 false alarms on XR-1. An LLM reading the instru
 replace it. The fair comparator for a monitor that sees no rollout of a task is a timer without
 $H_k$, as in SAFE's and Hide-and-Seek's evaluations. Against it, the unseen-task picture changes
 in one direction: Hide-and-Seek's advantage grows, and the out-of-distribution scores' apparent
-gains disappear. On seen tasks nothing changes, so the second-policy tests and the closed-loop
+gains disappear. On seen tasks nothing changes, so the second-policy test and the closed-loop
 experiment are unaffected. Draft v2 still compares against G on unseen tasks; I have not changed
 it for this question.
 
 The closed-loop result is negative. A monitor can warn earlier than the timer on new rollouts,
 as Hide-and-Seek does in draft v2, without that warning raising success through reset and retry:
-even a perfect detector would gain little, because the retry, not the warning, is the bottleneck. The Stage 2 draft reports this as it is.
+even a perfect detector would gain little, because the retry, not the warning, is the bottleneck.
 
 
 \bibliographystyle{plainnat}

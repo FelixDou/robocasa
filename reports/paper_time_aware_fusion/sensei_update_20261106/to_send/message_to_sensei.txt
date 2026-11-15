@@ -8,7 +8,7 @@ Thank you for your comments on the RSS draft. I attach two documents:
    about the duration confound, more conservative statistics, where the gain comes from, and one
    story through the abstract and introduction). It now also reports the test on a second policy
    (RLDX-1) as a result.
-2. Note_Shinoda_sensei_20261113.pdf: the reset-and-retry experiment, which is finished, and the
+2. stage2-experiments.pdf: the reset-and-retry experiment, which is finished, and the
    analyses for your question on whether H_k (and so the global timer G) can be used for an
    unknown task.
 
@@ -31,8 +31,8 @@ papers asks (https://roboticsconference.org/information/cfp/):
 So draft v2 reports the second-policy test as a result, because its design was fixed before its
 rollouts were collected, and presents three experiments as the Stage 2 plan, as the call
 expects: reset and retry, further analyses, and the unknown time limit you raised. Reset and retry
-and the time-limit analyses are nevertheless already done (see the note), so we are ready
-whatever the Charter asks:
+and the time-limit analyses are nevertheless already done (see stage2-experiments.pdf), so we are
+ready whatever the Charter asks:
 
 - Second policy (RLDX-1; in draft v2): on 1,600 new rollouts, Hide-and-Seek + P warns 0.113 of
   the time limit earlier than the timer P at matched false alarms (97.5% CI 0.049 to 0.141), with

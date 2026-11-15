@@ -1302,3 +1302,19 @@ page 5 end at the bottom margin.
   now name no hypothesis.
 - **Page check:** 6 pages; both columns of page 5 end at the bottom margin.
 - **Author's review:** the author approved the rest of the draft on 2026-11-15.
+
+## Update 2026-11-15 (hh): sensei note renamed stage2-experiments
+
+- **File:** `to_send/Note_Shinoda_sensei_20261113.pdf` is now `to_send/stage2-experiments.pdf`.
+  It is built from `sensei_update_20261106/main.tex` (3 pages) and dated 15 November 2026.
+- **No Stage 2 draft:**
+  - "The Stage 2 draft reports this as it is." is cut.
+  - "our papers" becomes "the paper".
+  - "draft v2's Stage 2 plan" becomes "the Stage 2 plan in draft v2".
+- **No first test:** the reset rules' path and margin are now described as "fixed on RLDX-1's
+  validation rollouts before this experiment". The old wording, "of the first second-policy
+  test in draft v2 (Sec. VI-C)", pointed to text the draft no longer has.
+  - The source is unchanged: E1's frozen paths and margins, `rss2027_stage2/evidence/e1/e1_result.json`.
+  - E1's sets are validation rollouts in the paper's data description.
+- **Singular "test":** "the second-policy tests" becomes "the second-policy test" in two places.
+- **Message:** it names `stage2-experiments.pdf`, as item 2 and in "(see stage2-experiments.pdf)".
