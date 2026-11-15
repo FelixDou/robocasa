@@ -1,0 +1,69 @@
+Subject: RSS 2027 Stage 1 draft v3, revised following your directions
+
+Dear Shinoda sensei,
+
+Thank you for the revision directions. I attach RSS2027_Stage1_draft_v3.pdf, revised around your
+central question: does a VLA failure monitor give early warning beyond elapsed time alone? It is
+still 5 pages plus 1 page of references. No new rollouts were needed; two short re-analyses of
+existing scores provide the new numbers (an elapsed-time comparator on the second policy's unseen
+tasks, and the lead-versus-FPR curves).
+
+How each point is handled:
+
+1. Main contribution. The paper is now positioned as a detector-agnostic evaluation study. The
+   abstract opens with the question, and the first contribution is the test: any monitor is
+   credited only for warning earlier than a time-only timer at the same false-alarm budget. The
+   second is the re-evaluation (seven monitors on two VLAs, and FIPER on its own benchmark).
+   Time-aware fusion is now third, as the test's instrument.
+
+2. Duration confound. The introduction explains that success-terminated, time-limited benchmarks
+   make failures the episodes that ran out of time: on RoboCasa365 a timer flags every failure at
+   5% FPR, and an LSTM that sees only elapsed time matches the ROC-AUC of the one that reads the
+   policy (0.888 against 0.878). It then states that the question is not whether duration is a
+   shortcut, but whether a monitor carries warning beyond it.
+
+3. Threshold paths. The calibration section is now a short proposition with a two-line proof; the
+   adaptive and fixed paths take three sentences, and the fusion diagram is removed. A new figure
+   (Fig. 2) compares each monitor's own alarms directly with the timer's, without fusion. One part
+   is only partly done: we keep each method's score but threshold it at a constant level, so that
+   all monitors are calibrated the same way, rather than with their original time-varying bands.
+   FIPER is run unchanged with its own alarm rule, and the limitation is stated.
+
+4. H_k. On unseen tasks the main comparator is now an elapsed-time timer that, like the monitors,
+   is not told H_k; the H_k-informed global timer is kept only for comparison. As you expected,
+   this strengthens the evidence for Hide-and-Seek: on the first VLA's unseen tasks its ensemble's
+   gain at matched false alarms is 0.097 over the elapsed-time timer, against 0.048 over the global
+   timer, while its elapsed-time-only ablation and SAFE add nothing. On the second VLA, single
+   models gain 0.140. Removing H_k from the per-task timer's margin changes no gain by more than
+   0.014.
+
+5. Timer-relative metric. The main metric is now the gain in warning lead over the timer, at the
+   same 5% target and at matched false alarms; time-weighted accuracy is removed from our tables
+   (it remains only in the FIPER table, as FIPER defines it).
+   Table I keeps balanced accuracy only because it shows the confound (timers 0.97 to 0.99,
+   detectors at most 0.82). Fig. 2 is the warning-lead-versus-FPR curve, for each monitor and timer
+   alone on both policies: on seen tasks, only Hide-and-Seek's curve lies above the per-task
+   timer's; on unseen tasks, SAFE's curve lies on the elapsed-time timer's.
+
+6. Beyond policy-internal monitors. FIPER, which scores the policy's observation embeddings and
+   the entropy of its action chunks, is presented as a monitor outside the policy's internals, run
+   with its own code, scoring and alarm rule: at its own FPR it warns 0.146 of the time limit
+   earlier than the timer. Action-based and world-model monitors, including world action models
+   (WAMs), are now experiment E2 of the Stage 2 plan, each with its original scoring rule.
+
+7. FIPER and RESCUE. I read RESCUE's full paper: it observes the same length cue (on LIBERO a
+   length-only score reaches AUROC 1.0) and uses a fixed-step stopping rule as a cost baseline,
+   but it asks whether acting on alarms lowers intervention cost. Related Work now says this and
+   positions our contribution as the systematic test of whether existing monitors warn earlier
+   than a time-only baseline at a controlled false-alarm budget, across monitors, tasks and
+   policies.
+
+The story from the abstract to the conclusion is the one you recommended: elapsed time is a strong
+baseline, most apparent gains shrink when compared fairly against it, and Hide-and-Seek keeps
+trajectory-specific early warning (95% CI including zero on the first VLA, above zero on the
+second).
+
+I would be grateful for your comments before the 4 December deadline.
+
+Best regards,
+Felix
