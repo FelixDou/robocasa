@@ -25,6 +25,7 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
 
 \newtheorem{proposition}{Proposition}
 % Table std as a grey Times superscript (math-mode digits would be Computer Modern).
@@ -276,7 +277,7 @@ new seeds).
 thresholds calibrated without it, with OOD references and score normalization pooled over the
 other tasks. P needs the task's own successes, so the comparator is the elapsed-time timer E.
 
-\textbf{Baselines.} We compare three families (Table~\ref{tab:raw}).
+\textbf{Baselines.} We compare three families (Fig.~\ref{fig:leadfpr}).
 \emph{OOD detectors}, fitted on successful rollouts only: Mahalanobis
 distance~\cite{lee2018mahalanobis}, cosine k-NN~\cite{sun2022knn},
 PCA-KMeans~\cite{liu2024siriusfleet} and RND~\cite{he2024rediffuser}. \emph{Failure
@@ -302,57 +303,16 @@ calibration successes (Proposition~\ref{prop:fpr} applies), and a gain counts if
 above zero at the same target and at matched false alarms, it beats 38 of 39 random and resampled
 fusions, and test false alarms stay within an exact binomial bound.
 
-\begin{table}[t]
-\centering
-\caption{Standalone detection, constant thresholds at a 5\% FPR target (XR-1 test set).
-$\bar\ell$: mean warning lead, as a fraction of the time limit. Mean $\pm$ std over 3 training
-seeds; \textbf{bold}/\underline{underline}: best/second best.}
-\label{tab:raw}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clcccc@{}}
-% XR-1 success rate on the 38 tasks: 1,056 of 1,900 natural rollouts (50 per task, kept without
-% regard to outcome; report section 1 and the runtime bundle's training counts plus the outer test).
-% Numbers: review-analyses branch, evidence/xr1_r14_hk_free_20261106_191531/seen_unseen_tables_r14.json:
-% detectors, G and P from table1 (R6's protocol, reproduced; lead = 1 - dt); E from r14.timers_alone (G_abs).
-\toprule
-\multicolumn{6}{c}{\textbf{Policy: XR-1 (Success Rate: 55.6\%; 380 + 380 test rollouts)}} \\
-\midrule
- & & \multicolumn{2}{c}{Seen tasks} & \multicolumn{2}{c}{Unseen tasks} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
- & Method & bACC$\uparrow$ & $\bar\ell\uparrow$ & bACC$\uparrow$ & $\bar\ell\uparrow$ \\
-\midrule
-\multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
- & Mahalanobis & 0.818\sd{0.001} & 0.217\sd{0.002} & 0.726\sd{0.000} & 0.151\sd{0.000} \\
- & Cosine k-NN & 0.788\sd{0.000} & 0.215\sd{0.000} & 0.729\sd{0.000} & 0.157\sd{0.000} \\
- & PCA-KMeans & 0.796\sd{0.001} & 0.220\sd{0.003} & 0.728\sd{0.001} & 0.152\sd{0.002} \\
- & RND & 0.793\sd{0.002} & 0.208\sd{0.004} & 0.728\sd{0.001} & \underline{0.162}\sd{0.001} \\
-\midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
- & SAFE-MLP & 0.763\sd{0.003} & 0.208\sd{0.018} & 0.713\sd{0.003} & 0.128\sd{0.004} \\
- & SAFE-LSTM & 0.610\sd{0.012} & 0.129\sd{0.011} & 0.686\sd{0.021} & 0.160\sd{0.015} \\
- & Hide-and-Seek & 0.742\sd{0.033} & \textbf{0.246}\sd{0.009} & 0.790\sd{0.002} & \textbf{0.251}\sd{0.007} \\
-\midrule
- & Global timer G$^\ast$ & \textbf{0.988} & 0.123 & \textbf{0.988} & 0.126 \\
- & Elapsed-time timer E$^\ast$ & \underline{0.974} & 0.130 & \underline{0.975} & 0.122 \\
- & Per-task timer P$^\ast$ & 0.972 & \underline{0.225} & -- & -- \\
-\bottomrule
-\end{tabular*}
-
-\vspace{1pt}
-\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Timers flag every failure, so
-their bACC differs only by test FPR (G 0.024; E 0.053 and 0.050; P 0.055). G is told each task's
-limit $H_k$, E is not; P needs the task's own successful rollouts.}
-\vspace{-8pt}
-\end{table}
+% Draft v3 (R18): the lead-FPR figure replaces Table I (standalone bACC and lead); Table I's
+% numbers quoted in the text come from R14's seen_unseen_tables_r14.json, table1.
+\input{figures/lead_fpr}
 
 \begin{table}[t]
 \centering
 \caption{Warning lead, monitors OR-fused with P (seen tasks) or the elapsed-time timer E (unseen
 tasks) at a 5\% FPR target (adaptive path, Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain in
 mean lead over that timer; matched: over the timer tuned to the fused monitor's test false alarms.
-Mean $\pm$ std over 3 training seeds; bold/underline as in Table~\ref{tab:raw}. Abl.:
+Mean $\pm$ std over 3 training seeds; \textbf{bold}/\underline{underline}: best/second best. Abl.:
 Hide-and-Seek input ablations.}
 \label{tab:lead}
 \scriptsize
@@ -460,12 +420,12 @@ Hide-and-Seek & 19 & 0.054 & \phantom{$-$}0.113 \\
 
 \subsection{Results on XR-1}
 
-\textbf{Elapsed time is a strong baseline.} In Table~\ref{tab:raw}, learned detectors catch at
-most 69\% of seen-task failures at 5\% FPR; the timers, which never read the policy, catch all of
-them (bACC 0.97 to 0.99, against at most 0.82). On seen tasks, only Hide-and-Seek warns earlier
-than P (mean lead 0.246 against 0.225). On unseen tasks, every detector leads the elapsed-time
-timer E alone (0.122), the OOD scores at a higher FPR (0.066 to 0.068 against 0.050);
-Table~\ref{tab:lead} compares them with E at matched false alarms.
+\textbf{Elapsed time is a strong baseline (Fig.~\ref{fig:leadfpr}).} At 5\% FPR, learned
+detectors catch at most 69\% of XR-1's seen-task failures; the timers, which never read the
+policy, catch all of them (balanced accuracy 0.97 to 0.99, against at most 0.82). Across FPRs, on
+both policies, only Hide-and-Seek's curve lies above the per-task timer P's on seen tasks. On
+unseen tasks, SAFE's curve lies on the elapsed-time timer E's, and on XR-1 the OOD scores lie near
+it, while Hide-and-Seek's lies far above E's and above G's, which is told $H_k$.
 
 \textbf{SAFE and Hide-and-Seek (H1, H2).} Fused with P as single models (Table~\ref{tab:lead}),
 every OOD and classifier score gains 0.021 to 0.039 over P at the same target and 0.006 to 0.036
@@ -474,8 +434,8 @@ when matched. Averaging three seeds leaves Hide-and-Seek's ROC-AUC
 near 0.89 but lets it alarm before the timer on more failures (from 21\% to 57\%). As ensembles (Table~\ref{tab:h1}, Fig.~\ref{fig:pertask}b), SAFE and
 Hide-and-Seek warn 0.030 and 0.071 of the time limit earlier than P at the same target, and
 0.015 (95\% CI [$-$0.007, 0.041]) and 0.056 ([$-$0.014, 0.120]) at matched false alarms;
-Hide-and-Seek's matched gain is positive at every FPR target from 0.02 to 0.10 (the lead--FPR
-curve of Fig.~\ref{fig:pertask}b). At the
+Hide-and-Seek's matched gain is positive at every FPR target from 0.02 to 0.10
+(Fig.~\ref{fig:pertask}b). At the
 same target, random and within-task resampled scores gain at most 0.009 and 0.012. Hide-and-Seek's
 advantage over SAFE (0.041) is uncertain. SAFE-MLP's summed score mostly counts inferences
 (outputs above 0.9 on 85\% of success and 92\% of failure inferences).
@@ -505,8 +465,8 @@ the warning appears to develop during the rollout.
 setting~\cite{gu2025safe}, and a comparator that, like the monitors, is not told the task's limit,
 Hide-and-Seek keeps the largest gain on XR-1: as an ensemble, 0.126 over E at the same target and
 0.097 at matched false alarms, against 0.000 ($-$0.006) for its zero-input ablation. SAFE's
-ensemble adds 0.002 ($-$0.004): alone it barely leads E (Table~\ref{tab:raw}), and fused with E
-it adds nothing, since its summed score mostly counts inferences. The OOD scores add at most 0.023,
+ensemble adds 0.002 ($-$0.004): alone, its curve lies on E's (Fig.~\ref{fig:leadfpr}), and fused
+with E it adds nothing, since its summed score mostly counts inferences. The OOD scores add at most 0.023,
 and at most 0.004 when matched. G, told $H_k$, is a stronger comparator: Hide-and-Seek's matched
 gain over it is 0.048.
 
