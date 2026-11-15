@@ -1318,3 +1318,102 @@ page 5 end at the bottom margin.
   - E1's sets are validation rollouts in the paper's data description.
 - **Singular "test":** "the second-policy tests" becomes "the second-policy test" in two places.
 - **Message:** it names `stage2-experiments.pdf`, as item 2 and in "(see stage2-experiments.pdf)".
+
+## Update 2026-11-15 (ii): `draft_v2_fable`, a variant of draft v2 (v2 itself is unchanged)
+
+Written after a review of draft v2 (score 3.5/5). The author asked for the two reporting changes as a
+separate version. `main.tex`, `main.pdf`, `sections/related_work.tex`, `refs.bib` and
+`to_send/RSS2027_Stage1_draft_v2.pdf` are byte-identical to before (sha256 checked).
+
+- **Files:** `draft_v2_fable.tex`, `sections/related_work_v2_fable.tex`, `refs_v2_fable.bib`
+  (`refs.bib` plus the Qwen3 report), `draft_v2_fable.pdf`, copied to
+  `../sensei_update_20261106/to_send/RSS2027_Stage1_draft_v2_fable.pdf`. Build:
+  `pdflatex draft_v2_fable; bibtex draft_v2_fable; pdflatex ×2`.
+- **Both tests of H3 are reported** (reverses (aa), (cc), (dd)):
+  - H3 names SAFE-LSTM + P and Hide-and-Seek + P, as the first test did.
+  - Data: "for each of two tests, new test and calibration sets"; the "1,600 further rollouts" of
+    validation are gone. Table II's RLDX-1 header says "second test".
+  - Statistics: "Each test of H3 was fixed before its rollouts were collected"; the 97.5% level is
+    explained (two detectors in the first test); the second test was run because Hide-and-Seek's
+    gain did not count, with its path refit on the first test's 1,600 rollouts.
+  - Table III: SAFE-LSTM first test 25 / 0.044 / 0.036, Hide-and-Seek first test 20 / 0.032 / 0.052
+    (P: 24 FA), Hide-and-Seek second test 19 / 0.054 / 0.113 (P: 27 FA). First-test numbers from
+    `../rss2027_stage2/evidence/e1/e1_result.json`.
+  - The H3 paragraph, abstract, third contribution and conclusion state both tests.
+- **Finished experiments are reported as results, not as the Stage 2 plan:**
+  - New paragraph "Reset and retry (H4)" in Sec. VI-C (now "Transfer and Closed Loop"): 0.516 no
+    reset, 0.514 P, 0.513 Hide-and-Seek + P, 0.514 SAFE-LSTM + P; differences from P −0.001
+    [−0.004, 0.002] and 0.000 [−0.004, 0.004]; retry succeeds on 18% of scenes that first failed,
+    83% of the others; perfect detector +0.038 at P's alarm, +0.087 at the first inference. Source:
+    `../rss2027_stage2/evidence/e2b/e2_result.json` and `e2_followup.json`.
+  - H4 is stated for "a fused monitor" (SAFE-LSTM + P was the main rule when the scenes were
+    collected; Hide-and-Seek + P was reported alongside).
+  - The simulation's +0.011 and "0.034 against 0.017" are removed.
+  - Unseen tasks: two sentences on the unknown time limit (R14): against an elapsed-time timer
+    Hide-and-Seek's matched gain is 0.097; the LLM estimate (Qwen3-8B) does not recover H_k.
+- **Stage 2 plan (Sec. VII):** "XR-1 with fixed paths (E1)" is new and is a proposal of the
+  review, not an author decision, and it is not sized. "Further analyses (E2)" is v2's, shortened.
+- **Cut for space:** the intro's recovery pilot (40 rollouts); the single-model RLDX-1 sentence and
+  the two limitation sentences added in (ff); the sentence listing which section tests which
+  hypothesis; the definition of the point of no return in E2.
+- **Not changed:** `to_send/message_to_sensei.txt` and `stage2-experiments.pdf` still describe one
+  second-policy test and call the reset experiment and the H_k analysis "the Stage 2 plan in
+  draft v2".
+- **Page check:** 6 pages; content ends at the bottom of page 5, references on page 6; no LaTeX
+  warnings, no overfull boxes; 20 fonts, all Type 1, embedded.
+
+## Update 2026-11-15 (ii): draft v3, after sensei's revision directions
+
+Source: `~/Downloads/RSS2027_revision_directions.docx` (sensei, after draft v2). Central question:
+does a VLA failure monitor give early warning beyond elapsed time alone? Point by point:
+1. **Framing: a detector-agnostic evaluation study.**
+   - The abstract opens with the question.
+   - The first contribution is the test.
+   - The second is the re-evaluation: seven monitors on two VLAs, plus FIPER on its benchmark.
+   - Fusion is third, as "the test's instrument".
+2. **Duration confound:** a new intro paragraph. FIPER and RESCUE note the length cue; the open
+   question is whether monitors carry warning beyond it.
+3. **Less on threshold paths:**
+   - Sec. IV-D is compressed: the path, V_i and Proposition 1 in a short form, with a two-line
+     proof.
+   - Adaptive vs fixed paths now take three sentences.
+   - The fusion diagram (old Fig. 2) is dropped.
+   - The limitations say that monitors (except FIPER) use a constant threshold, not their
+     original bands.
+4. **H_k:** the unseen-task comparator is now the elapsed-time timer E (R14's `G_abs`), which is
+   not told H_k.
+   - G is kept in Table I and in one sentence, as the stronger, H_k-informed comparator.
+   - XR-1 numbers come from R14 (`seen_unseen_tables_r14.json`).
+   - RLDX-1's come from R17 (`claude/r17-elapsed-time`, pending); Table II cells marked R17.
+5. **Timer-relative metric:**
+   - The main metric is Δℓ, at the same target and at matched false alarms.
+   - Table I shows bACC and lead (TWA dropped), with timers G, E and P.
+   - Table II shows FPR, Δℓ and matched Δℓ (TWA dropped). Single-model matched gains come
+     from R14 (XR-1) and R17 (RLDX-1).
+   - Fig. 2b (old 3b) is cited as the lead-vs-FPR curve: Hide-and-Seek's matched gain is
+     positive from 0.02 to 0.10 (`matched_sweep.csv`).
+6. **Beyond policy internals:**
+   - FIPER's paragraph says that FIPER scores observations in the policy's embedding space and
+     action-chunk entropy (checked against its arXiv abstract), run unchanged in its own code.
+   - Stage 2's E2 is now "Other monitor families": action-based monitors (STAC) and world-model
+     monitors (CheckVLA, WAMs), each with its own scoring.
+   - E3 is now the lead to the point of no return. The old E3 (unknown time limit) is done in
+     Stage 1.
+7. **FIPER and RESCUE:** RESCUE was rechecked against its arXiv full text.
+   - All its failures are 220-step timeouts.
+   - A length-only score reaches AUROC 1.000.
+   - A fixed-step stopping rule costs +0.0038 reset-equivalents, against +0.0835 for
+     steps-since-progress.
+   - The related work states this, and says what we add: a systematic test at a controlled
+     false-alarm budget, across monitors, tasks and policies.
+
+**New numbers in the text:**
+- XR-1, unseen tasks, ensembles against E: Hide-and-Seek 0.126 (0.097 matched), zero input
+  0.000 (−0.006), SAFE-MLP 0.002 (−0.004), OOD at most 0.023 (at most 0.004 matched); Hide-and-Seek
+  over G 0.048 matched.
+- Standalone: Hide-and-Seek's lead is 0.246 against P's 0.225; E alone 0.122 on unseen tasks.
+- The old claim "no more than random ones (≤ 0.019)" is gone. It was against G, and SAFE now
+  adds 0.002 to E.
+
+**Page check:** 6 pages; both columns of page 5 end at the bottom margin. The RLDX-1 cells
+marked R17 are still to be filled.

@@ -5,7 +5,9 @@
 % relevance, not coverage). Cut: Tri-Info, VLA-Scope, Foresight, REFLECT, Sinha et al.,
 % Code-as-Monitor, AHA, Zollo & Zemel, Cox, FLARE.
 % Claims about other papers were checked by that thread against abstracts or proceedings
-% pages; RESCUE was read from its arXiv abstract only.
+% pages; RESCUE was first read from its arXiv abstract only, then (2026-11-15, draft v3) from its
+% arXiv HTML full text: length-only score AUROC 1.000, all failures 220-step timeouts, fixed-step
+% stopping rule +0.0038 vs +0.0835 reset-equivalents for steps-since-progress.
 
 \section{Related Work}
 \label{sec:related}
@@ -38,12 +40,14 @@ against elapsed time.
 FIPER argues that late detection is not enough~\cite{romer2025fiper} and Hide-and-Seek weights
 accuracy by time~\cite{park2026hideseek}. Our warning lead is not a new metric: it is one minus
 FIPER's detection time, and when every failure runs to the limit, Hide-and-Seek's TWA is the mean
-of lead and $1 - \mathrm{FPR}$ (Sec.~\ref{sec:setup}). What is new is the duration-only
-comparator. Lead at a fixed false-alarm budget is the
+of lead and $1 - \mathrm{FPR}$. RESCUE~\cite{ahmedt2026rescue} notes that all its LIBERO
+failures are timeouts, so a score that counts action chunks separates them perfectly, and that a
+fixed-step stopping rule costs less than a progress monitor; it asks whether acting on an alarm
+lowers intervention cost, as our Stage~2 does. What we add is a systematic test of whether
+existing monitors warn earlier than a time-only comparator at a controlled false-alarm budget,
+across monitors, tasks and policies. Lead at a fixed false-alarm budget is the
 accuracy--earliness trade-off of early time-series classification~\cite{xing2012early}.
 Split-conformal thresholds give finite-sample
 false-positive control under exchangeability~\cite{angelopoulos2021gentle}; our OR-rule
 calibration (Sec.~\ref{sec:guarantee}) is an instance of nested conformal
-prediction~\cite{gupta2022nested}. RESCUE~\cite{ahmedt2026rescue} finds that, with strong
-policies, good detection scores do not guarantee lower intervention cost: an earlier alarm
-matters only if acting on it raises success, which Stage~2 tests.
+prediction~\cite{gupta2022nested}.
