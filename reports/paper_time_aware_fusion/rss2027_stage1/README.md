@@ -1465,3 +1465,50 @@ marked R17 are still to be filled.
 - **Numbering:** Table I standalone, Table II fused lead, Table III ensembles, Table IV FIPER;
   Fig. 1 teaser, Fig. 2 lead vs FPR.
 - **Page check:** 6 pages; the introduction ends on page 1; page 5 is full.
+
+## Update 2026-11-16 (mm): text fixes from the draft v3 mock review
+
+Source: `mock_review_20261116.md`, triage A. All fixes are text only, with numbers from R14, R17
+and R18.
+- **Fig. 2 claims, checked against the R18 coordinates:**
+  - On seen tasks, the other monitors' curves stay close to or below P's, and only Hide-and-Seek's
+    lies clearly above it. SAFE (0.0465, 0.215) and Mahalanobis (0.0763, 0.275) touch or edge
+    above P on XR-1.
+  - On unseen tasks, Hide-and-Seek lies above G from about 6% FPR on XR-1, and at every FPR on
+    RLDX-1. On XR-1, G (0.0474, 0.219) beats H&S (0.0509, 0.214).
+- **Naming:** "SAFE-MLP" is used in the abstract, contributions, Fig. 2 text, unseen paragraph and
+  conclusion. SAFE-LSTM's unseen ensemble gain is added: 0.045, or 0.013 matched (R14).
+- **Abstract:** the unseen gain is now "0.097 … (0.048 against a timer told the limit)". E stays
+  the main comparator, as sensei asked.
+- **Sec. III:** monitors use the features, t and the task. H_k defines failure and lead, and only
+  the timers P and G use it.
+- **Symbols and proof:**
+  - E's cutoff is now κ (inferences), no longer δ.
+  - The proof uses the quantile lemma, ties included.
+- **Captions:**
+  - Fig. 2: timers use the monitors' calibration rule, so their 5% points differ slightly from
+    Table I's.
+  - Table III: adaptive path on XR-1, fixed path on RLDX-1.
+- **Wording:**
+  - Table II footnote: "from the other tasks".
+  - "SAFE-MLP and Hide-and-Seek beat all 100 …".
+  - The pilot's rule is defined: the stage ran longer than in 90% of successes.
+  - "0.888 against 0.878 with features".
+  - Sec. VI-C is retitled "Unseen tasks, a second policy and FIPER".
+- **Removed:**
+  - The zero-input claim on unseen tasks, which is a timer by construction there, from the
+    "learned elapsed time" paragraph and the unseen paragraph.
+  - The truncation sentence (non-monotone, questioned by the reviewers), and its mention in the
+    conclusion.
+- **Limitations added:**
+  - an oracle success check;
+  - Hide-and-Seek reads a PCA of the layer;
+  - the FPR bound is marginal, not per task.
+- **Cut for space:**
+  - Related Work: FIPER's AND/OR sentence.
+  - The conclusion's Stage 2 clause.
+  - "Like the monitors" in the abstract and in the unseen paragraph.
+  - The last limitation is shorter.
+- **Sensei package:** the PDF is refreshed; the message says "SAFE-MLP" and "only Hide-and-Seek
+  clearly beats the timer".
+- **Page check:** 6 pages; the introduction ends on page 1; page 5 is full; no warnings.

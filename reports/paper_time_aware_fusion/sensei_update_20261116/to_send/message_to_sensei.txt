@@ -13,11 +13,12 @@ short re-analyses of existing scores give the new numbers.
 3. Threshold paths: reduced to one short proposition; the fusion diagram is removed. Monitors keep
    their own scores but share a constant threshold (FIPER runs unchanged), stated as a limitation.
 4. H_k: on unseen tasks, the comparator is now an elapsed-time timer that is not told H_k.
-   Hide-and-Seek's advantage grows (matched gain 0.097, against 0.048 over the H_k timer), and SAFE
-   adds nothing.
+   Hide-and-Seek's advantage grows (matched gain 0.097, against 0.048 over the H_k timer), and
+   SAFE-MLP adds nothing.
 5. Metric: the gain in warning lead over the timer, at the same 5% target and at matched false
    alarms. New Fig. 2 plots lead against FPR for each monitor and timer alone: on seen tasks only
-   Hide-and-Seek beats the timer; on unseen tasks SAFE's curve lies on the elapsed-time timer's.
+   Hide-and-Seek clearly beats the timer; on unseen tasks SAFE-MLP's curve lies on the elapsed-time
+   timer's.
 6. Other monitors: FIPER (observations and action chunks) runs with its own scoring and alarm rule;
    action-based and world-model monitors, including WAMs, are in the Stage 2 plan.
 7. FIPER and RESCUE: both note the length cue; Related Work now says that our contribution is the

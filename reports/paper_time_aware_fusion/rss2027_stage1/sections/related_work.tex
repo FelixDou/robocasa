@@ -30,9 +30,7 @@ STAC~\cite{agia2024sentinel} and VLA-FAIL~\cite{seligmann2026vlafail} compare ov
 action chunks; ActProbe~\cite{huang2026actprobe} adds chunk magnitude and beats
 internal-feature baselines on RoboCasa. FAIL-Detect~\cite{xu2025faildetect} and
 FIPER~\cite{romer2025fiper} score inputs, outputs or embeddings against successful rollouts
-only. FIPER alarms when two conformal scores \emph{both} exceed their thresholds, which
-suppresses false alarms; we alarm when \emph{either} crosses, as the two signals catch failures
-at different times. CheckVLA~\cite{liu2026checkvla}, the closest work on our benchmark,
+only; FIPER alarms when two conformal scores \emph{both} exceed their thresholds. CheckVLA~\cite{liu2026checkvla}, the closest work on our benchmark,
 verifies each action chunk with a world model. Neither FIPER nor CheckVLA compares
 against elapsed time.
 

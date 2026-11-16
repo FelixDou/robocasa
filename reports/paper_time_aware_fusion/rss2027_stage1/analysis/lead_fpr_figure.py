@@ -83,7 +83,8 @@ def main(xr1_path, rldx_path, out_path):
           r"\caption{Warning lead against test FPR, monitors and timers alone. Each point is a threshold set on",
           r"calibration rollouts at a target FPR from 0 to 0.30, then applied to the test set (single models, mean",
           r"over 3 seeds; SAFE: SAFE-MLP; dotted: 5\%). Timers: P on seen tasks, E (elapsed time) on unseen ones;",
-          r"dashed: G, told $H_k$. A monitor helps where its curve lies above the timer's.}",
+          r"dashed: G, told $H_k$. Timers use the monitors' calibration rule, so their 5\% points differ slightly",
+          r"from Table I's. A monitor helps where its curve lies above the timer's.}",
           r"\label{fig:leadfpr}", r"\end{figure}", ""]
     Path(out_path).write_text("\n".join(L))
     print(f"wrote {out_path}")

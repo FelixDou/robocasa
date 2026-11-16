@@ -54,6 +54,7 @@
 \caption{Warning lead against test FPR, monitors and timers alone. Each point is a threshold set on
 calibration rollouts at a target FPR from 0 to 0.30, then applied to the test set (single models, mean
 over 3 seeds; SAFE: SAFE-MLP; dotted: 5\%). Timers: P on seen tasks, E (elapsed time) on unseen ones;
-dashed: G, told $H_k$. A monitor helps where its curve lies above the timer's.}
+dashed: G, told $H_k$. Timers use the monitors' calibration rule, so their 5\% points differ slightly
+from Table I's. A monitor helps where its curve lies above the timer's.}
 \label{fig:leadfpr}
 \end{figure}
