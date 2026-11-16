@@ -1656,3 +1656,21 @@ Groups 1 and 3 of the open-items list (author's request). Numbers from R19 unles
 - **Caption:** shortened to fit, with "**bold**: best, clear of the second by the stds".
 - **Limitations:** "(a drop, a collision)" is back, filling page 5.
 - **Page check:** 6 pages; the introduction ends on page 1; page 5 is full.
+
+## Update 2026-11-17 (rr): the band is credited to both methods
+
+- **Checked in Hide-and-Seek's paper** (arXiv 2605.30834, Sec. 4.2 and App. B.2). It uses the same
+  band:
+  - functional conformal prediction (Diquigiovanni et al. 2021), one-sided as in SAFE and
+    FAIL-Detect;
+  - per-step mean + h·σ(t), with the adaptive modulation (our "tfunc");
+  - trajectories padded by repeating the final score (our "extend");
+  - the raw per-step score.
+- **Differences from our run:**
+  - their calibration split is 30/70, ours 50/50;
+  - their α is averaged over 0.15–0.25, ours is 0.05 (α/2 when fused);
+  - we use the seed-averaged, normalized score.
+  - Their Eq. 7 subset rule for σ(t) was not checked character by character.
+- **Text:** "With both methods' own conformal band~\cite{gu2025safe,park2026hideseek}" replaces
+  "With SAFE's time-varying conformal band~\cite{gu2025safe}".
+- **Page check:** 6 pages; page 5 is full.
