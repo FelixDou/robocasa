@@ -65,6 +65,8 @@ planned.
 
 ## Errors in the simulated response, caught by the reviewers
 
+All are corrected in the response below, except where noted as still open.
+
 1. **E1's mechanism was wrong.**
    - The 0.515 vs 0.516 figure is the full-budget retry validity check, not the success of a retry
      within the budget.
@@ -91,13 +93,14 @@ planned.
    - RLDX-1's zero-input ensemble has 36 distinct maxima of 400, the largest tie holding 281 (70%);
      seed 2 is constant;
    - on XR-1, 180 distinct of 380, the largest tie holding 101.
-9. **Answers that were trivial offline but missing:**
+9. **Answers that were trivial offline but missing.** Now answered: the "Success Rate" header,
+   RLDX-1's task selection, the matching rule, and the source of the simulated +0.034 (in part).
+   Still open:
    - which timer "21% to 57%" refers to;
-   - the "Success Rate" header;
-   - how RLDX-1's tasks were selected;
-   - the matching rule under discreteness, the null pool, and the "exact binomial bound";
+   - the null pool and the "exact binomial bound";
    - why the truncation result is non-monotone;
-   - how the +0.011 and +0.034 simulations were obtained.
+   - how the +0.011 sizing was obtained, and the rest of the +0.034 gap;
+   - per-task counts and seconds over G (an offline computation).
 
 ## What this means before the 4 December deadline
 
@@ -124,7 +127,10 @@ Until the 4 December deadline, these can go in the paper rather than wait for a 
 
 ---
 
-# Simulated author response (as sent to the reviewers)
+# Simulated author response (corrected after the reviewers' responses)
+
+The reviewers read the version in commit `f3a2c201`. This version fixes the errors they found
+(see "Errors in the simulated response"); the post-rebuttal responses below refer to the earlier one.
 
 # Author response
 
@@ -153,11 +159,19 @@ fold on calibration successes. Fused, it is the band at α/2 OR the timer at α/
 | Hide-and-Seek | +0.068 | +0.091 | +0.013 | +0.083 | +0.096 | −0.016 |
 | SAFE-MLP | +0.006 | −0.027 | −0.036 | +0.001 | −0.006 | −0.073 |
 | SAFE-LSTM | – | −0.011 | −0.061 | +0.009 | +0.012 | −0.071 |
-| *Constant threshold, Hide-and-Seek ensemble* | *0.056* | *0.097* | *0.048* | *0.087* | *0.157* | *0.097* |
+| *Constant threshold, Hide-and-Seek ensemble, adaptive path* | *0.056* | *0.097* | *0.048* | *0.087* | *0.157* | *0.097* |
 
-- **The ranking does not change.** The time-varying band does not rescue SAFE-MLP, and it gives
-  Hide-and-Seek about the same gain as our constant threshold (better on XR-1 seen tasks, worse on
-  RLDX-1 unseen tasks).
+- **The bands do not rescue SAFE.** SAFE-MLP's and SAFE-LSTM's bands gain at most 0.012, and lose
+  against G.
+- **Hide-and-Seek's band does no better than our constant threshold.**
+  - On seen tasks it is about equal: 0.068 vs 0.056 on XR-1, 0.083 vs 0.087 on RLDX-1.
+  - On unseen tasks it is worse in every cell. Against G it gains about nothing (0.013 and −0.016).
+  - The constant threshold is therefore not what costs the monitors. Under their own rules they gain
+    less.
+- **The bands are not tuned like the constant thresholds.** Our band fusion splits the
+  false-alarm budget in half, fixed in advance. The constant threshold's path is chosen on
+  calibration data. The Charter adds a budget split chosen on validation data, plus the bands'
+  false-alarm counts.
 - **On unseen tasks the bands over-alarm.** They are calibrated on other tasks, so Hide-and-Seek's
   band alone reaches FPR 0.076 (XR-1) and 0.100 (RLDX-1) at a 5% target. The matched gains above
   correct for this.
@@ -167,11 +181,12 @@ fold on calibration successes. Fused, it is the band at α/2 OR the timer at α/
   variant, the running mean of the same outputs, adds nothing over P either. We did not test
   per-rollout reweighting; it is in the Charter.
 - **Naming.** "SAFE" becomes "SAFE-MLP" wherever a claim is variant-specific. SAFE-LSTM's unseen
-  gain is stated: on XR-1, 0.045 [0.022, 0.105] at the same target and 0.013 [−0.026, 0.071]
-  matched.
-- **ActProbe with its normalized-timestep input** was run on XR-1. It gains 0.028 ± 0.002 over P at
-  the same target on seen tasks. On unseen tasks it alarms on 1.5% of successes and loses 0.069
-  against G. It will be reported, with its full feature set, in the revised version.
+  gain is stated. As an ensemble on XR-1, it is 0.045 [0.022, 0.105] at the same target and 0.013
+  [−0.026, 0.071] matched; Table II's 0.056 and 0.026 are single-model means.
+- **ActProbe with its normalized-timestep input** was run on XR-1. That input is t/H_k, so ActProbe
+  is told the limit and is compared with timers that are too.
+  - On seen tasks it gains 0.028 ± 0.002 over P at the same target.
+  - On unseen tasks it alarms on 1.5% of successes and loses 0.069 against G. It will be reported, with its full feature set, in the revised version.
 - **Not done:** Hide-and-Seek on the full hidden state rather than a 128-d PCA, and a reproduction of
   a published SAFE or Hide-and-Seek number. Both are in the Charter.
 
@@ -179,8 +194,9 @@ fold on calibration successes. Fused, it is the band at α/2 OR the timer at α/
 
 - **Setup.** Sec. III is corrected: monitors use the policy features so far, t and the task. H_k
   defines failure and lead; only the timers P and G use it.
-- **Why E's gain is larger: E gives no warning on short tasks.** E's single cutoff lies at or
-  beyond every atomic task's limit, so it flags those failures only at the final inference, with
+- **Why E's gain is larger: E gives no warning on short tasks.** E's single cutoff lies at or beyond
+  the limit of 19 of 38 XR-1 tasks (all 10 atomic and 9 composite) and of 16 of 20 RLDX-1 tasks (all
+  14 atomic and 2 composite). On those tasks it flags failures only at the final inference, with
   lead 0:
 
   | Timer | Failures flagged only at the limit | bACC | bACC, those counted as misses |
@@ -217,7 +233,14 @@ fold on calibration successes. Fused, it is the band at α/2 OR the timer at α/
   resampling, it reproduces the submission's analysis exactly. The same design on XR-1 seen tasks gives matched CIs
   of [−0.035, 0.063] for SAFE-MLP and [−0.017, 0.130] for Hide-and-Seek: the submission's
   conclusions there do not change.
-- **H2 contrasts** (matched, unseen tasks, over E):
+- **H2 on seen tasks** (XR-1, same target, the registered secondaries; decision CIs):
+  - Hide-and-Seek − first inference: 0.070 [0.014, 0.153];
+  - Hide-and-Seek − zero input: 0.059 [0.013, 0.131];
+  - Hide-and-Seek − same-task shuffle: 0.060 [0.004, 0.127];
+  - Hide-and-Seek − SAFE-MLP: 0.041 [−0.011, 0.103];
+  - no noise or resampled null fusion reaches the 0.05 margin (largest gain 0.012).
+  The Charter adds full-pipeline CIs for these, at matched false alarms.
+- **Unseen-task contrasts** (matched, over E):
   - Hide-and-Seek − SAFE-MLP: 0.101 [0.033, 0.201] (XR-1), 0.163 [0.052, 0.230] (RLDX-1);
   - Hide-and-Seek − zero input: 0.102 [0.032, 0.199] (XR-1).
   - Over G they include zero on XR-1 (0.133 [−0.010, 0.181]; 0.094 [−0.012, 0.194]) and lie above
@@ -264,8 +287,10 @@ fold on calibration successes. Fused, it is the band at α/2 OR the timer at α/
   | RLDX-1 unseen, over E | 5.2 s | 6.4 s |
 
 - **Per task.**
-  - On unseen tasks the gain is broad: positive on 35 of 38 XR-1 tasks (the top five carry 34%)
-    and 16 of 20 RLDX-1 tasks.
+  - On unseen tasks, over E, the gain is positive on 35 of 38 XR-1 tasks (the top five carry 34%)
+    and 16 of 20 RLDX-1 tasks. On the tasks where E is silent this is nearly automatic, so the
+    per-task counts and seconds over G are the informative ones. They are computed offline before
+    the Charter.
   - On seen tasks it is concentrated: on XR-1, 21 tasks positive and 16 negative.
 - **Atomic vs composite.**
   - On unseen tasks, the matched gain is larger on atomic tasks: 0.130 vs 0.085 (XR-1), 0.165 vs
@@ -327,10 +352,29 @@ Paired differences:
 - SAFE-LSTM + P − P: 0.000 [−0.004, 0.004];
 - P − no reset: −0.002 [−0.019, 0.015].
 
-Retries succeed at the first attempt's rate (0.515 vs 0.516). So under reset and retry within this
-budget, earlier warning, and indeed resetting at all, does not raise success. The design was far
-more precise than our simulation predicted: half-width 0.003, not 0.02. R1's and R2's power
-concern is therefore moot, but **H4 as operationalized is answered negatively**.
+**The reset path works, but the failures do not depend on the attempt.**
+- A full-budget retry from the restored scene succeeds as often as a first attempt (0.515 vs
+  0.516), so the reset itself is valid.
+- But failure is mostly a property of the scene:
+  - a retry succeeds 18% of the time after a failed first attempt and 83% after a successful one
+    (Mantel–Haenszel odds ratio 10.2 [7.4, 14.6]);
+  - 397 of 1,000 scenes fail both attempts.
+- Even a perfect detector would gain little:
+  - resetting exactly the failures at P's alarm time gains +0.038 [0.027, 0.050] over no reset;
+  - resetting them at time 0 gains +0.087.
+  - The monitors move P's alarm by about a second, a small fraction of that ceiling.
+- **Why the CI is narrow.** The rules share one retry per scene, so they differ only where their
+  alarms differ: 3 scenes of 1,000 for Hide-and-Seek + P vs P. An exact McNemar test will
+  replace the bootstrap. R1's and R2's power concern is moot, but **H4 as operationalized is
+  answered negatively**, and the intervention, not detection, was the limit.
+- **Path.** E1's Hide-and-Seek + P used the path of the first H3 test (u −0.17, s 20). E1 is
+  descriptive for Hide-and-Seek; SAFE-LSTM + P was its primary rule.
+- **The submission's simulated +0.034** assumed that a retry after a failure succeeds at
+  r = 0.245, from an XR-1 pilot. E1 measured 0.180. That explains part of the overestimate, not all
+  of it; the Charter includes a post-mortem of the simulation.
+- **Where earlier warning helps is time.** Stopping a failing attempt at P's alarm saves 22.9 s per
+  failed attempt (36% of it). SAFE-LSTM + P saves 0.31 s more per scene [0.21, 0.42], at the cost
+  of stopping 0.006 more successes per scene.
 
 **Revised Stage 2:**
 - report E1 as a completed result;
@@ -346,8 +390,9 @@ concern is therefore moot, but **H4 as operationalized is answered negatively**.
 - **Fig. 2's timer points.** Fig. 2 calibrates every curve, timers included, with the monitors'
   empirical rule, while Table I's P uses Proposition 1's margin. The caption now says so.
 - **The zero-input plateau is saturation.**
-  - On RLDX-1 seen tasks, 461 of 800 calibration successes share the zero-input model's maximum
-    score, and one seed's score is constant. On XR-1 the largest tie is 251 of 760.
+  - On RLDX-1 seen tasks, 281 of 400 calibration successes share the zero-input ensemble's
+    maximum score (36 distinct values), and one seed's score is constant.
+  - On XR-1, 101 of 380 share one value (180 distinct).
   - Hide-and-Seek has no ties.
   - The paragraph on learned elapsed time now rests on the timers and on the first-step and
     shuffle ablations, and the zero-input clause leaves the abstract.
@@ -365,7 +410,9 @@ concern is therefore moot, but **H4 as operationalized is answered negatively**.
 **R1.**
 - **Q11 (null fusions with rollouts of different length):** donors are same-task rollouts, and the
   rule after a donor ends will be stated.
-- **Q12 (choice of RLDX-1 tasks; a common task set):** see Sec. 5 and the Charter.
+- **Q12 (choice of RLDX-1 tasks; a common task set).** RLDX-1's 20 tasks are those of a 35-task
+  natural collection (50 rollouts each) that passed a support gate fixed in advance: at least 13
+  successes and 10 failures. The common task set is in the Charter.
 - **Q13 (FIPER):**
   - the timer's configuration will be stated;
   - its recall of about 0.71 at FPR 0.087 means some FIPER failures end before the limit;
@@ -390,8 +437,11 @@ concern is therefore moot, but **H4 as operationalized is answered negatively**.
 - **Q15 (G's FPR, 0.047 on validation vs 0.024 on test):** validation and test use different
   seeds. We will report whether success durations shift between them.
 - **Q16 (FIPER):** see R1 Q13.
-- **Q17 ("Success Rate"; the 1,600 rollouts):** the headers' source will be stated. The 1,600
-  further RLDX-1 rollouts are the first H3 test's (Sec. 6).
+- **Q17 ("Success Rate"; the 1,600 rollouts).** The headers give each policy's natural success
+  rate on the selection rollouts, kept without regard to outcome: XR-1 1,056 of 1,900, RLDX-1 562
+  of 1,000. The 1,600 further RLDX-1 rollouts are the first H3 test's (Sec. 6).
+- **Matching under discreteness (R2 W8).** The matched timer is the earliest timer (smallest
+  margin) with at most the fused monitor's test false alarms.
 
 ## Extension Charter (commitments for Stage 2)
 
