@@ -245,8 +245,8 @@ rollouts of the task.
 \textbf{Second policy (H3).} On RLDX-1~\cite{kim2026rldx}, Hide-and-Seek + P also leads P,
 including at matched false alarms.
 
-\textbf{Value of earlier warning (H4).} Within a budget of $1.25\,H_k$, resetting and retrying
-when Hide-and-Seek + P alarms yields a higher success rate than resetting when P alarms.
+\textbf{Value of earlier warning (H4).} At matched false alarms, Hide-and-Seek + P alarms before
+the point of no return on more failures than P, and at states the policy recovers from more often.
 
 Sec.~\ref{sec:results} tests H1 and H2 on XR-1 and H3 on RLDX-1; Stage~2 addresses H4
 (Sec.~\ref{sec:plan}).
@@ -559,14 +559,22 @@ FIPER & 0.780 & \textbf{0.642} & 0.346 & 0.146 [0.104, 0.188] \\
 % Author decisions 2026-10-29: E1 rule = 97.5% CIs (same target and matched), binomial FPR rule,
 % frozen null test; E2 = branching design at 1,000 scenes, estimated with CIs.
 % Author decision 2026-11-13 (after the reset run, rldx_e2_plan.md "Result, second collection"):
-% H4's monitor is Hide-and-Seek + P again, as before 2026-11-06; sizing R9 Table R9b (+0.011, branching
-% half-width 0.019 at 1,000 scenes, r = 0.245).
-\textbf{Reset and retry (E1).} We evaluate H4 in closed loop on RLDX-1, where simulated resets
-at P's alarm gain more over no reset than on XR-1 (0.034 against 0.017), on 1,000 scenes (50 per
-task) with a shared budget of $1.25\,H_k$. At a monitor's first alarm, the scene is restored to its initial
-state and retried with a new seed shared by all monitors, with latency charged to the budget. We report the paired success-rate difference between Hide-and-Seek + P and P resets
-with a 95\% CI (SAFE-LSTM + P alongside), plus no reset, unnecessary resets and a time-only reset tuned on the training set. Simulations put the paired difference at about $+$0.011
-(half-width 0.02), so E1 estimates rather than tests H4; in a pilot, only 4\% of failures succeeded if left running.
+% H4's monitor is Hide-and-Seek + P again, as before 2026-11-06.
+% Author decision 2026-11-16 (after the simulated rebuttal, rebuttal_sim_20261116.md): H4 and E1 are
+% replaced by recoverability at the alarm; the reset run (rldx_e2_plan.md, second collection and
+% follow-up F1/F2) is reported in one sentence; E3 is merged into E1. Design parameters (200
+% failures, 20 continuations, allowance H_k, threshold 0.1) are proposals, not yet sized.
+\textbf{Recoverability at the alarm (E1).} A reset-based first version of H4 found no gain on
+1,000 RLDX-1 scenes ($-$0.001, 95\% CI [$-$0.004, 0.002]): failure is mostly a property of the scene,
+so even resetting only the failures, at P's alarm, would gain 0.038. As recoverability decays early
+(Sec.~\ref{sec:intro}), E1 asks whether earlier alarms come while the policy can still recover. On
+200 failures (10 per task) of new RLDX-1 rollouts with saved states, at the alarms of Hide-and-Seek
++ P and of P at matched false alarms (both frozen from the test of H3), 20 continuations resampled
+from each state, each allowed $H_k$ inferences, estimate its recoverability $r$; the point of no
+return is the first time with $r < 0.1$, found by bisection. H4 holds if Hide-and-Seek + P alarms
+before it on more failures (exact McNemar test, $\alpha = 0.05$) and the task-resampled 95\% CI of
+the paired difference in $r$ lies above zero. We also report lead to the point of no return;
+branching at $t = 0$ must reproduce the policy's success rate.
 
 \textbf{Other monitor families (E2).} The test needs only a monitor's alarm times. We apply it,
 with each monitor's own scoring and alarm rule, to action-based monitors such as
@@ -574,9 +582,6 @@ STAC~\cite{agia2024sentinel}, on a policy that samples overlapping chunks, and t
 monitors such as CheckVLA's~\cite{liu2026checkvla}, including world action models (WAMs) that
 predict future observations.
 
-\textbf{Lead to the point of no return (E3).} As recoverability decays early
-(Sec.~\ref{sec:intro}), we measure lead to the point after which the task cannot be completed
-unaided, located by resampling continuations from saved states, as in our pilot.
 
 \section{Conclusion and Limitations}
 
@@ -586,8 +591,8 @@ for warning earlier than a time-only timer at matched false alarms, most monitor
 hundredths of the time limit or nothing, and on unseen tasks SAFE-MLP's alarms, under a constant threshold, carry elapsed time.
 Hide-and-Seek keeps trajectory-specific warning, which its zero-input ablation lacks: concentrated
 on atomic tasks, it holds against a lead-optimized timer and null fusions; its
-95\% CI includes zero on one VLA and lies above zero on a second. Stage~2 tests whether acting on
-it raises success. Wherever
+95\% CI includes zero on one VLA and lies above zero on a second. Stage~2 tests whether its alarms
+come while failures are still recoverable. Wherever
 failures are timeouts, we suggest reporting lead over a time-only timer at matched false alarms,
 with a zero-input ablation for sequence monitors.
 

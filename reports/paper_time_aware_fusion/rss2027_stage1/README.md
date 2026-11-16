@@ -1536,3 +1536,33 @@ and R18.
     path it used.
 - **Not yet decided:** whether the record goes into the paper before 4 December (recommended), and
   the shape of Stage 2.
+
+## Update 2026-11-16 (oo): H4 and E1 replaced by recoverability at the alarm
+
+- **Author's decision:** H4 and E1 are replaced; the original E1 is mentioned in one sentence. Nothing
+  else in the paper changes in this update.
+- **H4:** at matched false alarms, Hide-and-Seek + P alarms before the point of no return on more
+  failures than P, and at states the policy recovers from more often.
+- **E1:**
+  - **The reset result, in one sentence:** Hide-and-Seek + P − P = −0.001 [−0.004, 0.002] on 1,000
+    RLDX-1 scenes. Failure is mostly a property of the scene; even resetting only the failures at
+    P's alarm would gain 0.038 (`rldx_e2_plan.md`, second collection and follow-ups F1 and F2).
+  - **The new design:** 200 failures (10 per task) from new RLDX-1 rollouts with saved states.
+    - Alarm times are those of Hide-and-Seek + P and of P at matched false alarms, both frozen from
+      the test of H3.
+    - Recoverability r is the success rate of 20 continuations resampled from the saved state, each
+      allowed H_k inferences.
+    - The point of no return is the first time with r < 0.1, found by bisection.
+  - **The decision rule:**
+    - an exact McNemar test on "alarm before the point of no return", at α = 0.05;
+    - the task-resampled 95% CI of the paired difference in r, above zero.
+  - **Fidelity check:** branching at t = 0 must reproduce the policy's success rate.
+- **E3** is merged into E1. Its paragraph is gone.
+- **Conclusion:** "Stage 2 tests whether its alarms come while failures are still recoverable."
+- **Not yet sized:**
+  - the 200 failures, the 20 continuations, the H_k allowance and the 0.1 threshold are proposals;
+  - a pilot and a power calculation should fix them before submission;
+  - the matched P margin is the one from H3's test set (19 false alarms).
+- **Page check:** 6 pages; the introduction ends on page 1; page 5 is full; page 6 holds only the
+  references; no warnings.
+- **Not refreshed:** the sensei v3 PDF.
