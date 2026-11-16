@@ -1685,3 +1685,20 @@ Groups 1 and 3 of the open-items list (author's request). Numbers from R19 unles
 - **Caption:** "**bold**/__underline__: best/second best".
 - **Open:** R2's objection to ranks under overlapping seed spreads stays unanswered in the paper.
 - **Page check:** 6 pages; page 5 is full.
+
+## Update 2026-11-17 (tt): `draft_v3_post_review`, a frozen copy of draft v3 after the reviews
+
+The author named this version `draft_v3_post_review`. It is the paper as of 1038f651: the mock
+reviews of 16 Nov, the simulated rebuttal, the new H4/E1, groups 1 and 3, the band credited to both
+methods and Table II's restored marks. `main.tex` keeps evolving; this copy does not.
+
+- **Files:**
+  - `draft_v3_post_review.tex`, a copy of `main.tex` with its inputs renamed;
+  - `sections/related_work_v3_post_review.tex` and `refs_v3_post_review.bib`;
+  - `figures/teaser_v3_post_review.tex` and `figures/lead_fpr_v3_post_review.tex`;
+  - `draft_v3_post_review.pdf`, also copied to
+    `../sensei_update_20261116/to_send/RSS2027_Stage1_draft_v3_post_review.pdf`.
+- **Build:** `pdflatex draft_v3_post_review; bibtex draft_v3_post_review; pdflatex ×2`.
+- **Check:** 6 pages; the text (pdftotext) is identical to `main.pdf`.
+- **Git tag:** `draft_v3_post_review` (local only).
+- `RSS2027_Stage1_draft_v3.pdf` in `to_send/` is the earlier, pre-review v3 and is unchanged.
