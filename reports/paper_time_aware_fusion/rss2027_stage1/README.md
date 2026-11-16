@@ -1674,3 +1674,14 @@ Groups 1 and 3 of the open-items list (author's request). Numbers from R19 unles
 - **Text:** "With both methods' own conformal band~\cite{gu2025safe,park2026hideseek}" replaces
   "With SAFE's time-varying conformal band~\cite{gu2025safe}".
 - **Page check:** 6 pages; page 5 is full.
+
+## Update 2026-11-17 (ss): Table II marks restored
+
+- **Author's decision:** Table II goes back to bold for the best and underline for the second best
+  in every column, even where seed spreads overlap. This reverses (qq).
+- **Restored from 3059d2fd:**
+  - bold: Hide-and-Seek in every gain column;
+  - underline: Mahalanobis on XR-1 seen tasks, SAFE-LSTM elsewhere.
+- **Caption:** "**bold**/__underline__: best/second best".
+- **Open:** R2's objection to ranks under overlapping seed spreads stays unanswered in the paper.
+- **Page check:** 6 pages; page 5 is full.

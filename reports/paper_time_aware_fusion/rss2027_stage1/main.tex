@@ -353,8 +353,8 @@ limit $H_k$, E is not; P needs the task's own successful rollouts.}
 \centering
 \caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR
 target, adaptive path (Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain over that timer; matched: at
-the fused monitor's test false alarms. Mean $\pm$ std over 3 seeds; \textbf{bold}: best, clear of
-the second by the stds. Abl.: Hide-and-Seek input ablations (shuffle needs the task's training
+the fused monitor's test false alarms. Mean $\pm$ std over 3 seeds; \textbf{bold}/\underline{underline}:
+best/second best. Abl.: Hide-and-Seek input ablations (shuffle needs the task's training
 rollouts).}
 \label{tab:lead}
 \scriptsize
@@ -374,15 +374,15 @@ rollouts).}
  & Timer P / E & 0.055 & -- & -- & 0.050 & -- & -- \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
- & Mahalanobis & 0.055 & 0.034\sd{0.000} & 0.030\sd{0.000} & 0.067 & 0.023\sd{0.000} & $-$0.015\sd{0.000} \\
+ & Mahalanobis & 0.055 & \underline{0.034}\sd{0.000} & \underline{0.030}\sd{0.000} & 0.067 & 0.023\sd{0.000} & $-$0.015\sd{0.000} \\
  & Cosine k-NN & 0.058 & 0.021\sd{0.000} & 0.008\sd{0.000} & 0.058 & 0.016\sd{0.000} & $-$0.013\sd{0.000} \\
  & PCA-KMeans & 0.061 & 0.022\sd{0.001} & 0.007\sd{0.001} & 0.052 & 0.012\sd{0.004} & $-$0.001\sd{0.008} \\
  & RND & 0.060 & 0.021\sd{0.001} & 0.006\sd{0.000} & 0.063 & 0.023\sd{0.003} & $-$0.010\sd{0.003} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
  & SAFE-MLP & 0.058 & 0.024\sd{0.015} & 0.013\sd{0.009} & 0.050 & 0.002\sd{0.000} & $-$0.004\sd{0.000} \\
- & SAFE-LSTM & 0.059 & 0.031\sd{0.013} & 0.017\sd{0.003} & 0.060 & 0.056\sd{0.011} & 0.026\sd{0.017} \\
- & Hide-and-Seek & 0.055 & 0.039\sd{0.006} & 0.036\sd{0.021} & 0.061 & \textbf{0.112}\sd{0.007} & \textbf{0.087}\sd{0.015} \\
+ & SAFE-LSTM & 0.059 & 0.031\sd{0.013} & 0.017\sd{0.003} & 0.060 & \underline{0.056}\sd{0.011} & \underline{0.026}\sd{0.017} \\
+ & Hide-and-Seek & 0.055 & \textbf{0.039}\sd{0.006} & \textbf{0.036}\sd{0.021} & 0.061 & \textbf{0.112}\sd{0.007} & \textbf{0.087}\sd{0.015} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
  & First step & 0.055 & 0.001\sd{0.001} & $-$0.003\sd{0.001} & 0.051 & 0.001\sd{0.001} & $-$0.012\sd{0.011} \\
@@ -410,7 +410,7 @@ rollouts).}
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
  & SAFE-MLP & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.075 & 0.000\sd{0.000} & $-$0.005\sd{0.000} \\
- & SAFE-LSTM & 0.070 & 0.031\sd{0.003} & 0.029\sd{0.003} & 0.078 & 0.083\sd{0.008} & 0.075\sd{0.011} \\
+ & SAFE-LSTM & 0.070 & \underline{0.031}\sd{0.003} & \underline{0.029}\sd{0.003} & 0.078 & \underline{0.083}\sd{0.008} & \underline{0.075}\sd{0.011} \\
  & Hide-and-Seek & 0.055 & \textbf{0.072}\sd{0.017} & \textbf{0.110}\sd{0.017} & 0.056 & \textbf{0.136}\sd{0.023} & \textbf{0.140}\sd{0.013} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
