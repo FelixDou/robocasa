@@ -1642,3 +1642,17 @@ Groups 1 and 3 of the open-items list (author's request). Numbers from R19 unles
   - Page 5 is full; page 6 holds only the references.
   - No warnings or undefined references.
 - **Not refreshed:** the sensei v3 PDF.
+
+## Update 2026-11-17 (qq): Table II bold where the lead is clear
+
+- **Author's decision:** bold the best value only where Hide-and-Seek's mean ± std clears the second
+  best's; no underline. This answers R2's point that ranks are not drawn when seed spreads overlap.
+- **Bold (6 cells, all Hide-and-Seek):**
+  - XR-1 unseen: 0.112 and 0.087 (second: SAFE-LSTM, 0.056 and 0.026);
+  - RLDX-1 seen: 0.072 and 0.110 (SAFE-LSTM, 0.031 and 0.029);
+  - RLDX-1 unseen: 0.136 and 0.140 (SAFE-LSTM, 0.083 and 0.075).
+- **Not bold:** XR-1 seen, where 0.039 ± 0.006 vs Mahalanobis 0.034 and 0.036 ± 0.021 vs 0.030
+  overlap.
+- **Caption:** shortened to fit, with "**bold**: best, clear of the second by the stds".
+- **Limitations:** "(a drop, a collision)" is back, filling page 5.
+- **Page check:** 6 pages; the introduction ends on page 1; page 5 is full.

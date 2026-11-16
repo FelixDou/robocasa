@@ -351,11 +351,11 @@ limit $H_k$, E is not; P needs the task's own successful rollouts.}
 
 \begin{table}[t]
 \centering
-\caption{Warning lead, monitors OR-fused with P (seen tasks) or the elapsed-time timer E (unseen
-tasks) at a 5\% FPR target (adaptive path, Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain in
-mean lead over that timer; matched: over the timer tuned to the fused monitor's test false alarms.
-Mean $\pm$ std over 3 training seeds. Abl.: Hide-and-Seek input ablations; shuffle needs the
-task's training rollouts, so it is not run on unseen tasks.}
+\caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR
+target, adaptive path (Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain over that timer; matched: at
+the fused monitor's test false alarms. Mean $\pm$ std over 3 seeds; \textbf{bold}: best, clear of
+the second by the stds. Abl.: Hide-and-Seek input ablations (shuffle needs the task's training
+rollouts).}
 \label{tab:lead}
 \scriptsize
 \setlength{\tabcolsep}{1.2pt}
@@ -382,7 +382,7 @@ task's training rollouts, so it is not run on unseen tasks.}
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
  & SAFE-MLP & 0.058 & 0.024\sd{0.015} & 0.013\sd{0.009} & 0.050 & 0.002\sd{0.000} & $-$0.004\sd{0.000} \\
  & SAFE-LSTM & 0.059 & 0.031\sd{0.013} & 0.017\sd{0.003} & 0.060 & 0.056\sd{0.011} & 0.026\sd{0.017} \\
- & Hide-and-Seek & 0.055 & 0.039\sd{0.006} & 0.036\sd{0.021} & 0.061 & 0.112\sd{0.007} & 0.087\sd{0.015} \\
+ & Hide-and-Seek & 0.055 & 0.039\sd{0.006} & 0.036\sd{0.021} & 0.061 & \textbf{0.112}\sd{0.007} & \textbf{0.087}\sd{0.015} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
  & First step & 0.055 & 0.001\sd{0.001} & $-$0.003\sd{0.001} & 0.051 & 0.001\sd{0.001} & $-$0.012\sd{0.011} \\
@@ -411,7 +411,7 @@ task's training rollouts, so it is not run on unseen tasks.}
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
  & SAFE-MLP & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.075 & 0.000\sd{0.000} & $-$0.005\sd{0.000} \\
  & SAFE-LSTM & 0.070 & 0.031\sd{0.003} & 0.029\sd{0.003} & 0.078 & 0.083\sd{0.008} & 0.075\sd{0.011} \\
- & Hide-and-Seek & 0.055 & 0.072\sd{0.017} & 0.110\sd{0.017} & 0.056 & 0.136\sd{0.023} & 0.140\sd{0.013} \\
+ & Hide-and-Seek & 0.055 & \textbf{0.072}\sd{0.017} & \textbf{0.110}\sd{0.017} & 0.056 & \textbf{0.136}\sd{0.023} & \textbf{0.140}\sd{0.013} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
  & First step & 0.069 & 0.004\sd{0.004} & 0.002\sd{0.002} & 0.081 & $-$0.007\sd{0.005} & $-$0.019\sd{0.003} \\
@@ -590,7 +590,7 @@ over a time-only timer at matched false alarms, with input ablations.
 limit; monitors assume a known task, a time limit and an oracle success check. Both policies ran
 on one simulated benchmark; monitors read one layer of the action head (Hide-and-Seek a PCA of
 it) and, except FIPER, a constant threshold in the main results. Where failures end before the
-limit, the timer is a weaker comparator.
+limit (a drop, a collision), the timer is a weaker comparator.
 
 % References start on page 6 (RSS: up to 5 pages of content and 1 page of references).
 \clearpage
