@@ -1566,3 +1566,79 @@ and R18.
 - **Page check:** 6 pages; the introduction ends on page 1; page 5 is full; page 6 holds only the
   references; no warnings.
 - **Not refreshed:** the sensei v3 PDF.
+
+## Update 2026-11-17 (pp): R19 results and the remaining text fixes from the reviews
+
+Groups 1 and 3 of the open-items list (author's request). Numbers from R19 unless stated.
+- **Abstract:**
+  - "matches the ROC-AUC of one that reads the policy" replaces "separates failures as well as".
+  - SAFE-MLP gives "no detectable gain" on unseen tasks.
+  - Hide-and-Seek gains most: 0.056 (CI includes zero), and 0.113 on the second VLA.
+  - On unseen tasks it beats elapsed time on both VLAs (0.097, 0.157; CIs above zero) but not
+    clearly a timer told the limit (0.048, 0.097; CIs include zero).
+  - The zero-input clause is gone.
+- **Contributions and conclusion:**
+  - "Hide-and-Seek gains most" replaces "keeps trajectory-specific warning".
+  - The conclusion adds that on unseen tasks no monitor clearly beats a timer told the limit, and
+    recommends "input ablations".
+- **Data:**
+  - XR-1's success rate is 55.6% in 50 rollouts per task.
+  - RLDX-1's 20 tasks are those with at least 13 successes and 10 failures in 50 rollouts
+    (56.2% success).
+- **Statistics:**
+  - The matching rule moves to Sec. III: the smallest margin with at most the fused monitor's test
+    false alarms.
+  - Unseen-task CIs come from the full-pipeline bootstrap.
+  - H3's rule names the null pool (38 of 39 random, 38 of 39 resampled) and the binomial rule (a
+    test FPR of 0.075 not rejected at 5%).
+- **Table I footnote:** the share of failures flagged only at the final inference (P 5%, G none,
+  E 50% on unseen tasks; bACC 0.725 if these count as misses), and test FPRs, monitors included
+  (0.036 to 0.068).
+- **Table II:** no bold or underline. The caption says the shuffle needs the task's training
+  rollouts, which is why it is not run on unseen tasks.
+- **Results:**
+  - "before its own timer" (the 21% to 57% statistic, from `score_first_share`).
+  - "100 noise and 100 within-task resampled fusions".
+  - The learned-elapsed-time paragraph rests on the timers and on the first-step and shuffle
+    ablations (−0.003 and −0.011 matched). It states the zero-input saturation: 281 of 400
+    RLDX-1 calibration successes share its top score.
+  - Unseen paragraph:
+    - CIs for Hide-and-Seek, SAFE-MLP and SAFE-LSTM;
+    - E is silent on 19 of 38 tasks;
+    - G: 0.048 [−0.035, 0.120];
+    - the OOD "0.023 (0.004)" is dropped, since it has no CI.
+  - RLDX-1's unseen tasks are now quoted as an ensemble: 0.146 over E, 0.157 matched
+    [0.017, 0.224], and 0.097 [−0.006, 0.160] over G. E is silent on 16 of 20 tasks.
+  - **New paragraph, "Original alarm rules":** SAFE's band at α/2 OR the timer at α/2. Hide-and-Seek
+    gains 0.068/0.083 on seen tasks and 0.091/0.096 over E, but 0.013/−0.016 over G (XR-1/RLDX-1,
+    matched). SAFE-MLP and SAFE-LSTM gain at most 0.012. The bands over-alarm on unseen tasks.
+- **TWA:** checked against FIPER's paper (arXiv 2510.09459, Sec. 4: "we propose timestep-wise
+  accuracy (TWA) as a novel evaluation metric"). Related Work now credits TWA to FIPER, and says
+  Hide-and-Seek also reports it.
+- **Figures:**
+  - Fig. 1's caption says "In RoboCasa365" and "chosen for illustration".
+  - Fig. 2's legend reads "Timer G (unseen)". The caption says the axis is cut at 0.25 and that the
+    zero input's score saturates. The generator changed too.
+- **Cut for space:**
+  - **Table IV is folded into the FIPER paragraph.** bACC 0.810 vs 0.780, FPR 9% vs 35%, TWA
+    0.642 vs 0.611, and 0.146 [0.104, 0.188].
+  - **Fig. 2's panels** are 2.3 cm tall, down from 2.75.
+  - **Sentences removed:**
+    - the OR-fusion sentence on unrestricted signals;
+    - "positive at every FPR target from 0.02 to 0.10";
+    - Related Work's equal-length sentence on SAFE, which the introduction already covers;
+    - FIPER's AND rule;
+    - the duplicate SAFE-MLP curve clause;
+    - "as our Stage 2 does" after RESCUE, no longer accurate;
+    - the limitation "the FPR bound is marginal", already in Sec. IV-D;
+    - "a timer flags every failure at a 5% FPR" from the conclusion;
+    - "(a drop, a collision)".
+  - **Shortened:**
+    - the XR-1 conditional-CI sentence;
+    - "Where the gain comes from";
+    - the limitations.
+- **Page check:**
+  - 6 pages; the introduction ends on page 1.
+  - Page 5 is full; page 6 holds only the references.
+  - No warnings or undefined references.
+- **Not refreshed:** the sensei v3 PDF.

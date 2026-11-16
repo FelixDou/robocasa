@@ -46,7 +46,7 @@ def main(xr1_path, rldx_path, out_path):
          "% Monitors: mean over seeds 0-2 at each calibration target alpha; timers: deterministic.",
          r"\begin{figure}[t]", r"\centering", r"\begin{tikzpicture}",
          r"\begin{groupplot}[group style={group size=2 by 2, horizontal sep=0.55cm, vertical sep=0.62cm},",
-         r"  width=0.585\columnwidth, height=2.75cm, xmin=0, xmax=0.25, ymin=0, ymax=0.56,",
+         r"  width=0.585\columnwidth, height=2.3cm, xmin=0, xmax=0.25, ymin=0, ymax=0.56,",
          r"  xtick={0,0.05,0.1,0.15,0.2,0.25}, xticklabels={0,0.05,0.10,0.15,0.20,0.25},",
          r"  ytick={0,0.1,0.2,0.3,0.4,0.5}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},",
          r"  tick label style={font=\tiny}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},",
@@ -75,16 +75,16 @@ def main(xr1_path, rldx_path, out_path):
             if i == 0:
                 L.append(r"\addlegendentry{Timer P / E}")
                 L.append(r"\addlegendimage{orange!85!black, densely dashed}")
-                L.append(r"\addlegendentry{Timer G}")
+                L.append(r"\addlegendentry{Timer G (unseen)}")
         else:
             L.append(rf"\addplot[orange!85!black, very thick] coordinates {{{coords(timer(r, side, 'E'))}}};")
             L.append(rf"\addplot[orange!85!black, densely dashed] coordinates {{{coords(timer(r, side, 'G'))}}};")
     L += [r"\end{groupplot}", r"\end{tikzpicture}\\[1pt]", r"\ref{leadfprlegend}",
           r"\caption{Warning lead against test FPR, monitors and timers alone. Each point is a threshold set on",
-          r"calibration rollouts at a target FPR from 0 to 0.30, then applied to the test set (single models, mean",
+          r"calibration rollouts at a target FPR from 0 to 0.30 (axis cut at 0.25), then applied to the test set (single models, mean",
           r"over 3 seeds; SAFE: SAFE-MLP; dotted: 5\%). Timers: P on seen tasks, E (elapsed time) on unseen ones;",
           r"dashed: G, told $H_k$. Timers use the monitors' calibration rule, so their 5\% points differ slightly",
-          r"from Table I's. A monitor helps where its curve lies above the timer's.}",
+          r"from Table I's. The zero input's score saturates, so its curves flatten. A monitor helps where its curve lies above the timer's.}",
           r"\label{fig:leadfpr}", r"\end{figure}", ""]
     Path(out_path).write_text("\n".join(L))
     print(f"wrote {out_path}")
