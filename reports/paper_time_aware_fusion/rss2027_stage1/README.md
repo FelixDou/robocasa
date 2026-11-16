@@ -1512,3 +1512,27 @@ and R18.
 - **Sensei package:** the PDF is refreshed; the message says "SAFE-MLP" and "only Hide-and-Seek
   clearly beats the timer".
 - **Page check:** 6 pages; the introduction ends on page 1; page 5 is full; no warnings.
+
+## Update 2026-11-16 (nn): R19 results and a simulated rebuttal
+
+- **R19** (`claude/r19-triage-b` 7aec984f; evidence in the r17-elapsed worktree's
+  `reports/r19_triage_b_evidence/`):
+  - all gates pass (B0, N0, the scripts' gates, `R19 OK`);
+  - every pre-written expectation held;
+  - the results are not yet in the paper.
+- **Author decisions** (taken after seeing R19):
+  - **Gain over G:** the abstract states it with "CI includes zero" on both policies, next to the
+    gain over E.
+  - **Zero input:** its clause leaves the abstract. The elapsed-time paragraph rests on the timers
+    and the first-step and shuffle ablations, and states that the zero input saturates.
+- **Simulated rebuttal:** `rebuttal_sim_20261116.md`, with the same three reviewer roles.
+  - All three move from 4 to 3 and still accept to Stage 2, on condition that the area chair
+    verifies the record.
+  - The drop comes from the record, not the science:
+    - the first H3 test, in which SAFE-LSTM passed and Hide-and-Seek failed;
+    - the order of the XR-1 tests;
+    - E1, already run with a null result, presented as planned.
+  - The file also lists nine errors in the simulated response, among them E1's mechanism and the
+    path it used.
+- **Not yet decided:** whether the record goes into the paper before 4 December (recommended), and
+  the shape of Stage 2.
