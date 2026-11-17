@@ -2,9 +2,9 @@ Subject: RSS 2027 Stage 1 draft v3
 
 Dear Shinoda sensei,
 
-Thank you for the revision directions. I attach draft v3, revised around your question: does a VLA
-failure monitor give early warning beyond elapsed time alone? No new rollouts were needed; two
-short re-analyses of existing scores give the new numbers.
+Thank you for the revision directions. I attach draft v3 (RSS2027_Stage1_draft_v3_final.pdf),
+revised around your question: does a VLA failure monitor give early warning beyond elapsed time
+alone? No new rollouts were needed; short re-analyses of existing scores give the new numbers.
 
 1. Contribution: the paper is now a detector-agnostic evaluation study. The test is the first
    contribution; time-aware fusion is the third, as its instrument.
@@ -23,6 +23,35 @@ short re-analyses of existing scores give the new numbers.
    action-based and world-model monitors, including WAMs, are in the Stage 2 plan.
 7. FIPER and RESCUE: both note the length cue; Related Work now says that our contribution is the
    systematic test against a time-only baseline at a controlled false-alarm budget.
+
+After a simulated review and rebuttal of this version, I also made these changes:
+
+8. Confidence intervals: on unseen tasks they now resample the whole pipeline (tasks, then
+   calibration and test rollouts, with every model refit). At matched false alarms, Hide-and-Seek
+   warns earlier than the elapsed-time timer on both VLAs (0.097 and 0.157, CIs above zero), but
+   not clearly earlier than the timer told each task's limit (0.048 and 0.097, CIs include zero).
+   On seen tasks it gains 0.056 on XR-1 (CI includes zero) and 0.113 on RLDX-1 (CI above zero).
+   The abstract states all four.
+9. Learned elapsed time: the argument now rests on the timers and on two input ablations (first
+   step, shuffled trajectory), which gain nothing. The zero-input ablation is no longer used as
+   evidence, because its score saturates.
+10. Original alarm rules: a new paragraph runs SAFE and Hide-and-Seek with their own conformal band.
+    Hide-and-Seek still gains on seen tasks and over elapsed time, but not over the timer told the
+    limit; SAFE-MLP and SAFE-LSTM gain at most 0.012.
+11. H4 and E1: the reset experiment on 1,000 RLDX-1 scenes found no gain (-0.001, 95% CI
+    [-0.004, 0.002]), because failure is mostly a property of the scene; it is now one sentence.
+    The new H4 and E1 ask whether earlier alarms come while the policy can still recover, measured
+    by resampling continuations from saved states. E3 is merged into E1. The sample sizes are
+    still proposals, to be fixed by a pilot.
+12. FIPER: the comparison now uses the paper's metric, the lead gain at matched false alarms
+    (0.146, 95% CI [0.104, 0.188]); TWA is dropped there, and the FIPER table is folded into the
+    text.
+13. Clarifications: why the fused monitors use an adaptive threshold path and why the test of H3
+    uses a fixed one; the false-alarm matching rule; the share of failures the timers flag only at
+    the time limit; how RLDX-1's tasks were selected. TWA is credited to FIPER, and the conformal
+    band to both SAFE and Hide-and-Seek.
+
+The paper is still 6 pages.
 
 I would be grateful for your comments before the 4 December deadline.
 

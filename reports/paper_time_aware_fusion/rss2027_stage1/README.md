@@ -1750,3 +1750,32 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   the same way", undoing (uu)'s cut.
 - **Page check:** 6 pages; page 5 is full (right column ends at y=721.5); page 2 starts with Related
   Work; page 6 has only the references.
+
+## Update 2026-11-17 (xx): `draft_v3_post_review` renamed `draft_v3_final`; sensei message updated
+
+- **Rename (author's request):** the frozen copy of (tt) is now `draft_v3_final`. Its sources were
+  refreshed from the current ones, so it includes (uu), (vv) and (ww).
+- **Files:**
+  - `draft_v3_final.tex`, a copy of `main.tex` with its inputs renamed;
+  - `sections/related_work_v3_final.tex` and `refs_v3_final.bib`;
+  - `figures/teaser_v3_final.tex` and `figures/lead_fpr_v3_final.tex`;
+  - `draft_v3_final.pdf`, also at `../sensei_update_20261116/to_send/RSS2027_Stage1_draft_v3_final.pdf`.
+  - The post-review copy's files and PDF are gone. The git tag `draft_v3_post_review` (171d0990)
+    keeps that version.
+- **Build:** `pdflatex draft_v3_final; bibtex draft_v3_final; pdflatex ×2`.
+- **Check:** 6 pages; no undefined references; the text (pdftotext) is identical to `main.pdf`.
+- **Git tag:** `draft_v3_final` (local only).
+- **Sensei message** (`../sensei_update_20261116/to_send/message_to_sensei.txt`):
+  - It names the attached file. "two short re-analyses" becomes "short re-analyses", since R19 is a
+    third.
+  - Items 1–7 are unchanged and still match the paper.
+  - New items 8–13 give the changes since the message was first written, which were made after the
+    simulated review and rebuttal:
+    - unseen-task CIs over the whole pipeline, and the four headline gains;
+    - the learned-elapsed-time argument without the zero input;
+    - the original alarm rules;
+    - the new H4 and E1 (sizes still proposals);
+    - FIPER compared by matched lead gain, without TWA;
+    - the clarifications.
+  - It does not mention the open decision on reporting the first test of H3.
+- `to_send/RSS2027_Stage1_draft_v3.pdf` (pre-review) is unchanged.
