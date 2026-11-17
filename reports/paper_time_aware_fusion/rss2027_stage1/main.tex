@@ -228,7 +228,8 @@ b\lambda$, the one with the largest mean lead on calibration failures (\emph{ada
 split of the false-alarm budget between score and timer to each score; P alone ($a = \infty$) is a
 candidate. The choice also sees the calibration successes, and over 200 re-splits it raised the expected test
 FPR from 0.047 (P) to about 0.055. A path fixed on the validation set restores the bound and gives
-Hide-and-Seek + P a similar gain (0.072 at 0.061 FPR). The test of H3 and Stage~2 use fixed paths.
+Hide-and-Seek + P a similar gain (0.072 at 0.061 FPR). The test of H3 checks its own FPR and must
+not be tuned on the data that judge it, so it and Stage~2 use fixed paths.
 
 \section{Hypotheses}
 \label{sec:hypotheses}

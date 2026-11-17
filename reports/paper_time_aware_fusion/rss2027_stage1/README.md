@@ -1717,3 +1717,16 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Page check:** 6 pages; page 5 is full (right column ends at y=721.5, as before); page 2
   starts with Related Work; page 6 has only the references.
 - `draft_v3_post_review` is unchanged.
+
+## Update 2026-11-17 (vv): why the test of H3 uses a fixed path
+
+- **Gap:** after (uu), Sec. IV said why the adaptive path is used, but the fixed path of H3 was
+  only stated, not explained.
+- **Text:** "The test of H3 and Stage~2 use fixed paths." becomes "The test of H3 checks its own FPR
+  and must not be tuned on the data that judge it, so it and Stage~2 use fixed paths."
+  - The first reason is the rule's exact binomial test of the test FPR, which relies on
+    Proposition 1.
+  - The second: only $\hat\lambda$ is set on the new calibration successes (`docs/rldx_e1_plan.md`,
+    `docs/rldx_e1b_plan.md`).
+- **Page check:** no cut needed. 6 pages; page 5 is full (right column ends at y=721.5); page 2
+  starts with Related Work; page 6 has only the references.
