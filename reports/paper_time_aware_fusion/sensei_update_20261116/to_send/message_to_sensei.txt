@@ -46,10 +46,13 @@ After a simulated review and rebuttal of this version, I also made these changes
 12. FIPER: the comparison now uses the paper's metric, the lead gain at matched false alarms
     (0.146, 95% CI [0.104, 0.188]); TWA is dropped there, and the FIPER table is folded into the
     text.
-13. Clarifications: why the fused monitors use an adaptive threshold path and why the test of H3
-    uses a fixed one; the false-alarm matching rule; the share of failures the timers flag only at
-    the time limit; how RLDX-1's tasks were selected. TWA is credited to FIPER, and the conformal
-    band to both SAFE and Hide-and-Seek.
+13. Timer told the limit: Table II has a new row for this timer (G), compared with the per-task and
+    elapsed-time timers like the monitors. At matched false alarms it warns later than the per-task
+    timer on seen tasks (-0.044 and -0.102 on XR-1 and RLDX-1) and earlier than elapsed time on
+    unseen tasks (0.022 and 0.083), which shows how much knowing the limit is worth.
+14. Clarifications: why the fused monitors use an adaptive threshold path and why the test of H3
+    uses a fixed one; the false-alarm matching rule; how RLDX-1's tasks were selected. TWA is
+    credited to FIPER, and the conformal band to both SAFE and Hide-and-Seek.
 
 The paper is still 6 pages.
 

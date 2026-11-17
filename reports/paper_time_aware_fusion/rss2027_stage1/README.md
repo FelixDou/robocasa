@@ -1847,3 +1847,20 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Ranking:** timers are not ranked. On RLDX-1's unseen tasks, G (0.085, 0.083) is above
   SAFE-LSTM, the underlined second best (0.083, 0.075).
 - **Page check:** unchanged. 6 pages; page 4's text starts with "B. Results on XR-1"; page 5 is full.
+
+## Update 2026-11-17 (bbb): `draft_v3_final` refreshed; sensei message brought up to date
+
+- **Why:** the paper changed after (xx) in (yy), (zz) and (aaa), but neither the `draft_v3_final`
+  copy nor the message did. The message still cited the final-inference footnote of Table I and did
+  not mention the G rows.
+- **`draft_v3_final`:**
+  - Its sources were refreshed from the current ones.
+  - The PDF is rebuilt: 6 pages, no undefined references, text identical to `main.pdf`.
+  - It replaces `to_send/RSS2027_Stage1_draft_v3_final.pdf`.
+  - The git tag `draft_v3_final` moves to this commit. The earlier `draft_v3_final` is de9f781e.
+- **Message:**
+  - New item 13: the G row. At matched false alarms G warns later than P on seen tasks (−0.044,
+    −0.102) and earlier than E on unseen tasks (0.022, 0.083).
+  - The clarifications become item 14, without "the share of failures the timers flag only at the
+    time limit", since that footnote was removed.
+  - Items 1–12 are unchanged and still match the paper.

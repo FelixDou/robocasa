@@ -39,6 +39,8 @@
 \newcommand{\todo}[1]{\ifnotes\textcolor{orange}{[TODO: #1]}\fi}
 % A table cell that R17 (docs/r17_elapsed_time_plan.md) fills; shown in red until then.
 \newcommand{\pend}{\textcolor{red}{R17}}
+% A table cell that R20 (docs/r20_timer_g_plan.md, branch claude/r20-timer-g) fills; shown in red until then.
+\newcommand{\pendG}{\textcolor{red}{R20}}
 
 \pdfinfo{
    /Author ()
@@ -290,15 +292,15 @@ reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 \textbf{Metrics.} Our main metric is the gain $\Delta\bar\ell$ in mean lead over the timer, at
 thresholds calibrated for FPR $\le 0.05$ and at matched false alarms. For standalone detection we
 also report balanced accuracy (bACC), the usual metric~\cite{romer2025fiper,park2026hideseek},
-which the confound inflates; lead relates to their timeliness metrics as in Sec.~\ref{sec:related}.
+which the confound inflates.
 As in~\cite{park2026hideseek}, each learned detector is trained with
-three random seeds. For H1 and H2 we use \emph{three-seed ensembles}, which average the three
-models' scores (Table~\ref{tab:h1}); the input ablations are ensembled the same way. Matching uses the test set itself, which favors the timer. For the two seen-task matched gains on XR-1, 95\% CIs resample tasks, then failures (2,000
+three random seeds. For H1 and H2, \emph{three-seed ensembles} average the three models' scores
+(Table~\ref{tab:h1}), input ablations included. Matching uses the test set itself, which favors the timer. For the two seen-task matched gains on XR-1, 95\% CIs resample tasks, then failures (2,000
 resamples, paired), conditional on the fitted thresholds and the matched timer. On
 unseen tasks, CIs cover the whole pipeline: each of 1,000 resamples draws tasks, then calibration
 and test rollouts within task and class, refits every fold and re-matches the timer.
 The test of H3 was fixed before its rollouts were collected: only $\hat\lambda$ is set on the new
-calibration successes (Proposition~\ref{prop:fpr} applies), and a gain counts if its 97.5\% CI is
+calibration successes, and a gain counts if its 97.5\% CI is
 above zero at the same target and at matched false alarms, it beats 38 of 39 random and 38 of 39
 resampled fusions, and an exact binomial test does not reject a test FPR of 0.075 at 5\%.
 
@@ -341,10 +343,8 @@ seeds; \textbf{bold}/\underline{underline}: best/second best.}
 \end{tabular*}
 
 \vspace{1pt}
-\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Timers flag every failure, some only at
-the final inference (lead 0): P 5\%, G none, E 50\% on unseen tasks (bACC 0.725 if these count
-as misses). Test FPR: G 0.024; E 0.053, 0.050; P 0.055; monitors 0.036 to 0.068. G is told each task's
-limit $H_k$, E is not; P needs the task's own successful rollouts.}
+\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Test FPR: G 0.024; E 0.053, 0.050; P 0.055;
+monitors 0.036 to 0.068.}
 \vspace{-8pt}
 \end{table}
 
@@ -356,7 +356,7 @@ limit $H_k$, E is not; P needs the task's own successful rollouts.}
 \caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR
 target, adaptive path (Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain over that timer; matched: at
 the fused monitor's test false alarms. Mean $\pm$ std over 3 seeds; \textbf{bold}/\underline{underline}:
-best/second best. Abl.: Hide-and-Seek input ablations (shuffle needs the task's training
+best/second best. G: the timer told $H_k$, alone against P or E (not ranked). Abl.: Hide-and-Seek input ablations (shuffle needs the task's training
 rollouts).}
 \label{tab:lead}
 \scriptsize
@@ -374,6 +374,10 @@ rollouts).}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.055 & -- & -- & 0.050 & -- & -- \\
+% R20 (branch claude/r20-timer-g 028742de, run r20_timer_g_20261117_174756, seen_unseen_tables_r20.json,
+% r20.seen / r20.unseen; gate T0 equals R14's timers_alone): G alone against P (seen) and E (unseen).
+% Seen: G 8 FP, gain -0.1024, matched -0.0444 (P at 8 FP). Unseen: G 9 FP, +0.0043, +0.0222 (E at 9 FP).
+ & Timer G & 0.021 & $-$0.102 & $-$0.044 & 0.024 & 0.004 & 0.022 \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.055 & \underline{0.034}\sd{0.000} & \underline{0.030}\sd{0.000} & 0.067 & 0.023\sd{0.000} & $-$0.015\sd{0.000} \\
@@ -403,6 +407,10 @@ rollouts).}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.068 & -- & -- & 0.075 & -- & -- \\
+% R20 (rldx_e1b_r20.json, r20.seen / r20.unseen; T0 equals R17's timers_alone for unseen G and E and
+% seen P; seen G equals R16's 4-decimal FPR and lead). Seen: G 23 FP, gain -0.1143, matched -0.1016
+% (P at 23 FP). Unseen: G 26 FP, +0.0855, +0.0826 (E at 25 FP).
+ & Timer G & 0.058 & $-$0.114 & $-$0.102 & 0.065 & 0.085 & 0.083 \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.068 & 0.013\sd{0.000} & 0.010\sd{0.000} \\
@@ -421,10 +429,6 @@ rollouts).}
  & Shuffle & 0.067 & 0.011\sd{0.006} & 0.013\sd{0.011} & -- & -- & -- \\
 \bottomrule
 \end{tabular*}
-
-\vspace{1pt}
-\parbox{\columnwidth}{\scriptsize\raggedright Timer lead: XR-1 P 0.225, E 0.122 (unseen); RLDX-1
-P 0.269, E 0.071. Unseen thresholds come from the other tasks, so FPR can exceed 0.05.}
 \vspace{-8pt}
 \end{table}
 
