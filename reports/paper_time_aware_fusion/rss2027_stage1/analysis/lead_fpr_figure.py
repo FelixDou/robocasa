@@ -46,7 +46,7 @@ def main(xr1_path, rldx_path, out_path):
          "% Monitors: mean over seeds 0-2 at each calibration target alpha; timers: deterministic.",
          r"\begin{figure}[t]", r"\centering", r"\begin{tikzpicture}",
          r"\begin{groupplot}[group style={group size=2 by 2, horizontal sep=0.55cm, vertical sep=0.62cm},",
-         r"  width=0.585\columnwidth, height=2.8cm, xmin=0, xmax=0.25, ymin=0, ymax=0.56,",
+         r"  width=0.585\columnwidth, height=3.25cm, xmin=0, xmax=0.25, ymin=0, ymax=0.56,",
          r"  xtick={0,0.05,0.1,0.15,0.2,0.25}, xticklabels={0,0.05,0.10,0.15,0.20,0.25},",
          r"  ytick={0,0.1,0.2,0.3,0.4,0.5}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},",
          r"  tick label style={font=\tiny}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},",

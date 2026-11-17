@@ -1806,3 +1806,20 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   Work; page 6 has only the references.
 - `draft_v3_final` is unchanged. Its Table I footnote still has the final-inference sentence that
   item 13 of the sensei message mentions.
+
+## Update 2026-11-17 (zz): metrics paragraph trimmed so that page 4 starts with the results
+
+- **Author's request:** page 4's text starts with "B. Results on XR-1 / Elapsed time is a strong
+  baseline". Before this, the last line of the H3 rule spilled onto page 4.
+- **Cut from the metrics paragraph:**
+  - "lead relates to their timeliness metrics as in Sec. II" (Related Work still relates lead to
+    TWA);
+  - "(Proposition 1 applies)" in H3's rule (Sec. IV now says why the test of H3 uses a fixed path);
+  - the ensembles sentence: "For H1 and H2, three-seed ensembles average the three models' scores
+    (Table III), input ablations included."
+- **Fig. 2:** panels are 3.25 cm tall, up from 2.8, to refill page 5. `analysis/lead_fpr_figure.py`
+  matches.
+- **Table I's footnote is kept.** The author considered removing it, then decided against.
+- **Page check:**
+  - 6 pages; page 3 ends with H3's rule; page 4's text starts with "B. Results on XR-1".
+  - Page 5 is full (right column ends at y=721.5); page 6 has only the references.
