@@ -224,8 +224,9 @@ split-conformal quantile lemma~\cite{angelopoulos2021gentle}).
 
 The bound is per rollout and marginal over tasks and calibration draws, not per task. Except in
 the test of H3, each fused monitor takes, among the paths $\delta = \lambda$, $\tau_s = a +
-b\lambda$, the one with the largest mean lead on calibration failures (\emph{adaptive path}). The
-choice also sees the calibration successes, and over 200 re-splits it raised the expected test
+b\lambda$, the one with the largest mean lead on calibration failures (\emph{adaptive path}), which fits the
+split of the false-alarm budget between score and timer to each score; P alone ($a = \infty$) is a
+candidate. The choice also sees the calibration successes, and over 200 re-splits it raised the expected test
 FPR from 0.047 (P) to about 0.055. A path fixed on the validation set restores the bound and gives
 Hide-and-Seek + P a similar gain (0.072 at 0.061 FPR). The test of H3 and Stage~2 use fixed paths.
 
@@ -288,10 +289,10 @@ reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 \textbf{Metrics.} Our main metric is the gain $\Delta\bar\ell$ in mean lead over the timer, at
 thresholds calibrated for FPR $\le 0.05$ and at matched false alarms. For standalone detection we
 also report balanced accuracy (bACC), the usual metric~\cite{romer2025fiper,park2026hideseek},
-which the confound inflates; lead relates to their timeliness metrics as in Sec.~\ref{sec:related}. As
-in~\cite{park2026hideseek}, each learned detector is trained with three random seeds. For H1 and H2 we use
-\emph{three-seed ensembles}, which average the three models' scores (Table~\ref{tab:h1}); the input
-ablations are ensembled the same way. Matching uses the test set itself, which favors the timer. For the two seen-task matched gains on XR-1, 95\% CIs resample tasks, then failures (2,000
+which the confound inflates; lead relates to their timeliness metrics as in Sec.~\ref{sec:related}.
+As in~\cite{park2026hideseek}, each learned detector is trained with
+three random seeds. For H1 and H2 we use \emph{three-seed ensembles}, which average the three
+models' scores (Table~\ref{tab:h1}), input ablations included. Matching uses the test set itself, which favors the timer. For the two seen-task matched gains on XR-1, 95\% CIs resample tasks, then failures (2,000
 resamples, paired), conditional on the fitted thresholds and the matched timer. On
 unseen tasks, CIs cover the whole pipeline: each of 1,000 resamples draws tasks, then calibration
 and test rollouts within task and class, refits every fold and re-matches the timer.

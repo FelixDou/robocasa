@@ -1702,3 +1702,18 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Check:** 6 pages; the text (pdftotext) is identical to `main.pdf`.
 - **Git tag:** `draft_v3_post_review` (local only).
 - `RSS2027_Stage1_draft_v3.pdf` in `to_send/` is the earlier, pre-review v3 and is unchanged.
+
+## Update 2026-11-17 (uu): why the adaptive path is used
+
+- **Gap:** Sec. IV gave the adaptive path's cost (expected test FPR 0.047 → 0.055) and the
+  fixed-path check, but not why the adaptive path is used.
+- **Added after "(adaptive path)":** "which fits the split of the false-alarm budget between score
+  and timer to each score; P alone ($a = \infty$) is a candidate".
+  - The source is `scripts/xr1_lead_time/quantile_timer.py` (`fit`) and `confirm_lead.fit_fast`.
+  - The search starts from the timer alone (u = ∞), and a path replaces it only if it gives more
+    lead on calibration failures.
+- **Space, from the metrics paragraph:** "the input ablations are ensembled the same way" becomes
+  "input ablations included".
+- **Page check:** 6 pages; page 5 is full (right column ends at y=721.5, as before); page 2
+  starts with Related Work; page 6 has only the references.
+- `draft_v3_post_review` is unchanged.
