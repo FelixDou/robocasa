@@ -39,6 +39,8 @@
 \newcommand{\todo}[1]{\ifnotes\textcolor{orange}{[TODO: #1]}\fi}
 % A table cell that R17 (docs/r17_elapsed_time_plan.md) fills; shown in red until then.
 \newcommand{\pend}{\textcolor{red}{R17}}
+% A table cell that R20 (docs/r20_timer_g_plan.md, branch claude/r20-timer-g) fills; shown in red until then.
+\newcommand{\pendG}{\textcolor{red}{R20}}
 
 \pdfinfo{
    /Author ()
@@ -341,10 +343,8 @@ seeds; \textbf{bold}/\underline{underline}: best/second best.}
 \end{tabular*}
 
 \vspace{1pt}
-\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Timers flag every failure, some only at
-the final inference (lead 0): P 5\%, G none, E 50\% on unseen tasks (bACC 0.725 if these count
-as misses). Test FPR: G 0.024; E 0.053, 0.050; P 0.055; monitors 0.036 to 0.068. G is told each task's
-limit $H_k$, E is not; P needs the task's own successful rollouts.}
+\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Test FPR: G 0.024; E 0.053, 0.050; P 0.055;
+monitors 0.036 to 0.068.}
 \vspace{-8pt}
 \end{table}
 
@@ -356,7 +356,7 @@ limit $H_k$, E is not; P needs the task's own successful rollouts.}
 \caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR
 target, adaptive path (Sec.~\ref{sec:guarantee}). $\Delta\bar\ell$: gain over that timer; matched: at
 the fused monitor's test false alarms. Mean $\pm$ std over 3 seeds; \textbf{bold}/\underline{underline}:
-best/second best. Abl.: Hide-and-Seek input ablations (shuffle needs the task's training
+best/second best. G: the timer told $H_k$, alone against P or E (not ranked). Abl.: Hide-and-Seek input ablations (shuffle needs the task's training
 rollouts).}
 \label{tab:lead}
 \scriptsize
@@ -374,6 +374,9 @@ rollouts).}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.055 & -- & -- & 0.050 & -- & -- \\
+% R20 fills G's row: G alone against P (seen) and E (unseen). Same-target values R20 must reproduce
+% (R14 timers_alone): seen FPR 0.021, gain -0.102; unseen FPR 0.024, gain +0.004. Matched: new.
+ & Timer G & \pendG & \pendG & \pendG & \pendG & \pendG & \pendG \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.055 & \underline{0.034}\sd{0.000} & \underline{0.030}\sd{0.000} & 0.067 & 0.023\sd{0.000} & $-$0.015\sd{0.000} \\
@@ -403,6 +406,9 @@ rollouts).}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.068 & -- & -- & 0.075 & -- & -- \\
+% R20 fills G's row. Expected same-target values: seen FPR 0.058, gain -0.114 (R16, rounded; R20
+% checks the rule); unseen FPR 0.065, gain +0.085 (R17 timers_alone). Matched: new.
+ & Timer G & \pendG & \pendG & \pendG & \pendG & \pendG & \pendG \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.068 & 0.013\sd{0.000} & 0.010\sd{0.000} \\
@@ -421,10 +427,6 @@ rollouts).}
  & Shuffle & 0.067 & 0.011\sd{0.006} & 0.013\sd{0.011} & -- & -- & -- \\
 \bottomrule
 \end{tabular*}
-
-\vspace{1pt}
-\parbox{\columnwidth}{\scriptsize\raggedright Timer lead: XR-1 P 0.225, E 0.122 (unseen); RLDX-1
-P 0.269, E 0.071. Unseen thresholds come from the other tasks, so FPR can exceed 0.05.}
 \vspace{-8pt}
 \end{table}
 

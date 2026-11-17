@@ -1779,3 +1779,30 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
     - the clarifications.
   - It does not mention the open decision on reporting the first test of H3.
 - `to_send/RSS2027_Stage1_draft_v3.pdf` (pre-review) is unchanged.
+
+## Update 2026-11-17 (yy): G rows in Table II (placeholders); shorter footnotes; larger Fig. 2
+
+- **Table II:** a row "Timer G" under "Timer P / E" in each policy block. It gives G's FPR and its
+  gain over P (seen) and E (unseen), at the same target and matched.
+  - The cells are red `\pendG` ("R20") placeholders until R20 runs (`docs/r20_timer_g_plan.md`,
+    branch `claude/r20-timer-g`).
+  - LaTeX comments give the same-target values that R20 must reproduce: XR-1 seen 0.021 / −0.102,
+    unseen 0.024 / +0.004 (R14); RLDX-1 seen 0.058 / −0.114 (R16, rounded), unseen 0.065 / +0.085
+    (R17).
+  - The caption adds "G: the timer told $H_k$, alone against P or E (not ranked)".
+- **Table II's footnote is removed** (author's request): the timers' leads and "unseen thresholds
+  come from the other tasks, so FPR can exceed 0.05".
+- **Table I's footnote** keeps "Deterministic" and the test FPRs. Removed (author's request):
+  - the failures flagged only at the final inference (P 5%, G none, E 50%; bACC 0.725);
+  - "G is told each task's limit $H_k$, E is not; P needs the task's own successful rollouts",
+    which is said elsewhere.
+- **Fig. 2:**
+  - The caption drops the timers' description, the calibration-rule remark and the zero input's
+    saturation. The saturation is still stated in the results, which is what R19's reporting rule
+    asked of the caption.
+  - Panels are 2.8 cm tall, up from 2.3. 2.95 cm overflows.
+  - `analysis/lead_fpr_figure.py` is updated to match.
+- **Page check:** 6 pages; page 5 is full (right column ends at y=721.5); page 2 starts with Related
+  Work; page 6 has only the references.
+- `draft_v3_final` is unchanged. Its Table I footnote still has the final-inference sentence that
+  item 13 of the sensei message mentions.
