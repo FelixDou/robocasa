@@ -1823,3 +1823,27 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Page check:**
   - 6 pages; page 3 ends with H3's rule; page 4's text starts with "B. Results on XR-1".
   - Page 5 is full (right column ends at y=721.5); page 6 has only the references.
+
+## Update 2026-11-17 (aaa): Table II's G rows filled from R20
+
+- **R20:** branch `claude/r20-timer-g` (028742de), run `r20_timer_g_20261117_174756`.
+  - Both logs end with `R20 OK`; the frozen inputs are unchanged.
+  - Gate T0 holds exactly (max |diff| 0): 4 timers against R14 and 3 against R17.
+- **Rows** (G alone against P on seen tasks and E on unseen tasks; FPR, gain at the same target,
+  matched gain):
+
+  | Policy | Seen + P | Unseen + E |
+  |---|---|---|
+  | XR-1 | 0.021, −0.102, −0.044 (P at 8 FP) | 0.024, 0.004, 0.022 (E at 9 FP) |
+  | RLDX-1 | 0.058, −0.114, −0.102 (P at 23 FP) | 0.065, 0.085, 0.083 (E at 25 FP) |
+
+- **As expected, matching helps G where it raises fewer false alarms:**
+  - On XR-1, G has 8 and 9 false alarms against 21 and 19.
+  - On RLDX-1 the matched gains barely move.
+- **RLDX-1's seen G** equals R16's 4-decimal FPR and lead.
+  - The script flagged an 8.2e-5 difference in the gain over P.
+  - R16 stored −0.1142, the difference of its rounded leads (0.1544 − 0.2686); the exact value is
+    −0.1143. Same rule.
+- **Ranking:** timers are not ranked. On RLDX-1's unseen tasks, G (0.085, 0.083) is above
+  SAFE-LSTM, the underlined second best (0.083, 0.075).
+- **Page check:** unchanged. 6 pages; page 4's text starts with "B. Results on XR-1"; page 5 is full.

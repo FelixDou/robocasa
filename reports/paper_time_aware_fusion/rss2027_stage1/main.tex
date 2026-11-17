@@ -374,9 +374,10 @@ rollouts).}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.055 & -- & -- & 0.050 & -- & -- \\
-% R20 fills G's row: G alone against P (seen) and E (unseen). Same-target values R20 must reproduce
-% (R14 timers_alone): seen FPR 0.021, gain -0.102; unseen FPR 0.024, gain +0.004. Matched: new.
- & Timer G & \pendG & \pendG & \pendG & \pendG & \pendG & \pendG \\
+% R20 (branch claude/r20-timer-g 028742de, run r20_timer_g_20261117_174756, seen_unseen_tables_r20.json,
+% r20.seen / r20.unseen; gate T0 equals R14's timers_alone): G alone against P (seen) and E (unseen).
+% Seen: G 8 FP, gain -0.1024, matched -0.0444 (P at 8 FP). Unseen: G 9 FP, +0.0043, +0.0222 (E at 9 FP).
+ & Timer G & 0.021 & $-$0.102 & $-$0.044 & 0.024 & 0.004 & 0.022 \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.055 & \underline{0.034}\sd{0.000} & \underline{0.030}\sd{0.000} & 0.067 & 0.023\sd{0.000} & $-$0.015\sd{0.000} \\
@@ -406,9 +407,10 @@ rollouts).}
  & Method & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ & FPR & $\Delta\bar\ell{\uparrow}$ & Matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.068 & -- & -- & 0.075 & -- & -- \\
-% R20 fills G's row. Expected same-target values: seen FPR 0.058, gain -0.114 (R16, rounded; R20
-% checks the rule); unseen FPR 0.065, gain +0.085 (R17 timers_alone). Matched: new.
- & Timer G & \pendG & \pendG & \pendG & \pendG & \pendG & \pendG \\
+% R20 (rldx_e1b_r20.json, r20.seen / r20.unseen; T0 equals R17's timers_alone for unseen G and E and
+% seen P; seen G equals R16's 4-decimal FPR and lead). Seen: G 23 FP, gain -0.1143, matched -0.1016
+% (P at 23 FP). Unseen: G 26 FP, +0.0855, +0.0826 (E at 25 FP).
+ & Timer G & 0.058 & $-$0.114 & $-$0.102 & 0.065 & 0.085 & 0.083 \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.068 & 0.000\sd{0.000} & 0.000\sd{0.000} & 0.068 & 0.013\sd{0.000} & 0.010\sd{0.000} \\
