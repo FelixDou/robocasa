@@ -1730,3 +1730,23 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
     `docs/rldx_e1b_plan.md`).
 - **Page check:** no cut needed. 6 pages; page 5 is full (right column ends at y=721.5); page 2
   starts with Related Work; page 6 has only the references.
+
+## Update 2026-11-17 (ww): TWA dropped from the FIPER paragraph
+
+- **Reason:**
+  - TWA appeared nowhere else in the results.
+  - It was the paper's only comparison at unequal false-alarm rates (FIPER 35%, timer 9%).
+  - The paragraph already gave the matched lead gain.
+- **Text:** "at FIPER's FPR, FIPER warns 0.146 earlier (95% CI [0.104, 0.188], above zero on four of
+  five tasks) and has the higher TWA (0.642 against 0.611)" becomes "with the timer matched to
+  FIPER's false alarms, FIPER's $\Delta\bar\ell$ over it is 0.146 (95% CI [0.104, 0.188], above
+  zero on four of five tasks)".
+  - The source is `docs/safe_robocasa_experiment_report.md` §15.23, Table 15.23b, matched FPR,
+    post hoc.
+  - The LaTeX comment no longer lists TWA.
+- **Kept:** related work still defines TWA (FIPER, Hide-and-Seek) and relates it to lead; the
+  metrics paragraph still points there.
+- **Space:** to refill page 5, the metrics sentence reverts to "the input ablations are ensembled
+  the same way", undoing (uu)'s cut.
+- **Page check:** 6 pages; page 5 is full (right column ends at y=721.5); page 2 starts with Related
+  Work; page 6 has only the references.

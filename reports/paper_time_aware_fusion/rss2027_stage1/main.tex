@@ -293,7 +293,7 @@ also report balanced accuracy (bACC), the usual metric~\cite{romer2025fiper,park
 which the confound inflates; lead relates to their timeliness metrics as in Sec.~\ref{sec:related}.
 As in~\cite{park2026hideseek}, each learned detector is trained with
 three random seeds. For H1 and H2 we use \emph{three-seed ensembles}, which average the three
-models' scores (Table~\ref{tab:h1}), input ablations included. Matching uses the test set itself, which favors the timer. For the two seen-task matched gains on XR-1, 95\% CIs resample tasks, then failures (2,000
+models' scores (Table~\ref{tab:h1}); the input ablations are ensembled the same way. Matching uses the test set itself, which favors the timer. For the two seen-task matched gains on XR-1, 95\% CIs resample tasks, then failures (2,000
 resamples, paired), conditional on the fitted thresholds and the matched timer. On
 unseen tasks, CIs cover the whole pipeline: each of 1,000 resamples draws tasks, then calibration
 and test rollouts within task and class, refits every fold and re-matches the timer.
@@ -534,13 +534,13 @@ out-of-distribution observations in the policy's embedding space and the entropy
 chunks. In FIPER's released rollouts (five tasks, two on a real robot), length alone gives
 ROC-AUC 0.92 to 1.00 in four tasks. Run unchanged in FIPER's code, with a timer added as one more
 method (results reproduced; means over the five tasks), the timer has the best balanced accuracy
-(0.810 against 0.780), as FIPER alarms on 35\% of successes (the timer on 9\%); yet at FIPER's
-FPR, FIPER warns 0.146 earlier (95\% CI [0.104, 0.188], above zero on four of five tasks) and
-has the higher TWA (0.642 against 0.611): the test applies to any monitor and credits early
+(0.810 against 0.780), as FIPER alarms on 35\% of successes (the timer on 9\%); yet with the timer
+matched to FIPER's false alarms, FIPER's $\Delta\bar\ell$ over it is 0.146 (95\% CI [0.104, 0.188], above zero on
+four of five tasks): the test applies to any monitor and credits early
 warning wherever it occurs.
 
 % FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.23 (FIPER's public code, pinned
-% commit, plus a step-index timer): Table 15.23a (bACC, TWA, test FPR) and 15.23b (matched FPR).
+% commit, plus a step-index timer): Table 15.23a (bACC, test FPR) and 15.23b (matched FPR).
 
 
 
