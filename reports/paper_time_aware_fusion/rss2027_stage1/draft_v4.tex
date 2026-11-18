@@ -164,6 +164,7 @@ seeds $j$; as in SAFE, the MLP's score sums its per-inference outputs. With per-
 scale $\sigma^{(j)}_k$ estimated on training rollouts, the ensemble policy score is
 \begin{equation}
   s_t = \frac{1}{3}\sum_{j=1}^{3} \frac{\max_{t' \le t} u^{(j)}_{t'} - m^{(j)}_k}{\sigma^{(j)}_k}.
+  \label{eq:score}
 \end{equation}
 The running maximum makes $s_t$ monotone: once above a threshold, it stays above.
 On unseen tasks, $m^{(j)}$ and $\sigma^{(j)}$ are pooled over training tasks.
@@ -285,8 +286,9 @@ target.
 For standalone detection we also report balanced accuracy (bACC), the usual
 metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates.
 As in~\cite{park2026hideseek}, each learned detector is trained with
-three random seeds. For H1 and H2, \emph{three-seed ensembles} average the three models' scores
-(Table~\ref{tab:h1}), input ablations included. Matching sets the timer's margin on the test set
+three random seeds; Table~\ref{tab:lead} compares single models. The hypothesis tests use
+\emph{three-seed ensembles}, which average the three models' scores (Eq.~\ref{eq:score}), input
+ablations included, so that no seed is chosen after seeing the data (Table~\ref{tab:h1}). Matching sets the timer's margin on the test set
 itself, an advantage the monitor does not get, so $\Delta\bar\ell$ errs against the monitor. For the seen-task ensembles on XR-1, 95\% CIs resample tasks, then failures (2,000
 resamples, paired), conditional on the calibrated thresholds and the matched timer. On
 unseen tasks, CIs cover the whole pipeline: each of 1,000 resamples draws tasks, then calibration
@@ -354,9 +356,9 @@ above zero, with null-fusion and FPR checks.
 % Draft v4: caption cut to what only it says (author's request). Defined elsewhere: Delta l (Sec. III),
 % the fixed path (Sec. IV-C), own band at alpha/2 fused with the timer at alpha/2 (Sec. VI-C, Table I),
 % G (Sec. IV-B), the ablations (Sec. IV-A).
-\caption{Monitors fused with P (seen tasks) or E (unseen tasks), 5\% FPR target. Mean $\pm$ std
-over 3 seeds; \textbf{bold}/\underline{underline}: best/second best; G alone, not ranked; gray:
-controls.}
+\caption{Comparison of monitors: single models fused with P (seen tasks) or E (unseen tasks), 5\%
+FPR target. Mean $\pm$ std over 3 seeds; \textbf{bold}/\underline{underline}: best/second best; G
+alone, not ranked; gray: controls.}
 \label{tab:lead}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -444,8 +446,8 @@ controls.}
 
 \begin{table}[t]
 \centering
-\caption{Three-seed ensembles with constant thresholds, fused with P (seen tasks) or E (unseen
-tasks). FA: false alarms; gray: controls.}
+\caption{Complement to Table~\ref{tab:lead}: the three-seed ensembles on which H1--H3 are tested,
+constant thresholds. FA: false alarms; gray: controls.}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -518,9 +520,9 @@ adds nothing (Hide-and-Seek's zero input: $-$0.002).
 % r22.budget_timer (beta 0.02, chosen on the validation set).
 % R18 curves: SAFE-LSTM minus E at the same test FPR, unseen: +0.012 to +0.097 (XR-1), +0.006 to +0.122 (RLDX-1).
 % Saturation: R19 r19.zero_input_saturation, RLDX-1 hide_and_seek_zero successes (36 distinct, tie 281 of 400).
-\textbf{Seen tasks (H1, H2): small gains from policy evidence.} Fused with P, most scores gain a few
-hundredths of the time limit, Hide-and-Seek most (Table~\ref{tab:lead}). As ensembles
-(Table~\ref{tab:h1}), the gains of SAFE-MLP and Mahalanobis have 95\% CIs above zero ([0.008,
+\textbf{Seen tasks (H1, H2): small gains from policy evidence.} Fused with P, most single models gain a
+few hundredths of the time limit, Hide-and-Seek most (Table~\ref{tab:lead}). As tested on their
+ensembles (Table~\ref{tab:h1}), the gains of SAFE-MLP and Mahalanobis have 95\% CIs above zero ([0.008,
 0.072], [0.001, 0.065]), so \emph{H1 is supported on seen tasks} for them; Hide-and-Seek's is
 larger but noisier ([$-$0.014, 0.121]). The gains come mostly from the 10 atomic tasks (0.020 to
 0.141; composite: $-$0.021 to 0.026). \emph{H2 is supported}: random and resampled scores gain at

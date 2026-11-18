@@ -2244,3 +2244,22 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - Fig. 2 at 4.4 cm; 6 pages, page 5 full.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is 017f7005.
+
+## Update 2026-11-19 (www): tables by role; why the tests use ensembles
+
+- **Table II** caption: "Comparison of monitors: single models fused with P (seen tasks) or E (unseen
+  tasks), 5% FPR target. …" **Table III** caption (a side result, author's request): "Complement to
+  Table II: the three-seed ensembles on which H1–H3 are tested, constant thresholds. …"
+- **Metrics:** "Table II compares single models. The hypothesis tests use three-seed ensembles, which
+  average the three models' scores (Eq. 1, now labelled `eq:score`), input ablations included, so
+  that no seed is chosen after seeing the data (Table III)." The ensemble was adopted for the deployed
+  monitor early in the project for this reason (docs/safe_robocasa_experiment_report.md, "Frozen
+  detector candidates": "Do not select a seed from the opened … test").
+- **Results:** the seen-task paragraph opens with single models (Table II), then "As tested on their
+  ensembles (Table III)".
+- H3 stays a separate hypothesis (author's decision); its 97.5% CIs cover two conditions (same target
+  and matched), which keeps the joint level at 95%.
+- **Message:** item 3 describes both tables' roles and why the tests use ensembles.
+- Fig. 2 at 3.8 cm; 6 pages, page 5 full.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is f23400ed.
