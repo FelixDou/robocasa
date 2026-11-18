@@ -11,10 +11,11 @@ existing scores and from scoring existing rollouts with existing models.
    - the band alone against the timer alone, the direct comparison you suggested;
    - the band OR the timer against the timer alone, which measures warning beyond the timer.
    The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), with
-   the band alone as curves in Fig. 2 (next to the timers alone) and as "Class., band" rows of
-   Table I, the band OR the timer as "Class., band" rows of Table II, and a summary in the abstract.
-   The classifier rows with a constant threshold are labelled "Class., const.", so each table shows
-   both alarm rules side by side. On both VLAs (XR-1, RLDX-1):
+   the band alone as curves in Fig. 2 (next to the timers alone) and in Table I, the band OR the
+   timer in Table II, and a summary in the abstract. In both tables, and in Fig. 2's legend, each
+   classifier's "own band" row sits directly under the same model with a constant threshold, so the
+   two alarm rules can be compared model by model. The input ablations are grayed as controls, and
+   the timers come first in both tables. On both VLAs (XR-1, RLDX-1):
    - Hide-and-Seek's band alone warns earlier than the elapsed-time timer E on unseen tasks: 0.147
      (95% CI [0.075, 0.227]) and 0.143 ([0.011, 0.219]) of the time limit.
    - It does not clearly warn earlier than the per-task timer P on seen tasks (0.047, 0.086), or

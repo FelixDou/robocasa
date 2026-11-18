@@ -2065,3 +2065,20 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - Layout unchanged (6 pages, page 5 full). Message item 1 uses the new labels.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is c80093dc.
+
+## Update 2026-11-19 (kkk): same model, two rules; ablations as controls; timers first
+
+- **Tables I and II:** the "Class., const." and "Class., band" groups are merged into one "Class."
+  group in which each classifier's constant-threshold row is followed by an indented "own band" row
+  (the same model under its own conformal band). Captions: "own band: the same classifier under its
+  own conformal band" (Table I) and "... with its own conformal band at α/2 OR the timer at α/2"
+  (Table II). No italics in the small-caps captions (the font has no small-caps italic).
+- **Ablations:** gray (`\ctl`) in Tables II and III, captioned "controls rather than detectors".
+- **Timers:** Table I's timers move to the top (P, E, G), as in Table II; its FPR footnote follows
+  the same order.
+- **Fig. 2:** legend relabelled and reordered (`analysis/lead_fpr_figure.py`): "SAFE" → "SAFE-MLP";
+  each model's "own band" entry sits under it; "H&S zero input" → "Zero input (control)". Curves are
+  identical (same 30 plots, same R18/R21 inputs); panel height 4.1 cm keeps 6 pages with page 5 full.
+- **Message:** item 1 describes the side-by-side rules, the gray controls and the timers first.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is 79b7f316.

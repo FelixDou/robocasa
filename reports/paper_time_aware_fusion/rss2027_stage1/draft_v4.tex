@@ -30,6 +30,7 @@
 \newtheorem{proposition}{Proposition}
 % Table std as a grey Times superscript (math-mode digits would be Computer Modern).
 \newcommand{\sd}[1]{\textsuperscript{\color{black!55}$\pm$#1}}
+\newcommand{\ctl}{\color{black!55}}
 \hyphenation{ActProbe RoboCasa}
 
 % Draft notes. Set \notesfalse for the submission build: every note disappears.
@@ -298,8 +299,8 @@ same target and of $\Delta\bar\ell$ lie above zero, with null-fusion and FPR che
 
 \begin{table}[t]
 \centering
-\caption{Standalone detection at a 5\% FPR target (XR-1 test set): constant thresholds (const.),
-or the method's own conformal band (band).
+\caption{Standalone detection at a 5\% FPR target (XR-1 test set): constant thresholds;
+own band: the same classifier under its own conformal band.
 $\bar\ell$: mean warning lead, as a fraction of the time limit. Mean $\pm$ std over 3 training
 seeds; \textbf{bold}/\underline{underline}: best/second best.}
 \label{tab:raw}
@@ -318,32 +319,30 @@ seeds; \textbf{bold}/\underline{underline}: best/second best.}
 \cmidrule(lr){3-4}\cmidrule(l){5-6}
  & Method & bACC$\uparrow$ & $\bar\ell\uparrow$ & bACC$\uparrow$ & $\bar\ell\uparrow$ \\
 \midrule
+ & Per-task timer P$^\ast$ & 0.972 & 0.225 & -- & -- \\
+ & Elapsed-time timer E$^\ast$ & \underline{0.974} & 0.130 & \underline{0.975} & 0.122 \\
+ & Global timer G$^\ast$ & \textbf{0.988} & 0.123 & \textbf{0.988} & 0.126 \\
+\midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.818\sd{0.001} & 0.217\sd{0.002} & 0.726\sd{0.000} & 0.151\sd{0.000} \\
  & Cosine k-NN & 0.788\sd{0.000} & 0.215\sd{0.000} & 0.729\sd{0.000} & 0.157\sd{0.000} \\
  & PCA-KMeans & 0.796\sd{0.001} & 0.220\sd{0.003} & 0.728\sd{0.001} & 0.152\sd{0.002} \\
  & RND & 0.793\sd{0.002} & 0.208\sd{0.004} & 0.728\sd{0.001} & 0.162\sd{0.001} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{const.}}}}
- & SAFE-MLP & 0.763\sd{0.003} & 0.208\sd{0.018} & 0.713\sd{0.003} & 0.128\sd{0.004} \\
- & SAFE-LSTM & 0.610\sd{0.012} & 0.129\sd{0.011} & 0.686\sd{0.021} & 0.160\sd{0.015} \\
- & Hide-and-Seek & 0.742\sd{0.033} & \underline{0.246}\sd{0.009} & 0.790\sd{0.002} & \underline{0.251}\sd{0.007} \\
-\midrule
 % Band rows: R21 (seen_unseen_tables_r21.json, sha256 53599170...), r21.heads[h].seen.P /
 % unseen.G_abs, seed_s.standalone (bacc, mean_lead; same lead and bACC definitions), mean and std (ddof 1).
-\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{band}}}}
- & SAFE-MLP & 0.713\sd{0.008} & 0.214\sd{0.027} & 0.687\sd{0.003} & 0.097\sd{0.003} \\
- & SAFE-LSTM & 0.601\sd{0.014} & 0.159\sd{0.021} & 0.568\sd{0.009} & 0.126\sd{0.014} \\
- & Hide-and-Seek & 0.751\sd{0.035} & \textbf{0.303}\sd{0.024} & 0.692\sd{0.010} & \textbf{0.263}\sd{0.006} \\
-\midrule
- & Global timer G$^\ast$ & \textbf{0.988} & 0.123 & \textbf{0.988} & 0.126 \\
- & Elapsed-time timer E$^\ast$ & \underline{0.974} & 0.130 & \underline{0.975} & 0.122 \\
- & Per-task timer P$^\ast$ & 0.972 & 0.225 & -- & -- \\
+\multirow{6}{*}{\rotatebox{90}{\textbf{Class.}}}
+ & SAFE-MLP & 0.763\sd{0.003} & 0.208\sd{0.018} & 0.713\sd{0.003} & 0.128\sd{0.004} \\
+ & \quad\textit{own band} & 0.713\sd{0.008} & 0.214\sd{0.027} & 0.687\sd{0.003} & 0.097\sd{0.003} \\
+ & SAFE-LSTM & 0.610\sd{0.012} & 0.129\sd{0.011} & 0.686\sd{0.021} & 0.160\sd{0.015} \\
+ & \quad\textit{own band} & 0.601\sd{0.014} & 0.159\sd{0.021} & 0.568\sd{0.009} & 0.126\sd{0.014} \\
+ & Hide-and-Seek & 0.742\sd{0.033} & \underline{0.246}\sd{0.009} & 0.790\sd{0.002} & \underline{0.251}\sd{0.007} \\
+ & \quad\textit{own band} & 0.751\sd{0.035} & \textbf{0.303}\sd{0.024} & 0.692\sd{0.010} & \textbf{0.263}\sd{0.006} \\
 \bottomrule
 \end{tabular*}
 
 \vspace{1pt}
-\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Test FPR: G 0.024; E 0.053, 0.050; P 0.055;
+\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Test FPR: P 0.055; E 0.053, 0.050; G 0.024;
 monitors 0.036 to 0.068; bands 0.031 to 0.085.}
 \vspace{-8pt}
 \end{table}
@@ -355,10 +354,10 @@ monitors 0.036 to 0.068; bands 0.031 to 0.085.}
 \centering
 \caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR target:
 FPR, and $\Delta\bar\ell$: gain in mean lead over that timer at matched false alarms.
-Constant thresholds (const.) on a path fixed on the validation set (Sec.~\ref{sec:guarantee}); band: the method's own conformal
-band at $\alpha/2$ OR the timer at $\alpha/2$ (Sec.~\ref{sec:own}). Mean $\pm$ std over 3 seeds;
+Constant thresholds on a path fixed on the validation set (Sec.~\ref{sec:guarantee}); own band: the same
+classifier with its own conformal band at $\alpha/2$ OR the timer at $\alpha/2$ (Sec.~\ref{sec:own}). Mean $\pm$ std over 3 seeds;
 \textbf{bold}/\underline{underline}: best/second best. G: the timer told $H_k$, alone (not ranked).
-Abl.: Hide-and-Seek input ablations.}
+Gray (Abl.): Hide-and-Seek on ablated inputs, controls rather than detectors.}
 \label{tab:lead}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -392,20 +391,18 @@ Abl.: Hide-and-Seek input ablations.}
  & PCA-KMeans & 0.054 & 0.007\sd{0.010} & 0.050 & $-$0.015\sd{0.001} \\
  & RND & 0.058 & $-$0.003\sd{0.008} & 0.053 & $-$0.014\sd{0.001} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{const.}}}}
+\multirow{6}{*}{\rotatebox{90}{\textbf{Class.}}}
  & SAFE-MLP & 0.046 & \underline{0.037}\sd{0.029} & 0.050 & $-$0.006\sd{0.000} \\
+ & \quad\textit{own band} & 0.046 & 0.027\sd{0.018} & 0.016 & $-$0.021\sd{0.004} \\
  & SAFE-LSTM & 0.047 & 0.027\sd{0.013} & 0.054 & 0.020\sd{0.033} \\
+ & \quad\textit{own band} & 0.038 & 0.029\sd{0.006} & 0.055 & $-$0.019\sd{0.022} \\
  & Hide-and-Seek & 0.037 & \textbf{0.065}\sd{0.008} & 0.049 & \underline{0.042}\sd{0.029} \\
+ & \quad\textit{own band} & 0.057 & \textbf{0.065}\sd{0.017} & 0.076 & \textbf{0.057}\sd{0.026} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{band}}}}
- & SAFE-MLP & 0.046 & 0.027\sd{0.018} & 0.016 & $-$0.021\sd{0.004} \\
- & SAFE-LSTM & 0.038 & 0.029\sd{0.006} & 0.055 & $-$0.019\sd{0.022} \\
- & Hide-and-Seek & 0.057 & \textbf{0.065}\sd{0.017} & 0.076 & \textbf{0.057}\sd{0.026} \\
-\midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
- & First step & 0.060 & $-$0.021\sd{0.024} & 0.050 & $-$0.006\sd{0.000} \\
- & Zero input & 0.052 & $-$0.002\sd{0.003} & 0.050 & $-$0.006\sd{0.000} \\
- & Shuffle & 0.056 & $-$0.008\sd{0.012} & -- & -- \\
+\multirow{3}{*}{\rotatebox{90}{\ctl\textbf{Abl.}}}
+ & \ctl First step & \ctl 0.060 & \ctl $-$0.021\sd{0.024} & \ctl 0.050 & \ctl $-$0.006\sd{0.000} \\
+ & \ctl Zero input & \ctl 0.052 & \ctl $-$0.002\sd{0.003} & \ctl 0.050 & \ctl $-$0.006\sd{0.000} \\
+ & \ctl Shuffle & \ctl 0.056 & \ctl $-$0.008\sd{0.012} & \ctl -- & \ctl -- \\
 \midrule
 % RLDX-1 test set (E1b's sets, as Table III): R22 as above, reports/r22_fixed_paths_evidence/
 % rldx_e1b_r22.json (sha256 76280d1b...), r22.table2.seen[d].P and r22.table2.unseen[d].G_abs,
@@ -429,20 +426,18 @@ Abl.: Hide-and-Seek input ablations.}
  & PCA-KMeans & 0.058 & 0.001\sd{0.000} & 0.058 & 0.016\sd{0.006} \\
  & RND & 0.062 & $-$0.012\sd{0.019} & 0.096 & 0.020\sd{0.013} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{const.}}}}
+\multirow{6}{*}{\rotatebox{90}{\textbf{Class.}}}
  & SAFE-MLP & 0.065 & $-$0.003\sd{0.003} & 0.075 & $-$0.005\sd{0.000} \\
+ & \quad\textit{own band} & 0.046 & $-$0.017\sd{0.025} & 0.052 & 0.003\sd{0.005} \\
  & SAFE-LSTM & 0.065 & 0.033\sd{0.005} & 0.075 & \textbf{0.067}\sd{0.001} \\
+ & \quad\textit{own band} & 0.051 & 0.024\sd{0.016} & 0.080 & 0.011\sd{0.007} \\
  & Hide-and-Seek & 0.066 & \underline{0.047}\sd{0.020} & 0.027 & 0.050\sd{0.011} \\
+ & \quad\textit{own band} & 0.036 & \textbf{0.082}\sd{0.022} & 0.109 & \underline{0.061}\sd{0.010} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{band}}}}
- & SAFE-MLP & 0.046 & $-$0.017\sd{0.025} & 0.052 & 0.003\sd{0.005} \\
- & SAFE-LSTM & 0.051 & 0.024\sd{0.016} & 0.080 & 0.011\sd{0.007} \\
- & Hide-and-Seek & 0.036 & \textbf{0.082}\sd{0.022} & 0.109 & \underline{0.061}\sd{0.010} \\
-\midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
- & First step & 0.068 & $-$0.001\sd{0.004} & 0.050 & $-$0.014\sd{0.016} \\
- & Zero input & 0.073 & 0.006\sd{0.006} & 0.075 & $-$0.005\sd{0.000} \\
- & Shuffle & 0.064 & 0.001\sd{0.002} & -- & -- \\
+\multirow{3}{*}{\rotatebox{90}{\ctl\textbf{Abl.}}}
+ & \ctl First step & \ctl 0.068 & \ctl $-$0.001\sd{0.004} & \ctl 0.050 & \ctl $-$0.014\sd{0.016} \\
+ & \ctl Zero input & \ctl 0.073 & \ctl 0.006\sd{0.006} & \ctl 0.075 & \ctl $-$0.005\sd{0.000} \\
+ & \ctl Shuffle & \ctl 0.064 & \ctl 0.001\sd{0.002} & \ctl -- & \ctl -- \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}
@@ -451,7 +446,7 @@ Abl.: Hide-and-Seek input ablations.}
 \begin{table}[t]
 \centering
 \caption{Three-seed ensembles + P on each policy's test set, paths fixed on the validation set.
-FA: false alarms.}
+FA: false alarms. Gray: input-ablation controls.}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -469,9 +464,9 @@ SAFE-MLP & 16 & \phantom{$-$}0.039 \\
 Hide-and-Seek & 23 & \phantom{$-$}\textbf{0.057} \\
 Mahalanobis (one model) & 20 & \phantom{$-$}0.032 \\
 \midrule
-Hide-and-Seek, first step & 21 & $-$0.006 \\
-Hide-and-Seek, zero input & 22 & $-$0.004 \\
-Hide-and-Seek, shuffle & 24 & $-$0.014 \\
+\ctl Hide-and-Seek, first step & \ctl 21 & \ctl $-$0.006 \\
+\ctl Hide-and-Seek, zero input & \ctl 22 & \ctl $-$0.004 \\
+\ctl Hide-and-Seek, shuffle & \ctl 24 & \ctl $-$0.014 \\
 \midrule
 % RLDX-1 test set: E1b, branch claude/rldx-e1b (d7ca3913), reports/rldx_e1b_evidence/
 % e1b_result.json (sha256 bd0aab11...), run rldx1_e1b_20261112_195208 (gain, matched_gain, test.fp).

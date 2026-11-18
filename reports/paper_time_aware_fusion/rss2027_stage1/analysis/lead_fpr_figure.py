@@ -10,15 +10,20 @@ import sys
 from pathlib import Path
 
 XMAX = 0.25
+# Legend in 3 columns, row by row: the monitors, then each one's own band under it, then the control and
+# the timers. Labels match Tables I and II ("own band": the same model under its own rule; the zero input is
+# a control, not a detector).
 MONITORS = (  # key per policy, style, legend
     (("hide_and_seek", "hide_and_seek"), "blue!65!black, thick, mark=*, mark size=0.7pt", "Hide-and-Seek"),
-    (("safe_mlp", "safe_indep"), "black, thick, mark=square*, mark size=0.6pt", "SAFE"),
+    (("safe_mlp", "safe_indep"), "black, thick, mark=square*, mark size=0.6pt", "SAFE-MLP"),
     (("mahalanobis", "mahalanobis"), "teal!70!black, mark=triangle*, mark size=0.8pt", "Mahalanobis"),
-    (("hide_and_seek_zero", "hide_and_seek_zero"), "gray!75, densely dashed", "H\\&S zero input"),
+)
+CONTROLS = (
+    (("hide_and_seek_zero", "hide_and_seek_zero"), "gray!75, densely dashed", "Zero input (control)"),
 )
 BANDS = (  # R21: each method's own conformal band alone (single models, mean over seeds)
-    (("hide_and_seek", "hide_and_seek"), "blue!65!black, thick, densely dotted", "Hide-and-Seek, band"),
-    (("safe_mlp", "safe_indep"), "black, thick, densely dotted", "SAFE, band"),
+    (("hide_and_seek", "hide_and_seek"), "blue!65!black, thick, densely dotted", "own band"),
+    (("safe_mlp", "safe_indep"), "black, thick, densely dotted", "own band"),
 )
 
 
@@ -60,7 +65,7 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
                                    f"{sha(xr1_r21)}...), {Path(rldx_r21).name} (sha256 {sha(rldx_r21)}...)."]),
          r"\begin{figure}[t]", r"\centering", r"\begin{tikzpicture}",
          r"\begin{groupplot}[group style={group size=2 by 2, horizontal sep=0.55cm, vertical sep=0.62cm},",
-         r"  width=0.585\columnwidth, height=4.3cm, xmin=0, xmax=0.25, ymin=0, ymax=0.56,",
+         r"  width=0.585\columnwidth, height=4.1cm, xmin=0, xmax=0.25, ymin=0, ymax=0.56,",
          r"  xtick={0,0.05,0.1,0.15,0.2,0.25}, xticklabels={0,0.05,0.10,0.15,0.20,0.25},",
          r"  ytick={0,0.1,0.2,0.3,0.4,0.5}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},",
          r"  tick label style={font=\tiny}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},",
@@ -84,6 +89,15 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
             L.append(rf"\addplot[{style}] coordinates {{{coords(monitor(r, side, keys[pol]))}}};")
             if i == 0:
                 L.append(rf"\addlegendentry{{{name}}}")
+        if r21 is not None:
+            for keys, style, name in BANDS:
+                L.append(rf"\addplot[{style}] coordinates {{{coords(band(r21[pol], side, keys[pol]))}}};")
+                if i == 0:
+                    L.append(rf"\addlegendentry{{{name}}}")
+        for keys, style, name in CONTROLS:
+            L.append(rf"\addplot[{style}] coordinates {{{coords(monitor(r, side, keys[pol]))}}};")
+            if i == 0:
+                L.append(rf"\addlegendentry{{{name}}}")
         if side == "seen":
             L.append(rf"\addplot[orange!85!black, very thick] coordinates {{{coords(timer(r, side, 'P'))}}};")
             if i == 0:
@@ -93,19 +107,14 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
         else:
             L.append(rf"\addplot[orange!85!black, very thick] coordinates {{{coords(timer(r, side, 'E'))}}};")
             L.append(rf"\addplot[orange!85!black, densely dashed] coordinates {{{coords(timer(r, side, 'G'))}}};")
-        if r21 is not None:
-            for keys, style, name in BANDS:
-                L.append(rf"\addplot[{style}] coordinates {{{coords(band(r21[pol], side, keys[pol]))}}};")
-                if i == 0:
-                    L.append(rf"\addlegendentry{{{name}}}")
     if r21 is None:
         caption = [r"\caption{Warning lead against test FPR, monitors and timers alone. Each point is a threshold set on",
                    r"calibration rollouts at a target FPR from 0 to 0.30 (axis cut at 0.25), then applied to the test set (single models, mean",
                    r"over 3 seeds; SAFE: SAFE-MLP; dotted: 5\%). A monitor helps where its curve lies above the timer's.}"]
     else:
         caption = [r"\caption{Warning lead against test FPR, monitors and timers alone. Each point is a constant threshold, or",
-                   r"the method's own conformal band (band), set on calibration rollouts at a target FPR up to 0.30 (axis cut at",
-                   r"0.25), then applied to the test set (single models, mean over 3 seeds; SAFE: SAFE-MLP; gray line: 5\%).",
+                   r"the same model's own conformal band (own band), set on calibration rollouts at a target FPR up to 0.30 (axis",
+                   r"cut at 0.25), then applied to the test set (single models, mean over 3 seeds; gray line: 5\%).",
                    r"A monitor helps where its curve lies above the timer's.}"]
     L += [r"\end{groupplot}", r"\end{tikzpicture}\\[1pt]", r"\ref{leadfprlegend}", *caption,
           r"\label{fig:leadfpr}", r"\end{figure}", ""]
