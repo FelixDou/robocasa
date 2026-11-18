@@ -2235,3 +2235,12 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - Fig. 2 at 4.1 cm; 6 pages, page 5 full.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is c2c01dc3.
+
+## Update 2026-11-19 (vvv): Table I without its footnote
+
+- The footnote (timers deterministic; test FPRs of the timers, monitors and bands) and the timers'
+  asterisks are removed (author's request); its content stays as a LaTeX comment. The bands' overshoot
+  (Hide-and-Seek alone: FPR 0.079, 0.085) is still stated in Sec. VI-C.
+- Fig. 2 at 4.4 cm; 6 pages, page 5 full.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is 017f7005.

@@ -319,9 +319,9 @@ above zero, with null-fusion and FPR checks.
 \cmidrule(lr){3-4}\cmidrule(l){5-6}
  & Method & bACC$\uparrow$ & $\bar\ell\uparrow$ & bACC$\uparrow$ & $\bar\ell\uparrow$ \\
 \midrule
- & Per-task timer P$^\ast$ & 0.972 & 0.225 & -- & -- \\
- & Elapsed-time timer E$^\ast$ & \underline{0.974} & 0.130 & \underline{0.975} & 0.122 \\
- & Global timer G$^\ast$ & \textbf{0.988} & 0.123 & \textbf{0.988} & 0.126 \\
+ & Per-task timer P & 0.972 & 0.225 & -- & -- \\
+ & Elapsed-time timer E & \underline{0.974} & 0.130 & \underline{0.975} & 0.122 \\
+ & Global timer G & \textbf{0.988} & 0.123 & \textbf{0.988} & 0.126 \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
  & Mahalanobis & 0.818\sd{0.001} & 0.217\sd{0.002} & 0.726\sd{0.000} & 0.151\sd{0.000} \\
@@ -341,9 +341,8 @@ above zero, with null-fusion and FPR checks.
 \bottomrule
 \end{tabular*}
 
-\vspace{1pt}
-\parbox{\columnwidth}{\scriptsize\raggedright $^\ast$Deterministic. Test FPR: P 0.055; E 0.053, 0.050; G 0.024;
-monitors 0.036 to 0.068; bands 0.031 to 0.085.}
+% Footnote removed (author's request): timers deterministic; test FPR P 0.055, E 0.053 and 0.050, G 0.024;
+% monitors 0.036 to 0.068; bands 0.031 to 0.085.
 \vspace{-8pt}
 \end{table}
 
