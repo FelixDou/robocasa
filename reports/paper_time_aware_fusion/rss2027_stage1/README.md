@@ -2151,3 +2151,15 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - Layout: 6 pages, page 5 full, Fig. 2 at 3.9 cm.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is a339c67f.
+
+## Update 2026-11-19 (ppp): Fig. 2 without the zero-input control; Table III says "seen tasks"
+
+- **Fig. 2 (author's request):** the zero-input control is no longer drawn (`CONTROLS = ()` in
+  `analysis/lead_fpr_figure.py`); 34 curves, the other 34 unchanged. Legend: 3 × 3 (the three
+  classifiers, their own bands, then Mahalanobis and the timers). Panel height 3.8 cm keeps 6 pages
+  with page 5 full. The zero input remains in Tables II and III (gray controls) and in the text.
+- **Table III:** the caption now says "on each policy's seen tasks (test set)" and that the unseen-task
+  ensembles are in the text (Sec. VI): the table holds only seen-task ensembles + P (XR-1, and RLDX-1's
+  test of H3).
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is 073cd208.
