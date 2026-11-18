@@ -1959,3 +1959,35 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   Table II).
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), with the `to_send` PDF replaced. The tag
   `draft_v4` moves to this commit; the earlier one is c835f4ce.
+
+## Update 2026-11-18 (fff): fixed paths everywhere (R22), one metric
+
+- **Author's decisions:** every fused monitor uses a path fixed on the validation set (no adaptive
+  path anywhere), and Δℓ̄ at matched false alarms is the one metric; the same-target gain stays only
+  for H3's registered rule. Evidence: branch `claude/r22-fixed-paths` (97708ede), run
+  `r22b_fixed_paths_20261118_211756`, `reports/r22_fixed_paths_evidence/` (`seen_unseen_tables_r22.json`
+  fc776307…, `rldx_e1b_r22.json` 76280d1b…); plan and result in `docs/r22_fixed_paths_plan.md`.
+- **Sec. IV-C:** the adaptive-path sentences (and the 0.047 → 0.055 FPR note) are replaced by the
+  fixed path: chosen on the validation set at FPR ≤ α there (on unseen tasks, the fold's other
+  tasks), frozen before calibration, which sets only λ̂. The Data paragraph says the validation set
+  fixes each fused monitor's path.
+- **Table II:** constant-threshold rows of both policies from R22 (Band rows and timers unchanged);
+  caption "on a path fixed on the validation set"; bold/underline recomputed (XR-1 seen: the
+  fixed-path and band Hide-and-Seek rows tie at 0.065, both bold).
+- **Table III:** XR-1 rows from R22's ensembles; the same-target column is dropped and a 95% CI
+  column added. The H3 row keeps its registered matched gain 0.113 with its 97.5% CI, and the
+  caption notes that exact matching (`hk_free.matched_timer`) gives 0.111 (E1b matched P on a grid).
+- **Fig. 1:** the fixed path's threshold τ_s = 0.629 (was 0.636); the alarm times are unchanged
+  (score 8, P 20, fused timer 26), so only the threshold line moved.
+- **Text:** H1/H2 numbers (SAFE-MLP 0.039 [0.008, 0.072], Hide-and-Seek 0.057 [−0.014, 0.121],
+  Mahalanobis 0.032 [0.001, 0.065]; nulls ≤ 0.005), per-type gains (atomic 0.020–0.141, composite
+  −0.021–0.026; the "five tasks carry 78%" clause is dropped, as it was not recomputed), budget timer
+  (−0.009; Hide-and-Seek + P over it 0.064), unseen tasks (Hide-and-Seek over E 0.002 on XR-1 and
+  0.040 on RLDX-1, CIs include zero; fused monitors raise 4 and 5 test FA against E's 19 and 30),
+  RLDX-1 single models; abstract, contributions and conclusion: the unseen-task claim rests on
+  Hide-and-Seek's own band.
+- **Layout:** 6 pages; page 5 full (right column at y = 721.5), page 6 references only; no overfull
+  boxes or undefined references.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), with the `to_send` PDF replaced and the
+  message's items 3, 5 and 6 updated. The tag `draft_v4` moves to this commit; the earlier one is
+  2717578c.

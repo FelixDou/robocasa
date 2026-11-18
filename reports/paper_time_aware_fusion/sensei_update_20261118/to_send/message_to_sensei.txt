@@ -4,7 +4,7 @@ Dear Shinoda sensei,
 
 Thank you for the revision directions v2. I attach draft v4 (RSS2027_Stage1_draft_v4.pdf), revised
 along your priority order. No new rollouts were needed; the new numbers come from re-analyses of
-existing scores.
+existing scores and from scoring existing rollouts with existing models.
 
 1. Original monitor vs. timer comparison: SAFE and Hide-and-Seek now also run with their own
    conformal band. Each is compared with the timer at the same number of false alarms, in two ways:
@@ -32,8 +32,9 @@ existing scores.
 
 3. Lead-FPR presentation: the Metrics paragraph now states that the main evidence is the lead-FPR
    curves of Fig. 2 (a monitor helps where its curve lies above the timer's), summarized by the
-   gain at matched false alarms. Table II now reports only FPR and the matched gain. The same-target
-   gain remains only in Table III, because the test of H3 was fixed in advance with both. TWA is no
+   gain at matched false alarms, the one metric used throughout. Table II reports only FPR and the
+   matched gain, and Table III false alarms and the matched gain with its CI. The same-target gain
+   appears only in the text, for the test of H3, which was fixed in advance with both. TWA is no
    longer used, and balanced accuracy appears only in Table I, where it shows the confound.
 
 4. Other monitor families: I agree this would strengthen the claim, but it is not feasible well
@@ -47,16 +48,29 @@ existing scores.
 
 5. Fusion and threshold paths, now secondary:
    - The two method subsections on fusion and calibration are merged into one short subsection
-     (Sec. IV-C). It keeps the statement of Proposition 1 and two sentences needed for validity:
-     the adaptive path raises the test FPR to about 0.055, and the test of H3 uses a fixed path.
-   - The proof is left out of Stage 1, which allows no appendix; it stays in the Stage 2 paper.
+     (Sec. IV-C), with the statement of Proposition 1. The proof is left out of Stage 1, which
+     allows no appendix; it stays in the Stage 2 paper.
+   - Every fused monitor now uses one design. Its threshold path is chosen on the validation set
+     and frozen before calibration, so Proposition 1 covers every fused result. In v3, every fused
+     monitor except the test of H3 chose its path on the same calibration data that set its
+     threshold. I scored the validation set with every fold's models (no new rollouts) and re-ran
+     the analysis.
+   - Effect on seen tasks: small. SAFE-MLP's ensemble gain over P at matched false alarms rises
+     from 0.015 to 0.039 (95% CI [0.008, 0.072]). Hide-and-Seek's stays at 0.057 (CI includes
+     zero). The test of H3 is unchanged.
+   - Effect on unseen tasks: the fused gains shrink. Hide-and-Seek's ensemble gain over E falls
+     from 0.097 to 0.002 on XR-1 and from 0.157 to 0.040 on RLDX-1, and no CI now lies above zero.
+     The unseen-task claim therefore rests on Hide-and-Seek's own band, which has no path.
+   - The test of H3 keeps its registered statistic (0.113, with P matched on a grid). Table III
+     notes that exact matching, as in the rest of the paper, gives 0.111.
    - The contributions are now two: the evaluation principle and the empirical re-evaluation; the
      fusion rule is part of the test.
 
-6. Overall message: the abstract and conclusion now say that elapsed time is a strong baseline,
-   that most gains shrink against it, and that Hide-and-Seek still warns earlier than elapsed time
-   on unseen tasks, under its own alarm rule too, while no monitor clearly beats the timer told the
-   limit.
+6. Overall message: the abstract and conclusion now say that elapsed time is a strong baseline and
+   that most gains shrink against it. OR-combined with a timer, SAFE-MLP gains on XR-1's seen tasks
+   and Hide-and-Seek on RLDX-1's (CIs above zero), but on unseen tasks neither clearly warns earlier
+   than elapsed time. Only Hide-and-Seek's own band does, on both VLAs, and no monitor clearly beats
+   the timer told the limit.
 
 To keep 6 pages, a few details of the fusion analysis and of the Stage 2 design were shortened.
 

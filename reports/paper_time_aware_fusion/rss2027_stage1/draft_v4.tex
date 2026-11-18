@@ -69,13 +69,12 @@ flags every failure, and a model that sees only elapsed time matches the ROC-AUC
 reads the policy. We propose a detector-agnostic test that credits a monitor only for
 warning earlier than a time-only timer at the same false-alarm budget: a per-task timer on seen
 tasks and, on unseen tasks, an elapsed-time timer that is not told the task's time limit. On 760 test rollouts of one VLA on 38 tasks, most apparent gains shrink under
-this test: the SAFE-MLP failure score adds 0.015 of the time limit at matched false alarms on
-seen tasks and no detectable gain on unseen ones. A three-seed ensemble of Hide-and-Seek gains
-most: 0.056 on seen tasks (95\% CI includes zero) and, on a second VLA, 0.113 (CI above zero). On
-unseen tasks it warns earlier than elapsed time on both VLAs (0.097 and 0.157, CIs above zero),
-but not clearly earlier than a timer told each task's limit (0.048 and 0.097, CIs include zero).
-Under each method's own alarm rule, Hide-and-Seek's band alone also warns earlier than elapsed time
-on unseen tasks (0.147 and 0.143, CIs above zero), and SAFE-MLP's never warns earlier than the timers.
+this test. OR-combined with the timer on seen tasks, the SAFE-MLP failure score adds 0.039 of the
+time limit at matched false alarms (95\% CI above zero) and a three-seed ensemble of Hide-and-Seek
+0.057 (CI includes zero); on a second VLA, Hide-and-Seek's preregistered test passes (0.113, CI
+above zero). On unseen tasks, OR-combined with elapsed time, neither warns detectably earlier on
+either VLA. Under each method's own alarm rule, Hide-and-Seek's band alone does (0.147 and 0.143,
+CIs above zero), and SAFE-MLP's never warns earlier than the timers.
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
@@ -121,11 +120,11 @@ Our contributions are:
   under its own alarm rule or a shared one, on seen and unseen tasks, with input ablations that
   separate trajectory-specific evidence from learned elapsed time (Secs.~\ref{sec:setting} and~\ref{sec:method}).
   \item \textbf{A re-evaluation of seven monitors on two VLAs, and of FIPER on its benchmark:}
-  elapsed time is a strong baseline, and most gains shrink against it (SAFE-MLP: 0.015 on seen
-  tasks, no detectable gain on unseen ones). Hide-and-Seek gains most, mostly on atomic
-  tasks (0.056, CI includes zero); on a second VLA, it gains 0.113 at matched false alarms
-  (CI above zero, Sec.~\ref{sec:h3}); under its own alarm rule, it warns earlier than elapsed time on
-  unseen tasks of both VLAs (Sec.~\ref{sec:own}).
+  elapsed time is a strong baseline; most gains shrink against it and come from atomic tasks
+  (SAFE-MLP: 0.039 on seen tasks, none detectable on unseen ones). Hide-and-Seek gains 0.057 (CI
+  includes zero); on a second VLA, 0.113 at matched false alarms (CI above zero,
+  Sec.~\ref{sec:h3}); on unseen tasks, only under its own alarm rule does it warn earlier than
+  elapsed time, on both VLAs (Sec.~\ref{sec:own}).
 \end{itemize}
 
 \input{sections/related_work_v4}
@@ -216,12 +215,12 @@ them, the monitor at $\hat\lambda = V_{(r)}$, $r = \lceil (n+1)(1-\alpha) \rceil
 $r > n$), raises a false alarm on the new success with probability at most $\alpha$.
 \end{proposition}
 It is the split-conformal quantile lemma~\cite{angelopoulos2021gentle} on nested
-sets~\cite{gupta2022nested}; the bound is marginal, not per task. Except in the test of H3, each
-monitor takes the path ($\delta = \lambda$, $\tau_s = a + b\lambda$; P alone is $a = \infty$) with
-the largest mean lead on calibration failures (\emph{adaptive path}), fitting the split of the
-budget between score and timer to each score. As the choice also sees the successes, it raised
-the expected test FPR from 0.047 (P) to about 0.055 over 200 re-splits. The test of H3 must not be
-tuned on the data that judge it, so it and Stage~2 use fixed paths.
+sets~\cite{gupta2022nested}; the bound is marginal, not per task. Each monitor's path
+($\delta = \lambda$, $\tau_s = a + b\lambda$; P alone is $a = \infty$), which splits the
+false-alarm budget between score and timer, is fixed before calibration: the one with the largest
+mean lead on the validation set (Sec.~\ref{sec:setup}) at FPR $\le \alpha$ there, on unseen tasks
+using only the fold's other tasks. Calibration then sets only $\hat\lambda$. The test of H3 uses
+a path frozen before its rollouts were collected.
 
 \section{Hypotheses}
 \label{sec:hypotheses}
@@ -257,7 +256,7 @@ tasks~\cite{nasiriany2024robocasa,robocasa365} whose published success lies betw
 \textbf{Data.} Disjoint sets of rollouts serve one purpose each. A \emph{training set} (1,824
 rollouts) fits every learned detector and P's $\rho_k$. A \emph{validation set} (380 successes
 and 380 failures, 10 per class per task), with its own, smaller calibration set (3 successes and 3
-failures per task), was used to develop the timers and the fused monitors. A \emph{test set} of
+failures per task), was used to develop the timers and to fix each fused monitor's path. A \emph{test set} of
 the same size, with new seeds, and a new calibration set of 10 successes and 10 failures per
 task served to test H1 and H2. For H3, RLDX-1~\cite{kim2026rldx} has sets on 20 tasks (14 atomic) with at least 13 successes
 and 10 failures in 50 rollouts (56.2\% success),
@@ -287,10 +286,10 @@ For standalone detection we also report balanced accuracy (bACC), the usual
 metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates.
 As in~\cite{park2026hideseek}, each learned detector is trained with
 three random seeds. For H1 and H2, \emph{three-seed ensembles} average the three models' scores
-(Table~\ref{tab:h1}), input ablations included. Matching uses the test set itself, which favors the timer. For the two seen-task matched gains on XR-1, 95\% CIs resample tasks, then failures (2,000
-resamples, paired), conditional on the fitted thresholds and the matched timer. On
+(Table~\ref{tab:h1}), input ablations included. Matching uses the test set itself, which favors the timer. For the seen-task ensembles on XR-1, 95\% CIs resample tasks, then failures (2,000
+resamples, paired), conditional on the calibrated thresholds and the matched timer. On
 unseen tasks, CIs cover the whole pipeline: each of 1,000 resamples draws tasks, then calibration
-and test rollouts within task and class, refits every fold and re-matches the timer.
+and test rollouts within task and class, recalibrates every fold on its fixed path and re-matches the timer.
 % Full H3 rule: only lambda-hat is set on the new calibration successes; 97.5% CIs above zero at the
 % same target and matched; beats 38 of 39 random and 38 of 39 resampled fusions; an exact binomial test
 % does not reject a test FPR of 0.075 at 5%.
@@ -349,7 +348,7 @@ monitors 0.036 to 0.068.}
 \caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR target:
 FPR, and $\Delta\bar\ell$, matched: gain in mean lead over that timer at the fused monitor's test false
 alarms.
-Constant thresholds on an adaptive path (Sec.~\ref{sec:guarantee}); Band: the method's own conformal
+Constant thresholds on a path fixed on the validation set (Sec.~\ref{sec:guarantee}); Band: the method's own conformal
 band at $\alpha/2$ OR the timer at $\alpha/2$ (Sec.~\ref{sec:own}). Mean $\pm$ std over 3 seeds;
 \textbf{bold}/\underline{underline}: best/second best. G: the timer told $H_k$, alone (not ranked).
 Abl.: Hide-and-Seek input ablations.}
@@ -358,10 +357,11 @@ Abl.: Hide-and-Seek input ablations.}
 \setlength{\tabcolsep}{2pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clcccc@{}}
-% Draft v4: the same-target gain columns are dropped (sensei's directions v2); the matched gains are
-% unchanged. XR-1: review-analyses branch, evidence/xr1_r14_hk_free_20261106_191531/seen_unseen_tables_r14.json,
-% r14.seen[d].P and r14.unseen[d].G_abs, mean_std_over_seeds (fpr, matched_gain). R14's gate K5
-% reproduces Table II's seen + P rows of draft v2, and K1 its unseen + G rows.
+% Draft v4 (R22): constant-threshold rows on paths fixed on the validation set. XR-1: branch
+% claude/r22-fixed-paths (97708ede), run r22b_fixed_paths_20261118_211756,
+% reports/r22_fixed_paths_evidence/seen_unseen_tables_r22.json (sha256 fc776307...),
+% r22.table2.seen[d].P and r22.table2.unseen[d].G_abs, mean_std_over_seeds (fpr, matched_gain).
+% R22's gate K0 reproduces the earlier (adaptive) rows of R14 exactly with the adaptive choice.
 % Band rows: R21 (branch claude/r21-native-bands, run r21_native_bands_20261118_172324),
 % reports/r21_native_bands_evidence/seen_unseen_tables_r21.json (sha256 53599170...) and
 % rldx_e1b_r21.json (8f9dd45c...), r21.heads[h].seen.P / unseen.G_abs .mean_std_over_seeds
@@ -380,31 +380,30 @@ Abl.: Hide-and-Seek input ablations.}
  & Timer G & 0.021 & $-$0.044 & 0.024 & 0.022 \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
- & Mahalanobis & 0.055 & 0.030\sd{0.000} & 0.067 & $-$0.015\sd{0.000} \\
- & Cosine k-NN & 0.058 & 0.008\sd{0.000} & 0.058 & $-$0.013\sd{0.000} \\
- & PCA-KMeans & 0.061 & 0.007\sd{0.001} & 0.052 & $-$0.001\sd{0.008} \\
- & RND & 0.060 & 0.006\sd{0.000} & 0.063 & $-$0.010\sd{0.003} \\
+ & Mahalanobis & 0.051 & 0.030\sd{0.002} & 0.054 & $-$0.013\sd{0.000} \\
+ & Cosine k-NN & 0.047 & 0.017\sd{0.000} & 0.050 & $-$0.017\sd{0.000} \\
+ & PCA-KMeans & 0.054 & 0.007\sd{0.010} & 0.050 & $-$0.015\sd{0.001} \\
+ & RND & 0.058 & $-$0.003\sd{0.008} & 0.053 & $-$0.014\sd{0.001} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
- & SAFE-MLP & 0.058 & 0.013\sd{0.009} & 0.050 & $-$0.004\sd{0.000} \\
- & SAFE-LSTM & 0.059 & 0.017\sd{0.003} & 0.060 & 0.026\sd{0.017} \\
- & Hide-and-Seek & 0.055 & \underline{0.036}\sd{0.021} & 0.061 & \textbf{0.087}\sd{0.015} \\
+ & SAFE-MLP & 0.046 & \underline{0.037}\sd{0.029} & 0.050 & $-$0.006\sd{0.000} \\
+ & SAFE-LSTM & 0.047 & 0.027\sd{0.013} & 0.054 & 0.020\sd{0.033} \\
+ & Hide-and-Seek & 0.037 & \textbf{0.065}\sd{0.008} & 0.049 & \underline{0.042}\sd{0.029} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Band}}}
  & SAFE-MLP & 0.046 & 0.027\sd{0.018} & 0.016 & $-$0.021\sd{0.004} \\
  & SAFE-LSTM & 0.038 & 0.029\sd{0.006} & 0.055 & $-$0.019\sd{0.022} \\
- & Hide-and-Seek & 0.057 & \textbf{0.065}\sd{0.017} & 0.076 & \underline{0.057}\sd{0.026} \\
+ & Hide-and-Seek & 0.057 & \textbf{0.065}\sd{0.017} & 0.076 & \textbf{0.057}\sd{0.026} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
- & First step & 0.055 & $-$0.003\sd{0.001} & 0.051 & $-$0.012\sd{0.011} \\
- & Zero input & 0.062 & $-$0.007\sd{0.005} & 0.050 & $-$0.006\sd{0.000} \\
- & Shuffle & 0.058 & $-$0.005\sd{0.011} & -- & -- \\
+ & First step & 0.060 & $-$0.021\sd{0.024} & 0.050 & $-$0.006\sd{0.000} \\
+ & Zero input & 0.052 & $-$0.002\sd{0.003} & 0.050 & $-$0.006\sd{0.000} \\
+ & Shuffle & 0.056 & $-$0.008\sd{0.012} & -- & -- \\
 \midrule
-% RLDX-1 test set (E1b's sets, as Table III): seen FPR from R16, branch claude/rldx-e1b-table
-% (196584e7), reports/rldx_e1b_test_table_evidence/rldx_e1b_test_table.json (sha256 9f41e264...),
-% table2.calibration. Matched gains and unseen + E: R17, branch claude/r17-elapsed-time (4a943868),
-% reports/r17_elapsed_time_evidence/rldx_e1b_r17.json (sha256 f531fd5a...), r17.seen[d].P and
-% r17.unseen[d].G_abs, mean_std_over_seeds. Band rows: R21 as above (safe_indep is SAFE-MLP).
+% RLDX-1 test set (E1b's sets, as Table III): R22 as above, reports/r22_fixed_paths_evidence/
+% rldx_e1b_r22.json (sha256 76280d1b...), r22.table2.seen[d].P and r22.table2.unseen[d].G_abs,
+% mean_std_over_seeds (fpr, matched_gain); validation = R7's recorded cohorts (260 rollouts); K0
+% reproduces R17. Band rows: R21 as above (safe_indep is SAFE-MLP).
 \multicolumn{6}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 400 + 400 test rollouts)}} \\
 \midrule
  & & \multicolumn{2}{c}{Seen tasks + P} & \multicolumn{2}{c}{Unseen tasks + E} \\
@@ -418,25 +417,25 @@ Abl.: Hide-and-Seek input ablations.}
  & Timer G & 0.058 & $-$0.102 & 0.065 & 0.083 \\
 \midrule
 \multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
- & Mahalanobis & 0.068 & 0.000\sd{0.000} & 0.068 & 0.010\sd{0.000} \\
- & Cosine k-NN & 0.068 & 0.000\sd{0.000} & 0.085 & 0.022\sd{0.000} \\
- & PCA-KMeans & 0.068 & 0.000\sd{0.000} & 0.054 & 0.017\sd{0.008} \\
- & RND & 0.068 & 0.001\sd{0.001} & 0.099 & 0.026\sd{0.004} \\
+ & Mahalanobis & 0.059 & $-$0.011\sd{0.021} & 0.062 & 0.013\sd{0.003} \\
+ & Cosine k-NN & 0.068 & 0.000\sd{0.000} & 0.070 & 0.039\sd{0.000} \\
+ & PCA-KMeans & 0.058 & 0.001\sd{0.000} & 0.058 & 0.016\sd{0.006} \\
+ & RND & 0.062 & $-$0.012\sd{0.019} & 0.096 & 0.020\sd{0.013} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
- & SAFE-MLP & 0.068 & 0.000\sd{0.000} & 0.075 & $-$0.005\sd{0.000} \\
- & SAFE-LSTM & 0.070 & 0.029\sd{0.003} & 0.078 & \underline{0.075}\sd{0.011} \\
- & Hide-and-Seek & 0.055 & \textbf{0.110}\sd{0.017} & 0.056 & \textbf{0.140}\sd{0.013} \\
+ & SAFE-MLP & 0.065 & $-$0.003\sd{0.003} & 0.075 & $-$0.005\sd{0.000} \\
+ & SAFE-LSTM & 0.065 & 0.033\sd{0.005} & 0.075 & \textbf{0.067}\sd{0.001} \\
+ & Hide-and-Seek & 0.066 & \underline{0.047}\sd{0.020} & 0.027 & 0.050\sd{0.011} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Band}}}
  & SAFE-MLP & 0.046 & $-$0.017\sd{0.025} & 0.052 & 0.003\sd{0.005} \\
  & SAFE-LSTM & 0.051 & 0.024\sd{0.016} & 0.080 & 0.011\sd{0.007} \\
- & Hide-and-Seek & 0.036 & \underline{0.082}\sd{0.022} & 0.109 & 0.061\sd{0.010} \\
+ & Hide-and-Seek & 0.036 & \textbf{0.082}\sd{0.022} & 0.109 & \underline{0.061}\sd{0.010} \\
 \midrule
 \multirow{3}{*}{\rotatebox{90}{\textbf{Abl.}}}
- & First step & 0.069 & 0.002\sd{0.002} & 0.081 & $-$0.019\sd{0.003} \\
+ & First step & 0.068 & $-$0.001\sd{0.004} & 0.050 & $-$0.014\sd{0.016} \\
  & Zero input & 0.073 & 0.006\sd{0.006} & 0.075 & $-$0.005\sd{0.000} \\
- & Shuffle & 0.067 & 0.013\sd{0.011} & -- & -- \\
+ & Shuffle & 0.064 & 0.001\sd{0.002} & -- & -- \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}
@@ -444,33 +443,35 @@ Abl.: Hide-and-Seek input ablations.}
 
 \begin{table}[t]
 \centering
-\caption{Three-seed ensembles + P on each policy's test set. $\Delta\bar\ell$: gain in mean lead over
-P; FA: false alarms. Adaptive path on XR-1; RLDX-1: the test of H3, with a fixed path.}
+\caption{Three-seed ensembles + P on each policy's test set, paths fixed on the validation set.
+FA: false alarms. $^\dagger$The test of H3: 97.5\% CI, P matched on a grid as registered (exactly
+matched: 0.111).}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
-% Numbers: review-analyses branch, evidence/xr1_review_analyses_20261028_155557/review_analyses.json,
-% R1 alpha 0.05 (gain, matched_P.gain, test.fp).
+% Numbers (draft v4, R22): reports/r22_fixed_paths_evidence/seen_unseen_tables_r22.json,
+% r22.ensembles_seen[d] (fp, matched.gain, matched.ci95). Same-target gains (dropped column): SAFE-MLP
+% 0.007, Hide-and-Seek 0.072, Mahalanobis 0.019, first step -0.002, zero input 0.009, shuffle 0.010.
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-Monitor + P & FA & $\Delta\bar\ell$, same target & $\Delta\bar\ell$, matched FA \\
+Monitor + P & FA & $\Delta\bar\ell$, matched$\uparrow$ & 95\% CI \\
 \midrule
 \multicolumn{4}{c}{\textbf{XR-1 (380 successes; P alone: 21 FA)}} \\
 \midrule
-SAFE-MLP & 23 & 0.030 & \phantom{$-$}0.015 \\
-Hide-and-Seek & 23 & \textbf{0.071} & \phantom{$-$}\textbf{0.056} \\
-Mahalanobis (one model) & 21 & 0.034 & \phantom{$-$}0.030 \\
+SAFE-MLP & 16 & \phantom{$-$}0.039 & [0.008, 0.072] \\
+Hide-and-Seek & 23 & \phantom{$-$}\textbf{0.057} & [$-$0.014, 0.121] \\
+Mahalanobis (one model) & 20 & \phantom{$-$}0.032 & [0.001, 0.065] \\
 \midrule
-Hide-and-Seek, first step & 21 & 0.001 & $-$0.003 \\
-Hide-and-Seek, zero input & 23 & 0.012 & $-$0.003 \\
-Hide-and-Seek, shuffle & 24 & 0.011 & $-$0.011 \\
+Hide-and-Seek, first step & 21 & $-$0.006 & [$-$0.014, 0.007] \\
+Hide-and-Seek, zero input & 22 & $-$0.004 & [$-$0.015, 0.010] \\
+Hide-and-Seek, shuffle & 24 & $-$0.014 & [$-$0.028, 0.002] \\
 \midrule
 % RLDX-1 test set: E1b, branch claude/rldx-e1b (d7ca3913), reports/rldx_e1b_evidence/
 % e1b_result.json (sha256 bd0aab11...), run rldx1_e1b_20261112_195208 (gain, matched_gain, test.fp).
 \multicolumn{4}{c}{\textbf{RLDX-1 (400 successes; P alone: 27 FA)}} \\
 \midrule
-Hide-and-Seek & 19 & 0.054 & \phantom{$-$}0.113 \\
+Hide-and-Seek & 19 & \phantom{$-$}0.113$^\dagger$ & [0.049, 0.141]$^\dagger$ \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}
@@ -486,21 +487,23 @@ only Hide-and-Seek's lies clearly above it. On unseen tasks, SAFE-MLP's curve li
 elapsed-time timer E's, and on XR-1 the OOD scores lie near it. Hide-and-Seek's lies far above E's,
 and above that of G, which is told $H_k$, from about 6\% FPR on XR-1 and at every FPR on RLDX-1.
 
+% R22 (claude/r22-fixed-paths 97708ede, seen_unseen_tables_r22.json): r22.ensembles_seen, r22.nulls
+% (largest null matched gains: noise 0.002, resampled 0.003 and 0.005), r22.per_type (matched fractions),
+% r22.budget_timer (beta 0.02, chosen on the validation set).
 \textbf{SAFE and Hide-and-Seek (H1, H2).} Fused with P as single models (Table~\ref{tab:lead}),
-every OOD and classifier score gains 0.006 to 0.036 over P at matched false alarms, Hide-and-Seek
-most; none of its input ablations gains ($-$0.007 to $-$0.003). As ensembles (Table~\ref{tab:h1}), SAFE and
-Hide-and-Seek warn 0.030 and 0.071 of the time limit earlier than P at the same target, and
-0.015 (95\% CI [$-$0.007, 0.041]) and 0.056 ([$-$0.014, 0.120]) at matched false alarms;
-At the same target, random and within-task resampled scores gain at most 0.009 and 0.012. Hide-and-Seek's
-advantage over SAFE (0.041) is uncertain. SAFE-MLP's summed score mostly counts inferences
+every OOD and classifier score but RND gains 0.007 to 0.065 over P at matched false alarms,
+Hide-and-Seek most; none of its input ablations gains ($-$0.021 to $-$0.002). As ensembles
+(Table~\ref{tab:h1}), SAFE and Hide-and-Seek warn 0.039 (95\% CI [0.008, 0.072]) and 0.057
+([$-$0.014, 0.121]) of the time limit earlier than P at matched false alarms, and Mahalanobis 0.032
+([0.001, 0.065]); random and within-task resampled scores gain at most 0.002 and 0.005.
+SAFE-MLP's summed score mostly counts inferences
 (outputs above 0.9 on 85\% of success and 92\% of failure inferences).
 
 \textbf{Where the gain comes from.} SAFE-MLP, Hide-and-Seek and the four OOD scores all gain
-more on the 10 atomic tasks (0.045 to 0.160) than on the 28 composite ones (0.008 to 0.039);
-five tasks carry 78\% of Hide-and-Seek's gain.
+more on the 10 atomic tasks (0.020 to 0.141) than on the 28 composite ones ($-$0.021 to 0.026).
 
 \textbf{Stronger comparators and nulls.} A timer whose per-task margins maximize mean lead under
-a pooled budget does not beat P at matched false alarms ($-$0.008); Hide-and-Seek + P gains 0.063
+a pooled budget does not beat P at matched false alarms ($-$0.009); Hide-and-Seek + P gains 0.064
 over it, and it and SAFE-MLP beat all 100 noise and 100 resampled fusions.
 
 % Draft v3: the per-task figure (figures/per_task.tex) is dropped for space; its numbers are in the text.
@@ -508,7 +511,7 @@ over it, and it and SAFE-MLP beat all 100 noise and 100 resampled fusions.
 % Saturation: R19 r19.zero_input_saturation, RLDX-1 hide_and_seek_zero successes (36 distinct, tie 281 of 400).
 \textbf{Is the extra warning learned elapsed time?} The timers are the elapsed-time controls.
 Hide-and-Seek gains over them; its first-step and shuffle ablations, which see the initial scene
-or the task's typical trajectory, do not ($-$0.003, $-$0.011 matched, Table~\ref{tab:h1}): the
+or the task's typical trajectory, do not ($-$0.006, $-$0.014 matched, Table~\ref{tab:h1}): the
 warning appears to develop during the rollout. The zero input matches Hide-and-Seek's ROC-AUC but
 saturates: on RLDX-1, 281 of 400 calibration successes share its top score.
 
@@ -548,24 +551,26 @@ warning wherever it occurs.
 % commit, plus a step-index timer): Table 15.23a (bACC, test FPR) and 15.23b (matched FPR).
 
 \subsection{Unseen tasks and a second policy}
-% R19 (claude/r19-triage-b 7aec984f, r17-elapsed reports/r19_triage_b_evidence): r19.bootstrap_unseen (ensembles,
-% G_abs = E, G; 1,000 replicates, seed 19); E silent tasks from r19.timers_at_limit (190/380, 320/400 failures).
+% R22 (claude/r22-fixed-paths 97708ede): r22.unseen_bootstrap (ensembles, G_abs = E, G; 1,000
+% replicates, paths frozen) in seen_unseen_tables_r22.json and rldx_e1b_r22.json; fused test FA vs the
+% timer's: XR-1 4 vs 19 (E), RLDX-1 5 vs 30 (E). E silent tasks: R19 r19.timers_at_limit.
 \textbf{Unseen tasks, against elapsed time.} With no rollout of the task, as in SAFE's
-setting~\cite{gu2025safe}, Hide-and-Seek keeps the largest gain on XR-1: as an ensemble, 0.126 over E at the same target
-(95\% CI [0.062, 0.211]) and 0.097 at matched false alarms ([0.014, 0.174]). SAFE-MLP's ensemble
-adds 0.002 ([$-$0.000, 0.007]; matched $-$0.004 [$-$0.055, 0.011]). E never alarms before the limit on 19 of the 38
-tasks, so G, told $H_k$, is a stronger comparator: Hide-and-Seek's matched gain over it is 0.048
-([$-$0.035, 0.120]).
+setting~\cite{gu2025safe}, no fused ensemble warns detectably earlier than E on XR-1 at matched
+false alarms: Hide-and-Seek gains 0.002 (95\% CI [$-$0.062, 0.132]) and SAFE-MLP $-$0.006
+([$-$0.057, 0.011]). Paths fixed on the other tasks transfer poorly: Hide-and-Seek's
+fused monitor raises 4 test false alarms where E raises 19. E never alarms before the limit on 19
+of the 38 tasks, so G, told $H_k$, is a stronger comparator: Hide-and-Seek's matched gain over it
+is 0.019 ([$-$0.059, 0.121]).
 
 \textbf{Second policy (H3; Table~\ref{tab:h1}, bottom).}\label{sec:h3} On RLDX-1's test set,
 every failure again ran to the limit. Hide-and-Seek + P raises fewer false alarms than P (19
 vs.~27), warns 0.054 of the time limit earlier at the same target (97.5\% CI [0.001, 0.129]) and
 0.113 at matched false alarms ([0.049, 0.141]), and beats every null fusion. As on XR-1, the gain
 comes from atomic tasks (composite: $-$0.036). As single models (Table~\ref{tab:lead}),
-Hide-and-Seek again leads on seen tasks (0.110 matched; SAFE-LSTM: 0.029), while OOD scores,
-SAFE-MLP and the input ablations add at most 0.013. On unseen tasks, as an ensemble, it gains 0.146 over E
-(0.157 matched, 95\% CI [0.017, 0.224]; E is silent on 16 of 20 tasks) and 0.097 over G
-([$-$0.006, 0.160]).
+Hide-and-Seek again leads on seen tasks (0.047 matched; SAFE-LSTM: 0.033), while OOD scores,
+SAFE-MLP and the input ablations add at most 0.006. On unseen tasks, as an ensemble, it gains 0.040
+over E (95\% CI [$-$0.005, 0.171]; E is silent on 16 of 20 tasks) and 0.076 over G ([$-$0.027,
+0.129]), and 0.045 more than SAFE-MLP ([0.002, 0.177]).
 
 
 
@@ -605,10 +610,10 @@ predict future observations.
 Success-terminated, time-limited benchmarks confound failure prediction with episode duration,
 and elapsed time is a strong baseline. Credited only
 for warning earlier than a time-only timer at matched false alarms, most monitors add a few
-hundredths of the time limit or less; on unseen tasks SAFE-MLP's alarms carry elapsed time, under
-its own band too. Hide-and-Seek gains most, mostly on atomic tasks; its 95\% CI includes zero on one
-VLA and lies above zero on a second. On unseen tasks it warns earlier than elapsed time, under its
-own band too, but no monitor clearly beats a timer told the limit. Stage~2 tests whether its alarms
+hundredths of the time limit or less, mostly on atomic tasks. On seen tasks, SAFE-MLP's gain has a
+CI above zero on one VLA, and Hide-and-Seek's on a second. On unseen tasks, OR-combined with a
+timer, neither clearly warns earlier than elapsed time; only Hide-and-Seek's own band does, on both VLAs, and no monitor
+clearly beats a timer told the limit. Stage~2 tests whether Hide-and-Seek's alarms
 come while failures are still recoverable. Where failures are timeouts, we suggest reporting lead
 over a time-only timer at matched false alarms, with input ablations.
 
