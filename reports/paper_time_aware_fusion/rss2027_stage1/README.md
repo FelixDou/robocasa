@@ -1948,3 +1948,14 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   boxes.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), with the `to_send` PDF replaced. The tag
   `draft_v4` moves to this commit; the earlier `draft_v4` is 8322b90a.
+
+## Update 2026-11-18 (eee): Fig. 2 keeps the monitor-alone curves
+
+- **Author's decision:** Fig. 2 keeps monitors and timers alone. That is sensei's direct comparison
+  and Table I's setup; Table II stays monitor OR timer. No new run.
+- **Sec. VI-C:** the sentence now points each comparison to its exhibit: "alone (Fig. 2) and at α/2
+  OR the timer at α/2 (Table II, Band)". The layout is unchanged (6 pages, page 5 full).
+- **Message:** item 1 makes the same distinction (the band alone in Fig. 2, the band OR the timer in
+  Table II).
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), with the `to_send` PDF replaced. The tag
+  `draft_v4` moves to this commit; the earlier one is c835f4ce.

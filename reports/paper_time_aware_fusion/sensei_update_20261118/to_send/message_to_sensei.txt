@@ -10,8 +10,9 @@ existing scores.
    conformal band. Each is compared with the timer at the same number of false alarms, in two ways:
    - the band alone against the timer alone, the direct comparison you suggested;
    - the band OR the timer against the timer alone, which measures warning beyond the timer.
-   The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), in
-   "Band" rows of Table II, as curves in Fig. 2, and in the abstract. On both VLAs (XR-1, RLDX-1):
+   The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), with
+   the band alone as curves in Fig. 2 (next to the timers alone), the band OR the timer as "Band"
+   rows of Table II, and a summary in the abstract. On both VLAs (XR-1, RLDX-1):
    - Hide-and-Seek's band alone warns earlier than the elapsed-time timer E on unseen tasks: 0.147
      (95% CI [0.075, 0.227]) and 0.143 ([0.011, 0.219]) of the time limit.
    - It does not clearly warn earlier than the per-task timer P on seen tasks (0.047, 0.086), or
