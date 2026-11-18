@@ -1991,3 +1991,13 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), with the `to_send` PDF replaced and the
   message's items 3, 5 and 6 updated. The tag `draft_v4` moves to this commit; the earlier one is
   2717578c.
+
+## Update 2026-11-18 (ggg): one statement of H3's registration
+
+- **Sec. IV-C:** "The test of H3 uses a path frozen before its rollouts were collected." is removed;
+  the Metrics paragraph already says the test of H3 was fixed before its rollouts were collected.
+  H3's path (u 0.2301, s 5) was chosen on RLDX-1's 1,600 earlier rollouts, part of the validation
+  set, so Sec. IV-C's single description (path chosen on the validation set, frozen before
+  calibration) covers it. Layout unchanged (6 pages, page 5 full).
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is af423793.
