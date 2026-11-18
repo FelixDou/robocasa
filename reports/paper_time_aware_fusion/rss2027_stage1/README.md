@@ -2224,3 +2224,14 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   unseen tasks). Layout unchanged.
 - **`draft_v4`:** refreshed, `to_send` PDF replaced; the tag moves to this commit, the earlier one is
   96f6dd93.
+
+## Update 2026-11-19 (uuu): why the unseen ensemble gains less than its single models
+
+- **Unseen paragraph:** "…so both are compared near 1% FPR, where both warn little, while its single
+  models land nearer the target (11 to 25 false alarms) and gain 0.042 (Table II)". Source: R22
+  `table2.unseen.hide_and_seek.G_abs.seed_s` (25, 11, 20 FA; 0.024, 0.026, 0.075). It answers the gap
+  between Table II (0.042) and Table III (0.002) on XR-1's unseen tasks: each single model and the
+  ensemble choose their own path on the validation set and land at different operating points.
+- Fig. 2 at 4.1 cm; 6 pages, page 5 full.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is c2c01dc3.

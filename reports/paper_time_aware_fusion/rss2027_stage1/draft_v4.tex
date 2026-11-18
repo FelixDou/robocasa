@@ -534,12 +534,15 @@ maximize lead under a pooled budget, does no better than P ($-$0.009).
 % R22 (claude/r22-fixed-paths 97708ede): r22.unseen_bootstrap (ensembles, G_abs = E, G; 1,000
 % replicates, paths frozen) in seen_unseen_tables_r22.json and rldx_e1b_r22.json; fused test FA vs the
 % timer's: XR-1 4 vs 19 (E), RLDX-1 5 vs 30 (E). E silent tasks: R19 r19.timers_at_limit.
+% Single models, XR-1 unseen Hide-and-Seek + E: seeds 0-2 at 25, 11, 20 FA with Delta l 0.024, 0.026, 0.075
+% (r22.table2.unseen.hide_and_seek.G_abs.seed_s; mean 0.042).
 \textbf{Unseen tasks: the score transfers, the operating point does not.} Hide-and-Seek's curve
 lies far above E's (Fig.~\ref{fig:leadfpr}), yet fused with E no ensemble warns detectably earlier
 (Table~\ref{tab:h1}; the classifiers' 95\% CIs include zero), so \emph{H1 is not supported on unseen tasks}. The curves place each threshold at its realized
 test FPR, but a deployed threshold comes from other tasks and misses the target: Hide-and-Seek's
 fused ensemble raises 4 false alarms (E: 19), so both are compared near 1\% FPR, where both warn
-little; the bands over-alarm (Sec.~\ref{sec:own}). E is silent before the limit on 19 of
+little, while its single models land nearer the target (11 to 25 false alarms) and gain 0.042
+(Table~\ref{tab:lead}); the bands over-alarm (Sec.~\ref{sec:own}). E is silent before the limit on 19 of
 the 38 tasks, so G, told $H_k$, is the stronger comparator; Hide-and-Seek gains 0.019 over it
 ([$-$0.059, 0.121]).
 
