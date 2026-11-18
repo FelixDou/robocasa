@@ -75,9 +75,13 @@ existing scores and from scoring existing rollouts with existing models.
 
 6. Overall message: the abstract and conclusion now say that elapsed time is a strong baseline and
    that most gains shrink against it. Fused with a timer, SAFE-MLP gains on XR-1's seen tasks
-   and Hide-and-Seek on RLDX-1's (CIs above zero), but on unseen tasks neither clearly warns earlier
-   than elapsed time. Only Hide-and-Seek's own band does, on both VLAs, and no monitor clearly beats
-   the timer told the limit.
+   and Hide-and-Seek on RLDX-1's (CIs above zero), but on unseen tasks no classifier (SAFE-MLP,
+   SAFE-LSTM or Hide-and-Seek) clearly warns earlier than elapsed time. Only Hide-and-Seek's own
+   band does, on both VLAs, and no monitor clearly beats the timer told the limit.
+
+Each hypothesis now has an explicit verdict next to the result that decides it: H1 is supported
+on seen tasks (SAFE-MLP and Mahalanobis, CIs above zero) but not on unseen tasks; H2 is supported
+(the real scores beat all 100 noise and 100 resampled fusions); H3 is supported.
 
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also

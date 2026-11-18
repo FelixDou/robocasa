@@ -73,8 +73,8 @@ tasks and, on unseen tasks, an elapsed-time timer that is not told the task's ti
 this test. Fused with the timer on seen tasks (the first alarm wins), the SAFE-MLP failure score adds 0.039 of the
 time limit at matched false alarms (95\% CI above zero) and a three-seed ensemble of Hide-and-Seek
 0.057 (CI includes zero); on a second VLA, Hide-and-Seek's test passes (0.113, CI
-above zero). On unseen tasks, fused with the elapsed-time timer, neither warns detectably earlier on
-either VLA. Under each method's own alarm rule, Hide-and-Seek's band alone does (0.147 and 0.143,
+above zero). On unseen tasks, fused with the elapsed-time timer, no classifier (SAFE-MLP,
+SAFE-LSTM or Hide-and-Seek) warns detectably earlier on either VLA. Under each method's own alarm rule, Hide-and-Seek's band alone does (0.147 and 0.143,
 CIs above zero), and SAFE-MLP's never warns earlier than the timers.
 \end{abstract}
 
@@ -507,13 +507,12 @@ adds nothing (Hide-and-Seek's zero input: $-$0.002).
 \textbf{Seen tasks (H1, H2): small gains from policy evidence.} Fused with P, most scores gain a few
 hundredths of the time limit, Hide-and-Seek most (Table~\ref{tab:lead}). As ensembles
 (Table~\ref{tab:h1}), the gains of SAFE-MLP and Mahalanobis have 95\% CIs above zero ([0.008,
-0.072], [0.001, 0.065]); Hide-and-Seek's is larger but noisier ([$-$0.014, 0.121]). They come
-mostly from the 10 atomic tasks (0.020 to 0.141; composite: $-$0.021 to 0.026) and from the
-rollout itself: random and resampled scores gain at most 0.005 and never beat SAFE-MLP or
-Hide-and-Seek (H2), and Hide-and-Seek retrained on the scene, the task's typical trajectory or
-time alone gains nothing ($-$0.014 to $-$0.004); the zero input matches its ROC-AUC
-(Sec.~\ref{sec:intro}) only by saturating (on RLDX-1, 281 of 400 calibration successes share its
-top score). A stronger timer, with per-task margins that
+0.072], [0.001, 0.065]), so \emph{H1 is supported on seen tasks} for them; Hide-and-Seek's is
+larger but noisier ([$-$0.014, 0.121]). The gains come mostly from the 10 atomic tasks (0.020 to
+0.141; composite: $-$0.021 to 0.026). \emph{H2 is supported}: random and resampled scores gain at
+most 0.005 and never beat SAFE-MLP or Hide-and-Seek in 100 draws each, and Hide-and-Seek retrained
+on the scene, the task's typical trajectory or time alone gains nothing ($-$0.014 to $-$0.004).
+A stronger timer, with per-task margins that
 maximize lead under a pooled budget, does no better than P ($-$0.009).
 
 % R22 (claude/r22-fixed-paths 97708ede): r22.unseen_bootstrap (ensembles, G_abs = E, G; 1,000
@@ -521,12 +520,12 @@ maximize lead under a pooled budget, does no better than P ($-$0.009).
 % timer's: XR-1 4 vs 19 (E), RLDX-1 5 vs 30 (E). E silent tasks: R19 r19.timers_at_limit.
 \textbf{Unseen tasks: the score transfers, the operating point does not.} Hide-and-Seek's curve
 lies far above E's (Fig.~\ref{fig:leadfpr}), yet fused with E no ensemble warns detectably earlier
-(Hide-and-Seek: 0.002, [$-$0.062, 0.132]; SAFE-MLP: $-$0.006). The curves place each threshold at
+(Hide-and-Seek: 0.002, [$-$0.062, 0.132]; SAFE-MLP: $-$0.006; SAFE-LSTM: 0.007), so \emph{H1 is
+not supported on unseen tasks}. The curves place each threshold at
 its realized test FPR; a deployed threshold comes from other tasks and misses the target:
 Hide-and-Seek's fused ensemble raises 4 test false alarms where E raises 19, so the two meet at
-about 1\% FPR, where both warn little, while the bands over-alarm (Sec.~\ref{sec:own}). E is
-silent before the limit on 19 of the 38 tasks, so G, told $H_k$, is the stronger comparator;
-Hide-and-Seek gains 0.019 over it ([$-$0.059, 0.121]).
+about 1\% FPR, where both warn little, while the bands over-alarm (Sec.~\ref{sec:own}). Against G,
+the stronger timer told $H_k$, Hide-and-Seek gains 0.019 ([$-$0.059, 0.121]).
 
 \subsection{Monitors under their own alarm rules}
 \label{sec:own}
@@ -568,11 +567,12 @@ CI [0.104, 0.188]): the test credits early warning wherever it occurs.
 \textbf{The test of H3 passes (Table~\ref{tab:h1}, bottom).}\label{sec:h3} On RLDX-1's test set,
 every failure again ran to the limit. Hide-and-Seek + P raises fewer false alarms than P (19
 vs.~27), warns 0.054 of the time limit earlier at the same target (97.5\% CI [0.001, 0.129]),
-with $\Delta\bar\ell = 0.113$ ([0.049, 0.141]), and beats every null fusion. Otherwise RLDX-1
+with $\Delta\bar\ell = 0.113$ ([0.049, 0.141]), and beats every null fusion: \emph{H3 is
+supported}. Otherwise RLDX-1
 repeats XR-1: the gain comes from atomic tasks (composite: $-$0.036); as single models,
 Hide-and-Seek adds most on seen tasks (0.047); and on unseen tasks its fused ensemble does not
-clearly beat E (0.040, [$-$0.005, 0.171]) or G, though it beats SAFE-MLP's (0.045, [0.002,
-0.177]).
+clearly beat E (0.040, [$-$0.005, 0.171]) or G, nor does SAFE-LSTM's (0.058, [$-$0.043, 0.092]),
+though it beats SAFE-MLP's (0.045, [0.002, 0.177]).
 
 \section{Stage 2: Planned Experiments}
 \label{sec:plan}
@@ -612,7 +612,7 @@ and elapsed time is a strong baseline. Credited only
 for warning earlier than a time-only timer at matched false alarms, most monitors add a few
 hundredths of the time limit or less, mostly on atomic tasks. On seen tasks, SAFE-MLP's gain has a
 CI above zero on one VLA, and Hide-and-Seek's on a second. On unseen tasks, fused with a
-timer, neither clearly warns earlier than elapsed time; only Hide-and-Seek's own band does, on both VLAs, and no monitor
+timer, no classifier clearly warns earlier than elapsed time; only Hide-and-Seek's own band does, on both VLAs, and no monitor
 clearly beats a timer told the limit. Stage~2 tests whether Hide-and-Seek's alarms
 come while failures are still recoverable. Where failures are timeouts, we suggest reporting lead
 over a time-only timer at matched false alarms, with input ablations.

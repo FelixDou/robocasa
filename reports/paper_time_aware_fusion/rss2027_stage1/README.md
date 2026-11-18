@@ -2130,3 +2130,24 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Fig. 2:** 4.1 cm (the longer wording cost two lines); 6 pages, page 5 full.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`, `related_work_v4.tex` recopied), `to_send`
   PDF replaced; the tag moves to this commit, the earlier one is 7db115cf.
+
+## Update 2026-11-19 (ooo): unseen claim covers all classifiers; explicit H1–H3 verdicts
+
+- **Abstract and conclusion:** on unseen tasks, fused with the elapsed-time timer, "no classifier
+  (SAFE-MLP, SAFE-LSTM or Hide-and-Seek)" warns detectably earlier (was "neither"). R22's bootstrap
+  covers all three ensembles; every CI against E includes zero on both VLAs. Results add SAFE-LSTM's
+  numbers (XR-1: 0.007; RLDX-1: 0.058, [−0.043, 0.092]).
+- **Verdicts (author's request), next to the evidence:**
+  - "H1 is supported on seen tasks" for SAFE-MLP and Mahalanobis (95% CIs above zero);
+  - "H2 is supported" (noise and resampled fusions gain at most 0.005 and never beat SAFE-MLP or
+    Hide-and-Seek in 100 draws each; ablations gain nothing);
+  - "H1 is not supported on unseen tasks" (no ensemble's CI above zero against E);
+  - "H3 is supported" (both 97.5% CIs above zero, beats every null fusion).
+  "Supported" rather than "validated", the usual word for a hypothesis tested with CIs.
+- **Removed for space:** the zero-input saturation remark (281 of 400 calibration successes share its
+  top score) and "E is silent before the limit on 19 of the 38 tasks"; G is now "the stronger timer
+  told H_k". Both facts stay as LaTeX comments.
+- **Message:** a paragraph with the three verdicts; the unseen claim names all three classifiers.
+- Layout: 6 pages, page 5 full, Fig. 2 at 3.9 cm.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is a339c67f.
