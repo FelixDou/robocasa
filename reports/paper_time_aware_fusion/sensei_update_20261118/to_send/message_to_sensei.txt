@@ -40,7 +40,8 @@ existing scores and from scoring existing rollouts with existing models.
    curves of Fig. 2 (a monitor helps where its curve lies above the timer's), summarized by the
    gain at matched false alarms. This gain, written Δℓ̄ and defined once in Sec. III as always at
    matched false alarms, is the one metric used throughout. Table II reports only FPR and Δℓ̄, and
-   Table III false alarms and Δℓ̄. The same-target gain appears only in the text, for the test of
+   Table III false alarms and Δℓ̄ for the three-seed ensembles, on seen tasks (fused with P) and on
+   unseen tasks (fused with E). The same-target gain appears only in the text, for the test of
    H3, whose rule uses both. TWA is no longer used, and balanced accuracy appears only in Table I,
    where it shows the confound.
 

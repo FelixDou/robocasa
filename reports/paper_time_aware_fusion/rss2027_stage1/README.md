@@ -2163,3 +2163,23 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   test of H3).
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is 073cd208.
+
+## Update 2026-11-19 (qqq): Table III with unseen tasks; short Table II caption
+
+- **Table III (author's request):** two column groups, "Seen tasks + P" and "Unseen tasks + E" (FA,
+  Δℓ̄), from R22 (`ensembles_seen`; `unseen_bootstrap.timers.G_abs`, both policies). New rows:
+  SAFE-LSTM (XR-1 and RLDX-1) and SAFE-MLP (RLDX-1). "--: not run" marks ensembles R22 did not
+  evaluate with fixed paths (SAFE-LSTM seen on XR-1; SAFE-MLP and SAFE-LSTM seen on RLDX-1; Mahalanobis
+  and the ablations unseen). Policy headers give E alone's false alarms (19 and 30). Bold: best per
+  column within each policy. The unseen CIs stay in LaTeX comments and the text says every CI
+  includes zero.
+- **Text:** the unseen-task numbers now point to Table III instead of repeating them; the unseen
+  paragraph is tightened ("raises 4 false alarms (E: 19), so both are compared near 1% FPR").
+- **Table II caption (author's request):** cut to what only the caption says: "Monitors fused with P
+  (seen tasks) or E (unseen tasks), 5% FPR target. Mean ± std over 3 seeds; bold/underline:
+  best/second best; G alone, not ranked; gray: controls." Δℓ̄, the fixed path, the own band's α/2
+  split, G and the ablations are defined in Secs. III, IV and VI-C and Table I.
+- **Fig. 2:** the freed space gives 4.7 cm panels (6 pages, page 5 full).
+- **Message:** item 3 says Table III covers seen (fused with P) and unseen (fused with E) tasks.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is ece1e0ab.
