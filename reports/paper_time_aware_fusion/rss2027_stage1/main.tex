@@ -291,10 +291,11 @@ three random seeds. For H1 and H2, \emph{three-seed ensembles} average the three
 resamples, paired), conditional on the fitted thresholds and the matched timer. On
 unseen tasks, CIs cover the whole pipeline: each of 1,000 resamples draws tasks, then calibration
 and test rollouts within task and class, refits every fold and re-matches the timer.
-The test of H3 was fixed before its rollouts were collected: only $\hat\lambda$ is set on the new
-calibration successes, and a gain counts if its 97.5\% CI is
-above zero at the same target and at matched false alarms, it beats 38 of 39 random and 38 of 39
-resampled fusions, and an exact binomial test does not reject a test FPR of 0.075 at 5\%.
+% Full H3 rule: only lambda-hat is set on the new calibration successes; 97.5% CIs above zero at the
+% same target and matched; beats 38 of 39 random and 38 of 39 resampled fusions; an exact binomial test
+% does not reject a test FPR of 0.075 at 5%.
+The test of H3 was fixed before its rollouts were collected: a gain counts if its 97.5\% CIs at the
+same target and at matched false alarms lie above zero, with null-fusion and FPR checks.
 
 \begin{table}[t]
 \centering
@@ -346,7 +347,8 @@ monitors 0.036 to 0.068.}
 \begin{table}[t]
 \centering
 \caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR target:
-FPR, and gain in mean lead over that timer at the fused monitor's test false alarms (matched).
+FPR, and $\Delta\bar\ell$, matched: gain in mean lead over that timer at the fused monitor's test false
+alarms.
 Constant thresholds on an adaptive path (Sec.~\ref{sec:guarantee}); Band: the method's own conformal
 band at $\alpha/2$ OR the timer at $\alpha/2$ (Sec.~\ref{sec:own}). Mean $\pm$ std over 3 seeds;
 \textbf{bold}/\underline{underline}: best/second best. G: the timer told $H_k$, alone (not ranked).
@@ -369,7 +371,7 @@ Abl.: Hide-and-Seek input ablations.}
 \midrule
  & & \multicolumn{2}{c}{Seen tasks + P} & \multicolumn{2}{c}{Unseen tasks + E} \\
 \cmidrule(lr){3-4}\cmidrule(l){5-6}
- & Method & FPR & Matched$\uparrow$ & FPR & Matched$\uparrow$ \\
+ & Method & FPR & $\Delta\bar\ell$, matched$\uparrow$ & FPR & $\Delta\bar\ell$, matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.055 & -- & 0.050 & -- \\
 % R20 (branch claude/r20-timer-g 028742de, run r20_timer_g_20261117_174756, seen_unseen_tables_r20.json,
@@ -407,7 +409,7 @@ Abl.: Hide-and-Seek input ablations.}
 \midrule
  & & \multicolumn{2}{c}{Seen tasks + P} & \multicolumn{2}{c}{Unseen tasks + E} \\
 \cmidrule(lr){3-4}\cmidrule(l){5-6}
- & Method & FPR & Matched$\uparrow$ & FPR & Matched$\uparrow$ \\
+ & Method & FPR & $\Delta\bar\ell$, matched$\uparrow$ & FPR & $\Delta\bar\ell$, matched$\uparrow$ \\
 \midrule
  & Timer P / E & 0.068 & -- & 0.075 & -- \\
 % R20 (rldx_e1b_r20.json, r20.seen / r20.unseen; T0 equals R17's timers_alone for unseen G and E and

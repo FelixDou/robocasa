@@ -1933,3 +1933,18 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   `refs_v4.bib`). The PDF is 6 pages, with text identical to `main.pdf`, and is also at
   `../sensei_update_20261118/to_send/RSS2027_Stage1_draft_v4.pdf` with `message_to_sensei.txt`.
   Git tag `draft_v4`.
+
+## Update 2026-11-18 (ddd): author's v4 fixes (H3 rule, Table II header, Fig. 2 size)
+
+- **H3 test (Metrics):** the sentence keeps that the test was fixed before its rollouts and that a
+  gain counts if its 97.5% CIs at the same target and at matched false alarms lie above zero, "with
+  null-fusion and FPR checks". The full rule (λ̂ only on the new calibration successes; 38 of 39
+  random and 38 of 39 resampled fusions; binomial test at FPR 0.075) stays as a LaTeX comment.
+- **Table II:** the column header "Matched" becomes "Δℓ̄, matched" (as Table III's "Δℓ̄, matched
+  FA"), and the caption defines it.
+- **Fig. 2:** panel height 3.1 → 3.7 cm, the largest that keeps 6 pages (3.85 cm overflows).
+- **Layout:** 6 pages; page 5 is full (right column at y = 721.5), and page 6 holds only the
+  references. The four underfull boxes are the same as in `draft_v3_final`; there are no overfull
+  boxes.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), with the `to_send` PDF replaced. The tag
+  `draft_v4` moves to this commit; the earlier `draft_v4` is 8322b90a.
