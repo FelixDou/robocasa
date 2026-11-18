@@ -2263,3 +2263,9 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - Fig. 2 at 3.8 cm; 6 pages, page 5 full.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is f23400ed.
+
+## Update 2026-11-19 (xxx): Table III title
+
+- "Three-seed ensembles on which H1–H3 are tested, constant thresholds. FA: false alarms; gray:
+  controls." ("Complement to Table II" removed, author's request.) Fig. 2 at 4.0 cm; 6 pages, page 5
+  full. The tag moves to this commit; the earlier one is 37508d1f.
