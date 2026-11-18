@@ -9,10 +9,11 @@ existing scores and from scoring existing rollouts with existing models.
 1. Original monitor vs. timer comparison: SAFE and Hide-and-Seek now also run with their own
    conformal band. Each is compared with the timer at the same number of false alarms, in two ways:
    - the band alone against the timer alone, the direct comparison you suggested;
-   - the band OR the timer against the timer alone, which measures warning beyond the timer.
+   - the band fused with the timer (the first alarm wins) against the timer alone, which measures
+     warning beyond the timer.
    The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), with
-   the band alone as curves in Fig. 2 (next to the timers alone) and in Table I, the band OR the
-   timer in Table II, and a summary in the abstract. In both tables, and in Fig. 2's legend, each
+   the band alone as curves in Fig. 2 (next to the timers alone) and in Table I, the band fused
+   with the timer in Table II, and a summary in the abstract. In both tables, and in Fig. 2's legend, each
    classifier's "own band" row sits directly under the same model with a constant threshold, so the
    two alarm rules can be compared model by model. The input ablations are grayed as controls, and
    the timers come first in both tables. Fig. 2 now shows SAFE-LSTM as well as SAFE-MLP: alone,
@@ -40,8 +41,8 @@ existing scores and from scoring existing rollouts with existing models.
    gain at matched false alarms. This gain, written Δℓ̄ and defined once in Sec. III as always at
    matched false alarms, is the one metric used throughout. Table II reports only FPR and Δℓ̄, and
    Table III false alarms and Δℓ̄. The same-target gain appears only in the text, for the test of
-   H3, which was fixed in advance with both. TWA is no
-   longer used, and balanced accuracy appears only in Table I, where it shows the confound.
+   H3, whose rule uses both. TWA is no longer used, and balanced accuracy appears only in Table I,
+   where it shows the confound.
 
 4. Other monitor families: I agree this would strengthen the claim, but it is not feasible well
    before 4 December:
@@ -67,25 +68,27 @@ existing scores and from scoring existing rollouts with existing models.
    - Effect on unseen tasks: the fused gains shrink. Hide-and-Seek's ensemble gain over E falls
      from 0.097 to 0.002 on XR-1 and from 0.157 to 0.040 on RLDX-1, and no CI now lies above zero.
      The unseen-task claim therefore rests on Hide-and-Seek's own band, which has no path.
-   - The test of H3 keeps its registered statistic (0.113, with P matched on a grid). Table III
-     notes that exact matching, as in the rest of the paper, gives 0.111.
+   - The test of H3 keeps its registered statistic (0.113, with P matched on a grid); exact
+     matching, as in the rest of the paper, gives 0.111.
    - The contributions are now two: the evaluation principle and the empirical re-evaluation; the
      fusion rule is part of the test.
 
 6. Overall message: the abstract and conclusion now say that elapsed time is a strong baseline and
-   that most gains shrink against it. OR-combined with a timer, SAFE-MLP gains on XR-1's seen tasks
+   that most gains shrink against it. Fused with a timer, SAFE-MLP gains on XR-1's seen tasks
    and Hide-and-Seek on RLDX-1's (CIs above zero), but on unseen tasks neither clearly warns earlier
    than elapsed time. Only Hide-and-Seek's own band does, on both VLAs, and no monitor clearly beats
    the timer told the limit.
 
-The results section now interprets the tables rather than restating their numbers. It also
+The results section now interprets the tables rather than restating their numbers, and "OR the
+timer" is now written "fused with the timer" (the first alarm wins). It also
 explains why the two comparisons can disagree: alone (Table I, Fig. 2), a monitor must catch
-failures by itself, while OR the timer (Table II) it is credited only for alarming first. For
+failures by itself, while fused with the timer (Table II) it is credited only for alarming first. For
 example, SAFE-MLP leads less than P alone but adds a little to it. To keep 6 pages, a few details of
 the fusion analysis and of the Stage 2 design were shortened.
 
-One question: should the band OR timer comparison stay alongside the direct comparison? The direct
-comparison asks whether a monitor is better than the timer. The OR comparison asks whether it adds
+One question: should the comparison of the band fused with the timer stay alongside the direct
+comparison? The direct comparison asks whether a monitor is better than the timer. The fused
+comparison asks whether it adds
 warning beyond the timer, which the robot always has, and that is the paper's question. Draft v4
 reports both.
 

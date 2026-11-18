@@ -2113,3 +2113,20 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   recommendation in the conclusion.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is 3f1aab00.
+
+## Update 2026-11-19 (nnn): "fused with the timer"; H3's registration timing removed
+
+- **Wording (author's request):** "OR the timer", "OR-combined", "OR-fused" and "OR-fusing" become
+  "fused with the timer" (the first alarm wins, said at first use in the abstract and defined in
+  Sec. IV-C, renamed "Fusion with the timer and calibration"). Results heading: "Alone or fused: two
+  different questions". Related work: "our calibration of the fused monitor".
+- **H3 (author's request, for now):** "The test of H3 was fixed before its rollouts were collected" is
+  removed from Metrics (now "In the test of H3, a gain counts if …"), and "preregistered" from the
+  abstract. The Stage 2 phrase "both frozen from the test of H3" (the monitors reused) stays.
+- **Message:** "fused with the timer" throughout, with one sentence on the wording change; item 3 says
+  H3's rule "uses both" (no longer "fixed in advance"); item 5 no longer claims that Table III notes
+  the exact-matching value (0.111 is now stated in the message itself). The message does not mention
+  the H3 removal (author's call).
+- **Fig. 2:** 4.1 cm (the longer wording cost two lines); 6 pages, page 5 full.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`, `related_work_v4.tex` recopied), `to_send`
+  PDF replaced; the tag moves to this commit, the earlier one is 7db115cf.
