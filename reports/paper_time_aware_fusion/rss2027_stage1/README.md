@@ -2018,3 +2018,38 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Layout:** 6 pages, page 5 full (y = 721.5), page 6 references only; no overfull boxes.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`, `lead_fpr_v4.tex` recopied), `to_send` PDF
   replaced, message item 3 updated. The tag moves to this commit; the earlier one is 482029b2.
+
+## Update 2026-11-19 (iii): author's review of v4 (results that analyze, band rows in Table I)
+
+- **Alarm rules:** now its own paragraph (it was glued to the input-ablation paragraph, so unindented).
+- **Data:** XR-1's validation set is described as one set (13 + 13 per task: the old validation set
+  and its small calibration set, both used by R22 to fix paths); the test calibration set is "collected
+  with" the test set, so both are exchangeable and untouched by any choice (Proposition 1). RLDX-1's
+  validation is "1,860 rollouts" (100 + 100 + 60 + 1,600).
+- **Matching:** "Matching uses the test set itself, which favors the timer" now says why it is fine:
+  the timer's margin is set on the test set, an advantage the monitor does not get, so Δℓ̄ errs
+  against the monitor.
+- **Table III:** the H3 dagger note is deleted (kept as a LaTeX comment: grid-matched as registered,
+  exact 0.111).
+- **Table I:** new Band rows (SAFE-MLP, SAFE-LSTM and Hide-and-Seek, their own band alone at the 5%
+  target): R21 `seen_unseen_tables_r21.json` (53599170…), `heads[h].seen.P` / `unseen.G_abs`,
+  `seed_s.standalone` (bacc, mean_lead), mean ± std (ddof 1, equal to R21's own std). Ranks
+  recomputed (ℓ̄: band Hide-and-Seek bold, constant Hide-and-Seek underlined); footnote adds the bands'
+  test FPRs (0.031 to 0.085).
+- **Results rewritten to analyze rather than restate:**
+  - New "Alone and OR the timer answer different questions": alone, a monitor is credited only on
+    the failures it catches; OR the timer, only for alarming first, at the price of a later timer. So
+    SAFE-MLP and Mahalanobis lead less than P alone (0.208, 0.217 vs. 0.225) yet add 0.037 and 0.030.
+  - "Seen tasks (H1, H2): small gains from policy evidence" merges H1/H2, per-type, nulls, ablations,
+    budget timer and the time-like scores.
+  - "Unseen tasks: the score transfers, the operating point does not": Fig. 2 places thresholds at
+    their realized test FPR, a deployed threshold comes from other tasks (fused ensemble 4 FA vs. E's 19;
+    bands over-alarm).
+  - Own-rule paragraph, FIPER and H3 tightened; H3 moves to "D. A second policy".
+  - Limitations add: on unseen tasks, operating points set on other tasks miss the target FPR.
+- **Fig. 2:** 4.3 cm (4.33 cm and more give 7 pages); generator synced.
+- **Layout:** 6 pages, page 5 full (y = 721.5), page 6 references only.
+- **Message:** item 1 adds Table I's Band rows; a paragraph says the results now interpret the tables
+  and why alone and OR comparisons can disagree.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is 693bdc0f.
