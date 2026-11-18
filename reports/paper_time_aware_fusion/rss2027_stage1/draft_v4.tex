@@ -110,7 +110,7 @@ warning beyond it. We therefore credit a monitor, whatever it reads, only for wa
 \emph{earlier} than a time-only timer at the same false-alarm budget (Fig.~\ref{fig:qualitative}).
 On a seen task, the timer alarms once an attempt has run longer than the task's successful
 attempts usually take; on an unseen task, once a fixed time has elapsed. We measure a monitor's
-\emph{warning lead} over the timer, also at matched false alarms, and retrain sequence monitors
+\emph{warning lead} over the timer at matched false alarms, and retrain sequence monitors
 on inputs that keep only elapsed time.
 % Defined here so the [t] float lands at the top of column 2 and not above the abstract.
 \input{figures/teaser_v4}%
@@ -227,8 +227,8 @@ using only the fold's other tasks. Calibration then sets only $\hat\lambda$.
 \label{sec:hypotheses}
 
 \textbf{Early warning (H1).} At a 5\% FPR target, OR-fusing a policy monitor with a time-only
-timer (P on seen tasks, E on unseen ones) increases the mean warning lead over that timer alone,
-including at matched false alarms.
+timer (P on seen tasks, E on unseen ones) increases the mean warning lead over that timer alone
+at matched false alarms.
 
 \textbf{Policy evidence (H2).} At matched false alarms, policy scores fused with P lead more than scores
 without rollout-specific information: random noise, or features or scores resampled from other
@@ -486,7 +486,8 @@ detectors catch at most 69\% of XR-1's seen-task failures; the timers, which nev
 policy, catch all of them (balanced accuracy 0.97 to 0.99, against at most 0.82). Across FPRs, on
 both policies' seen tasks, the other monitors' curves stay close to or below the per-task timer P's;
 only Hide-and-Seek's lies clearly above it. On unseen tasks, SAFE-MLP's curve lies on the
-elapsed-time timer E's, and on XR-1 the OOD scores lie near it. SAFE-LSTM's lies above E's on both
+elapsed-time timer E's, as its summed score mostly counts inferences (outputs above 0.9 on 85\% of
+success inferences), and on XR-1 the OOD scores lie near it. SAFE-LSTM's lies above E's on both
 policies; Hide-and-Seek's lies far above it, and above that of G, which is told $H_k$, from about
 6\% FPR on XR-1 and at every FPR on RLDX-1.
 
@@ -513,9 +514,7 @@ Hide-and-Seek (H2), and Hide-and-Seek retrained on the scene, the task's typical
 time alone gains nothing ($-$0.014 to $-$0.004); the zero input matches its ROC-AUC
 (Sec.~\ref{sec:intro}) only by saturating (on RLDX-1, 281 of 400 calibration successes share its
 top score). A stronger timer, with per-task margins that
-maximize lead under a pooled budget, does no better than P ($-$0.009). Time-like scores add
-little: SAFE-MLP's summed score mostly counts inferences (outputs above 0.9 on 85\% of success
-inferences).
+maximize lead under a pooled budget, does no better than P ($-$0.009).
 
 % R22 (claude/r22-fixed-paths 97708ede): r22.unseen_bootstrap (ensembles, G_abs = E, G; 1,000
 % replicates, paths frozen) in seen_unseen_tables_r22.json and rldx_e1b_r22.json; fused test FA vs the
@@ -540,6 +539,9 @@ Hide-and-Seek gains 0.019 over it ([$-$0.059, 0.121]).
 % CI includes zero; RLDX-1 OR E includes zero in both. XR-1 seen OR P: 0.066 (R12's grid matching gave 0.068).
 % Ensemble band alone vs P: 0.047, 0.086; vs G: 0.070, 0.019. OR the timer: 0.066, 0.083 over P; 0.091
 % [0.014, 0.163], 0.096 over E; 0.013, -0.016 over G. Band FPRs alone (Table I, seed means): 0.079, 0.085.
+% Bands alone minus the timer at the same test FPR (R21 curves vs R18 timers), unseen vs E: SAFE-MLP -0.008 to
+% +0.010 (XR-1), -0.007 to +0.017 (RLDX-1); SAFE-LSTM below E up to about 0.12 (XR-1) and 0.06 (RLDX-1) FPR,
+% then up to +0.100 and +0.140. Seen vs P: both bands below P (SAFE-LSTM on RLDX-1: -0.036 to 0.000).
 \textbf{SAFE and Hide-and-Seek.} We rerun both with their own conformal
 band~\cite{gu2025safe,park2026hideseek}, alone (Table~\ref{tab:raw}, Fig.~\ref{fig:leadfpr}) and
 at $\alpha/2$ OR the timer at $\alpha/2$ (Table~\ref{tab:lead}); the bands tell the story of the
@@ -547,8 +549,8 @@ constant thresholds. Hide-and-Seek's band alone lies above P up to about 10\% FP
 every FPR; as an ensemble it warns earlier than E on unseen tasks of both policies (0.147, 95\% CI
 [0.075, 0.227]; 0.143, [0.011, 0.219]), our clearest unseen-task gain, but not clearly earlier than
 P or G, and OR the timer only its gain over E on XR-1 has a CI above zero (0.091, [0.014, 0.163]).
-SAFE's band stays near or below the timers' and alone warns later than P on RLDX-1 ($-$0.126,
-[$-$0.232, $-$0.037]). The bands overshoot the target (Hide-and-Seek alone: FPR 0.079, 0.085),
+SAFE-MLP's band stays near or below the timers' and alone warns later than P on RLDX-1 ($-$0.126,
+[$-$0.232, $-$0.037]); SAFE-LSTM's rises above E on unseen tasks only at higher FPRs. The bands overshoot the target (Hide-and-Seek alone: FPR 0.079, 0.085),
 which inflates their leads in Table~\ref{tab:raw}; unseen-task CIs are conditional on the
 calibration set, as a band refitted on a bootstrap sample alarms more often.
 

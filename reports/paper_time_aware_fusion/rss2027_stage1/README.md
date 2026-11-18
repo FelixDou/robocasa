@@ -2096,3 +2096,20 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** item 1 mentions SAFE-LSTM in Fig. 2.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is 78aa16de.
+
+## Update 2026-11-19 (mmm): three consistency fixes
+
+- **Sec. VI-C:** "SAFE's band stays near or below the timers'" becomes "SAFE-MLP's band …; SAFE-LSTM's
+  rises above E on unseen tasks only at higher FPRs". From R21's curves against R18's timers at the same
+  test FPR: SAFE-LSTM's band is below E up to about 12% (XR-1) and 6% (RLDX-1) FPR, then up to +0.100
+  and +0.140 above it; SAFE-MLP's stays within about ±0.017 of E; both stay below P on seen tasks.
+- **Counts inferences:** the sentence about SAFE-MLP's summed score moves from the seen-task paragraph
+  (where it followed SAFE-MLP's seen-task gain) to the Fig. 2 description, where it explains why
+  SAFE-MLP's curve lies on E's on unseen tasks.
+- **One metric:** the introduction ("warning lead over the timer at matched false alarms") and H1 ("at
+  matched false alarms") no longer imply a same-target test; H3 keeps both, as registered.
+- Layout unchanged (6 pages, page 5 full). Not applied (author's choice): explicit H1–H3 verdicts,
+  disclosure of when H1/H2's analysis was settled, the transfer finding in the abstract, and a fuller
+  recommendation in the conclusion.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is 3f1aab00.
