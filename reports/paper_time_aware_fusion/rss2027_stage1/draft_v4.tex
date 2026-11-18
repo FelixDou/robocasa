@@ -486,8 +486,9 @@ detectors catch at most 69\% of XR-1's seen-task failures; the timers, which nev
 policy, catch all of them (balanced accuracy 0.97 to 0.99, against at most 0.82). Across FPRs, on
 both policies' seen tasks, the other monitors' curves stay close to or below the per-task timer P's;
 only Hide-and-Seek's lies clearly above it. On unseen tasks, SAFE-MLP's curve lies on the
-elapsed-time timer E's, and on XR-1 the OOD scores lie near it. Hide-and-Seek's lies far above E's,
-and above that of G, which is told $H_k$, from about 6\% FPR on XR-1 and at every FPR on RLDX-1.
+elapsed-time timer E's, and on XR-1 the OOD scores lie near it. SAFE-LSTM's lies above E's on both
+policies; Hide-and-Seek's lies far above it, and above that of G, which is told $H_k$, from about
+6\% FPR on XR-1 and at every FPR on RLDX-1.
 
 \textbf{Alone and OR the timer answer different questions.} Table~\ref{tab:raw} and
 Fig.~\ref{fig:leadfpr} ask whether a monitor can replace the timer, Table~\ref{tab:lead} whether it
@@ -500,6 +501,7 @@ adds nothing (Hide-and-Seek's zero input: $-$0.002).
 % R22 (claude/r22-fixed-paths 97708ede, seen_unseen_tables_r22.json): r22.ensembles_seen, r22.nulls
 % (largest null matched gains: noise 0.002, resampled 0.003 and 0.005), r22.per_type (matched fractions),
 % r22.budget_timer (beta 0.02, chosen on the validation set).
+% R18 curves: SAFE-LSTM minus E at the same test FPR, unseen: +0.012 to +0.097 (XR-1), +0.006 to +0.122 (RLDX-1).
 % Saturation: R19 r19.zero_input_saturation, RLDX-1 hide_and_seek_zero successes (36 distinct, tie 281 of 400).
 \textbf{Seen tasks (H1, H2): small gains from policy evidence.} OR P, most scores gain a few
 hundredths of the time limit, Hide-and-Seek most (Table~\ref{tab:lead}). As ensembles

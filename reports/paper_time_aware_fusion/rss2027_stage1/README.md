@@ -2082,3 +2082,17 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** item 1 describes the side-by-side rules, the gray controls and the timers first.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is 79b7f316.
+
+## Update 2026-11-19 (lll): SAFE-LSTM in Fig. 2
+
+- **Fig. 2:** SAFE-LSTM alone and its own band (violet, solid with diamonds and dotted), from the same
+  R18 and R21 files (`safe_lstm` on both policies). The legend is 3 columns × 4 rows: the three
+  classifiers, each one's own band under it, then Mahalanobis, the zero-input control and the timers.
+  The 30 earlier curves are unchanged (8 added). Panel height 3.9 cm keeps 6 pages with page 5 full.
+- **Text (Elapsed time is a strong baseline):** "SAFE-LSTM's lies above E's on both policies". From
+  R18, SAFE-LSTM minus E at the same test FPR is +0.012 to +0.097 (XR-1) and +0.006 to +0.122 (RLDX-1)
+  on unseen tasks; on seen tasks it stays near or below P, as the text already says of the other
+  monitors.
+- **Message:** item 1 mentions SAFE-LSTM in Fig. 2.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is 78aa16de.
