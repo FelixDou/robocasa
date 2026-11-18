@@ -2183,3 +2183,17 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** item 3 says Table III covers seen (fused with P) and unseen (fused with E) tasks.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is ece1e0ab.
+
+## Update 2026-11-19 (rrr): short Table I and III captions
+
+- **Table I:** "Monitors and timers alone, 5% FPR target (XR-1 test set). Mean ± std over 3 seeds;
+  bold/underline: best/second best." Lead is defined in Sec. III; Sec. IV-A now names the method's
+  conformal band "(own band)" where it is introduced.
+- **Table III:** "Three-seed ensembles fused with P (seen tasks) or E (unseen tasks). FA: false alarms;
+  --: not run; gray: controls." (the fixed path is in Sec. IV-C).
+- **Restored with the freed space:** the zero input's saturation (281 of 400 calibration successes
+  share its top score) and "E is silent before the limit on 19 of the 38 tasks, so G … is the stronger
+  comparator".
+- Fig. 2 at 4.5 cm; 6 pages, page 5 full.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is 3f3fb476. The missing Table III cells (--) are R23, in progress.

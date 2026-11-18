@@ -181,7 +181,7 @@ features at the same inference, so it also sees the task's typical trajectory; a
 step}, the rollout's own first-inference features, repeated, so it also sees the initial scene.
 
 \textbf{Alarm rules.} SAFE and Hide-and-Seek also run with their own rule, a time-varying
-functional conformal band~\cite{gu2025safe,park2026hideseek} on the raw score
+functional conformal band~\cite{gu2025safe,park2026hideseek} on the raw score (\emph{own band})
 (Sec.~\ref{sec:own}). For a shared rule, and for the OOD scores, which have no published one, we
 threshold every score at a constant level on its running maximum (Sec.~\ref{sec:guarantee}).
 
@@ -299,10 +299,10 @@ above zero, with null-fusion and FPR checks.
 
 \begin{table}[t]
 \centering
-\caption{Standalone detection at a 5\% FPR target (XR-1 test set): constant thresholds;
-own band: the same classifier under its own conformal band.
-$\bar\ell$: mean warning lead, as a fraction of the time limit. Mean $\pm$ std over 3 training
-seeds; \textbf{bold}/\underline{underline}: best/second best.}
+% Draft v4: caption cut to what only it says (author's request); lead (Sec. III) and the own band
+% (Sec. IV-A) are defined in the text.
+\caption{Monitors and timers alone, 5\% FPR target (XR-1 test set). Mean $\pm$ std over 3 seeds;
+\textbf{bold}/\underline{underline}: best/second best.}
 \label{tab:raw}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -445,8 +445,8 @@ controls.}
 
 \begin{table}[t]
 \centering
-\caption{Three-seed ensembles fused with P (seen tasks) or E (unseen tasks) on each policy's test
-set, paths fixed on the validation set. FA: false alarms; --: not run. Gray: input-ablation controls.}
+\caption{Three-seed ensembles fused with P (seen tasks) or E (unseen tasks). FA: false alarms;
+--: not run; gray: controls.}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -522,8 +522,9 @@ hundredths of the time limit, Hide-and-Seek most (Table~\ref{tab:lead}). As ense
 larger but noisier ([$-$0.014, 0.121]). The gains come mostly from the 10 atomic tasks (0.020 to
 0.141; composite: $-$0.021 to 0.026). \emph{H2 is supported}: random and resampled scores gain at
 most 0.005 and never beat SAFE-MLP or Hide-and-Seek in 100 draws each, and Hide-and-Seek retrained
-on the scene, the task's typical trajectory or time alone gains nothing ($-$0.014 to $-$0.004).
-A stronger timer, with per-task margins that
+on the scene, the task's typical trajectory or time alone gains nothing ($-$0.014 to $-$0.004);
+the zero input matches its ROC-AUC (Sec.~\ref{sec:intro}) only by saturating (on RLDX-1, 281 of
+400 calibration successes share its top score). A stronger timer, with per-task margins that
 maximize lead under a pooled budget, does no better than P ($-$0.009).
 
 % R22 (claude/r22-fixed-paths 97708ede): r22.unseen_bootstrap (ensembles, G_abs = E, G; 1,000
@@ -534,8 +535,9 @@ lies far above E's (Fig.~\ref{fig:leadfpr}), yet fused with E no ensemble warns 
 (Table~\ref{tab:h1}; every 95\% CI includes zero), so \emph{H1 is not supported on unseen tasks}. The curves place each threshold at its realized
 test FPR, but a deployed threshold comes from other tasks and misses the target: Hide-and-Seek's
 fused ensemble raises 4 false alarms (E: 19), so both are compared near 1\% FPR, where both warn
-little; the bands over-alarm (Sec.~\ref{sec:own}). Against G, the stronger timer told $H_k$, it
-gains 0.019 ([$-$0.059, 0.121]).
+little; the bands over-alarm (Sec.~\ref{sec:own}). E is silent before the limit on 19 of
+the 38 tasks, so G, told $H_k$, is the stronger comparator; Hide-and-Seek gains 0.019 over it
+([$-$0.059, 0.121]).
 
 \subsection{Monitors under their own alarm rules}
 \label{sec:own}
