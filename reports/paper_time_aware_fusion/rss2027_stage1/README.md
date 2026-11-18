@@ -2216,3 +2216,11 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   page 5 full.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is cf5a1471.
+
+## Update 2026-11-19 (ttt): Table III caption names the rule
+
+- "Three-seed ensembles with constant thresholds, fused with P (seen tasks) or E (unseen tasks). FA:
+  false alarms; gray: controls." The shuffle note is dropped (Table II already shows it undefined on
+  unseen tasks). Layout unchanged.
+- **`draft_v4`:** refreshed, `to_send` PDF replaced; the tag moves to this commit, the earlier one is
+  96f6dd93.
