@@ -298,8 +298,8 @@ same target and of $\Delta\bar\ell$ lie above zero, with null-fusion and FPR che
 
 \begin{table}[t]
 \centering
-\caption{Standalone detection at a 5\% FPR target (XR-1 test set): constant thresholds, or the
-method's own conformal band (Band).
+\caption{Standalone detection at a 5\% FPR target (XR-1 test set): constant thresholds (const.),
+or the method's own conformal band (band).
 $\bar\ell$: mean warning lead, as a fraction of the time limit. Mean $\pm$ std over 3 training
 seeds; \textbf{bold}/\underline{underline}: best/second best.}
 \label{tab:raw}
@@ -324,14 +324,14 @@ seeds; \textbf{bold}/\underline{underline}: best/second best.}
  & PCA-KMeans & 0.796\sd{0.001} & 0.220\sd{0.003} & 0.728\sd{0.001} & 0.152\sd{0.002} \\
  & RND & 0.793\sd{0.002} & 0.208\sd{0.004} & 0.728\sd{0.001} & 0.162\sd{0.001} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
+\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{const.}}}}
  & SAFE-MLP & 0.763\sd{0.003} & 0.208\sd{0.018} & 0.713\sd{0.003} & 0.128\sd{0.004} \\
  & SAFE-LSTM & 0.610\sd{0.012} & 0.129\sd{0.011} & 0.686\sd{0.021} & 0.160\sd{0.015} \\
  & Hide-and-Seek & 0.742\sd{0.033} & \underline{0.246}\sd{0.009} & 0.790\sd{0.002} & \underline{0.251}\sd{0.007} \\
 \midrule
 % Band rows: R21 (seen_unseen_tables_r21.json, sha256 53599170...), r21.heads[h].seen.P /
 % unseen.G_abs, seed_s.standalone (bacc, mean_lead; same lead and bACC definitions), mean and std (ddof 1).
-\multirow{3}{*}{\rotatebox{90}{\textbf{Band}}}
+\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{band}}}}
  & SAFE-MLP & 0.713\sd{0.008} & 0.214\sd{0.027} & 0.687\sd{0.003} & 0.097\sd{0.003} \\
  & SAFE-LSTM & 0.601\sd{0.014} & 0.159\sd{0.021} & 0.568\sd{0.009} & 0.126\sd{0.014} \\
  & Hide-and-Seek & 0.751\sd{0.035} & \textbf{0.303}\sd{0.024} & 0.692\sd{0.010} & \textbf{0.263}\sd{0.006} \\
@@ -355,7 +355,7 @@ monitors 0.036 to 0.068; bands 0.031 to 0.085.}
 \centering
 \caption{Warning lead of monitors OR-fused with P (seen tasks) or E (unseen tasks), 5\% FPR target:
 FPR, and $\Delta\bar\ell$: gain in mean lead over that timer at matched false alarms.
-Constant thresholds on a path fixed on the validation set (Sec.~\ref{sec:guarantee}); Band: the method's own conformal
+Constant thresholds (const.) on a path fixed on the validation set (Sec.~\ref{sec:guarantee}); band: the method's own conformal
 band at $\alpha/2$ OR the timer at $\alpha/2$ (Sec.~\ref{sec:own}). Mean $\pm$ std over 3 seeds;
 \textbf{bold}/\underline{underline}: best/second best. G: the timer told $H_k$, alone (not ranked).
 Abl.: Hide-and-Seek input ablations.}
@@ -392,12 +392,12 @@ Abl.: Hide-and-Seek input ablations.}
  & PCA-KMeans & 0.054 & 0.007\sd{0.010} & 0.050 & $-$0.015\sd{0.001} \\
  & RND & 0.058 & $-$0.003\sd{0.008} & 0.053 & $-$0.014\sd{0.001} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
+\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{const.}}}}
  & SAFE-MLP & 0.046 & \underline{0.037}\sd{0.029} & 0.050 & $-$0.006\sd{0.000} \\
  & SAFE-LSTM & 0.047 & 0.027\sd{0.013} & 0.054 & 0.020\sd{0.033} \\
  & Hide-and-Seek & 0.037 & \textbf{0.065}\sd{0.008} & 0.049 & \underline{0.042}\sd{0.029} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Band}}}
+\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{band}}}}
  & SAFE-MLP & 0.046 & 0.027\sd{0.018} & 0.016 & $-$0.021\sd{0.004} \\
  & SAFE-LSTM & 0.038 & 0.029\sd{0.006} & 0.055 & $-$0.019\sd{0.022} \\
  & Hide-and-Seek & 0.057 & \textbf{0.065}\sd{0.017} & 0.076 & \textbf{0.057}\sd{0.026} \\
@@ -429,12 +429,12 @@ Abl.: Hide-and-Seek input ablations.}
  & PCA-KMeans & 0.058 & 0.001\sd{0.000} & 0.058 & 0.016\sd{0.006} \\
  & RND & 0.062 & $-$0.012\sd{0.019} & 0.096 & 0.020\sd{0.013} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Class.}}}
+\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{const.}}}}
  & SAFE-MLP & 0.065 & $-$0.003\sd{0.003} & 0.075 & $-$0.005\sd{0.000} \\
  & SAFE-LSTM & 0.065 & 0.033\sd{0.005} & 0.075 & \textbf{0.067}\sd{0.001} \\
  & Hide-and-Seek & 0.066 & \underline{0.047}\sd{0.020} & 0.027 & 0.050\sd{0.011} \\
 \midrule
-\multirow{3}{*}{\rotatebox{90}{\textbf{Band}}}
+\multirow{3}{*}{\rotatebox{90}{\shortstack{\textbf{Class.}\\\textbf{band}}}}
  & SAFE-MLP & 0.046 & $-$0.017\sd{0.025} & 0.052 & 0.003\sd{0.005} \\
  & SAFE-LSTM & 0.051 & 0.024\sd{0.016} & 0.080 & 0.011\sd{0.007} \\
  & Hide-and-Seek & 0.036 & \textbf{0.082}\sd{0.022} & 0.109 & \underline{0.061}\sd{0.010} \\

@@ -2053,3 +2053,15 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   and why alone and OR comparisons can disagree.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is 693bdc0f.
+
+## Update 2026-11-19 (jjj): classifier row groups labelled by alarm rule
+
+- **Tables I and II:** the row groups "Class." and "Band" become "Class., const." and "Class., band"
+  (two-line rotated labels), since both hold the same three classifiers and differ only in the alarm
+  rule. Captions: "constant thresholds (const.)" and "the method's own conformal band (band)".
+- **Why both stay (author's decision):** the band rows are sensei's direct comparison and carry the
+  unseen-task result (Hide-and-Seek's band alone over E on both VLAs); the constant rows are the only
+  rule shared with the OOD scores and ablations, and the rule of Table III, H3, the nulls and Fig. 1.
+- Layout unchanged (6 pages, page 5 full). Message item 1 uses the new labels.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is c80093dc.
