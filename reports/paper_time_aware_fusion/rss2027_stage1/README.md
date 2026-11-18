@@ -2001,3 +2001,20 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   calibration) covers it. Layout unchanged (6 pages, page 5 full).
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is af423793.
+
+## Update 2026-11-18 (hhh): Δℓ̄ is always matched; Table III without CIs
+
+- **Sec. III (Monitoring):** Δℓ̄ is defined once, "the resulting gain in mean lead over the timer,
+  always at matched false alarms"; the same target remains defined for H3. Metrics points to it.
+- **Notation:** "Δℓ̄, matched" becomes "Δℓ̄" in Tables II and III and their captions, and the
+  redundant "matched" tags in the results go (H1/H2, budget timer, ablations, own band, FIPER,
+  unseen tasks, H3, RLDX-1 single models). The abstract, introduction, hypotheses and conclusion keep
+  the plain phrase "at matched false alarms", as they come before the definition. H3's rule reads
+  "97.5% CIs at the same target and of Δℓ̄".
+- **Table III (author's request):** the 95% CI column is dropped; the CIs of SAFE-MLP, Hide-and-Seek,
+  Mahalanobis and H3 stay in the text. The caption's dagger keeps only the grid-matching note.
+- **Fig. 2:** panel height 3.7 → 4.1 cm to refill page 5 (4.2 cm gives 7 pages); `analysis/lead_fpr_figure.py`
+  writes the same height.
+- **Layout:** 6 pages, page 5 full (y = 721.5), page 6 references only; no overfull boxes.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`, `lead_fpr_v4.tex` recopied), `to_send` PDF
+  replaced, message item 3 updated. The tag moves to this commit; the earlier one is 482029b2.
