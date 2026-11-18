@@ -1,0 +1,70 @@
+Subject: RSS 2027 Stage 1 draft v4
+
+Dear Shinoda sensei,
+
+Thank you for the revision directions v2. I attach draft v4 (RSS2027_Stage1_draft_v4.pdf), revised
+along your priority order. No new rollouts were needed; the new numbers come from re-analyses of
+existing scores.
+
+1. Original monitor vs. timer comparison: SAFE and Hide-and-Seek now also run with their own
+   conformal band. Each is compared with the timer at the same number of false alarms, in two ways:
+   - the band alone against the timer alone, the direct comparison you suggested;
+   - the band OR the timer against the timer alone, which measures warning beyond the timer.
+   The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), in
+   "Band" rows of Table II, as curves in Fig. 2, and in the abstract. On both VLAs (XR-1, RLDX-1):
+   - Hide-and-Seek's band alone warns earlier than the elapsed-time timer E on unseen tasks: 0.147
+     (95% CI [0.075, 0.227]) and 0.143 ([0.011, 0.219]) of the time limit.
+   - It does not clearly warn earlier than the per-task timer P on seen tasks (0.047, 0.086), or
+     than the timer told each task's limit, G (0.070, 0.019). These CIs include zero.
+   - SAFE-MLP's band never warns earlier than the timers: it gains at most 0.005, and on RLDX-1's
+     seen tasks it warns later than P (-0.126, CI below zero).
+   On unseen tasks, the bands calibrated on other tasks over-alarm, so only matched comparisons are
+   fair there. A bootstrap that refits the band on each resampled calibration set gave lopsided
+   intervals; a diagnostic showed that a band refitted on fewer distinct successes raises more
+   false alarms. The unseen-task CIs are therefore conditional on the calibration set, as the
+   seen-task CIs of Table III already are, and the paper says so.
+
+2. Elapsed-time comparator on unseen tasks: E is the comparator in Table II and in the abstract, and
+   G remains as a stronger, unranked row. Sec. III now says explicitly that the benchmark uses H_k
+   to define failure and to normalize lead, and that among the detectors only the timers P and G
+   read it.
+
+3. Lead-FPR presentation: the Metrics paragraph now states that the main evidence is the lead-FPR
+   curves of Fig. 2 (a monitor helps where its curve lies above the timer's), summarized by the
+   gain at matched false alarms. Table II now reports only FPR and the matched gain. The same-target
+   gain remains only in Table III, because the test of H3 was fixed in advance with both. TWA is no
+   longer used, and balanced accuracy appears only in Table I, where it shows the confound.
+
+4. Other monitor families: I agree this would strengthen the claim, but it is not feasible well
+   before 4 December:
+   - STAC needs overlapping action chunks, and XR-1 executes each chunk in full.
+   - CheckVLA needs a world model.
+   - ActProbe on XR-1 reduces to chunk magnitude and never alarms on unseen tasks.
+   FIPER, which scores observations and action chunks with its own scoring and alarm rule, including
+   real-robot tasks, now sits next to the own-rule results in Sec. VI-C. STAC and CheckVLA-type
+   monitors remain in the Stage 2 plan (E2).
+
+5. Fusion and threshold paths, now secondary:
+   - The two method subsections on fusion and calibration are merged into one short subsection
+     (Sec. IV-C). It keeps the statement of Proposition 1 and two sentences needed for validity:
+     the adaptive path raises the test FPR to about 0.055, and the test of H3 uses a fixed path.
+   - The proof is left out of Stage 1, which allows no appendix; it stays in the Stage 2 paper.
+   - The contributions are now two: the evaluation principle and the empirical re-evaluation; the
+     fusion rule is part of the test.
+
+6. Overall message: the abstract and conclusion now say that elapsed time is a strong baseline,
+   that most gains shrink against it, and that Hide-and-Seek still warns earlier than elapsed time
+   on unseen tasks, under its own alarm rule too, while no monitor clearly beats the timer told the
+   limit.
+
+To keep 6 pages, a few details of the fusion analysis and of the Stage 2 design were shortened.
+
+One question: should the band OR timer comparison stay alongside the direct comparison? The direct
+comparison asks whether a monitor is better than the timer. The OR comparison asks whether it adds
+warning beyond the timer, which the robot always has, and that is the paper's question. Draft v4
+reports both.
+
+I would be grateful for your comments before the 4 December deadline.
+
+Best regards,
+Felix

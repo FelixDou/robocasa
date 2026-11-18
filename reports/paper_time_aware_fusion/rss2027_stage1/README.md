@@ -1864,3 +1864,72 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   - The clarifications become item 14, without "the share of failures the timers flag only at the
     time limit", since that footnote was removed.
   - Items 1–12 are unchanged and still match the paper.
+
+## Update 2026-11-18 (ccc): `draft_v4`, for sensei's revision directions v2
+
+- **Why:** sensei's directions v2 (2026-11-18) ask, in order:
+  1. each monitor under its own alarm rule against a time-only timer;
+  2. the H_k-free elapsed-time timer as the unseen-task comparator;
+  3. lead-FPR curves as the main presentation;
+  4. broader monitor families;
+  5. fusion and threshold paths as secondary.
+  R21 and R21b (branch `claude/r21-native-bands`, pushed; plans `docs/r21_native_bands_plan.md` and
+  `docs/r21b_band_ci_diagnostic_plan.md`) supply the own-rule results.
+- **Changes in `main.tex`:**
+  - **Contributions:** two instead of three. Fusion becomes part of the test; the second bullet adds
+    the own-rule result.
+  - **Sec. III:** states that the benchmark uses H_k to define failure and normalize lead, and that
+    of the detectors only P and G read it.
+  - **Sec. IV-A:** new "Alarm rules" paragraph. SAFE and Hide-and-Seek also run with their own
+    conformal band; the constant threshold is the shared rule and the OOD scores' only one.
+  - **Sec. IV-C/D:** merged into "OR-combination and calibration".
+    - Proposition 1 is restated in one sentence, and its proof is dropped (it is in the Stage 2 draft).
+    - Two validity sentences stay: the adaptive path's FPR of about 0.055, and H3's fixed path.
+    - Dropped: the per-rollout/marginal sentence, merged into one clause, and the validation fixed-path
+      gain (0.072 at 0.061).
+  - **Metrics:** the main evidence is the lead-FPR curves (Fig. 2); the summary is the matched gain;
+    H3 also uses the 5% target.
+  - **Table II:**
+    - The same-target Δℓ̄ columns are dropped, so FPR and the matched gain remain.
+    - New "Band" rows: SAFE-MLP, SAFE-LSTM and Hide-and-Seek, each with its own band at α/2 OR the
+      timer at α/2. They come from R21 `heads[h].seen.P` / `unseen.G_abs`, `mean_std_over_seeds`
+      (fused_fpr, fused_matched_gain).
+    - The ranking is recomputed over all rows: Hide-and-Seek's band takes bold on XR-1 seen (0.065),
+      and underline on XR-1 unseen (0.057) and RLDX-1 seen (0.082).
+    - The caption is shortened.
+  - **Fig. 2:**
+    - SAFE's and Hide-and-Seek's band curves are added as dotted lines (R21 `curves`, single models,
+      mean over seeds).
+    - `analysis/lead_fpr_figure.py` takes R21's two JSONs as optional arguments; without them it
+      reproduces the v3 figure byte for byte.
+    - The panel height goes from 3.25 to 3.1 cm, and the caption now calls the 5% line "gray line".
+  - **Results:**
+    - New Sec. VI-C "Monitors under their own alarm rules" (`\label{sec:own}`), holding the own-rule
+      paragraph (R21 ensembles, with CIs per R21b's rules) and the FIPER paragraph.
+    - Sec. VI-D "Unseen tasks and a second policy" keeps the unseen and H3 paragraphs.
+    - The H1/H2 and H3 text quotes matched gains only. The XR-1 seen OR-P own-rule gain is 0.066
+      (R12's grid matching gave 0.068).
+  - **Abstract and conclusion:** they add that Hide-and-Seek's band alone warns earlier than E on
+    unseen tasks (0.147, 0.143; CIs above zero) and that SAFE-MLP's never warns earlier than the
+    timers.
+  - **Limitations:** "except FIPER, a constant threshold" becomes "the OOD scores have no alarm rule
+    of their own".
+- **Cuts for space:**
+  - "Hide-and-Seek + P alarms later than P on 16 tasks…" (Where the gain comes from);
+  - "Averaging three seeds…57%" (H1/H2);
+  - SAFE-LSTM's unseen-task ensemble clause (its rows are in Table II);
+  - the budget-allocated timer sentence, condensed;
+  - "results reproduced" (FIPER);
+  - the conclusion's "also against a lead-optimized timer and null fusions";
+  - Stage 2 E1's "lead to the point of no return; branching at t = 0…";
+  - the Table II caption's shuffle note.
+- **Layout:**
+  - 6 pages: page 5 ends one line short of full, and page 6 holds only the references.
+  - The results now begin at the foot of page 3 ("B. Results on XR-1", 5 lines), not at the top of
+    page 4: the shorter method section moved them up.
+  - No overfull boxes or undefined references.
+- **`draft_v4`:** `draft_v4.tex` is a copy of `main.tex` with its inputs renamed
+  (`sections/related_work_v4.tex`, `figures/teaser_v4.tex`, `figures/lead_fpr_v4.tex`,
+  `refs_v4.bib`). The PDF is 6 pages, with text identical to `main.pdf`, and is also at
+  `../sensei_update_20261118/to_send/RSS2027_Stage1_draft_v4.pdf` with `message_to_sensei.txt`.
+  Git tag `draft_v4`.
