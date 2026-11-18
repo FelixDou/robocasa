@@ -2197,3 +2197,22 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - Fig. 2 at 4.5 cm; 6 pages, page 5 full.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit, the earlier one is 3f3fb476. The missing Table III cells (--) are R23, in progress.
+
+## Update 2026-11-19 (sss): Table III complete, from R22 (no new run)
+
+- **Why no cluster run:** R22's Table II blocks store `seed_average`, the three-seed ensemble on the same
+  fixed path. Gate, checked on the evidence: for all 15 cells R22 reports both ways (9 seen ensembles +
+  P on XR-1, 6 unseen bootstrap point estimates on both policies) `table2[side][d][timer].seed_average`
+  equals `ensembles_seen` / `unseen_bootstrap` exactly (false alarms and matched gain to the last digit).
+- **Added cells:** XR-1 seen SAFE-LSTM (20 FA, 0.037); XR-1 unseen Mahalanobis (21, −0.013), first step
+  and zero input (19, −0.006, the same as SAFE-MLP: their validation paths disable the score, so the
+  fused monitor is the timer, and −0.006 is the test-tuned matching's edge); RLDX-1 seen SAFE-MLP (27,
+  0.000, score disabled) and SAFE-LSTM (28, 0.024). Only the shuffle stays undefined on unseen tasks.
+  No CIs exist for the added cells; the unseen text now says "the classifiers' 95% CIs include zero".
+- **RLDX-1 Hide-and-Seek** stays the registered test of H3, marked "(H3)" in the table. For the record:
+  on R22's 260-rollout validation path its seen ensemble gives 25 FA and 0.030; the registered path,
+  chosen on the 1,600 earlier rollouts, gives 19 FA and 0.113.
+- Caption: "the shuffle is undefined on unseen tasks" replaces "--: not run". Fig. 2 at 4.3 cm; 6 pages,
+  page 5 full.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit, the earlier one is cf5a1471.

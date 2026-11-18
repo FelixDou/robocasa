@@ -446,7 +446,7 @@ controls.}
 \begin{table}[t]
 \centering
 \caption{Three-seed ensembles fused with P (seen tasks) or E (unseen tasks). FA: false alarms;
---: not run; gray: controls.}
+gray: controls; the shuffle is undefined on unseen tasks.}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -458,8 +458,12 @@ controls.}
 % (rldx_e1b_r22.json; safe_indep is SAFE-MLP). E alone at the target: 19 FA (XR-1), 30 FA (RLDX-1).
 % XR-1 unseen 95% CIs: SAFE-MLP [-0.057, 0.011], SAFE-LSTM [-0.073, 0.049], Hide-and-Seek [-0.062, 0.132];
 % RLDX-1: SAFE-MLP [-0.033, 0.012], SAFE-LSTM [-0.043, 0.092], Hide-and-Seek [-0.005, 0.171].
-% Not run as ensembles with fixed paths (--): SAFE-LSTM seen (XR-1), SAFE-MLP and SAFE-LSTM seen (RLDX-1),
-% Mahalanobis and the ablations unseen.
+% Cells added from R22's Table II blocks: table2[side][d][timer].seed_average is the three-seed ensemble on
+% the same fixed path; it equals ensembles_seen and unseen_bootstrap's point estimates exactly (fp and matched
+% gain) for all 15 cells R22 reports both ways. Added: XR-1 seen SAFE-LSTM (20, 0.0371); XR-1 unseen Mahalanobis
+% (21, -0.0132), first step and zero input (19, -0.0057: the validation path disables the score, as for
+% SAFE-MLP); RLDX-1 seen SAFE-MLP (27, 0.0000: score disabled) and SAFE-LSTM (28, 0.0236). No CIs for these.
+% RLDX-1 Hide-and-Seek seen stays the registered test of H3 (R22's 260-rollout validation path gives 25, 0.0297).
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
  & \multicolumn{2}{c}{Seen tasks + P} & \multicolumn{2}{c}{Unseen tasks + E} \\
@@ -469,22 +473,22 @@ Monitor & FA & $\Delta\bar\ell\uparrow$ & FA & $\Delta\bar\ell\uparrow$ \\
 \multicolumn{5}{c}{\textbf{XR-1 (380 successes; P alone: 21 FA, E alone: 19 FA)}} \\
 \midrule
 SAFE-MLP & 16 & \phantom{$-$}0.039 & 19 & $-$0.006 \\
-SAFE-LSTM & -- & -- & 24 & \phantom{$-$}\textbf{0.007} \\
+SAFE-LSTM & 20 & \phantom{$-$}0.037 & 24 & \phantom{$-$}\textbf{0.007} \\
 Hide-and-Seek & 23 & \phantom{$-$}\textbf{0.057} & \phantom{0}4 & \phantom{$-$}0.002 \\
-Mahalanobis (one model) & 20 & \phantom{$-$}0.032 & -- & -- \\
+Mahalanobis (one model) & 20 & \phantom{$-$}0.032 & 21 & $-$0.013 \\
 \midrule
-\ctl Hide-and-Seek, first step & \ctl 21 & \ctl $-$0.006 & \ctl -- & \ctl -- \\
-\ctl Hide-and-Seek, zero input & \ctl 22 & \ctl $-$0.004 & \ctl -- & \ctl -- \\
+\ctl Hide-and-Seek, first step & \ctl 21 & \ctl $-$0.006 & \ctl 19 & \ctl $-$0.006 \\
+\ctl Hide-and-Seek, zero input & \ctl 22 & \ctl $-$0.004 & \ctl 19 & \ctl $-$0.006 \\
 \ctl Hide-and-Seek, shuffle & \ctl 24 & \ctl $-$0.014 & \ctl -- & \ctl -- \\
 \midrule
 % RLDX-1 test set: E1b, branch claude/rldx-e1b (d7ca3913), reports/rldx_e1b_evidence/
 % e1b_result.json (sha256 bd0aab11...), run rldx1_e1b_20261112_195208 (gain, matched_gain, test.fp).
 \multicolumn{5}{c}{\textbf{RLDX-1 (400 successes; P alone: 27 FA, E alone: 30 FA)}} \\
 \midrule
-SAFE-MLP & -- & -- & 30 & $-$0.005 \\
-SAFE-LSTM & -- & -- & 35 & \phantom{$-$}\textbf{0.058} \\
+SAFE-MLP & 27 & \phantom{$-$}0.000 & 30 & $-$0.005 \\
+SAFE-LSTM & 28 & \phantom{$-$}0.024 & 35 & \phantom{$-$}\textbf{0.058} \\
 % H3's registered statistic: P matched on E1b's margin grid; hk_free's exact matching gives 0.111.
-Hide-and-Seek & 19 & \phantom{$-$}0.113 & \phantom{0}5 & \phantom{$-$}0.040 \\
+Hide-and-Seek (H3) & 19 & \phantom{$-$}\textbf{0.113} & \phantom{0}5 & \phantom{$-$}0.040 \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}
@@ -532,7 +536,7 @@ maximize lead under a pooled budget, does no better than P ($-$0.009).
 % timer's: XR-1 4 vs 19 (E), RLDX-1 5 vs 30 (E). E silent tasks: R19 r19.timers_at_limit.
 \textbf{Unseen tasks: the score transfers, the operating point does not.} Hide-and-Seek's curve
 lies far above E's (Fig.~\ref{fig:leadfpr}), yet fused with E no ensemble warns detectably earlier
-(Table~\ref{tab:h1}; every 95\% CI includes zero), so \emph{H1 is not supported on unseen tasks}. The curves place each threshold at its realized
+(Table~\ref{tab:h1}; the classifiers' 95\% CIs include zero), so \emph{H1 is not supported on unseen tasks}. The curves place each threshold at its realized
 test FPR, but a deployed threshold comes from other tasks and misses the target: Hide-and-Seek's
 fused ensemble raises 4 false alarms (E: 19), so both are compared near 1\% FPR, where both warn
 little; the bands over-alarm (Sec.~\ref{sec:own}). E is silent before the limit on 19 of
