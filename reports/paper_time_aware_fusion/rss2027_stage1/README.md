@@ -2606,3 +2606,43 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Pages:** 6; unchanged layout (page 5's right column ends about four lines early).
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is 1e1180d5).
+
+## Update 2026-11-19 (kkkk): bibliography and template audit
+
+Every factual claim in the audit was checked against a primary source before editing: PMLR 270
+pages, arXiv author lists, the ICLR 2026 and NeurIPS 2026 PTA pages, the RSS 2024 proceedings page,
+SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22689).
+
+- **Bibliography (`refs.bib`):**
+  - CoRL 2024 entries [1] STAC, [12] OpenVLA, [15] Sirius-Fleet: "Proc. 8th Conference on Robot
+    Learning (CoRL 2024)", PMLR 270, pages 689–723 / 2679–2713 / 4286–4313, 2025.
+  - Full author lists for the ten entries with four or five authors: RESCUE, RND, ReDiffuser,
+    Mahalanobis, RoboCasa365, SAFECAST, FIPER, VLA-FAIL, Soddy et al., deep k-NN. RoboCasa365's
+    second author is "Sep Nasiriany" as on the ICLR page (arXiv gives "Sepehr").
+  - RoboCasa: "Household Tasks" (RSS proceedings and official BibTeX) and DOI
+    10.15607/RSS.2024.XX.050.
+  - Hide-and-Seek (NeurIPS 2026) and VLA-FAIL (CoRL 2026): note "In press". Soddy et al. keeps its
+    workshop designation without "in press" (a workshop poster, not a proceedings paper).
+  - Angelopoulos and Bates stays the 2021 arXiv version (correct as cited).
+  - Style: `plainnat_initials.bst`, plainnat with given names as initials (one-line change), so the
+    longer lists fit on page 6.
+- **Text:**
+  - Intro: "SAFE observes that elapsed time alone can separate LIBERO outcomes and evaluates each
+    task at a common rollout length [7, App. B.5]." It replaces the equal-length sentence.
+  - Sec. IV-A: "For the shared comparison, we apply a constant threshold to each score's running
+    maximum, including the OOD scores." The claim that OOD scores have no published rule is gone
+    (Sirius-Fleet thresholds the nearest-centroid distance per task; deep k-NN thresholds the k-NN
+    distance). Limitations: "we evaluated the OOD scores under the shared alarm rule only."
+  - Related work: "SAFECAST changes the training data. Hide-and-Seek learns from rollout-level labels,
+    FailureSpot targets timestamp-level detection, and Soddy et al. study pre-action predictability."
+  - First uses in the main text: area under the ROC curve (ROC-AUC), false-positive rate (FPR), 95%
+    confidence interval (CI). "(Eq. 1)" mid-sentence is now "as in (1)".
+  - The Fig. 1 callout moves to the left-column introduction ("…an episode that ran out of time
+    (Fig. 1)"), before the figure in reading order; the later callout is dropped.
+- **Figures:** all lettering at 8 pt (`\footnotesize`). Fig. 1's frame labels were 5 pt and are now
+  "fused alarm", "P alarms", "time limit" (their times are the axis ticks). Fig. 2's ticks were 5 pt;
+  its x axis is now "Test FPR (%)" with ticks 0–15 so adjacent panels' labels do not collide.
+- **Not changed:** Table II already has no †/‡ (removed in iiii).
+- **Pages:** 6; page 5 full; references alone on page 6 (right column ends at y = 678). Fonts Type 1.
+- **`draft_v4`:** `_v4` copies of the figures, related work and bib synced; text identical to
+  `main.pdf`; `to_send` PDF replaced. The tag moves to this commit (the earlier one is a99892b9).

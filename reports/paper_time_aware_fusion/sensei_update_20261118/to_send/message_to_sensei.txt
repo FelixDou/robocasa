@@ -166,6 +166,15 @@ Further changes in this version:
   - Table IV gives the gain in seconds first.
   - The introduction opens with the zero-input ROC-AUC result.
   - The results run: seen tasks on both VLAs, unseen tasks, own alarm rules, then FIPER.
+- Prior work and references:
+  - The introduction now credits SAFE for noticing the shortcut: its appendix (B.5) observes that
+    elapsed time alone separates LIBERO outcomes, so SAFE evaluates each task at a common rollout
+    length. Our test asks how much earlier a monitor warns than such a timer.
+  - I removed the claim that the OOD scores have no published alarm rule (Sirius-Fleet and deep
+    k-NN both threshold a distance); the paper now says we evaluated them under the shared rule.
+  - The bibliography lists every author when there are fewer than six, uses PMLR 270 (2025) with
+    pages for the CoRL 2024 papers, and RoboCasa's proceedings title ("Household Tasks").
+  - All figure lettering is now 8 pt; Fig. 2's FPR axis is in %.
 
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also

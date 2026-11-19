@@ -88,17 +88,19 @@ Runtime monitors for vision-language-action (VLA) policies~\cite{kim2024openvla,
 policy's hidden state to a failure score (SAFE~\cite{gu2025safe}), or score how unusual its embeddings
 or actions are relative to successful rollouts~\cite{xu2025faildetect,romer2025fiper}. On
 RoboCasa365~\cite{robocasa365}, however, Hide-and-Seek's LSTM~\cite{park2026hideseek} trained on zero
-inputs, which sees only elapsed time, matches the ROC-AUC of the same LSTM trained on the policy's
+inputs, which sees only elapsed time, matches the area under the ROC curve (ROC-AUC) of the same LSTM trained on the policy's
 features (0.888 against 0.878). Monitors are compared on ROC-AUC, balanced accuracy and, increasingly,
 timeliness (FIPER~\cite{romer2025fiper}, Hide-and-Seek), but rarely with what the robot knows for
 free: how long the attempt has run.
 
 This omission matters under success-terminated, time-limited protocols such as those of
 RoboCasa365 and LIBERO~\cite{liu2023libero}. An episode ends at the first success or at a fixed time
-limit, so a failure is, by construction, an episode that ran out of time, and evaluation confounds
+limit, so a failure is, by construction, an episode that ran out of time (Fig.~\ref{fig:qualitative}), and
+evaluation confounds
 failure prediction with episode duration. In RoboCasa365 all our failed rollouts ran to the limit, and
-on our validation set a timer at 90\% of the limit flags all of them at an FPR of 0.047. Comparing
-rollouts of equal length~\cite{gu2025safe} removes duration from offline metrics, but a deployed robot
+on our validation set a timer at 90\% of the limit flags all of them at a false-positive rate (FPR) of 0.047. SAFE observes that
+elapsed time alone can separate LIBERO outcomes and evaluates each task at a common rollout
+length~\cite[App.~B.5]{gu2025safe}. That removes duration from offline metrics, but a deployed robot
 knows elapsed time.
 
 What a monitor can add is an earlier alarm, and earlier matters to a robot: in a pilot study with
@@ -107,7 +109,7 @@ succeeded 31\% of the time from the start of the failing stage, but only 9\% onc
 longer than in 90\% of successes. FIPER and RESCUE note the length cue
 too~\cite{romer2025fiper,ahmedt2026rescue}; the open question is whether existing monitors carry
 early warning beyond it. We therefore credit a monitor, whatever it reads, only for warning
-\emph{earlier} than a time-only timer at the same false-alarm budget (Fig.~\ref{fig:qualitative}).
+\emph{earlier} than a time-only timer at the same false-alarm budget.
 On a seen task, the timer alarms once an attempt has run longer than the task's successful
 attempts usually take; on an unseen task, once a fixed time has elapsed. We measure a monitor's
 \emph{warning lead} over the timer at matched false alarms, and retrain sequence monitors
@@ -122,8 +124,8 @@ Our contributions are:
   separate trajectory evidence from learned elapsed time (Secs.~\ref{sec:setting}--\ref{sec:method}).
   \item \textbf{A re-evaluation of seven monitors on two VLAs, and of FIPER on its benchmark:}
   elapsed time is a strong baseline; most gains shrink against it and come from atomic tasks
-  (SAFE-MLP and SAFE-LSTM: 0.039 and 0.037 on seen tasks, none detectable on unseen ones). Hide-and-Seek gains 0.057 (CI
-  includes zero); on a second VLA, 0.111 (CI above zero,
+  (SAFE-MLP and SAFE-LSTM: 0.039 and 0.037 on seen tasks, none detectable on unseen ones). Hide-and-Seek gains 0.057, but its 95\% confidence
+  interval (CI) includes zero; on a second VLA, 0.111 (CI above zero,
   Sec.~\ref{sec:h3}); on unseen tasks, only under its own alarm rule does it warn earlier than
   elapsed time, on both VLAs (Sec.~\ref{sec:own}).
 \end{itemize}
@@ -187,8 +189,8 @@ step}, the rollout's own first-inference features, repeated, so it also sees the
 
 \textbf{Alarm rules.} SAFE and Hide-and-Seek also run with their own rule, a time-varying
 functional conformal band~\cite{gu2025safe,park2026hideseek} on the raw score (\emph{own band})
-(Sec.~\ref{sec:own}). For a shared rule, and for the OOD scores, which have no published one, we
-threshold every score at a constant level on its running maximum (Sec.~\ref{sec:guarantee}).
+(Sec.~\ref{sec:own}). For the shared comparison, we apply a constant threshold to each score's running
+maximum, including the OOD scores (Sec.~\ref{sec:guarantee}).
 
 \subsection{Time-only timers}
 
@@ -294,7 +296,7 @@ For standalone detection we also report balanced accuracy (bACC), the usual
 metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates.
 As in~\cite{park2026hideseek}, each learned detector is trained with
 three random seeds. The hypothesis tests use \emph{three-seed ensembles}, which average the three
-models' scores (Eq.~\ref{eq:score}), input ablations included, so that no seed is chosen after seeing
+models' scores as in~\eqref{eq:score}, input ablations included, so that no seed is chosen after seeing
 the data (Table~\ref{tab:h1}); Table~\ref{tab:lead} compares single models. For the seen-task ensembles, 95\% CIs resample tasks, then failures (2,000
 resamples, paired), conditional on the calibrated thresholds and the matched timer. On
 unseen tasks, the constant-threshold CIs cover the whole pipeline (the band CIs condition on the
@@ -646,12 +648,12 @@ over a time-only timer at matched false alarms, with input ablations.
 scenes found no detectable success gain (Sec.~\ref{sec:plan}).
 Lead runs to the time limit, and monitors assume a known task, a time
 limit and an oracle success check. Both policies ran
-on one simulated benchmark, and the OOD scores have no alarm rule of their own. Where failures end before the
+on one simulated benchmark, and we evaluated the OOD scores under the shared alarm rule only. Where failures end before the
 limit (a drop, a collision), the timer is a weaker comparator.
 
 % References start on page 6 (RSS: up to 5 pages of content and 1 page of references).
 \clearpage
-\bibliographystyle{plainnat}
+\bibliographystyle{plainnat_initials}
 \bibliography{refs}
 
 \end{document}

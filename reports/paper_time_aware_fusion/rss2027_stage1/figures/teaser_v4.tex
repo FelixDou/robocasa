@@ -11,12 +11,14 @@
 % Review 2026-11-19 (author's request): one bracket from t = 8 to t = 20 ("9.6 s earlier") is the focal
 % point; Hide-and-Seek blue and the timer dark orange as in Fig. 2; gray for the success and the time
 % left to the limit. The two alarm timelines and arrows are gone; the caption carries 12 inferences.
+% Template audit 2026-11-19: all lettering at 8 pt (\footnotesize; frame labels were 5 pt, the rest
+% 7 pt); frame labels shortened to fit (their times are the axis ticks 4, 8, 20 and H_k = 29).
 % Drawn at column width (x: 3.1286 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
 \colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{suc}{gray!60}%
-\begin{tikzpicture}[x=3.1286mm, y=1mm, font=\scriptsize,
-  ttl/.style={anchor=south west, inner sep=0.6pt, font=\scriptsize},
+\begin{tikzpicture}[x=3.1286mm, y=1mm, font=\footnotesize,
+  ttl/.style={anchor=south west, inner sep=0.6pt, font=\footnotesize},
   dot/.style={draw=white, line width=0.5pt}]
 % ---------------------------------------------------------------- the extra warning, frames to bracket
 \fill[blue!6] (8, 15.6) rectangle (20, 34.6);
@@ -24,52 +26,52 @@
 \node[inner sep=0, anchor=south] (f1) at (4.356, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f1.png}};
 \draw[gray!45, line width=0.3pt] (f1.south west) rectangle (f1.north east);
-\node[anchor=north west, inner sep=1.1pt, fill=white, text=black, font=\tiny, rounded corners=0.6pt]
+\node[anchor=north west, inner sep=1.1pt, fill=white, text=black, font=\footnotesize, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f1.north west) {$t=4$};
 \draw[gray!45, thin] (f1.south) -- (4, 34.8);
 \node[inner sep=0, anchor=south] (f2) at (11.452, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f2.png}};
 \draw[gray!45, line width=0.3pt] (f2.south west) rectangle (f2.north east);
-\node[anchor=north west, inner sep=1.1pt, fill=mon, text=white, font=\tiny, rounded corners=0.6pt]
-  at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {$t=8$: fused alarm};
+\node[anchor=north west, inner sep=1.1pt, fill=mon, text=white, font=\footnotesize, rounded corners=0.6pt]
+  at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {fused alarm};
 \draw[mon, thin] (f2.south) -- (8, 34.8);
 \node[inner sep=0, anchor=south] (f3) at (18.548, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f3.png}};
 \draw[gray!45, line width=0.3pt] (f3.south west) rectangle (f3.north east);
-\node[anchor=north west, inner sep=1.1pt, fill=tim, text=white, font=\tiny, rounded corners=0.6pt]
-  at ([xshift=0.5mm, yshift=-0.5mm]f3.north west) {$t=20$: P alarms};
+\node[anchor=north west, inner sep=1.1pt, fill=tim, text=white, font=\footnotesize, rounded corners=0.6pt]
+  at ([xshift=0.5mm, yshift=-0.5mm]f3.north west) {P alarms};
 \draw[tim, thin] (f3.south) -- (20, 34.8);
 \node[inner sep=0, anchor=south] (f4) at (25.644, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f4.png}};
 \draw[gray!45, line width=0.3pt] (f4.south west) rectangle (f4.north east);
-\node[anchor=north west, inner sep=1.1pt, fill=gray!60!black, text=white, font=\tiny, rounded corners=0.6pt]
-  at ([xshift=0.5mm, yshift=-0.5mm]f4.north west) {$t=29$: time limit};
+\node[anchor=north west, inner sep=1.1pt, fill=gray!60!black, text=white, font=\footnotesize, rounded corners=0.6pt]
+  at ([xshift=0.5mm, yshift=-0.5mm]f4.north west) {time limit};
 \draw[gray!45, thin] (f4.south) -- (29, 34.8);
 % ---------------------------------------------------------------- score panel and its time axis
 \node[ttl, mon] at (1, 31.8) {\textbf{Hide-and-Seek score} $s_t$ (failed rollout)};
 \fill[blue!13] (7.555, 23.537) -- plot coordinates {(8,24.252) (9,24.803) (10,25.848) (11,25.848) (12,26.792) (13,27.561) (14,28.413) (15,28.413) (16,28.797) (17,29.251) (18,29.666) (19,29.666) (20,29.666) (21,29.666) (22,30.602) (23,30.762) (24,30.762) (25,30.762) (26,30.841) (27,31.13) (28,31.148) (29,31.2)} -- (29, 23.537) -- cycle;
 \draw[gray!65, dashed] (1, 23.537) -- (29, 23.537);
-\node[anchor=south east, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at (29, 23.537) {threshold $\tau_s$};
+\node[anchor=south east, inner sep=0.8pt, text=gray!45!black, font=\footnotesize] at (29, 23.537) {threshold $\tau_s$};
 \draw[gray!60] (1, 19.6) -- (1, 31.5);
 \foreach \v/\y in {1/25.057, 2/29.154} {\draw[gray!60] (1, \y) -- (1.256, \y)
-  node[right, inner sep=0.8pt, font=\scriptsize, text=black!70] {\v};}
+  node[right, inner sep=0.8pt, font=\footnotesize, text=black!70] {\v};}
 \draw[mon, line width=1.1pt, line join=round] plot coordinates {(1,20.8) (2,20.8) (3,20.801) (4,20.855) (5,21.493) (6,21.608) (7,22.645) (8,24.252) (9,24.803) (10,25.848) (11,25.848) (12,26.792) (13,27.561) (14,28.413) (15,28.413) (16,28.797) (17,29.251) (18,29.666) (19,29.666) (20,29.666) (21,29.666) (22,30.602) (23,30.762) (24,30.762) (25,30.762) (26,30.841) (27,31.13) (28,31.148) (29,31.2)};
 \draw[suc, line width=0.8pt, line join=round] plot coordinates {(1,20.802) (2,20.809) (3,20.809) (4,21.033) (5,21.033) (6,21.085) (7,21.085) (8,21.086) (9,21.086) (10,21.124)};
 \fill[suc, dot] (10, 21.124) circle (0.75mm);
-\node[anchor=west, inner sep=0.8pt, text=gray!50!black, font=\scriptsize] at (10.192, 20.824) {a success of the same task stops at $t=10$};
+\node[anchor=west, inner sep=0.8pt, text=gray!50!black, font=\footnotesize] at (10.192, 20.824) {a success of the same task stops at $t=10$};
 \fill[mon, dot] (8, 24.252) circle (0.95mm);
 \draw[gray!60] (1, 19.6) -- (29, 19.6);
 \foreach \x in {1,...,29} {\draw[gray!45] (\x, 19.6) -- (\x, 19.15);}
-\draw[gray!60] (1, 19.6) -- (1, 18.8) node[below right, xshift=-0.8pt, inner sep=0.8pt, font=\scriptsize, text=black!70] {1};
+\draw[gray!60] (1, 19.6) -- (1, 18.8) node[below right, xshift=-0.8pt, inner sep=0.8pt, font=\footnotesize, text=black!70] {1};
 \foreach \x in {4, 8, 20} {\draw[gray!60] (\x, 19.6) -- (\x, 18.8)
-  node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] {\x};}
-\draw[gray!60] (29, 19.6) -- (29, 18.8) node[below left, xshift=0.8pt, inner sep=0.8pt, font=\scriptsize, text=black!70] {$H_k = 29$};
-\node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] at (14.0, 18.8) {policy inference $t$};
+  node[below, inner sep=0.8pt, font=\footnotesize, text=black!70] {\x};}
+\draw[gray!60] (29, 19.6) -- (29, 18.8) node[below left, xshift=0.8pt, inner sep=0.8pt, font=\footnotesize, text=black!70] {$H_k = 29$};
+\node[below, inner sep=0.8pt, font=\footnotesize, text=black!70] at (14.0, 18.8) {policy inference $t$};
 % ---------------------------------------------------------------- the payoff: one bracket
 \draw[mon, line width=1.3pt] (8, 15.6) -- (8, 13.4) -- (20, 13.4) -- (20, 15.6);
 \node[mon, below, inner sep=1pt, font=\small\bfseries] at (14, 13.2) {9.6\,s earlier};
 \draw[suc, line width=0.8pt] (20, 15.6) -- (20, 13.4) -- (29, 13.4) -- (29, 15.6);
-\node[below, inner sep=1pt, text=gray!50!black, font=\scriptsize] at (24.5, 13.2) {7.2\,s to timeout};
+\node[below, inner sep=1pt, text=gray!50!black, font=\footnotesize] at (24.5, 13.2) {7.2\,s to timeout};
 \end{tikzpicture}
 \caption{In RoboCasa365, every failure runs to its time limit $H_k$, so a per-task timer P that alarms once an
 attempt outlasts the task's successes flags all of them; a monitor helps only by alarming

@@ -6,7 +6,9 @@ SAFE's and Hide-and-Seek's own conformal band (draft v4).
 Review 2026-11-19 (author's request): a two-column figure, the four panels in one row, the axis cut at
 15% FPR (the curves near 5% are where readers look); one legend for the detectors' colors and a separate
 key for the line styles (solid: constant threshold; dotted: own band); a dot on every curve at its point
-calibrated for 5% FPR, so a realized operating point away from the 5% line shows.
+calibrated for 5% FPR, so a realized operating point away from the 5% line shows. Template audit
+2026-11-19: all lettering at 8 pt (footnotesize; tick labels were 5 pt, titles and labels 7 pt); FPR in % so
+adjacent panels' tick labels do not collide.
 Usage: python3 analysis/lead_fpr_figure.py <seen_unseen_tables_r18.json> <rldx_e1b_r18.json> figures/lead_fpr.tex
        [<seen_unseen_tables_r21.json> <rldx_e1b_r21.json>]"""
 import hashlib
@@ -78,11 +80,11 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
          r"\begin{figure*}[t]", r"\centering", r"\begin{tikzpicture}",
          r"\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.32cm},",
          rf"  width=0.285\textwidth, height=4.1cm, xmin=0, xmax={XMAX}, ymin=0, ymax={YMAX},",
-         r"  xtick={0,0.05,0.1,0.15}, xticklabels={0,0.05,0.10,0.15},",
+         r"  xtick={0,0.05,0.1,0.15}, xticklabels={0,5,10,15},",
          r"  ytick={0,0.1,0.2,0.3,0.4}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},",
-         r"  tick label style={font=\tiny}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},",
-         r"  xlabel shift=-4pt, ylabel shift=-5pt, grid=major, grid style={black!8}, clip=true, xlabel={Test FPR},",
-         r"  legend style={font=\scriptsize, draw=none, fill=none, legend columns=6, column sep=5pt, row sep=-1pt}, legend cell align=left]"]
+         r"  tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-5pt},",
+         r"  xlabel shift=-4pt, ylabel shift=-5pt, grid=major, grid style={black!8}, clip=true, xlabel={Test FPR (\%)},",
+         r"  legend style={font=\footnotesize, draw=none, fill=none, legend columns=6, column sep=5pt, row sep=-1pt}, legend cell align=left]"]
     for i, (title, r, side, pol) in enumerate(panels):
         opts = [f"title={{{title}}}"]
         opts.append(r"ylabel={Mean lead $\bar\ell$}" if i == 0 else "yticklabels={}")
@@ -113,7 +115,7 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
                   r"\addlegendimage{only marks, mark=*, mark size=1.25pt, black}", r"\addlegendentry{calibrated for 5\%}"]
     caption = [r"\caption{Warning lead against test FPR, monitors and timers alone (single models, mean over 3 seeds). Each",
                r"point is a constant threshold (solid) or the model's own conformal band (dotted), set on calibration",
-               r"rollouts at a target FPR up to 0.30 and applied to the test set (axis cut at 0.15); dots mark the 5\%",
+               r"rollouts at a target FPR up to 30\% and applied to the test set (axis cut at 15\%); dots mark the 5\%",
                r"target, the gray line 5\% realized FPR. Timer G is drawn on unseen tasks. A monitor helps where its curve",
                r"lies above the timer's.}"]
     L += [r"\end{groupplot}", r"\end{tikzpicture}\\[1pt]", r"\ref{leadfprlegend}", *caption,

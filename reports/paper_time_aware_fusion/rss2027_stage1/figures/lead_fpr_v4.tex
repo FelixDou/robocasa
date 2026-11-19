@@ -7,11 +7,11 @@
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.32cm},
   width=0.285\textwidth, height=4.1cm, xmin=0, xmax=0.15, ymin=0, ymax=0.45,
-  xtick={0,0.05,0.1,0.15}, xticklabels={0,0.05,0.10,0.15},
+  xtick={0,0.05,0.1,0.15}, xticklabels={0,5,10,15},
   ytick={0,0.1,0.2,0.3,0.4}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},
-  tick label style={font=\tiny}, label style={font=\scriptsize}, title style={font=\scriptsize, yshift=-5pt},
-  xlabel shift=-4pt, ylabel shift=-5pt, grid=major, grid style={black!8}, clip=true, xlabel={Test FPR},
-  legend style={font=\scriptsize, draw=none, fill=none, legend columns=6, column sep=5pt, row sep=-1pt}, legend cell align=left]
+  tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-5pt},
+  xlabel shift=-4pt, ylabel shift=-5pt, grid=major, grid style={black!8}, clip=true, xlabel={Test FPR (\%)},
+  legend style={font=\footnotesize, draw=none, fill=none, legend columns=6, column sep=5pt, row sep=-1pt}, legend cell align=left]
 \nextgroupplot[title={XR-1, seen tasks}, ylabel={Mean lead $\bar\ell$}, legend to name=leadfprlegend]
 \draw[gray!50, densely dotted] (axis cs:0.05,0) -- (axis cs:0.05,0.45);
 \addplot[blue!65!black, thick] coordinates {(0.0000,0.0206) (0.0009,0.0456) (0.0009,0.0593) (0.0044,0.1015) (0.0061,0.1158) (0.0184,0.1752) (0.0351,0.2153) (0.0482,0.2461) (0.0605,0.2661) (0.0693,0.2910) (0.0746,0.3052) (0.0930,0.3296) (0.0965,0.3360) (0.1219,0.3617) (0.1342,0.3797) (0.1482,0.3923) (0.1737,0.4092)};
@@ -106,7 +106,7 @@
 \ref{leadfprlegend}
 \caption{Warning lead against test FPR, monitors and timers alone (single models, mean over 3 seeds). Each
 point is a constant threshold (solid) or the model's own conformal band (dotted), set on calibration
-rollouts at a target FPR up to 0.30 and applied to the test set (axis cut at 0.15); dots mark the 5\%
+rollouts at a target FPR up to 30\% and applied to the test set (axis cut at 15\%); dots mark the 5\%
 target, the gray line 5\% realized FPR. Timer G is drawn on unseen tasks. A monitor helps where its curve
 lies above the timer's.}
 \label{fig:leadfpr}
