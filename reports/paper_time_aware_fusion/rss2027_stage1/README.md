@@ -2380,3 +2380,61 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
     intervals, H4, FIPER and the removed rows.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
   this commit; the earlier one is 4a695ee9.
+
+## Update 2026-11-19 (cccc): four further review points
+
+1. **Timer E at the limit, verified in the code.**
+   - `hk_free.py`: a timer alarms at ceil(min(H_k, (rho + lam) D) − EPS), "the cap only says that
+     the rollout has ended". So where E's cutoff κ ≥ H_k, E alarms at the final inference.
+   - `seen_unseen_tables.outcomes`: any alarm is a detection, with ℓ = 0 at the final inference.
+     This is the same rule for every detector.
+   - **Counts** (R19 `timers_at_limit`, `r17-elapsed/reports/r19_triage_b_evidence/`):
+
+     | Policy | Timer | Failures caught only at the limit | bACC → bACC with those as misses |
+     | --- | --- | --- | --- |
+     | XR-1 | P (seen) | 20 / 380 | 0.972 → 0.946 |
+     | XR-1 | E (unseen) | 190 / 380 | 0.975 → 0.725 |
+     | XR-1 | G | 0 | unchanged |
+     | RLDX-1 | P | 20 / 400 | 0.966 → 0.941 |
+     | RLDX-1 | E | 320 / 400 | 0.963 → 0.563 |
+     | RLDX-1 | G | 0 | unchanged |
+
+   - **Paper:** Table I has a note again (XR-1 numbers), and Sec. VI-B says the timers catch all
+     failures "some only at the limit".
+2. **Clocks.**
+   - **Sources:** `hk_free.SECONDS_PER_INFERENCE` is {xr1: 0.8, rldx: 0.4} (16 and 8 control steps).
+     RLDX-1 runs with `--replan-steps 8`.
+   - **RLDX-1's H_k:** the longest training failure in inferences (`rldx_replication.horizons`).
+     Every failure runs to the limit, so this is the limit in 8-step inferences. The step limits
+     are 450 to 2,400 (22.5 to 120 s, `robocasa/utils/dataset_registry.py`).
+   - **Sec. III:** gives both clocks, and H_k as ⌈N_k/16⌉ for XR-1 and as the length of a
+     limit-reaching rollout for RLDX-1. The inference range for RLDX-1 is not stated: it is not
+     stored locally.
+   - **Table IV:** "Frozen P" (the arrays' `timer` is the timer certified at the target); Δℓ̄ is over
+     the matched P.
+   - **The RLDX-1 composite value:** −0.036 (earlier v4) was E1b's same-target gain over the frozen
+     P at 27 FA; +0.012 is Δℓ̄ over P matched at 19 FA. R24's `per_type` reproduces both
+     (`gain_fraction` −0.0357, `matched_gain_fraction` 0.0125).
+3. **Precision.**
+   - H1 reads "fusing a policy monitor's score, at a constant threshold, with a time-only timer".
+   - Sec. VI-B: "the primary constant-threshold fusion test does not support H1 on unseen tasks".
+   - Sec. VI-D opens with the result: 0.111 over P ([0.055, 0.169]), 19 FA each; the frozen timer 27.
+4. **Abstract and limitations.**
+   - The abstract opens "On benchmarks that end an episode at success or timeout, elapsed time alone
+     can predict the recorded outcome" (the timer flags every failure "before the time limit": G,
+     with no failure caught only at the limit). It ends "On seen atomic tasks, Hide-and-Seek fused
+     with the timer bought about five seconds of warning on both VLAs" (5.1 s, 5.3 s); the SAFE-MLP
+     band clause is cut.
+   - Limitations: "The main lead comparisons use recorded rollouts; in 1,000 scenes, resetting at the
+     learned alarm gained no detectable success over resetting at the timer" (`docs/rldx_e2_plan.md`,
+     second collection: SAFE-LSTM + P − P 0.000 [−0.004, 0.004]; Hide-and-Seek + P − P −0.001
+     [−0.004, 0.002]).
+- **Space:**
+  - Fig. 2 at 3.5 cm.
+  - Removed: the stronger-timer sentence, the band-CI reason, "at the price of a later timer", one
+    FIPER clause, one RESCUE clause, a shorter RLDX-1 data sentence.
+  - 6 pages; page 5 full.
+- **Message:** the verdict wording, plus four "Further changes" bullets (timers at the limit,
+  clocks and the comparator change, wording, abstract and limitations).
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
+  this commit; the earlier one is 0193e73c.

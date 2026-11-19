@@ -87,8 +87,8 @@ existing scores and from scoring existing rollouts with existing models.
    with the timer on XR-1; no monitor clearly beats the timer told the limit.
 
 Each hypothesis now has an explicit verdict next to the result that decides it: H1 is supported
-on seen tasks (SAFE-MLP, SAFE-LSTM and Mahalanobis, CIs above zero) but not on unseen tasks; H2 is
-supported (the real scores beat all 100 noise and 100 resampled fusions); H3 is supported, under the
+on seen tasks (SAFE-MLP, SAFE-LSTM and Mahalanobis, CIs above zero), while the primary
+constant-threshold fusion test does not support it on unseen tasks; H2 is supported (the real scores beat all 100 noise and 100 resampled fusions); H3 is supported, under the
 same rule as H1.
 
 Further changes in this version:
@@ -114,6 +114,25 @@ Further changes in this version:
   while our mean lead counts a miss as zero.
 - Space: Table III drops the k-NN, PCA-KMeans, RND and ablation rows (summarized in the text; the
   ensemble ablations are in Table II).
+- Timers at the time limit: I checked the evaluation code. A timer alarms at the latest at the
+  final inference, which counts as a detection with zero lead, as for any detector. P does so on 20
+  of 380 failures, and E on unseen tasks on 190 (its cutoff is at or past the limit on 19 tasks).
+  Counted as misses, their balanced accuracies would be 0.946 and 0.725 instead of 0.972 and
+  0.975. A note under Table I now says so.
+- Clocks: Sec. III now gives both policies' clocks (XR-1 executes 16 control steps per inference,
+  0.8 s; RLDX-1 8, 0.4 s) and how H_k is computed. Table IV labels P's lead as the frozen P's. The
+  RLDX-1 composite gain changed from -0.036 to +0.012 because the comparator changed: the earlier
+  value was the gain over the frozen P (27 false alarms), the new one is the gain over P matched to
+  Hide-and-Seek + P's 19. The new run reproduces both.
+- Wording: H1 now names the constant threshold. Sec. VI-B says the primary constant-threshold
+  fusion test does not support H1 on unseen tasks, and the H3 paragraph states the result itself:
+  0.111 of the time limit over P (95% CI [0.055, 0.169]) at 19 false alarms each, where the frozen
+  timer raises 27.
+- Abstract and limitations: the abstract opens with "On benchmarks that end an episode at success
+  or timeout, elapsed time alone can predict the recorded outcome" and ends with the seconds result
+  (about five seconds on seen atomic tasks, on both VLAs). The limitations say that the main
+  comparisons use recorded rollouts, and that in 1,000 scenes resetting at the learned alarm gained
+  no detectable success over resetting at the timer.
 
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also
