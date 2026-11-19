@@ -2467,3 +2467,30 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** a new bullet on the panel.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
   this commit; the earlier one is 06367e9f.
+
+## Update 2026-11-19 (eeee): the timer in the abstract, the band reading, CI scope
+
+1. **Abstract.** It now names the timer: "on RoboCasa365, a timer given the task's time limit warns
+   before timeout on all 380 XR-1 test failures at a 5% false-positive rate (FPR) target". This is
+   G: R19 `G_unseen`, 380 of 380 detected, none at the limit, FPR 0.024.
+   - **Sec. VI-B** gives the comparison in one sentence: counting alarms at the limit as misses
+     lowers E's unseen-task bACC from 0.975 to 0.725, while G warns before the limit on all 380.
+   - **The Table I note** keeps only the counts.
+2. **Band ablation** (paired full-trajectory vs first-step band at a common false-alarm budget):
+   not run; it would need a new experiment (R25). The author decides.
+3. **Fused band, Sec. VI-C:** "its point estimates are nearly equal on both policies (0.091 and
+   0.096), but RLDX-1's interval is wider and crosses zero, at a realized FPR of 11.8%."
+   - **Panel headers:** "Unseen tasks, compared with E"; rows "Band alone" and "Band fused with E".
+   - **Sec. VI-A:** "the constant-threshold CIs cover the whole pipeline (the band CIs condition on
+     the fitted band)".
+- **Copy edit:** "a timer added to FIPER's code has the better balanced accuracy". The "has" was lost
+  in an earlier trim.
+- **Space:**
+  - Removed: "E is silent before the limit on 19 of the 38 tasks" (now in Sec. VI-B and the
+    note), the single-model band FPRs in Sec. VI-C, the zero-input clause in "Alone or fused" (the
+    seen-task paragraph states it), "both" in E1, and the conclusion's Stage 2 sentence.
+  - E2 is shortened, and SAFE-MLP's unseen curve sentence tightened.
+  - 6 pages; page 5 full.
+- **Message:** the bullets on the band, timers and abstract are updated.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
+  this commit; the earlier one is f50f29e9.
