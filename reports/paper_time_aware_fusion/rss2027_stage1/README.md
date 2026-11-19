@@ -2780,3 +2780,14 @@ back, all in page-5 text so pages 1–4 do not move:
 - 6 pages; page 5 full (right column ends at y = 721.5); references alone on page 6.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is 66241710).
+
+## Update 2026-11-19 (ssss): VI-C opens page 5's text; page 5 refilled
+
+- **VI-B ends on page 4** (author's request: "C. Unseen tasks" first on page 5). The H3 paragraph lost
+  one line: "Otherwise RLDX-1 repeats XR-1." is cut; "at 19 false alarms each (the frozen timer: 27)";
+  "RLDX-1's larger pooled gain reflects its task mix (14 of 20 tasks atomic, against 10 of 38)."
+- **Refill:** FIPER's description is back in VI-D: "FIPER scores out-of-distribution observations
+  and action-chunk entropy."
+- 6 pages; page 5 full (right column ends at y = 721.5); references alone on page 6.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is 76130c3a).

@@ -558,11 +558,9 @@ on the scene, the task's typical trajectory or time alone gains nothing ($-$0.01
 
 \textbf{RLDX-1 (H3): the gain repeats on a second policy.}\label{sec:h3} On RLDX-1's test set, every failure again ran to the limit. On seen tasks, Hide-and-Seek + P gains
 0.111 of the time limit over P (95\% CI [0.055, 0.169]; Table~\ref{tab:h1}), at 19 false
-alarms for each; the frozen timer raises 27. \emph{H3 is supported}. Otherwise RLDX-1
-repeats XR-1. Per task type the gains are alike: on atomic tasks Hide-and-Seek + P warns 5.3\,s
+alarms each (the frozen timer: 27). \emph{H3 is supported}. Per task type the gains are alike: on atomic tasks Hide-and-Seek + P warns 5.3\,s
 earlier on RLDX-1 and 5.1\,s on XR-1, on composite tasks almost nothing (Table~\ref{tab:seconds}).
-RLDX-1's larger pooled gain comes from its task mix: 14 of its 20 tasks are atomic, against 10 of
-XR-1's 38. SAFE-LSTM's seen-task gain does not repeat ([$-$0.001, 0.056]).
+RLDX-1's larger pooled gain reflects its task mix (14 of 20 tasks atomic, against 10 of 38). SAFE-LSTM's seen-task gain does not repeat ([$-$0.001, 0.056]).
 
 \subsection{Unseen tasks}
 
@@ -612,7 +610,8 @@ targets in $[0.0025, 0.40]$ within that count, which favors it), leads less by 0
 and 0.146 on RLDX-1 (paired, CIs above zero; Table~\ref{tab:band}, last row); its gain over E sits at another operating point.
 SAFE-MLP's band stays near or below the timers' and alone warns later than P on RLDX-1.
 
-\textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks,
+\textbf{A monitor outside the policy: FIPER.} FIPER~\cite{romer2025fiper} scores out-of-distribution
+observations and action-chunk entropy. In its released rollouts (five tasks,
 two on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer added to
 FIPER's code has the better balanced accuracy (0.810 against 0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ ([0.104, 0.188]): the test credits early
 warning wherever it occurs.
