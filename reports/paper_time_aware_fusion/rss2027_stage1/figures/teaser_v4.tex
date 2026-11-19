@@ -15,6 +15,7 @@
 % 7 pt); frame labels shortened to fit (their times are the axis ticks 4, 8, 20 and H_k = 29).
 % Author's request 2026-11-19: dots on the score at P's alarm (orange, t = 20) and at the time limit
 % (green, t = 29); the time-limit frame label and connector are green to match.
+% Visual review 2026-11-19: the caption opens with the 9.6 s result and the three inference times.
 % Drawn at column width (x: 3.1286 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
@@ -77,11 +78,10 @@
 \draw[suc, line width=0.8pt] (20, 15.6) -- (20, 13.4) -- (29, 13.4) -- (29, 15.6);
 \node[below, inner sep=1pt, text=gray!50!black, font=\footnotesize] at (24.5, 13.2) {7.2\,s to timeout};
 \end{tikzpicture}
-\caption{In RoboCasa365, every failure runs to its time limit $H_k$, so a per-task timer P that alarms once an
-attempt outlasts the task's successes flags all of them; a monitor helps only by alarming
-\emph{earlier}. Fused with P (first alarm wins, 5\% FPR target), Hide-and-Seek's score crosses its threshold at
-$t = 8$, 12 inferences of 0.8\,s before P alarms. Gray: a success of the same task, and the time left after P's
-alarm. Example, chosen for illustration: a failed \emph{CloseToasterOvenDoor} test rollout.}
+\caption{Hide-and-Seek fused with the per-task timer P warns \textbf{9.6\,s earlier} on this failed XR-1
+rollout. Its score crosses the threshold at inference 8, P alarms at 20, and the task times out at 29
+(0.8\,s per inference, 5\% FPR target). Gray: a successful rollout of the same task. Example, chosen for
+illustration, from \emph{CloseToasterOvenDoor}.}
 \label{fig:qualitative}
 \vspace{-14pt}
 \end{figure}

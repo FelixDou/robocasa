@@ -176,6 +176,15 @@ Further changes in this version:
   - Tables II and III are reset for reading the intervals: Delta l and its 95% CI in separate
     columns, the CI in smaller gray type, bold only on Delta l; group headings carry the timer counts
     on the right.
+  - Fig. 2 groups its panels by policy (XR-1, RLDX-1; seen and unseen tasks under each), with one
+    x label, and the legend puts the 5% calibration-target dot next to the 5% realized-FPR line.
+  - Table V puts both policies on each task-type row: on atomic tasks the fused monitor warns 5.1 s
+    earlier on XR-1 and 5.3 s on RLDX-1, on composite tasks -0.1 and 0.4 s.
+  - Fig. 1's caption opens with the result ("warns 9.6 s earlier") and gives the three times
+    (alarm at inference 8, P at 20, timeout at 29).
+  - Table I labels its groups as Timers, OOD scores and Learned classifiers.
+  - The second contribution now ends on page 1 with the scope of the gains (atomic tasks on seen
+    tasks; the own band on unseen tasks).
   - The introduction opens with the zero-input ROC-AUC result.
   - The results run: seen tasks on both VLAs, unseen tasks, own alarm rules, then FIPER.
 - Prior work and references:

@@ -2714,3 +2714,35 @@ SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22
 - **Pages:** 6; page 5 full; references alone on page 6.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is 637cb055).
+
+## Update 2026-11-19 (oooo): visual proposals (RSS_visual_proposals.pdf)
+
+1. **Fig. 2** (`analysis/lead_fpr_figure.py`, regenerated): panels grouped by policy under ruled bold
+   headings (XR-1, RLDX-1), panel titles "Seen tasks" / "Unseen tasks", one shared x label "Test
+   false-positive rate (%)". The legend's second row reads "Constant threshold, Own band, ● 5%
+   calibration target, ┆ 5% realized test FPR". New caption: "Mean warning lead ℓ̄, the fraction of
+   the task's time limit remaining at the alarm averaged over failures (a miss counts as zero), against
+   test FPR for monitors and timers alone. At a given test FPR, a curve above the timer's indicates
+   earlier warning. Curves average three single-model seeds. Thresholds target up to 30% FPR on
+   calibration rollouts; the axis shows realized test rates through 15%. Timer G is drawn on unseen tasks."
+2. **Table V:** rows Atomic (10/14), Composite (28/6), All (38/20); columns Gain (s), Gain (% of H_k),
+   Frozen P lead (s), each with XR-1 and RLDX-1 side by side; light gray behind the seconds columns
+   (natural-width tabular so the band is continuous). Caption: "Hide-and-Seek + P on seen tasks by task
+   type. Gain: lead over P matched to its false alarms (Δℓ̄, Table II), in seconds and in % of H_k. Task
+   counts in XR-1 / RLDX-1 order." (Seconds per inference are in Sec. III.)
+3. **Fig. 1 caption:** "Hide-and-Seek fused with the per-task timer P warns **9.6 s earlier** on this
+   failed XR-1 rollout. Its score crosses the threshold at inference 8, P alarms at 20, and the task
+   times out at 29 (0.8 s per inference, 5% FPR target). Gray: a successful rollout of the same task.
+   Example, chosen for illustration, from CloseToasterOvenDoor." (5 lines, was 7; "chosen for
+   illustration" kept.)
+4. **Table I:** italic family headings Timers, OOD scores, Learned classifiers replace the rotated
+   labels (the first column is gone); own-band rows stay indented under their model.
+5. **Contribution 2** now ends: "…elapsed time is a strong baseline, and most gains shrink against it.
+   On seen tasks, most of the extra warning comes from atomic tasks. On unseen tasks, Hide-and-Seek's
+   own band warns earlier than the elapsed-time timer on both policies." It ends on page 1 once
+   contribution 1 drops its "(Secs. III–IV)" pointer. The CI definition moves to Sec. VI-A ("95%
+   confidence intervals (CIs) resample tasks…").
+- **Space:** Table V and the Fig. 1 caption are shorter, so "time-only" returns to the conclusion's
+  recommendation. 6 pages; page 5's right column ends about six lines early; references alone on page 6.
+- **`draft_v4`:** `_v4` figure copies synced; refreshed (text identical to `main.pdf`), `to_send` PDF
+  replaced; the tag moves to this commit (the earlier one is 4cca8d03).

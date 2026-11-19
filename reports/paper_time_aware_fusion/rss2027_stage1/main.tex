@@ -125,13 +125,11 @@ Our contributions are:
   \item \textbf{A detector-agnostic test of early warning beyond elapsed time:} warning lead over
   a time-only timer at matched false alarms, for a monitor alone or fused with the timer,
   under its own alarm rule or a shared one, on seen and unseen tasks, with input ablations that
-  separate trajectory evidence from learned elapsed time (Secs.~\ref{sec:setting}--\ref{sec:method}).
+  separate trajectory evidence from learned elapsed time.
   \item \textbf{A re-evaluation of seven monitors on two VLAs, and of FIPER on its benchmark:}
-  elapsed time is a strong baseline; most gains shrink against it and come from atomic tasks
-  (SAFE-MLP and SAFE-LSTM: 0.039 and 0.037 on seen tasks, none detectable on unseen ones). Hide-and-Seek gains 0.057, but its 95\% confidence
-  interval (CI) includes zero; on a second VLA, 0.111 (CI above zero,
-  Sec.~\ref{sec:h3}); on unseen tasks, only under its own alarm rule does it warn earlier than
-  elapsed time, on both VLAs (Sec.~\ref{sec:own}).
+  elapsed time is a strong baseline, and most gains shrink against it. On seen tasks, most of the extra
+  warning comes from atomic tasks. On unseen tasks, Hide-and-Seek's own band warns earlier than the
+  elapsed-time timer on both policies.
 \end{itemize}
 
 \input{sections/related_work}
@@ -301,7 +299,7 @@ metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates.
 As in~\cite{park2026hideseek}, each learned detector is trained with
 three random seeds. The hypothesis tests use \emph{three-seed ensembles}, which average the three
 models' scores as in~\eqref{eq:score}, input ablations included, so that no seed is chosen after seeing
-the data (Table~\ref{tab:h1}); Table~\ref{tab:lead} compares single models. For the seen-task ensembles, 95\% CIs resample tasks, then failures (2,000
+the data (Table~\ref{tab:h1}); Table~\ref{tab:lead} compares single models. For the seen-task ensembles, 95\% confidence intervals (CIs) resample tasks, then failures (2,000
 resamples, paired), conditional on the calibrated thresholds and the matched timer. On
 unseen tasks, the constant-threshold CIs cover the whole pipeline (the band CIs condition on the
 fitted band): each of 1,000 resamples draws tasks, then calibration
@@ -314,6 +312,8 @@ and test rollouts within task and class, recalibrates every fold on its fixed pa
 
 \begin{table}[t]
 \centering
+% Visual review 2026-11-19: horizontal family headings (Timers, OOD scores, Learned classifiers) replace
+% the rotated OOD / Class. labels; own-band rows stay indented under their model.
 % Draft v4: caption cut to what only it says (author's request); lead (Sec. III) and the own band
 % (Sec. IV-A) are defined in the text.
 \caption{Monitors and timers alone, 5\% FPR target (XR-1 test set). Mean $\pm$ std over 3 seeds;
@@ -322,37 +322,38 @@ and test rollouts within task and class, recalibrates every fold on its fixed pa
 \scriptsize
 \setlength{\tabcolsep}{2pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clcccc@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 % XR-1 success rate on the 38 tasks: 1,056 of 1,900 natural rollouts (50 per task, kept without
 % regard to outcome; report section 1 and the runtime bundle's training counts plus the outer test).
 % Numbers: review-analyses branch, evidence/xr1_r14_hk_free_20261106_191531/seen_unseen_tables_r14.json:
 % detectors, G and P from table1 (R6's protocol, reproduced; lead = 1 - dt); E from r14.timers_alone (G_abs).
 \toprule
-\multicolumn{6}{c}{\textbf{Policy: XR-1 (Success Rate: 55.6\%; 380 + 380 test rollouts)}} \\
+\multicolumn{5}{c}{\textbf{Policy: XR-1 (Success Rate: 55.6\%; 380 + 380 test rollouts)}} \\
 \midrule
- & & \multicolumn{2}{c}{Seen tasks} & \multicolumn{2}{c}{Unseen tasks} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
- & Method & bACC$\uparrow$ & $\bar\ell\uparrow$ & bACC$\uparrow$ & $\bar\ell\uparrow$ \\
+ & \multicolumn{2}{c}{Seen tasks} & \multicolumn{2}{c}{Unseen tasks} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & bACC$\uparrow$ & $\bar\ell\uparrow$ & bACC$\uparrow$ & $\bar\ell\uparrow$ \\
 \midrule
- & Per-task timer P & 0.972 & 0.225 & -- & -- \\
- & Elapsed-time timer E & \underline{0.974} & 0.130 & \underline{0.975} & 0.122 \\
- & Global timer G & \textbf{0.988} & 0.123 & \textbf{0.988} & 0.126 \\
+\multicolumn{5}{@{}l}{\textit{Timers}} \\
+Per-task timer P & 0.972 & 0.225 & -- & -- \\
+Elapsed-time timer E & \underline{0.974} & 0.130 & \underline{0.975} & 0.122 \\
+Global timer G & \textbf{0.988} & 0.123 & \textbf{0.988} & 0.126 \\
 \midrule
-\multirow{4}{*}{\rotatebox{90}{\textbf{OOD}}}
- & Mahalanobis & 0.818\sd{0.001} & 0.217\sd{0.002} & 0.726\sd{0.000} & 0.151\sd{0.000} \\
- & Cosine k-NN & 0.788\sd{0.000} & 0.215\sd{0.000} & 0.729\sd{0.000} & 0.157\sd{0.000} \\
- & PCA-KMeans & 0.796\sd{0.001} & 0.220\sd{0.003} & 0.728\sd{0.001} & 0.152\sd{0.002} \\
- & RND & 0.793\sd{0.002} & 0.208\sd{0.004} & 0.728\sd{0.001} & 0.162\sd{0.001} \\
+\multicolumn{5}{@{}l}{\textit{OOD scores}} \\
+Mahalanobis & 0.818\sd{0.001} & 0.217\sd{0.002} & 0.726\sd{0.000} & 0.151\sd{0.000} \\
+Cosine k-NN & 0.788\sd{0.000} & 0.215\sd{0.000} & 0.729\sd{0.000} & 0.157\sd{0.000} \\
+PCA-KMeans & 0.796\sd{0.001} & 0.220\sd{0.003} & 0.728\sd{0.001} & 0.152\sd{0.002} \\
+RND & 0.793\sd{0.002} & 0.208\sd{0.004} & 0.728\sd{0.001} & 0.162\sd{0.001} \\
 \midrule
 % Band rows: R21 (seen_unseen_tables_r21.json, sha256 53599170...), r21.heads[h].seen.P /
 % unseen.G_abs, seed_s.standalone (bacc, mean_lead; same lead and bACC definitions), mean and std (ddof 1).
-\multirow{6}{*}{\rotatebox{90}{\textbf{Class.}}}
- & SAFE-MLP & 0.763\sd{0.003} & 0.208\sd{0.018} & 0.713\sd{0.003} & 0.128\sd{0.004} \\
- & \quad\textit{own band} & 0.713\sd{0.008} & 0.214\sd{0.027} & 0.687\sd{0.003} & 0.097\sd{0.003} \\
- & SAFE-LSTM & 0.610\sd{0.012} & 0.129\sd{0.011} & 0.686\sd{0.021} & 0.160\sd{0.015} \\
- & \quad\textit{own band} & 0.601\sd{0.014} & 0.159\sd{0.021} & 0.568\sd{0.009} & 0.126\sd{0.014} \\
- & Hide-and-Seek & 0.742\sd{0.033} & \underline{0.246}\sd{0.009} & 0.790\sd{0.002} & \underline{0.251}\sd{0.007} \\
- & \quad\textit{own band} & 0.751\sd{0.035} & \textbf{0.303}\sd{0.024} & 0.692\sd{0.010} & \textbf{0.263}\sd{0.006} \\
+\multicolumn{5}{@{}l}{\textit{Learned classifiers}} \\
+SAFE-MLP & 0.763\sd{0.003} & 0.208\sd{0.018} & 0.713\sd{0.003} & 0.128\sd{0.004} \\
+\quad\textit{own band} & 0.713\sd{0.008} & 0.214\sd{0.027} & 0.687\sd{0.003} & 0.097\sd{0.003} \\
+SAFE-LSTM & 0.610\sd{0.012} & 0.129\sd{0.011} & 0.686\sd{0.021} & 0.160\sd{0.015} \\
+\quad\textit{own band} & 0.601\sd{0.014} & 0.159\sd{0.021} & 0.568\sd{0.009} & 0.126\sd{0.014} \\
+Hide-and-Seek & 0.742\sd{0.033} & \underline{0.246}\sd{0.009} & 0.790\sd{0.002} & \underline{0.251}\sd{0.007} \\
+\quad\textit{own band} & 0.751\sd{0.035} & \textbf{0.303}\sd{0.024} & 0.692\sd{0.010} & \textbf{0.263}\sd{0.006} \\
 \bottomrule
 \end{tabular*}
 
@@ -502,25 +503,26 @@ Hide-and-Seek & \textbf{0.065}\sd{0.008} & \underline{0.042}\sd{0.029} & \underl
 % (seen_unseen_tables_r22.json, 76280d1b...), r22.per_type.hide_and_seek.seconds (matched_gain_fraction,
 % matched_gain_seconds, timer_lead_seconds; 0.8 s per inference). RLDX-1: R24 (rldx_e1b_r24.json, 7c9e0d9c...),
 % r24.h3.by_type.seconds (0.4 s per inference: 8 control steps at 20 Hz).
-\caption{Hide-and-Seek + P on seen tasks by task type: its gain over P matched to its false alarms
-($\Delta\bar\ell$, Table~\ref{tab:h1}) and the frozen P's own lead (0.8\,s per inference on XR-1, 0.4\,s on RLDX-1).}
+\caption{Hide-and-Seek + P on seen tasks by task type. Gain: lead over P matched to its false alarms
+($\Delta\bar\ell$, Table~\ref{tab:h1}), in seconds and in \% of $H_k$. Task counts in XR-1 / RLDX-1 order.}
 \label{tab:seconds}
+% Visual review 2026-11-19 (author's request): task types as rows, XR-1 and RLDX-1 side by side within each
+% metric, a light gray band behind the seconds. 0.8 s per inference on XR-1, 0.4 s on RLDX-1 (Sec. III).
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4.2pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llccc@{}}
+\newcommand{\gy}{\cellcolor{black!7}}
+\begin{tabular}{@{}l>{\columncolor{black!7}}r>{\columncolor{black!7}}rrrrr@{}}
 \toprule
- & Tasks & Gain (s) & Gain (\% of $H_k$) & Frozen P's lead (s) \\
+ & \multicolumn{2}{c}{\gy\textbf{Gain (s)}} & \multicolumn{2}{c}{\textbf{Gain (\% of $\boldsymbol{H_k}$)}} & \multicolumn{2}{c}{\textbf{Frozen P lead (s)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\textbf{Task type} & XR-1 & RLDX-1 & XR-1 & RLDX-1 & XR-1 & RLDX-1 \\
 \midrule
-XR-1 & Atomic (10) & \phantom{$-$}5.1 & 14.1 & \phantom{0}9.7 \\
- & Composite (28) & $-$0.1 & \phantom{0}2.6 & 28.2 \\
- & All (38) & \phantom{$-$}1.3 & \phantom{0}5.7 & 23.3 \\
-\midrule
-RLDX-1 & Atomic (14) & \phantom{$-$}5.3 & 15.3 & 10.9 \\
- & Composite (6) & \phantom{$-$}0.4 & \phantom{0}1.2 & \phantom{0}8.5 \\
- & All (20) & \phantom{$-$}3.9 & 11.1 & 10.2 \\
+Atomic {\ctl(10/14)} & 5.1 & 5.3 & 14.1 & 15.3 & 9.7 & 10.9 \\
+Composite {\ctl(28/6)} & $-$0.1 & 0.4 & 2.6 & 1.2 & 28.2 & 8.5 \\
+All {\ctl(38/20)} & 1.3 & 3.9 & 5.7 & 11.1 & 23.3 & 10.2 \\
 \bottomrule
-\end{tabular*}
+\end{tabular}
 \vspace{-8pt}
 \end{table}
 
@@ -657,7 +659,7 @@ Mahalanobis have CIs above zero on one VLA, and Hide-and-Seek's on a second. On 
 ensemble gains detectably over elapsed time; Hide-and-Seek's own band warns earlier alone on both
 VLAs, above the target FPR, and fused with the timer on XR-1, and no monitor
 clearly beats a timer told the limit. Where failures are timeouts, we suggest reporting lead
-over a timer at matched false alarms, with input ablations.
+over a time-only timer at matched false alarms, with input ablations.
 
 \textbf{Limitations.} Lead comparisons use recorded rollouts; a reset test in 1,000
 scenes found no detectable success gain (Sec.~\ref{sec:plan}).
