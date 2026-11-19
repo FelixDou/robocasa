@@ -2646,3 +2646,26 @@ SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22
 - **Pages:** 6; page 5 full; references alone on page 6 (right column ends at y = 678). Fonts Type 1.
 - **`draft_v4`:** `_v4` copies of the figures, related work and bib synced; text identical to
   `main.pdf`; `to_send` PDF replaced. The tag moves to this commit (the earlier one is a99892b9).
+
+## Update 2026-11-19 (llll): band panel split into Table III; Fig. 1 dots
+
+- **Tables:** Table II keeps the four constant-threshold blocks (input ablations, matched and frozen
+  false-alarm counts), titled "Constant-threshold ensemble results for H1–H3 (5% FPR target)". The
+  band panel is now Table III, "Hide-and-Seek's own band on unseen tasks, compared with E (5% FPR
+  target). Last row: paired at the full band's false alarms. Bold: CI above zero; CIs condition on
+  the fitted band." (`tab:band`), XR-1 and RLDX-1 side by side with Δℓ̄ [95% CI] and realized FPR.
+  The last row sits under a thin rule, labeled "Full − first step, matched FPR:". The single-model
+  and seconds tables are now IV and V. Sec. VI-D cites Table III directly ("Table III, last row").
+- **Space** (the separate float and caption cost about five lines):
+  - VI-D: the fused-band numbers (0.091, 0.096, 11.8%) and the paired CIs are left to Table III.
+  - VI-C: G's sentence shortened.
+  - Conclusion: the band FPRs (7.6%, 10.0%) are left to Table III and the abstract.
+  - Limitations: "Lead comparisons use recorded rollouts; a reset test in 1,000 scenes…"; "the OOD
+    scores ran under the shared alarm rule only".
+  - 6 pages; page 5 full; references alone on page 6.
+- **Fig. 1:** dots on the score at P's alarm (orange, t = 20) and at the time limit (green, t = 29,
+  drawn as an overlay so the figure stays column-wide); the "time limit" label and connector use the
+  same green (author's request). The fused alarm's blue dot at t = 8 stays.
+- **Message:** table numbers updated (III → IV, IV → V; band results in Table III); Fig. 1 bullet.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is 27a5b39e).

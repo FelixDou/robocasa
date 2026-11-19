@@ -13,10 +13,12 @@
 % left to the limit. The two alarm timelines and arrows are gone; the caption carries 12 inferences.
 % Template audit 2026-11-19: all lettering at 8 pt (\footnotesize; frame labels were 5 pt, the rest
 % 7 pt); frame labels shortened to fit (their times are the axis ticks 4, 8, 20 and H_k = 29).
+% Author's request 2026-11-19: dots on the score at P's alarm (orange, t = 20) and at the time limit
+% (green, t = 29); the time-limit frame label and connector are green to match.
 % Drawn at column width (x: 3.1286 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
-\colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{suc}{gray!60}%
+\colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{suc}{gray!60}\colorlet{lim}{green!50!black}%
 \begin{tikzpicture}[x=3.1286mm, y=1mm, font=\footnotesize,
   ttl/.style={anchor=south west, inner sep=0.6pt, font=\footnotesize},
   dot/.style={draw=white, line width=0.5pt}]
@@ -44,9 +46,9 @@
 \node[inner sep=0, anchor=south] (f4) at (25.644, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f4.png}};
 \draw[gray!45, line width=0.3pt] (f4.south west) rectangle (f4.north east);
-\node[anchor=north west, inner sep=1.1pt, fill=gray!60!black, text=white, font=\footnotesize, rounded corners=0.6pt]
+\node[anchor=north west, inner sep=1.1pt, fill=lim, text=white, font=\footnotesize, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f4.north west) {time limit};
-\draw[gray!45, thin] (f4.south) -- (29, 34.8);
+\draw[lim, thin] (f4.south) -- (29, 34.8);
 % ---------------------------------------------------------------- score panel and its time axis
 \node[ttl, mon] at (1, 31.8) {\textbf{Hide-and-Seek score} $s_t$ (failed rollout)};
 \fill[blue!13] (7.555, 23.537) -- plot coordinates {(8,24.252) (9,24.803) (10,25.848) (11,25.848) (12,26.792) (13,27.561) (14,28.413) (15,28.413) (16,28.797) (17,29.251) (18,29.666) (19,29.666) (20,29.666) (21,29.666) (22,30.602) (23,30.762) (24,30.762) (25,30.762) (26,30.841) (27,31.13) (28,31.148) (29,31.2)} -- (29, 23.537) -- cycle;
@@ -60,6 +62,8 @@
 \fill[suc, dot] (10, 21.124) circle (0.75mm);
 \node[anchor=west, inner sep=0.8pt, text=gray!50!black, font=\footnotesize] at (10.192, 20.824) {a success of the same task stops at $t=10$};
 \fill[mon, dot] (8, 24.252) circle (0.95mm);
+\fill[tim, dot] (20, 29.666) circle (0.95mm);  % P's alarm, on the score (author's request 2026-11-19)
+\fill[lim, dot, overlay] (29, 31.2) circle (0.95mm);     % the time limit H_k, green (author's request 2026-11-19)
 \draw[gray!60] (1, 19.6) -- (29, 19.6);
 \foreach \x in {1,...,29} {\draw[gray!45] (\x, 19.6) -- (\x, 19.15);}
 \draw[gray!60] (1, 19.6) -- (1, 18.8) node[below right, xshift=-0.8pt, inner sep=0.8pt, font=\footnotesize, text=black!70] {1};

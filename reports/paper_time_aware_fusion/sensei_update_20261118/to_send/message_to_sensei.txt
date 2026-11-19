@@ -13,7 +13,7 @@ existing scores and from scoring existing rollouts with existing models.
      warning beyond the timer.
    The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), with
    the band alone as curves in Fig. 2 (next to the timers alone) and in Table I, the band fused
-   with the timer in Table III, and a summary in the abstract. In both tables, and in Fig. 2's legend,
+   with the timer in Table IV, and a summary in the abstract. In both tables, and in Fig. 2's legend,
    each classifier's "own band" row sits directly under the same model with a constant threshold, so
    the two alarm rules can be compared model by model, and the timers come first. Fig. 2 now shows SAFE-LSTM as well as SAFE-MLP: alone,
    SAFE-LSTM lies above E on unseen tasks of both VLAs but not above P on seen tasks. On both VLAs
@@ -99,7 +99,7 @@ Further changes in this version:
 - Matching: Sec. III separates the frozen timer, calibrated at the target as a robot would deploy
   it, from the timer matched afterwards on the test set, which is only a comparator. Where margins
   cannot match exactly (three cells), Table II gives both false-alarm counts.
-- Practical scale: new Table IV gives Hide-and-Seek + P by task type, also in seconds. Per task
+- Practical scale: new Table V gives Hide-and-Seek + P by task type, also in seconds. Per task
   type the gains are alike on both VLAs (atomic 0.141 and 0.153, composite 0.026 and 0.012);
   RLDX-1's larger pooled gain (0.111 against 0.057; 3.9 s against 1.3 s) comes from its task mix,
   14 of 20 tasks atomic against 10 of 38.
@@ -112,15 +112,15 @@ Further changes in this version:
   saved states, since one success in 20 reads 5% and two read 10%.
 - FIPER: Sec. III again notes that FIPER averages detection time over detected failures only,
   while our mean lead counts a miss as zero.
-- Space: Table III drops the k-NN, PCA-KMeans, RND and ablation rows (summarized in the text; the
+- Space: Table IV drops the k-NN, PCA-KMeans, RND and ablation rows (summarized in the text; the
   ensemble ablations are in Table II).
-- Own band in Table II: Table II now ends with a two-row panel for Hide-and-Seek's own band on
-  unseen tasks, alone and fused with E, XR-1 and RLDX-1 side by side, each with its gain at matched
+- Own band, new Table III: a table of its own (split from Table II, so the single-model and
+  seconds tables are now IV and V) gives Hide-and-Seek's own band on unseen tasks, alone and fused with E, XR-1 and RLDX-1 side by side, each with its gain at matched
   false alarms, 95% CI and realized FPR. Alone: 0.147 [0.075, 0.227] at 7.6% and 0.143
   [0.011, 0.219] at 10.0%. Fused with E: 0.091 [0.014, 0.163] at 7.4% on XR-1, and 0.096
   [-0.057, 0.160] at 11.8% on RLDX-1. Fused with E, the point estimates are nearly equal on both
   policies, but RLDX-1's interval is wider and crosses zero. These intervals condition on the
-  fitted calibration band, as the caption and Sec. VI-A now say.
+  fitted calibration band, as its caption and Sec. VI-A now say.
 - Timers at the time limit: I checked the evaluation code. A timer alarms at the latest at the
   final inference, which counts as a detection with zero lead, as for any detector. P does so on 20
   of 380 failures, and E on unseen tasks on 190 (its cutoff is at or past the limit on 19 tasks).
@@ -128,7 +128,7 @@ Further changes in this version:
   0.975. A note under Table I gives the counts. The results give the E comparison in one sentence,
   next to the fact that G, told the limit, warns before it on all 380 failures.
 - Clocks: Sec. III now gives both policies' clocks (XR-1 executes 16 control steps per inference,
-  0.8 s; RLDX-1 8, 0.4 s) and how H_k is computed. Table IV labels P's lead as the frozen P's. The
+  0.8 s; RLDX-1 8, 0.4 s) and how H_k is computed. Table V labels P's lead as the frozen P's. The
   RLDX-1 composite gain changed from -0.036 to +0.012 because the comparator changed: the earlier
   value was the gain over the frozen P (27 false alarms), the new one is the gain over P matched to
   Hide-and-Seek + P's 19. The new run reproduces both.
@@ -149,11 +149,11 @@ Further changes in this version:
 - Band ablation (new, R25): does the band's unseen-task gain need observations after the first
   inference? I fitted the same band to Hide-and-Seek retrained on the first inference's features,
   repeated, and compared the two at exactly the full band's test false alarms (29 and 40, at targets 0.10 and
-  0.135; paired, same bootstrap as the band panel). The full band leads more by 0.273 (95% CI [0.200, 0.341]) on XR-1 and 0.146
+  0.135; paired, same bootstrap as Table III's other rows). The full band leads more by 0.273 (95% CI [0.200, 0.341]) on XR-1 and 0.146
   ([0.061, 0.220]) on RLDX-1. So the gain needs the trajectory, and the first-step band alone warns
   no earlier than E. Zero input, matched within the budget
-  (27 and 32 false alarms), gives the same reading. Both rows are in Table II's band panel;
-  the difference row sits under its own rule ("full band - first-step band, matched FPR"), as it
+  (27 and 32 false alarms), gives the same reading. Both rows are in Table III;
+  the difference row sits under its own rule ("Full - first step, matched FPR"), as it
   compares the two bands at the same false alarms rather than each with E. The abstract now ends
   with this result instead of the XR-1 fused-band gain.
 - Presentation:
@@ -162,8 +162,10 @@ Further changes in this version:
     at each curve's 5% calibration point.
   - Table II gives FPRs in %, groups the input ablations under one label, and bolds only lead gains
     whose CI lies above zero.
-  - Table III is condensed to the gain only, both VLAs side by side.
-  - Table IV gives the gain in seconds first.
+  - Table IV is condensed to the gain only, both VLAs side by side.
+  - Table V gives the gain in seconds first.
+  - Fig. 1 marks the score at P's alarm (orange) and at the time limit (green), matching the frame
+    labels.
   - The introduction opens with the zero-input ROC-AUC result.
   - The results run: seen tasks on both VLAs, unseen tasks, own alarm rules, then FIPER.
 - Prior work and references:
@@ -179,7 +181,7 @@ Further changes in this version:
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also
 explains why the two comparisons can disagree: alone (Table I, Fig. 2), a monitor must catch
-failures by itself, while fused with the timer (Table III) it is credited only for alarming first. For
+failures by itself, while fused with the timer (Table IV) it is credited only for alarming first. For
 example, SAFE-MLP leads less than P alone but adds a little to it. To keep 6 pages, a few details of
 the fusion analysis and of the Stage 2 design were shortened.
 
