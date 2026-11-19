@@ -72,7 +72,7 @@ warning earlier than a time-only timer at the same false-alarm budget: a per-tas
 tasks and, on unseen tasks, an elapsed-time timer that is not told the task's time limit. On 760 test rollouts of one VLA on 38 tasks, most apparent gains shrink under
 this test. Fused with the timer on seen tasks (the first alarm wins), the SAFE-MLP failure score adds 0.039 of the
 time limit at matched false alarms (95\% CI above zero) and a three-seed ensemble of Hide-and-Seek
-0.057 (CI includes zero); on a second VLA, Hide-and-Seek's test passes (0.113, CI
+0.057 (CI includes zero); on a second VLA, it adds 0.111 (CI
 above zero). On unseen tasks, fused with the elapsed-time timer, no classifier (SAFE-MLP,
 SAFE-LSTM or Hide-and-Seek) warns detectably earlier on either VLA. Under each method's own alarm rule, Hide-and-Seek's band alone does (0.147 and 0.143,
 CIs above zero), and SAFE-MLP's never warns earlier than the timers.
@@ -123,7 +123,7 @@ Our contributions are:
   \item \textbf{A re-evaluation of seven monitors on two VLAs, and of FIPER on its benchmark:}
   elapsed time is a strong baseline; most gains shrink against it and come from atomic tasks
   (SAFE-MLP: 0.039 on seen tasks, none detectable on unseen ones). Hide-and-Seek gains 0.057 (CI
-  includes zero); on a second VLA, 0.113 at matched false alarms (CI above zero,
+  includes zero); on a second VLA, 0.111 (CI above zero,
   Sec.~\ref{sec:h3}); on unseen tasks, only under its own alarm rule does it warn earlier than
   elapsed time, on both VLAs (Sec.~\ref{sec:own}).
 \end{itemize}
@@ -148,7 +148,7 @@ alarm. A rollout of length $L$ ends at success or at $H_k$. For a failure ($L = 
 \emph{warning lead} is $\ell = (L - T)/H_k$, one minus FIPER's normalized detection
 time~\cite{romer2025fiper}, with $\ell = 0$ for a missed failure; an alarm at the final inference
 counts with $\ell = 0$. The mean lead $\bar\ell$ over failures combines recall and earliness.
-Thresholds are set on a calibration set for FPR $\le \alpha = 0.05$ (the \emph{same target}).
+Thresholds are set on a calibration set for FPR $\le \alpha = 0.05$.
 As the realized test FPRs differ, a monitor is compared with a timer at \emph{matched} false
 alarms: the timer takes the smallest margin with at most the monitor's test false alarms.
 $\Delta\bar\ell$ is the resulting gain in mean lead over the timer, always at matched false alarms.
@@ -235,8 +235,8 @@ at matched false alarms.
 without rollout-specific information: random noise, or features or scores resampled from other
 rollouts of the task.
 
-\textbf{Second policy (H3).} On RLDX-1~\cite{kim2026rldx}, Hide-and-Seek + P also leads P,
-including at matched false alarms.
+\textbf{Second policy (H3).} On RLDX-1~\cite{kim2026rldx}, Hide-and-Seek + P also leads P
+at matched false alarms.
 
 \textbf{Value of earlier warning (H4).} At matched false alarms, Hide-and-Seek + P alarms before
 the point of no return on more failures than P, and at states the policy recovers from more often.
@@ -281,23 +281,22 @@ reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 
 \textbf{Metrics.} The main evidence is lead against FPR, for monitors and timers alone
 (Fig.~\ref{fig:leadfpr}): a monitor helps where its curve lies above the timer's. The summary is the
-gain $\Delta\bar\ell$ (Sec.~\ref{sec:setting}); the test of H3 also uses the gain at the same
-target.
+gain $\Delta\bar\ell$ (Sec.~\ref{sec:setting}).
 For standalone detection we also report balanced accuracy (bACC), the usual
 metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates.
 As in~\cite{park2026hideseek}, each learned detector is trained with
 three random seeds; Table~\ref{tab:lead} compares single models. The hypothesis tests use
 \emph{three-seed ensembles}, which average the three models' scores (Eq.~\ref{eq:score}), input
 ablations included, so that no seed is chosen after seeing the data (Table~\ref{tab:h1}). Matching sets the timer's margin on the test set
-itself, an advantage the monitor does not get, so $\Delta\bar\ell$ errs against the monitor. For the seen-task ensembles on XR-1, 95\% CIs resample tasks, then failures (2,000
+itself, an advantage the monitor does not get, so $\Delta\bar\ell$ errs against the monitor. For the seen-task ensembles, 95\% CIs resample tasks, then failures (2,000
 resamples, paired), conditional on the calibrated thresholds and the matched timer. On
 unseen tasks, CIs cover the whole pipeline: each of 1,000 resamples draws tasks, then calibration
 and test rollouts within task and class, recalibrates every fold on its fixed path and re-matches the timer.
-% Full H3 rule: only lambda-hat is set on the new calibration successes; 97.5% CIs above zero at the
-% same target and matched; beats 38 of 39 random and 38 of 39 resampled fusions; an exact binomial test
-% does not reject a test FPR of 0.075 at 5%.
-In the test of H3, a gain counts if its 97.5\% CIs at the same target and of $\Delta\bar\ell$ lie
-above zero, with null-fusion and FPR checks.
+% Draft v4 (R23, author's decision 2026-11-19, before the run): H3 is judged by H1's rule, the 95% CI
+% of Delta l (exact matching) above zero, with the seen-task bootstrap above. H3's registered rule
+% (E1b: 97.5% CIs at the same target and matched on a grid, null fusions on the same-target gain,
+% binomial FPR rule; its own within-task bootstrap) also passed. Under this bootstrap the same-target
+% gain's 95% CI is [-0.003, 0.111]; docs/r23_h3_h1_rule_plan.md, Result.
 
 \begin{table}[t]
 \centering
@@ -366,7 +365,7 @@ alone, not ranked; gray: controls.}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clcccc@{}}
 % Draft v4 (R22): constant-threshold rows on paths fixed on the validation set. XR-1: branch
 % claude/r22-fixed-paths (97708ede), run r22b_fixed_paths_20261118_211756,
-% reports/r22_fixed_paths_evidence/seen_unseen_tables_r22.json (sha256 fc776307...),
+% reports/r22_fixed_paths_evidence/seen_unseen_tables_r22.json (sha256 76280d1b...),
 % r22.table2.seen[d].P and r22.table2.unseen[d].G_abs, mean_std_over_seeds (fpr, matched_gain).
 % R22's gate K0 reproduces the earlier (adaptive) rows of R14 exactly with the adaptive choice.
 % Band rows: R21 (branch claude/r21-native-bands, run r21_native_bands_20261118_172324),
@@ -406,7 +405,7 @@ alone, not ranked; gray: controls.}
  & \ctl Shuffle & \ctl 0.056 & \ctl $-$0.008\sd{0.012} & \ctl -- & \ctl -- \\
 \midrule
 % RLDX-1 test set (E1b's sets, as Table III): R22 as above, reports/r22_fixed_paths_evidence/
-% rldx_e1b_r22.json (sha256 76280d1b...), r22.table2.seen[d].P and r22.table2.unseen[d].G_abs,
+% rldx_e1b_r22.json (sha256 fc776307...), r22.table2.seen[d].P and r22.table2.unseen[d].G_abs,
 % mean_std_over_seeds (fpr, matched_gain); validation = R7's recorded cohorts (260 rollouts); K0
 % reproduces R17. Band rows: R21 as above (safe_indep is SAFE-MLP).
 \multicolumn{6}{c}{\textbf{Policy: RLDX-1 (Success Rate: 56.2\%; 400 + 400 test rollouts)}} \\
@@ -464,7 +463,8 @@ gray: controls.}
 % gain) for all 15 cells R22 reports both ways. Added: XR-1 seen SAFE-LSTM (20, 0.0371); XR-1 unseen Mahalanobis
 % (21, -0.0132), first step and zero input (19, -0.0057: the validation path disables the score, as for
 % SAFE-MLP); RLDX-1 seen SAFE-MLP (27, 0.0000: score disabled) and SAFE-LSTM (28, 0.0236). No CIs for these.
-% RLDX-1 Hide-and-Seek seen stays the registered test of H3 (R22's 260-rollout validation path gives 25, 0.0297).
+% RLDX-1 Hide-and-Seek seen is the test of H3, on its registered path (R22's 260-rollout validation path
+% gives 25, 0.0297).
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
  & \multicolumn{2}{c}{Seen tasks + P} & \multicolumn{2}{c}{Unseen tasks + E} \\
@@ -488,8 +488,9 @@ Mahalanobis (one model) & 20 & \phantom{$-$}0.032 & 21 & $-$0.013 \\
 \midrule
 SAFE-MLP & 27 & \phantom{$-$}0.000 & 30 & $-$0.005 \\
 SAFE-LSTM & 28 & \phantom{$-$}0.024 & 35 & \phantom{$-$}\textbf{0.058} \\
-% H3's registered statistic: P matched on E1b's margin grid; hk_free's exact matching gives 0.111.
-Hide-and-Seek (H3) & 19 & \phantom{$-$}\textbf{0.113} & \phantom{0}5 & \phantom{$-$}0.040 \\
+% H3 under H1's rule: R23, reports/r23_h3_h1_rule_evidence/rldx_e1b_r23.json (sha256 48ecc74f...),
+% r23.h3: fp 19, matched.gain 0.1108, matched.ci.ci95 [0.0553, 0.1689] (registered, grid: 0.113).
+Hide-and-Seek (H3) & 19 & \phantom{$-$}\textbf{0.111} & \phantom{0}5 & \phantom{$-$}0.040 \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}
@@ -586,8 +587,7 @@ CI [0.104, 0.188]): the test credits early warning wherever it occurs.
 \subsection{A second policy}
 \textbf{The test of H3 passes (Table~\ref{tab:h1}, bottom).}\label{sec:h3} On RLDX-1's test set,
 every failure again ran to the limit. Hide-and-Seek + P raises fewer false alarms than P (19
-vs.~27), warns 0.054 of the time limit earlier at the same target (97.5\% CI [0.001, 0.129]),
-with $\Delta\bar\ell = 0.113$ ([0.049, 0.141]), and beats every null fusion: \emph{H3 is
+vs.~27) and gains $\Delta\bar\ell = 0.111$ (95\% CI [0.055, 0.169]): \emph{H3 is
 supported}. Otherwise RLDX-1
 repeats XR-1: the gain comes from atomic tasks (composite: $-$0.036); as single models,
 Hide-and-Seek adds most on seen tasks (0.047); and on unseen tasks no fused ensemble clearly beats E

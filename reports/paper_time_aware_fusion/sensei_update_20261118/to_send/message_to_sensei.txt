@@ -42,9 +42,9 @@ existing scores and from scoring existing rollouts with existing models.
    matched false alarms, is the one metric used throughout. Table II compares single models (FPR
    and Δℓ̄, mean ± std over seeds, the usual format). Table III, a complement, gives the three-seed
    ensembles on which the hypotheses are tested, on seen tasks (fused with P) and unseen tasks
-   (fused with E); averaging the seeds avoids choosing one after seeing the data. The same-target gain appears only in the text, for the test of
-   H3, whose rule uses both. TWA is no longer used, and balanced accuracy appears only in Table I,
-   where it shows the confound.
+   (fused with E); averaging the seeds avoids choosing one after seeing the data. The gain at the
+   same target FPR is no longer reported, TWA is no longer used, and balanced accuracy appears only
+   in Table I, where it shows the confound.
 
 4. Other monitor families: I agree this would strengthen the claim, but it is not feasible well
    before 4 December:
@@ -66,12 +66,14 @@ existing scores and from scoring existing rollouts with existing models.
      the analysis.
    - Effect on seen tasks: small. SAFE-MLP's ensemble gain over P at matched false alarms rises
      from 0.015 to 0.039 (95% CI [0.008, 0.072]). Hide-and-Seek's stays at 0.057 (CI includes
-     zero). The test of H3 is unchanged.
+     zero). The test of H3 already used a fixed path.
    - Effect on unseen tasks: the fused gains shrink. Hide-and-Seek's ensemble gain over E falls
      from 0.097 to 0.002 on XR-1 and from 0.157 to 0.040 on RLDX-1, and no CI now lies above zero.
      The unseen-task claim therefore rests on Hide-and-Seek's own band, which has no path.
-   - The test of H3 keeps its registered statistic (0.113, with P matched on a grid); exact
-     matching, as in the rest of the paper, gives 0.111.
+   - The test of H3 now uses H1's rule, so one rule applies across the paper: the 95% CI of the
+     gain at matched false alarms, with P matched exactly. It passes: 0.111 (95% CI [0.055, 0.169]).
+     Its registered rule, which also required the gain at the same target and matched P on a grid,
+     gave 0.113 (97.5% CI [0.049, 0.141]).
    - The contributions are now two: the evaluation principle and the empirical re-evaluation; the
      fusion rule is part of the test.
 
@@ -83,7 +85,8 @@ existing scores and from scoring existing rollouts with existing models.
 
 Each hypothesis now has an explicit verdict next to the result that decides it: H1 is supported
 on seen tasks (SAFE-MLP and Mahalanobis, CIs above zero) but not on unseen tasks; H2 is supported
-(the real scores beat all 100 noise and 100 resampled fusions); H3 is supported.
+(the real scores beat all 100 noise and 100 resampled fusions); H3 is supported, under the same
+rule as H1.
 
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also

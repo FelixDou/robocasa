@@ -1966,7 +1966,7 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   path anywhere), and Δℓ̄ at matched false alarms is the one metric; the same-target gain stays only
   for H3's registered rule. Evidence: branch `claude/r22-fixed-paths` (97708ede), run
   `r22b_fixed_paths_20261118_211756`, `reports/r22_fixed_paths_evidence/` (`seen_unseen_tables_r22.json`
-  fc776307…, `rldx_e1b_r22.json` 76280d1b…); plan and result in `docs/r22_fixed_paths_plan.md`.
+  76280d1b…, `rldx_e1b_r22.json` fc776307…); plan and result in `docs/r22_fixed_paths_plan.md`.
 - **Sec. IV-C:** the adaptive-path sentences (and the 0.047 → 0.055 FPR note) are replaced by the
   fixed path: chosen on the validation set at FPR ≤ α there (on unseen tasks, the fold's other
   tasks), frozen before calibration, which sets only λ̂. The Data paragraph says the validation set
@@ -2269,3 +2269,27 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - "Three-seed ensembles on which H1–H3 are tested, constant thresholds. FA: false alarms; gray:
   controls." ("Complement to Table II" removed, author's request.) Fig. 2 at 4.0 cm; 6 pages, page 5
   full. The tag moves to this commit; the earlier one is 37508d1f.
+
+## Update 2026-11-19 (yyy): H3 judged by H1's rule (R23)
+
+- **Decision** (author's, before the run): H3 is judged by H1's rule, the 95% CI of Δℓ̄ (P matched
+  exactly) above zero. Plan and result: `docs/r23_h3_h1_rule_plan.md` (branch
+  `claude/r22-fixed-paths`, run from `e33cfedb`, result `ed7a3996`); evidence
+  `reports/r23_h3_h1_rule_evidence/rldx_e1b_r23.json` (sha256 48ecc74f…).
+- **Result:** `R23 OK`. Δℓ̄ = 0.1108, 95% CI [0.0553, 0.1689] (K1 equals E1b, K2 equals R22, max
+  |diff| 0). The registered rule (grid matching, 0.113, 97.5% CI [0.049, 0.141]) also passed as
+  registered. Under the paper's bootstrap (tasks, then failures), the same-target gain's 95% CI is
+  [−0.003, 0.111]; the paper no longer reports same-target gains.
+- **Paper:**
+  - H3 reads "also leads P at matched false alarms".
+  - Sec. III drops the unused term "same target".
+  - The Metrics paragraph drops H3's separate rule; the seen-task CI sentence covers both VLAs.
+  - Table III: Hide-and-Seek (H3) 0.111.
+  - The H3 paragraph gives Δℓ̄ = 0.111 (95% CI [0.055, 0.169]) and drops the same-target gain and
+    the null-fusion clause, which E1b computed on the same-target gain.
+  - Abstract and contributions give 0.111.
+- R22's evidence hashes were swapped in this README (Table II's source comments in `main.tex` too):
+  `seen_unseen_tables_r22.json` is 76280d1b…, `rldx_e1b_r22.json` fc776307…. Corrected.
+- Fig. 2 at 4.8 cm, to keep page 5 full; 6 pages. **Message:** items 3 and 5 and the verdicts
+  paragraph updated. **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced;
+  the tag moves to this commit, the earlier one is 2be5bd59.
