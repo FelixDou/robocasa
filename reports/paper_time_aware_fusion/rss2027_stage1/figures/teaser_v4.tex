@@ -16,6 +16,7 @@
 % Author's request 2026-11-19: dots on the score at P's alarm (orange, t = 20) and at the time limit
 % (green, t = 29); the time-limit frame label and connector are green to match.
 % Visual review 2026-11-19: the caption opens with the 9.6 s result and the three inference times.
+% Author's request 2026-11-19: the "7.2 s to timeout" bracket and label in orange (P's color: time left after its alarm).
 % Drawn at column width (x: 3.1286 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
@@ -75,8 +76,8 @@
 % ---------------------------------------------------------------- the payoff: one bracket
 \draw[mon, line width=1.3pt] (8, 15.6) -- (8, 13.4) -- (20, 13.4) -- (20, 15.6);
 \node[mon, below, inner sep=1pt, font=\small\bfseries] at (14, 13.2) {9.6\,s earlier};
-\draw[suc, line width=0.8pt] (20, 15.6) -- (20, 13.4) -- (29, 13.4) -- (29, 15.6);
-\node[below, inner sep=1pt, text=gray!50!black, font=\footnotesize] at (24.5, 13.2) {7.2\,s to timeout};
+\draw[tim, line width=0.8pt] (20, 15.6) -- (20, 13.4) -- (29, 13.4) -- (29, 15.6);
+\node[below, inner sep=1pt, text=tim, font=\footnotesize] at (24.5, 13.2) {7.2\,s to timeout};
 \end{tikzpicture}
 \caption{Hide-and-Seek fused with the per-task timer P warns \textbf{9.6\,s earlier} on this failed XR-1
 rollout. Its score crosses the threshold at inference 8, P alarms at 20, and the task times out at 29

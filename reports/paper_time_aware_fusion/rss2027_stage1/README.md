@@ -2755,3 +2755,10 @@ SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22
   held-out-task folds." Two lines, left-aligned. 6 pages; page 5's right column still ends early.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is a42946f6).
+
+## Update 2026-11-19 (qqqq): Fig. 1 timeout bracket in orange
+
+- The "7.2 s to timeout" bracket and its label are orange (P's color: the time left after P's alarm),
+  author's request. The caption's "Gray" now refers only to the successful rollout, as it already says.
+- **`draft_v4`:** `teaser_v4` synced, refreshed (text identical to `main.pdf`), `to_send` PDF replaced;
+  the tag moves to this commit (the earlier one is 833f62eb).
