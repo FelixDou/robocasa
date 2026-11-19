@@ -11,10 +11,10 @@ existing scores and from scoring existing rollouts with existing models.
    - the band alone against the timer alone, the direct comparison you suggested;
    - the band fused with the timer (the first alarm wins) against the timer alone, which measures
      warning beyond the timer.
-   The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), with
-   the band alone as curves in Fig. 2 (next to the timers alone) and in Table I, the band fused
-   with the timer in Table IV, and a summary in the abstract. In both tables, and in Fig. 2's legend,
-   each classifier's "own band" row sits directly under the same model with a constant threshold, so
+   The results are in a new subsection (Sec. VI-D, "Monitors under their own alarm rules"), with
+   the band alone as curves in Fig. 2 (next to the timers alone) and in Table I, Hide-and-Seek's
+   ensembles in Table III, the band fused with the timer in Table IV, and a summary in the abstract. In Tables I
+   and IV, each classifier's "own band" row sits directly under the same model with a constant threshold, so
    the two alarm rules can be compared model by model, and the timers come first. Fig. 2 now shows SAFE-LSTM as well as SAFE-MLP: alone,
    SAFE-LSTM lies above E on unseen tasks of both VLAs but not above P on seen tasks. On both VLAs
    (XR-1, RLDX-1):
@@ -32,7 +32,7 @@ existing scores and from scoring existing rollouts with existing models.
    false alarms. The unseen-task CIs are therefore conditional on the calibration set, as the
    seen-task CIs of Table II already are, and the paper says so.
 
-2. Elapsed-time comparator on unseen tasks: E is the comparator in Tables II and III and in the abstract, and
+2. Elapsed-time comparator on unseen tasks: E is the comparator in Tables II to IV and in the abstract, and
    G remains as a stronger, unranked row. Sec. III now says explicitly that the benchmark uses H_k
    to define failure and to normalize lead, and that among the detectors only the timers P and G
    read it.
@@ -44,7 +44,7 @@ existing scores and from scoring existing rollouts with existing models.
    three-seed ensembles on which the hypotheses are tested, on seen tasks (fused with P) and unseen
    tasks (fused with E): for each, its realized FPR, its false alarms and those of the timer matched
    to it, Δℓ̄ and its 95% CI. Averaging the seeds avoids choosing one after seeing the data. Table
-   III compares single models (mean ± std over seeds, the usual format). The gain at the
+   IV compares single models (mean ± std over seeds, the usual format). The gain at the
    same target FPR is no longer reported, TWA is no longer used, and balanced accuracy appears only
    in Table I, where it shows the confound.
 
@@ -54,7 +54,7 @@ existing scores and from scoring existing rollouts with existing models.
    - CheckVLA needs a world model.
    - ActProbe on XR-1 reduces to chunk magnitude and never alarms on unseen tasks.
    FIPER, which scores observations and action chunks with its own scoring and alarm rule, including
-   real-robot tasks, now sits next to the own-rule results in Sec. VI-C. STAC and CheckVLA-type
+   real-robot tasks, now sits next to the own-rule results in Sec. VI-D. STAC and CheckVLA-type
    monitors remain in the Stage 2 plan (E2).
 
 5. Fusion and threshold paths, now secondary:
@@ -139,7 +139,7 @@ Further changes in this version:
 - Abstract and limitations: the abstract opens with "On benchmarks that end an episode at success
   or timeout, elapsed time alone can predict the recorded outcome: on RoboCasa365, a timer given
   the task's time limit warns before timeout on all 380 XR-1 test failures at a 5% false-positive
-  rate (FPR) target", and ends with the seconds result
+  rate (FPR) target" (now "a global timer", see below), and ends with the seconds result
   (about five seconds on seen atomic tasks, on both VLAs). The limitations say that the main
   comparisons use recorded rollouts, and that a reset-based test in 1,000 scenes found no detectable
   success gain. Sec. V (E1) gives that result as the reason for the next test: resetting at the
@@ -154,8 +154,8 @@ Further changes in this version:
   no earlier than E. Zero input, matched within the budget
   (27 and 32 false alarms), gives the same reading. Both rows are in Table III;
   the difference row sits under its own rule ("Full - first step, matched FPR"), as it
-  compares the two bands at the same false alarms rather than each with E. The abstract now ends
-  with this result instead of the XR-1 fused-band gain.
+  compares the two bands at the same false alarms rather than each with E. The abstract now states
+  this result instead of the XR-1 fused-band gain.
 - Presentation:
   - Fig. 1 is redrawn around one bracket, "9.6 s earlier".
   - Fig. 2 is a two-column figure cut at 15% FPR, with a separate key for the line styles and a dot
@@ -165,12 +165,12 @@ Further changes in this version:
   - Table IV is condensed to the gain only, both VLAs side by side.
   - Table V gives the gain in seconds first.
   - Fig. 1 marks the score at P's alarm (orange) and at the time limit (green), matching the frame
-    labels.
+    labels; the "7.2 s to timeout" bracket after P's alarm is orange too.
   - Table III's caption separates its two comparisons: the first three rows are gains over E at a
     5% calibration target; the last compares the full and first-step bands at matched test false
     alarms.
-  - Table II marks the rows where fusion used the timer alone (all or 3 of 4 folds), which is why
-    several unseen-task rows are identical.
+  - Table II marks the rows where fusion used the timer alone, throughout the evaluation (a) or in
+    three of the four held-out-task folds (b), which is why several unseen-task rows are identical.
   - The abstract names the global timer: "a global timer given the task's time limit warns before
     timeout on all 380 XR-1 test failures".
   - Tables II and III are reset for reading the intervals: Delta l and its 95% CI in separate
@@ -196,6 +196,12 @@ Further changes in this version:
   - The bibliography lists every author when there are fewer than six, uses PMLR 270 (2025) with
     pages for the CoRL 2024 papers, and RoboCasa's proceedings title ("Household Tasks").
   - All figure lettering is now 8 pt; Fig. 2's FPR axis is in %.
+- Latest edits:
+  - The abstract's Hide-and-Seek result is now its own sentence: "Hide-and-Seek's ensemble adds
+    0.057, but its CI includes zero; on a second VLA, it adds 0.111 (CI above zero)."
+  - The unseen-task results (Sec. VI-C) now start at the top of page 5's text, and pages 1 to 5 are
+    full, with the references alone on page 6. The space freed went back to details cut earlier,
+    such as FIPER's one-line description and the fused-band numbers in Sec. VI-D.
 
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also

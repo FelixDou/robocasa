@@ -2800,3 +2800,12 @@ back, all in page-5 text so pages 1–4 do not move:
   above zero)." Layout unchanged (6 pages, page 5 full, VI-C opens page 5's text).
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is 9e3a7231).
+
+## Update 2026-11-19 (uuuu): message to sensei brought up to date
+
+- Section and table numbers corrected (own-rule results in Sec. VI-D; E is the comparator in Tables
+  II–IV; single models in Table IV; Hide-and-Seek's ensembles in Table III); the abstract-opening
+  quote notes "a global timer"; the R25 bullet says the abstract "states" the result; the Table II
+  note bullet uses the new a/b wording; Fig. 1's orange timeout bracket is mentioned.
+- New "Latest edits" bullet: the abstract's Hide-and-Seek sentence, and the layout (VI-C at the top
+  of page 5's text, pages 1–5 full, restored details).
