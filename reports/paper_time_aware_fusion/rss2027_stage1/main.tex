@@ -580,8 +580,8 @@ at every FPR on RLDX-1. Yet fused with E no constant-threshold ensemble warns de
 either policy (Table~\ref{tab:h1}; 95\% CIs include zero), so \emph{the primary constant-threshold fusion test does not support H1 on unseen tasks}. The curves place each threshold at its realized
 test FPR, but a deployed threshold comes from other tasks and misses the target: on XR-1,
 Hide-and-Seek's fused ensemble runs at 1.1\% FPR, where it and E warn little, while its single models
-gain 0.042 at 4.9\% (Table~\ref{tab:lead}). G, told $H_k$, is the stronger comparator
-(Hide-and-Seek: 0.019 on XR-1, CI includes zero).
+gain 0.042 at 4.9\% (Table~\ref{tab:lead}). G, told $H_k$, is the stronger comparator; Hide-and-Seek
+gains 0.019 over it on XR-1 (CI includes zero).
 
 \subsection{Monitors under their own alarm rules}
 \label{sec:own}
@@ -604,8 +604,8 @@ band~\cite{gu2025safe,park2026hideseek}, alone (Table~\ref{tab:raw}, Fig.~\ref{f
 at $\alpha/2$ fused with the timer at $\alpha/2$ (Table~\ref{tab:lead}). Hide-and-Seek's band alone lies above P up to about 10\% FPR and above E at
 every FPR; as an ensemble it warns earlier than E on unseen tasks of both policies, at FPRs above
 the target (Table~\ref{tab:band}), our clearest unseen-task gain, but not clearly earlier than
-P or G. Fused with E, it gains about as much on both policies, but RLDX-1's
-interval crosses zero. The gain needs the
+P or G. Fused with E, its point estimates are nearly equal on both policies (0.091 and 0.096), but
+RLDX-1's interval is wider and crosses zero, at a realized FPR of 11.8\%. The gain needs the
 trajectory. The same band on Hide-and-Seek retrained on the first inference's features, matched to
 exactly the full band's test false alarms (29 and 40, at $\alpha = 0.10$ and $0.135$, its largest-lead
 targets in $[0.0025, 0.40]$ within that count, which favors it), leads less by 0.273 on XR-1
@@ -643,9 +643,10 @@ therefore test whether the policy can still recover from the states at which eac
 200 failures (10 per task) of new RLDX-1 rollouts with saved states, at the alarms of Hide-and-Seek
 + P and of P at matched false alarms (frozen from the test of H3), 20 continuations resampled
 from each alarm state, each with a fresh horizon of $H_k$ inferences, estimate the policy's success
-probability $r$ from it (not the remaining time, which would favor the earlier alarm). H4 holds if the task-resampled 95\% CI of
+probability $r$ from it (with only the remaining time, the earlier alarm would win by having more time left, the confound
+this paper removes). H4 holds if the task-resampled 95\% CI of
 the paired difference in $r$ lies above zero. Secondary: a point of no return, where $r$ falls below
-0.1 and stays below it on a grid of saved states.
+0.1 and stays below it on a grid of saved states (one success in 20 reads 5\%).
 
 \textbf{Other monitor families (E2).} The test needs only alarm times: we apply it to STAC~\cite{agia2024sentinel}
 on a policy with overlapping chunks, and to world-model monitors like CheckVLA~\cite{liu2026checkvla}.
@@ -658,15 +659,15 @@ for warning earlier than a time-only timer at matched false alarms, most monitor
 hundredths of the time limit or less, mostly on atomic tasks. On seen tasks, the gains of SAFE and
 Mahalanobis have CIs above zero on one VLA, and Hide-and-Seek's on a second. On unseen tasks, no constant-threshold
 ensemble gains detectably over elapsed time; Hide-and-Seek's own band warns earlier alone on both
-VLAs, above the target FPR, and fused with the timer on XR-1, and no monitor
+VLAs, above the target FPR (7.6\%, 10.0\%), and fused with the timer on XR-1, and no monitor
 clearly beats a timer told the limit. Where failures are timeouts, we suggest reporting lead
 over a time-only timer at matched false alarms, with input ablations.
 
-\textbf{Limitations.} Lead comparisons use recorded rollouts; a reset test in 1,000
+\textbf{Limitations.} The main lead comparisons use recorded rollouts; a reset-based test in 1,000
 scenes found no detectable success gain (Sec.~\ref{sec:plan}).
 Lead runs to the time limit, and monitors assume a known task, a time
 limit and an oracle success check. Both policies ran
-on one simulated benchmark, and the OOD scores ran under the shared alarm rule only. Where failures end before the
+on one simulated benchmark, and we evaluated the OOD scores under the shared alarm rule only. Where failures end before the
 limit (a drop, a collision), the timer is a weaker comparator.
 
 % References start on page 6 (RSS: up to 5 pages of content and 1 page of references).

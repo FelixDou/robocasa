@@ -2762,3 +2762,21 @@ SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22
   author's request. The caption's "Gray" now refers only to the successful rollout, as it already says.
 - **`draft_v4`:** `teaser_v4` synced, refreshed (text identical to `main.pdf`), `to_send` PDF replaced;
   the tag moves to this commit (the earlier one is 833f62eb).
+
+## Update 2026-11-19 (rrrr): page 5 filled
+
+Page 5 had about five free lines (author's request: fill it). Details cut earlier only for space are
+back, all in page-5 text so pages 1–4 do not move:
+- VI-C: "G, told H_k, is the stronger comparator; Hide-and-Seek gains 0.019 over it on XR-1 (CI
+  includes zero)."
+- VI-D: "Fused with E, its point estimates are nearly equal on both policies (0.091 and 0.096), but
+  RLDX-1's interval is wider and crosses zero, at a realized FPR of 11.8%."
+- E1: "(with only the remaining time, the earlier alarm would win by having more time left, the
+  confound this paper removes)" and "(one success in 20 reads 5%)".
+- Conclusion: "above the target FPR (7.6%, 10.0%)".
+- Limitations: "The main lead comparisons use recorded rollouts; a reset-based test in 1,000 scenes…"
+  and "we evaluated the OOD scores under the shared alarm rule only".
+- Not restored: the paired CIs in VI-D's text (they would push a line onto page 6; Table III gives them).
+- 6 pages; page 5 full (right column ends at y = 721.5); references alone on page 6.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is 66241710).
