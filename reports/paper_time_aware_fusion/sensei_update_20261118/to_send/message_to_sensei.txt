@@ -166,6 +166,13 @@ Further changes in this version:
   - Table V gives the gain in seconds first.
   - Fig. 1 marks the score at P's alarm (orange) and at the time limit (green), matching the frame
     labels.
+  - Table III's caption separates its two comparisons: the first three rows are gains over E at a
+    5% calibration target; the last compares the full and first-step bands at matched test false
+    alarms.
+  - Table II marks the rows where fusion used the timer alone (all or 3 of 4 folds), which is why
+    several unseen-task rows are identical.
+  - The abstract names the global timer: "a global timer given the task's time limit warns before
+    timeout on all 380 XR-1 test failures".
   - The introduction opens with the zero-input ROC-AUC result.
   - The results run: seen tasks on both VLAs, unseen tasks, own alarm rules, then FIPER.
 - Prior work and references:

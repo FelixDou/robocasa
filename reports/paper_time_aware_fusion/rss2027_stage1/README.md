@@ -2669,3 +2669,25 @@ SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22
 - **Message:** table numbers updated (III → IV, IV → V; band results in Table III); Fig. 1 bullet.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is 27a5b39e).
+
+## Update 2026-11-19 (mmmm): Table III's two comparisons, Table II's timer-only notes, "global timer"
+
+1. **Table III caption:** "Hide-and-Seek ensembles on unseen tasks. The first three rows report lead
+   gain over E at a 5% calibration FPR target. The last row compares full and first-step bands at
+   matched test false-alarm counts. Bold: CI above zero; CIs condition on the fitted band."
+2. **Table II:** superscript letters restored, with a one-line note under the table: "a/b Fusion uses
+   the timer alone in all / 3 of 4 folds (path chosen on validation)." a: XR-1 unseen SAFE-MLP and
+   zero input, RLDX-1 seen SAFE-MLP; b: XR-1 unseen first step, RLDX-1 unseen SAFE-MLP (the list in
+   the source comment above the caption).
+3. **Abstract:** "a global timer given the task's time limit warns before timeout on all 380 XR-1
+   test failures", so the abstract names G before Fig. 1 introduces P.
+- **Space** (about two lines):
+  - E1: the confound parenthetical is now "(not the remaining time, which would favor the earlier
+    alarm)"; the secondary sentence drops "(one success in 20 reads 5%)".
+  - E2: "world-model monitors like CheckVLA".
+  - Conclusion: "we suggest reporting lead over a timer at matched false alarms" ("time-only" does
+    not fit; the sentence before it says "elapsed time").
+  - 6 pages; page 5 full; references alone on page 6.
+- **Message:** a bullet for the three changes.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is d8427c1b).
