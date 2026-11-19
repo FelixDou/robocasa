@@ -143,6 +143,22 @@ Further changes in this version:
   (about five seconds on seen atomic tasks, on both VLAs). The limitations say that the main
   comparisons use recorded rollouts, and that in 1,000 scenes resetting at the learned alarm gained
   no detectable success over resetting at the timer.
+- Band ablation (new, R25): does the band's unseen-task gain need observations after the first
+  inference? I fitted the same band to Hide-and-Seek retrained on the first inference's features,
+  repeated, and compared the two at the full band's false alarms (paired, same bootstrap as the
+  band panel). The full band leads more by 0.273 (95% CI [0.200, 0.341]) on XR-1 and 0.146
+  ([0.061, 0.220]) on RLDX-1. So the gain needs the trajectory, and the first-step band alone warns
+  no earlier than E. Zero input gives the same reading. Both rows are in Table II's band panel.
+- Presentation:
+  - Fig. 1 is redrawn around one bracket, "9.6 s earlier".
+  - Fig. 2 is a two-column figure cut at 15% FPR, with a separate key for the line styles and a dot
+    at each curve's 5% calibration point.
+  - Table II gives FPRs in %, groups the input ablations under one label, and bolds only lead gains
+    whose CI lies above zero.
+  - Table III is condensed to the gain only, both VLAs side by side.
+  - Table IV gives the gain in seconds first.
+  - The introduction opens with the zero-input ROC-AUC result.
+  - The results run: seen tasks on both VLAs, unseen tasks, own alarm rules, then FIPER.
 
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also

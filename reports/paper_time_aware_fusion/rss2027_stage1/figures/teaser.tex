@@ -8,43 +8,45 @@
 % t = 8; P alarms at t = 20; the fused monitor's own timer at t = 26. Hide-and-Seek alone
 % (tau = 0.623, 5% calibrated) alarms at t = 8; test recall 0.5868.
 % Success 813aa5e53a00cea139c6b329 (test set, L = 10).
+% Review 2026-11-19 (author's request): one bracket from t = 8 to t = 20 ("9.6 s earlier") is the focal
+% point; Hide-and-Seek blue and the timer dark orange as in Fig. 2; gray for the success and the time
+% left to the limit. The two alarm timelines and arrows are gone; the caption carries 12 inferences.
 % Drawn at column width (x: 3.1286 mm per inference, y in mm). Needs tikz, graphicx.
 \begin{figure}[t]
 \centering
-\colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{alm}{red!75!black}\colorlet{suc}{green!45!black}%
+\colorlet{mon}{blue!65!black}\colorlet{tim}{orange!85!black}\colorlet{suc}{gray!60}%
 \begin{tikzpicture}[x=3.1286mm, y=1mm, font=\scriptsize,
   ttl/.style={anchor=south west, inner sep=0.6pt, font=\scriptsize},
-  bar/.style={line width=2.6pt, line cap=butt},
   dot/.style={draw=white, line width=0.5pt}]
-% ---------------------------------------------------------------- the extra warning, across panels
-\fill[red!6] (8, 2.9999999999999996) rectangle (20, 34.6);
+% ---------------------------------------------------------------- the extra warning, frames to bracket
+\fill[blue!6] (8, 15.6) rectangle (20, 34.6);
 % ---------------------------------------------------------------- frames
 \node[inner sep=0, anchor=south] (f1) at (4.356, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f1.png}};
 \draw[gray!45, line width=0.3pt] (f1.south west) rectangle (f1.north east);
 \node[anchor=north west, inner sep=1.1pt, fill=white, text=black, font=\tiny, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f1.north west) {$t=4$};
-\draw[gray!45, thin] (f1.south) -- (4, 34.800000000000004);
+\draw[gray!45, thin] (f1.south) -- (4, 34.8);
 \node[inner sep=0, anchor=south] (f2) at (11.452, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f2.png}};
-\draw[alm, line width=0.9pt] (f2.south west) rectangle (f2.north east);
-\node[anchor=north west, inner sep=1.1pt, fill=alm, text=white, font=\tiny, rounded corners=0.6pt]
+\draw[gray!45, line width=0.3pt] (f2.south west) rectangle (f2.north east);
+\node[anchor=north west, inner sep=1.1pt, fill=mon, text=white, font=\tiny, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f2.north west) {$t=8$: fused alarm};
-\draw[alm, thin] (f2.south) -- (8, 34.800000000000004);
+\draw[mon, thin] (f2.south) -- (8, 34.8);
 \node[inner sep=0, anchor=south] (f3) at (18.548, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f3.png}};
-\draw[tim, line width=0.9pt] (f3.south west) rectangle (f3.north east);
+\draw[gray!45, line width=0.3pt] (f3.south west) rectangle (f3.north east);
 \node[anchor=north west, inner sep=1.1pt, fill=tim, text=white, font=\tiny, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f3.north west) {$t=20$: P alarms};
-\draw[tim, thin] (f3.south) -- (20, 34.800000000000004);
+\draw[tim, thin] (f3.south) -- (20, 34.8);
 \node[inner sep=0, anchor=south] (f4) at (25.644, 37.7)
   {\includegraphics[width=21.0mm]{figures/qualitative/frames_hs/f4.png}};
-\draw[black!80, line width=0.6pt] (f4.south west) rectangle (f4.north east);
-\node[anchor=north west, inner sep=1.1pt, fill=black!80, text=white, font=\tiny, rounded corners=0.6pt]
+\draw[gray!45, line width=0.3pt] (f4.south west) rectangle (f4.north east);
+\node[anchor=north west, inner sep=1.1pt, fill=gray!60!black, text=white, font=\tiny, rounded corners=0.6pt]
   at ([xshift=0.5mm, yshift=-0.5mm]f4.north west) {$t=29$: time limit};
-\draw[black!80, thin] (f4.south) -- (29, 34.800000000000004);
+\draw[gray!45, thin] (f4.south) -- (29, 34.8);
 % ---------------------------------------------------------------- score panel and its time axis
-\node[ttl, mon] at (1, 31.8) {\textbf{Monitor}: Hide-and-Seek score $s_t$};
+\node[ttl, mon] at (1, 31.8) {\textbf{Hide-and-Seek score} $s_t$ (failed rollout)};
 \fill[blue!13] (7.555, 23.537) -- plot coordinates {(8,24.252) (9,24.803) (10,25.848) (11,25.848) (12,26.792) (13,27.561) (14,28.413) (15,28.413) (16,28.797) (17,29.251) (18,29.666) (19,29.666) (20,29.666) (21,29.666) (22,30.602) (23,30.762) (24,30.762) (25,30.762) (26,30.841) (27,31.13) (28,31.148) (29,31.2)} -- (29, 23.537) -- cycle;
 \draw[gray!65, dashed] (1, 23.537) -- (29, 23.537);
 \node[anchor=south east, inner sep=0.8pt, text=gray!45!black, font=\scriptsize] at (29, 23.537) {threshold $\tau_s$};
@@ -52,38 +54,30 @@
 \foreach \v/\y in {1/25.057, 2/29.154} {\draw[gray!60] (1, \y) -- (1.256, \y)
   node[right, inner sep=0.8pt, font=\scriptsize, text=black!70] {\v};}
 \draw[mon, line width=1.1pt, line join=round] plot coordinates {(1,20.8) (2,20.8) (3,20.801) (4,20.855) (5,21.493) (6,21.608) (7,22.645) (8,24.252) (9,24.803) (10,25.848) (11,25.848) (12,26.792) (13,27.561) (14,28.413) (15,28.413) (16,28.797) (17,29.251) (18,29.666) (19,29.666) (20,29.666) (21,29.666) (22,30.602) (23,30.762) (24,30.762) (25,30.762) (26,30.841) (27,31.13) (28,31.148) (29,31.2)};
-\node[mon, anchor=south east, inner sep=0.8pt, font=\scriptsize] at (29, 31.5) {failure};
 \draw[suc, line width=0.8pt, line join=round] plot coordinates {(1,20.802) (2,20.809) (3,20.809) (4,21.033) (5,21.033) (6,21.085) (7,21.085) (8,21.086) (9,21.086) (10,21.124)};
 \fill[suc, dot] (10, 21.124) circle (0.75mm);
-\node[anchor=west, inner sep=0.8pt, text=suc, font=\scriptsize] at (10.192, 20.823999999999998) {a success of the same task stops at $t=10$};
-\fill[alm, dot] (8, 24.252) circle (0.95mm);
+\node[anchor=west, inner sep=0.8pt, text=gray!50!black, font=\scriptsize] at (10.192, 20.824) {a success of the same task stops at $t=10$};
+\fill[mon, dot] (8, 24.252) circle (0.95mm);
 \draw[gray!60] (1, 19.6) -- (29, 19.6);
-\foreach \x in {1,...,29} {\draw[gray!45] (\x, 19.6) -- (\x, 19.150000000000002);}
+\foreach \x in {1,...,29} {\draw[gray!45] (\x, 19.6) -- (\x, 19.15);}
 \draw[gray!60] (1, 19.6) -- (1, 18.8) node[below right, xshift=-0.8pt, inner sep=0.8pt, font=\scriptsize, text=black!70] {1};
 \foreach \x in {4, 8, 20} {\draw[gray!60] (\x, 19.6) -- (\x, 18.8)
   node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] {\x};}
 \draw[gray!60] (29, 19.6) -- (29, 18.8) node[below left, xshift=0.8pt, inner sep=0.8pt, font=\scriptsize, text=black!70] {$H_k = 29$};
 \node[below, inner sep=0.8pt, font=\scriptsize, text=black!70] at (14.0, 18.8) {policy inference $t$};
-% ---------------------------------------------------------------- per-task timer P
-\node[ttl, tim] at (1, 12.6) {\textbf{Per-task timer P}: $t \ge c_k H_k$};
-\draw[bar, gray!28] (1, 11.0) -- (29, 11.0);
-\draw[bar, tim] (20, 11.0) -- (29, 11.0);
-\fill[tim, dot] (20, 11.0) circle (0.95mm);
-% ---------------------------------------------------------------- fused monitor
-\node[ttl, alm] at (1, 6.199999999999999) {\textbf{Fused monitor}: first of $s_t > \tau_s$ and its timer};
-\draw[bar, gray!28] (1, 4.6) -- (29, 4.6);
-\draw[bar, alm] (8, 4.6) -- (29, 4.6);
-\fill[alm, dot] (8, 4.6) circle (0.95mm);
-% ---------------------------------------------------------------- leads
-\draw[{Stealth[length=1.4mm]}-{Stealth[length=1.4mm]}, alm, thick] (8, 0.0) -- (20, 0.0)
-  node[midway, below, inner sep=1pt, align=center] {extra warning\\12 inferences (9.6\,s)};
-\draw[{Stealth[length=1.4mm]}-{Stealth[length=1.4mm]}, tim, thick] (20, 0.0) -- (29, 0.0)
-  node[midway, below, inner sep=1pt, align=center] {lead of P alone\\9 inferences (7.2\,s)};
+\fill[mon, dot] (8, 19.6) circle (0.95mm);
+\fill[tim, dot] (20, 19.6) circle (0.95mm);
+% ---------------------------------------------------------------- the payoff: one bracket
+\draw[mon, line width=1.3pt] (8, 15.6) -- (8, 13.4) -- (20, 13.4) -- (20, 15.6);
+\node[mon, below, inner sep=1pt, font=\small\bfseries] at (14, 13.2) {9.6\,s earlier};
+\draw[suc, line width=0.8pt] (20, 15.6) -- (20, 13.4) -- (29, 13.4) -- (29, 15.6);
+\node[below, inner sep=1pt, text=gray!50!black, font=\scriptsize] at (24.5, 13.2) {7.2\,s to timeout};
 \end{tikzpicture}
 \caption{In RoboCasa365, every failure runs to its time limit $H_k$, so a per-task timer P that alarms once an
 attempt outlasts the task's successes flags all of them; a monitor helps only by alarming
-\emph{earlier}. We fuse it with P (first alarm wins, 5\% FPR target) and measure the extra
-warning. Example, chosen for illustration: a failed \emph{CloseToasterOvenDoor} test rollout.}
+\emph{earlier}. Fused with P (first alarm wins, 5\% FPR target), Hide-and-Seek's score crosses its threshold at
+$t = 8$, 12 inferences of 0.8\,s before P alarms. Gray: a success of the same task, and the time left after P's
+alarm. Example, chosen for illustration: a failed \emph{CloseToasterOvenDoor} test rollout.}
 \label{fig:qualitative}
 \vspace{-14pt}
 \end{figure}

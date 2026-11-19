@@ -2494,3 +2494,47 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** the bullets on the band, timers and abstract are updated.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
   this commit; the earlier one is f50f29e9.
+
+## Update 2026-11-19 (ffff): R25 in Table II; figures, tables and order reworked (review)
+
+- **R25** (`claude/r22-fixed-paths` `43093e50`, run `r25_band_ablation_20261119_160232`, `R25 OK`):
+  - **Gates:** G0–G3 pass; G2 matches all 1,000 of R21b's replicates exactly.
+  - **Full band minus first-step band** at the band's false alarms: XR-1 +0.273 [0.200, 0.341],
+    RLDX-1 +0.146 [0.061, 0.220].
+  - **First-step band alone vs E:** −0.084 [−0.166, −0.018] at 3.4%; −0.026 [−0.082, 0.018] at 3.8%.
+  - **Zero input agrees** (+0.193 [0.096, 0.282]; +0.183 [0.011, 0.244]), so it is not in the paper.
+  - **Paper:** two rows in Table II's band panel and one sentence in Sec. VI-D ("The gain needs the
+    trajectory").
+- **Fig. 1** (`figures/teaser.tex`):
+  - One blue bracket, t = 8 to t = 20, "9.6 s earlier"; a gray bracket "7.2 s to timeout".
+  - Hide-and-Seek is blue and the timer dark orange; the success trace is gray.
+  - The two alarm timelines and arrows are gone (about 18 mm shorter). The caption gives 12
+    inferences of 0.8 s.
+- **Fig. 2** (`analysis/lead_fpr_figure.py`, regenerated from R18 and R21):
+  - `figure*` with the four panels in one row, at the top of page 4. It is defined at Sec. VI-A's
+    start so that it floats there.
+  - The axis is cut at 15% FPR, and lines carry no per-α marks.
+  - A filled dot marks each curve's α = 0.05 point.
+  - Legend row 1 gives the detectors' colors; row 2 the line styles (constant threshold, own band)
+    and the 5% dot.
+- **Table II:**
+  - FPR in % throughout (frozen timers too).
+  - Input ablations in black, indented under "Input ablations of Hide-and-Seek:"; the gray is gone.
+  - Bold marks only Δℓ̄ with a CI above zero (as before; FPRs and CIs regular).
+  - Band panel: "compared with E" header; rows band alone, fused with E, first-step band, and
+    band − first step (∗: paired, at the band's false alarms).
+- **Table III:** condensed to Δℓ̄ ± std, with XR-1 and RLDX-1 side by side and both settings
+  (8 rows); the realized FPR range (1.6% to 10.9%) is in the caption. The comment keeps the dropped
+  FPRs.
+- **Table IV:** rows by VLA; columns Gain (s), Gain (% of H_k) and the frozen P's lead (s).
+- **Introduction:** opens with the monitors and the zero-input ROC-AUC (0.888 vs 0.878). The timeout
+  confound follows, then the pilot as the reason earlier warning matters.
+- **Results order:**
+  - VI-B "Seen tasks": the baseline, alone vs fused, XR-1 (H1, H2) without intervals (they are in
+    Table II), then RLDX-1 (H3) with the seconds-by-type comparison.
+  - VI-C "Unseen tasks": both policies; single models at 4.9% FPR in prose.
+  - VI-D "Own alarm rules": with R25, then FIPER.
+- 6 pages; page 5 full.
+- **Message:** two bullets (R25, presentation).
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
+  this commit; the earlier one is c511120d.
