@@ -2348,3 +2348,35 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
     roadmap sentence, the RLDX-1 unseen contrast and one Limitations clause.
   - 6 pages; page 5 has about three lines free, to fill once R24's numbers are in.
 - `draft_v4` and the `to_send` PDF are **not** refreshed until R24's cells are filled.
+
+## Update 2026-11-19 (bbbb): R24 filled in
+
+- **R24** (`claude/r22-fixed-paths` `ec93b249`, run `r24_table3_ci_seconds_20261119_144619`): `R24 OK`
+  on both VLAs; R22 and R23 reproduced exactly (gates R0, R1, K1 and K2, max |diff| 0). Evidence in
+  `reports/r24_table3_ci_seconds_evidence/`: `seen_unseen_tables_r24.json` ed942e22…,
+  `rldx_e1b_r24.json` 7c9e0d9c….
+- **Table II, the six missing CIs:**
+  - XR-1 seen SAFE-LSTM: [0.008, 0.073], **above zero** (now bold).
+  - XR-1 unseen: Mahalanobis [−0.099, 0.014]; first step and zero input [−0.057, 0.011].
+  - RLDX-1 seen: SAFE-MLP [0.000, 0.000] (score unused); SAFE-LSTM [−0.001, 0.056].
+- **Table IV, RLDX-1** (H3's ensemble, 0.4 s per inference):
+  - atomic (14 tasks): P's lead 10.9 s, Δℓ̄ 0.153 = 5.3 s;
+  - composite (6 tasks): 8.5 s, 0.012 = 0.4 s;
+  - all (20 tasks): 10.2 s, 0.111 = 3.9 s.
+- **Text:**
+  - **H1 on seen tasks:** now supported for SAFE-MLP, SAFE-LSTM and Mahalanobis.
+  - **Abstract:** "three-seed ensembles of the SAFE-MLP and SAFE-LSTM failure scores add 0.039 and
+    0.037 … (95% CIs above zero)".
+  - **Contributions and conclusion:** updated to match.
+  - **RLDX-1 paragraph:** per-type gains are alike (atomic 0.153 and 0.141, composite 0.012 and
+    0.026), so the larger pooled gain comes from the task mix (14 of 20 atomic; XR-1: 10 of 38).
+    SAFE-LSTM's seen-task gain does not repeat there.
+- **Space:** Sec. VI-C drops "SAFE-LSTM's rises above E on unseen tasks only at higher FPRs" (Fig. 2
+  shows it). 6 pages; page 5 full (right column ends at y = 721.5).
+- **Message:**
+  - Table numbering updated, with the band's realized FPRs.
+  - Item 6 and the verdicts include SAFE-LSTM.
+  - A new "Further changes in this version" list covers calibration, matching, Table IV, the new
+    intervals, H4, FIPER and the removed rows.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
+  this commit; the earlier one is 4a695ee9.

@@ -13,14 +13,15 @@ existing scores and from scoring existing rollouts with existing models.
      warning beyond the timer.
    The results are in a new subsection (Sec. VI-C, "Monitors under their own alarm rules"), with
    the band alone as curves in Fig. 2 (next to the timers alone) and in Table I, the band fused
-   with the timer in Table II, and a summary in the abstract. In both tables, and in Fig. 2's legend, each
-   classifier's "own band" row sits directly under the same model with a constant threshold, so the
-   two alarm rules can be compared model by model. The input ablations are grayed as controls, and
-   the timers come first in both tables. Fig. 2 now shows SAFE-LSTM as well as SAFE-MLP: alone,
+   with the timer in Table III, and a summary in the abstract. In both tables, and in Fig. 2's legend,
+   each classifier's "own band" row sits directly under the same model with a constant threshold, so
+   the two alarm rules can be compared model by model, and the timers come first. Fig. 2 now shows SAFE-LSTM as well as SAFE-MLP: alone,
    SAFE-LSTM lies above E on unseen tasks of both VLAs but not above P on seen tasks. On both VLAs
    (XR-1, RLDX-1):
    - Hide-and-Seek's band alone warns earlier than the elapsed-time timer E on unseen tasks: 0.147
-     (95% CI [0.075, 0.227]) and 0.143 ([0.011, 0.219]) of the time limit.
+     (95% CI [0.075, 0.227]) and 0.143 ([0.011, 0.219]) of the time limit, at realized FPRs of 7.6%
+     and 10.0% against the 5% target. Fused with E, it also warns earlier on XR-1 (0.091,
+     [0.014, 0.163], at 7.4%).
    - It does not clearly warn earlier than the per-task timer P on seen tasks (0.047, 0.086), or
      than the timer told each task's limit, G (0.070, 0.019). These CIs include zero.
    - SAFE-MLP's band never warns earlier than the timers: it gains at most 0.005, and on RLDX-1's
@@ -29,9 +30,9 @@ existing scores and from scoring existing rollouts with existing models.
    fair there. A bootstrap that refits the band on each resampled calibration set gave lopsided
    intervals; a diagnostic showed that a band refitted on fewer distinct successes raises more
    false alarms. The unseen-task CIs are therefore conditional on the calibration set, as the
-   seen-task CIs of Table III already are, and the paper says so.
+   seen-task CIs of Table II already are, and the paper says so.
 
-2. Elapsed-time comparator on unseen tasks: E is the comparator in Table II and in the abstract, and
+2. Elapsed-time comparator on unseen tasks: E is the comparator in Tables II and III and in the abstract, and
    G remains as a stronger, unranked row. Sec. III now says explicitly that the benchmark uses H_k
    to define failure and to normalize lead, and that among the detectors only the timers P and G
    read it.
@@ -39,10 +40,11 @@ existing scores and from scoring existing rollouts with existing models.
 3. Lead-FPR presentation: the Metrics paragraph now states that the main evidence is the lead-FPR
    curves of Fig. 2 (a monitor helps where its curve lies above the timer's), summarized by the
    gain at matched false alarms. This gain, written Δℓ̄ and defined once in Sec. III as always at
-   matched false alarms, is the one metric used throughout. Table II compares single models (FPR
-   and Δℓ̄, mean ± std over seeds, the usual format). Table III, a complement, gives the three-seed
-   ensembles on which the hypotheses are tested, on seen tasks (fused with P) and unseen tasks
-   (fused with E); averaging the seeds avoids choosing one after seeing the data. The gain at the
+   matched false alarms, is the one metric used throughout. Table II, first on page 4, gives the
+   three-seed ensembles on which the hypotheses are tested, on seen tasks (fused with P) and unseen
+   tasks (fused with E): for each, its realized FPR, its false alarms and those of the timer matched
+   to it, Δℓ̄ and its 95% CI. Averaging the seeds avoids choosing one after seeing the data. Table
+   III compares single models (mean ± std over seeds, the usual format). The gain at the
    same target FPR is no longer reported, TWA is no longer used, and balanced accuracy appears only
    in Table I, where it shows the confound.
 
@@ -78,20 +80,45 @@ existing scores and from scoring existing rollouts with existing models.
      fusion rule is part of the test.
 
 6. Overall message: the abstract and conclusion now say that elapsed time is a strong baseline and
-   that most gains shrink against it. Fused with a timer, SAFE-MLP gains on XR-1's seen tasks
-   and Hide-and-Seek on RLDX-1's (CIs above zero), but on unseen tasks no classifier (SAFE-MLP,
-   SAFE-LSTM or Hide-and-Seek) clearly warns earlier than elapsed time. Only Hide-and-Seek's own
-   band does, on both VLAs, and no monitor clearly beats the timer told the limit.
+   that most gains shrink against it. Fused with a timer, SAFE-MLP and SAFE-LSTM gain on XR-1's
+   seen tasks and Hide-and-Seek on RLDX-1's (CIs above zero), but on unseen tasks no
+   constant-threshold ensemble gains detectably over elapsed time. Hide-and-Seek's own band warns
+   earlier alone on both VLAs, at realized FPRs above the 5% target (7.6% and 10.0%), and fused
+   with the timer on XR-1; no monitor clearly beats the timer told the limit.
 
 Each hypothesis now has an explicit verdict next to the result that decides it: H1 is supported
-on seen tasks (SAFE-MLP and Mahalanobis, CIs above zero) but not on unseen tasks; H2 is supported
-(the real scores beat all 100 noise and 100 resampled fusions); H3 is supported, under the same
-rule as H1.
+on seen tasks (SAFE-MLP, SAFE-LSTM and Mahalanobis, CIs above zero) but not on unseen tasks; H2 is
+supported (the real scores beat all 100 noise and 100 resampled fusions); H3 is supported, under the
+same rule as H1.
+
+Further changes in this version:
+- Calibration: Sec. IV-C now names the population Proposition 1 covers, the successes of the seen
+  tasks, weighted equally as in our calibration set. Within a task, calibration and test successes
+  are i.i.d. (one collection, new seeds); as the number per task is fixed rather than sampled, the
+  bound is approximate, and it does not cover unseen tasks.
+- Matching: Sec. III separates the frozen timer, calibrated at the target as a robot would deploy
+  it, from the timer matched afterwards on the test set, which is only a comparator. Where margins
+  cannot match exactly (three cells), Table II gives both false-alarm counts.
+- Practical scale: new Table IV gives Hide-and-Seek + P by task type, also in seconds. Per task
+  type the gains are alike on both VLAs (atomic 0.141 and 0.153, composite 0.026 and 0.012);
+  RLDX-1's larger pooled gain (0.111 against 0.057; 3.9 s against 1.3 s) comes from its task mix,
+  14 of 20 tasks atomic against 10 of 38.
+- New intervals: every cell of Table II now has a 95% CI. SAFE-LSTM's seen-task gain on XR-1 has
+  one above zero (0.037, [0.008, 0.073]); on RLDX-1 it does not (0.024, [-0.001, 0.056]).
+- H4 (Stage 2): the primary outcome is now the paired difference in the policy's continuation
+  success from the two alarm states. Each continuation gets a fresh horizon H_k: with only the
+  episode's remaining time, the earlier alarm would win by having more time left. The point of no
+  return is secondary, counted only if success stays below 10% at every later state of a grid of
+  saved states, since one success in 20 reads 5% and two read 10%.
+- FIPER: Sec. III again notes that FIPER averages detection time over detected failures only,
+  while our mean lead counts a miss as zero.
+- Space: Table III drops the k-NN, PCA-KMeans, RND and ablation rows (summarized in the text; the
+  ensemble ablations are in Table II).
 
 The results section now interprets the tables rather than restating their numbers, and "OR the
 timer" is now written "fused with the timer" (the first alarm wins). It also
 explains why the two comparisons can disagree: alone (Table I, Fig. 2), a monitor must catch
-failures by itself, while fused with the timer (Table II) it is credited only for alarming first. For
+failures by itself, while fused with the timer (Table III) it is credited only for alarming first. For
 example, SAFE-MLP leads less than P alone but adds a little to it. To keep 6 pages, a few details of
 the fusion analysis and of the Stage 2 design were shortened.
 
