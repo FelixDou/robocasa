@@ -2586,3 +2586,13 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** the R25 and limitations bullets are updated.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves
   to this commit (the earlier one is ae81e06f).
+
+## Update 2026-11-19 (iiii): Table II's †/‡ marks removed
+
+- **Table II:** the †/‡ marks (score unused on all / 3 of 4 folds) and their caption note are removed
+  (author's request). Those rows (XR-1 unseen SAFE-MLP, first step, zero input; RLDX-1 seen and unseen
+  SAFE-MLP) are where the path chosen on validation is the timer alone, so they equal the timer; the
+  source comment above the caption keeps the list.
+- **Pages:** 6; page 5's right column now ends about four lines early.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is 15c02d57).
