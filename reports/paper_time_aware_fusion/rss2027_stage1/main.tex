@@ -384,38 +384,38 @@ Hide-and-Seek's own band. FA: monitor / timer matched on the test set; frozen: t
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccl@{}}
 \toprule
-Monitor & FPR & FA & $\Delta\bar\ell\uparrow$ & 95\% CI \\
+Monitor & FPR & FA & $\Delta\bar\ell\uparrow$ [95\% CI] \\
 \midrule
-\multicolumn{5}{l}{\textbf{XR-1, seen tasks + P} (380 successes; frozen P: 21 FA, FPR 5.5\%)} \\
-SAFE-MLP & 4.2\% & 16 / 15 & \phantom{$-$}\textbf{0.039} & [0.008, 0.072] \\
-SAFE-LSTM & 5.3\% & 20 / 20 & \phantom{$-$}\textbf{0.037} & [0.008, 0.073] \\
-Hide-and-Seek & 6.1\% & 23 / 23 & \phantom{$-$}0.057 & [$-$0.014, 0.121] \\
-Mahalanobis & 5.3\% & 20 / 20 & \phantom{$-$}\textbf{0.032} & [0.001, 0.065] \\
-\multicolumn{5}{l}{Input ablations of Hide-and-Seek:} \\
-\quad First step & 5.5\% & 21 / 21 & $-$0.006 & [$-$0.014, 0.007] \\
-\quad Zero input & 5.8\% & 22 / 22 & $-$0.004 & [$-$0.015, 0.010] \\
-\quad Shuffle & 6.3\% & 24 / 24 & $-$0.014 & [$-$0.028, 0.002] \\
+\multicolumn{4}{l}{\textbf{XR-1, seen tasks + P} (380 successes; frozen P: 21 FA, FPR 5.5\%)} \\
+SAFE-MLP & 4.2\% & 16 / 15 & \phantom{$-$}\textbf{0.039} [0.008, 0.072] \\
+SAFE-LSTM & 5.3\% & 20 / 20 & \phantom{$-$}\textbf{0.037} [0.008, 0.073] \\
+Hide-and-Seek & 6.1\% & 23 / 23 & \phantom{$-$}0.057 [$-$0.014, 0.121] \\
+Mahalanobis & 5.3\% & 20 / 20 & \phantom{$-$}\textbf{0.032} [0.001, 0.065] \\
+\multicolumn{4}{l}{Input ablations of Hide-and-Seek:} \\
+\quad First step & 5.5\% & 21 / 21 & $-$0.006 [$-$0.014, 0.007] \\
+\quad Zero input & 5.8\% & 22 / 22 & $-$0.004 [$-$0.015, 0.010] \\
+\quad Shuffle & 6.3\% & 24 / 24 & $-$0.014 [$-$0.028, 0.002] \\
 \midrule
-\multicolumn{5}{l}{\textbf{XR-1, unseen tasks + E} (frozen E: 19 FA, FPR 5.0\%)} \\
-SAFE-MLP & 5.0\% & 19 / 19 & $-$0.006 & [$-$0.057, 0.011] \\
-SAFE-LSTM & 6.3\% & 24 / 24 & \phantom{$-$}0.007 & [$-$0.073, 0.049] \\
-Hide-and-Seek & 1.1\% & \phantom{0}4 / \phantom{0}4 & \phantom{$-$}0.002 & [$-$0.062, 0.132] \\
-Mahalanobis & 5.5\% & 21 / 20 & $-$0.013 & [$-$0.099, 0.014] \\
-\multicolumn{5}{l}{Input ablations of Hide-and-Seek:} \\
-\quad First step & 5.0\% & 19 / 19 & $-$0.006 & [$-$0.057, 0.011] \\
-\quad Zero input & 5.0\% & 19 / 19 & $-$0.006 & [$-$0.057, 0.011] \\
+\multicolumn{4}{l}{\textbf{XR-1, unseen tasks + E} (frozen E: 19 FA, FPR 5.0\%)} \\
+SAFE-MLP & 5.0\% & 19 / 19 & $-$0.006 [$-$0.057, 0.011] \\
+SAFE-LSTM & 6.3\% & 24 / 24 & \phantom{$-$}0.007 [$-$0.073, 0.049] \\
+Hide-and-Seek & 1.1\% & \phantom{0}4 / \phantom{0}4 & \phantom{$-$}0.002 [$-$0.062, 0.132] \\
+Mahalanobis & 5.5\% & 21 / 20 & $-$0.013 [$-$0.099, 0.014] \\
+\multicolumn{4}{l}{Input ablations of Hide-and-Seek:} \\
+\quad First step & 5.0\% & 19 / 19 & $-$0.006 [$-$0.057, 0.011] \\
+\quad Zero input & 5.0\% & 19 / 19 & $-$0.006 [$-$0.057, 0.011] \\
 \midrule
-\multicolumn{5}{l}{\textbf{RLDX-1, seen tasks + P} (400 successes; frozen P: 27 FA, FPR 6.8\%)} \\
-SAFE-MLP & 6.8\% & 27 / 27 & \phantom{$-$}0.000 & [0.000, 0.000] \\
-SAFE-LSTM & 7.0\% & 28 / 28 & \phantom{$-$}0.024 & [$-$0.001, 0.056] \\
-Hide-and-Seek & 4.8\% & 19 / 19 & \phantom{$-$}\textbf{0.111} & [0.055, 0.169] \\
+\multicolumn{4}{l}{\textbf{RLDX-1, seen tasks + P} (400 successes; frozen P: 27 FA, FPR 6.8\%)} \\
+SAFE-MLP & 6.8\% & 27 / 27 & \phantom{$-$}0.000 [0.000, 0.000] \\
+SAFE-LSTM & 7.0\% & 28 / 28 & \phantom{$-$}0.024 [$-$0.001, 0.056] \\
+Hide-and-Seek & 4.8\% & 19 / 19 & \phantom{$-$}\textbf{0.111} [0.055, 0.169] \\
 \midrule
-\multicolumn{5}{l}{\textbf{RLDX-1, unseen tasks + E} (frozen E: 30 FA, FPR 7.5\%)} \\
-SAFE-MLP & 7.5\% & 30 / 29 & $-$0.005 & [$-$0.033, 0.012] \\
-SAFE-LSTM & 8.8\% & 35 / 35 & \phantom{$-$}0.058 & [$-$0.043, 0.092] \\
-Hide-and-Seek & 1.3\% & \phantom{0}5 / \phantom{0}5 & \phantom{$-$}0.040 & [$-$0.005, 0.171] \\
+\multicolumn{4}{l}{\textbf{RLDX-1, unseen tasks + E} (frozen E: 30 FA, FPR 7.5\%)} \\
+SAFE-MLP & 7.5\% & 30 / 29 & $-$0.005 [$-$0.033, 0.012] \\
+SAFE-LSTM & 8.8\% & 35 / 35 & \phantom{$-$}0.058 [$-$0.043, 0.092] \\
+Hide-and-Seek & 1.3\% & \phantom{0}5 / \phantom{0}5 & \phantom{$-$}0.040 [$-$0.005, 0.171] \\
 \bottomrule
 \end{tabular*}
 % R25 rows (branch claude/r22-fixed-paths 43093e50, run r25_band_ablation_20261119_160232,
@@ -426,18 +426,18 @@ Hide-and-Seek & 1.3\% & \phantom{0}5 / \phantom{0}5 & \phantom{$-$}0.040 & [$-$0
 % it does not): delta 0.1926 [0.0962, 0.2818]; 0.1833 [0.0107, 0.2435].
 \par\vspace{3pt}
 \setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcll@{}}
 \toprule
-Unseen tasks, & \multicolumn{3}{c}{XR-1} & \multicolumn{3}{c}{RLDX-1} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-compared with E & $\Delta\bar\ell\uparrow$ & 95\% CI & FPR & $\Delta\bar\ell\uparrow$ & 95\% CI & FPR \\
+Unseen tasks, & \multicolumn{2}{c}{XR-1} & \multicolumn{2}{c}{RLDX-1} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+compared with E & $\Delta\bar\ell\uparrow$ [95\% CI] & FPR & $\Delta\bar\ell\uparrow$ [95\% CI] & FPR \\
 \midrule
-Band alone & \textbf{0.147} & [0.075, 0.227] & 7.6\% & \textbf{0.143} & [0.011, 0.219] & 10.0\% \\
-Band fused with E & \textbf{0.091} & [0.014, 0.163] & 7.4\% & 0.096 & [$-$0.057, 0.160] & 11.8\% \\
-First-step band & $-$0.084 & [$-$0.166, $-$0.018] & 3.4\% & $-$0.026 & [$-$0.082, 0.018] & 3.8\% \\
-\cmidrule(lr){1-7}
-\multicolumn{7}{l}{Full band $-$ first-step band, matched FPR:} \\
-\quad paired & \textbf{0.273} & [0.200, 0.341] & 7.6\% & \textbf{0.146} & [0.061, 0.220] & 10.0\% \\
+Band alone & \phantom{$-$}\textbf{0.147} [0.075, 0.227] & 7.6\% & \phantom{$-$}\textbf{0.143} [0.011, 0.219] & 10.0\% \\
+Band fused with E & \phantom{$-$}\textbf{0.091} [0.014, 0.163] & 7.4\% & \phantom{$-$}0.096 [$-$0.057, 0.160] & 11.8\% \\
+First-step band & $-$0.084 [$-$0.166, $-$0.018] & 3.4\% & $-$0.026 [$-$0.082, 0.018] & 3.8\% \\
+\cmidrule(lr){1-5}
+\multicolumn{5}{l}{Full band $-$ first-step band, matched FPR:} \\
+\quad paired & \phantom{$-$}\textbf{0.273} [0.200, 0.341] & 7.6\% & \phantom{$-$}\textbf{0.146} [0.061, 0.220] & 10.0\% \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}

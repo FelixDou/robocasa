@@ -2596,3 +2596,13 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Pages:** 6; page 5's right column now ends about four lines early.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is 15c02d57).
+
+## Update 2026-11-19 (jjjj): Table II's CI merged into the Δℓ̄ column
+
+- **Table II:** the separate "95% CI" columns are gone (author's request: too heavy); each gain now
+  reads "Δℓ̄ [95% CI]", e.g. "**0.039** [0.008, 0.072]". The top panel has 4 columns (Monitor,
+  FPR, FA, Δℓ̄ [95% CI]); the band panel has 5 (Δℓ̄ [95% CI] and FPR per VLA), positives padded with
+  a phantom minus so the values line up. Bold still marks only the gain whose CI lies above zero.
+- **Pages:** 6; unchanged layout (page 5's right column ends about four lines early).
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is 1e1180d5).
