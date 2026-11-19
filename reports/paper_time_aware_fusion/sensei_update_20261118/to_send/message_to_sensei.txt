@@ -141,14 +141,18 @@ Further changes in this version:
   the task's time limit warns before timeout on all 380 XR-1 test failures at a 5% false-positive
   rate (FPR) target", and ends with the seconds result
   (about five seconds on seen atomic tasks, on both VLAs). The limitations say that the main
-  comparisons use recorded rollouts, and that in 1,000 scenes resetting at the learned alarm gained
-  no detectable success over resetting at the timer.
+  comparisons use recorded rollouts, and that a reset-based test in 1,000 scenes found no detectable
+  success gain. Sec. V (E1) gives that result as the reason for the next test: resetting at the
+  learned alarm changed success by -0.001 relative to resetting at the timer (95% CI [-0.004,
+  0.002]), so we test whether the policy can still recover from the states at which each alarm fires.
+  It no longer says what caused the failures, which that result cannot show.
 - Band ablation (new, R25): does the band's unseen-task gain need observations after the first
   inference? I fitted the same band to Hide-and-Seek retrained on the first inference's features,
-  repeated, and compared the two at the full band's false alarms (paired, same bootstrap as the
-  band panel). The full band leads more by 0.273 (95% CI [0.200, 0.341]) on XR-1 and 0.146
+  repeated, and compared the two at exactly the full band's test false alarms (29 and 40, at targets 0.10 and
+  0.135; paired, same bootstrap as the band panel). The full band leads more by 0.273 (95% CI [0.200, 0.341]) on XR-1 and 0.146
   ([0.061, 0.220]) on RLDX-1. So the gain needs the trajectory, and the first-step band alone warns
-  no earlier than E. Zero input gives the same reading. Both rows are in Table II's band panel;
+  no earlier than E. Zero input, matched within the budget
+  (27 and 32 false alarms), gives the same reading. Both rows are in Table II's band panel;
   the difference row sits under its own rule ("full band - first-step band, matched FPR"), as it
   compares the two bands at the same false alarms rather than each with E. The abstract now ends
   with this result instead of the XR-1 fused-band gain.

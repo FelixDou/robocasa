@@ -509,7 +509,7 @@ RLDX-1 & Atomic (14) & \phantom{$-$}5.3 & 15.3 & 10.9 \\
 
 \subsection{Seen tasks}
 
-\textbf{Elapsed time is a strong baseline (Table~\ref{tab:raw}, Fig.~\ref{fig:leadfpr}).} At 5\% FPR, learned
+\textbf{Elapsed time is a strong baseline (Table~\ref{tab:raw}, Fig.~\ref{fig:leadfpr}).} At a 5\% FPR target, learned
 detectors catch at most 69\% of XR-1's seen-task failures; the timers, which never read the
 policy, catch all of them (balanced accuracy 0.97 to 0.99, against at most 0.82). Across FPRs, on
 both policies' seen tasks, the other monitors' curves stay close to or below the per-task timer P's;
@@ -587,9 +587,9 @@ the target (Table~\ref{tab:h1}, bottom), our clearest unseen-task gain, but not 
 P or G. Fused with E, its point estimates are nearly equal on both policies (0.091 and 0.096), but
 RLDX-1's interval is wider and crosses zero, at a realized FPR of 11.8\%. The gain needs the
 trajectory. The same band on Hide-and-Seek retrained on the first inference's features, matched to
-the full band's test false alarms (29, 40) by the target $\alpha \in [0.0025, 0.40]$ with the largest
-lead within that count (which favors it), leads less by 0.273 ([0.200, 0.341]) on XR-1 and 0.146
-([0.061, 0.220]) on RLDX-1, paired; its gain over E sits at another operating point.
+exactly the full band's test false alarms (29 and 40, at $\alpha = 0.10$ and $0.135$, its largest-lead
+targets in $[0.0025, 0.40]$ within that count, which favors it), leads less by 0.273 ([0.200, 0.341])
+on XR-1 and 0.146 ([0.061, 0.220]) on RLDX-1, paired; its gain over E sits at another operating point.
 SAFE-MLP's band stays near or below the timers' and alone warns later than P on RLDX-1.
 
 \textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks,
@@ -617,13 +617,14 @@ warning wherever it occurs.
 % success at the two alarm states; each continuation gets a fresh horizon H_k (not the episode's
 % remaining time); the point of no return is secondary, validated on a grid of saved states (no bisection,
 % no McNemar test).
-\textbf{Recoverability at the alarm (E1).} A reset-based first version of H4 found no gain on
-1,000 RLDX-1 scenes ($-$0.001, 95\% CI [$-$0.004, 0.002]): failure is mostly a property of the scene. On
+\textbf{Recoverability at the alarm (E1).} In 1,000 RLDX-1 scenes, resetting at the learned alarm
+changed success by $-$0.001 relative to resetting at the timer (95\% CI [$-$0.004, 0.002]). We
+therefore test whether the policy can still recover from the states at which each alarm fires. On
 200 failures (10 per task) of new RLDX-1 rollouts with saved states, at the alarms of Hide-and-Seek
 + P and of P at matched false alarms (frozen from the test of H3), 20 continuations resampled
 from each alarm state, each with a fresh horizon of $H_k$ inferences, estimate the policy's success
-probability $r$ from it (with only the episode's remaining time, the earlier alarm would win by
-having more time left, the confound this paper removes). H4 holds if the task-resampled 95\% CI of
+probability $r$ from it (with only the remaining time, the earlier alarm would win by having
+more time left). H4 holds if the task-resampled 95\% CI of
 the paired difference in $r$ lies above zero. Secondary: a point of no return, where $r$ falls below
 0.1 and stays below it on a grid of saved states (one success in 20 reads 5\%).
 
@@ -642,8 +643,8 @@ VLAs, above the target FPR (7.6\%, 10.0\%), and fused with the timer on XR-1, an
 clearly beats a timer told the limit. Where failures are timeouts, we suggest reporting lead
 over a time-only timer at matched false alarms, with input ablations.
 
-\textbf{Limitations.} The main lead comparisons use recorded rollouts; in 1,000 scenes, resetting
-at the learned alarm gained no detectable success over resetting at the timer (Sec.~\ref{sec:plan}).
+\textbf{Limitations.} The main lead comparisons use recorded rollouts; a reset-based test in 1,000
+scenes found no detectable success gain (Sec.~\ref{sec:plan}).
 Lead runs to the time limit, and monitors assume a known task, a time
 limit and an oracle success check. Both policies ran
 on one simulated benchmark, and the OOD scores have no alarm rule of their own. Where failures end before the

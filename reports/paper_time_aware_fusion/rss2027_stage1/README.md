@@ -2564,3 +2564,25 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** the R25 bullet mentions the separate row and the abstract.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
   this commit; the earlier one is 8332e6be.
+
+## Update 2026-11-19 (hhhh): exact match for the first-step band, "5% FPR target", E1's transition
+
+1. **Exact match.** R25's evidence (`r25.ablations.hide_and_seek_first.paired`) gives the
+   first-step band exactly the full band's test false alarms: 29 at α = 0.10 on XR-1, 40 at
+   α = 0.135 on RLDX-1 (zero input reached only 27 and 32, so it is not reported as matched). Sec. VI-D now says
+   "matched to exactly the full band's test false alarms (29 and 40, at α = 0.10 and 0.135…)", so
+   "same false-alarm rates" (abstract) and "matched FPR" (Table II) stay. The bootstrap redoes the
+   match in each replicate under the same rule (largest lead within the count).
+   VI-B now opens "At a 5% FPR target", since the realized rates vary.
+2. **E1 (Sec. V):** "failure is mostly a property of the scene" is removed; the reset result
+   cannot identify the cause. It now reads: "In 1,000 RLDX-1 scenes, resetting at the learned alarm
+   changed success by −0.001 relative to resetting at the timer (95% CI [−0.004, 0.002]). We
+   therefore test whether the policy can still recover from the states at which each alarm fires."
+- **Space:**
+  - E1's confound parenthetical is shortened to "(with only the remaining time, the earlier alarm
+    would win by having more time left)".
+  - Limitations: "a reset-based test in 1,000 scenes found no detectable success gain".
+  - 6 pages; page 5 full.
+- **Message:** the R25 and limitations bullets are updated.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves
+  to this commit (the earlier one is ae81e06f).
