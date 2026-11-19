@@ -2746,3 +2746,12 @@ SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22
   recommendation. 6 pages; page 5's right column ends about six lines early; references alone on page 6.
 - **`draft_v4`:** `_v4` figure copies synced; refreshed (text identical to `main.pdf`), `to_send` PDF
   replaced; the tag moves to this commit (the earlier one is 4cca8d03).
+
+## Update 2026-11-19 (pppp): Table II's a/b note
+
+- The note no longer speaks of folds for marker a, which also marks RLDX-1's seen-task SAFE-MLP (seen
+  tasks have no folds; Sec. VI-A's four folds are for unseen tasks). It now reads: "a Fusion used only
+  the timer throughout this evaluation. b Fusion used only the timer in three of the four
+  held-out-task folds." Two lines, left-aligned. 6 pages; page 5's right column still ends early.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is a42946f6).
