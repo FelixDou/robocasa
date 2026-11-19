@@ -2302,3 +2302,49 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   H3's row is still named in the text ("Table III, bottom").
 - 6 pages, page 5 full. **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF
   replaced; the tag moves to this commit, the earlier one is 0c621a38.
+
+## Update 2026-11-19 (aaaa): review of draft v4, four points (R24 cells pending)
+
+1. **Unseen-task claim.** The abstract, conclusion and Sec. VI-B now say that no *constant-threshold
+   ensemble* gains detectably over E on unseen tasks. Hide-and-Seek's own band warns earlier alone on
+   both VLAs and, fused with the timer, on XR-1 (0.091, [0.014, 0.163]).
+   - **Realized FPRs beside the band results:** 7.6% (29 FA) and 10.0% (40 FA) for the ensemble band
+     alone (R21 `bootstrap.unseen.timers.G_abs.hide_and_seek.standalone`), 7.4% fused on XR-1.
+   - The earlier text's "FPR 0.079, 0.085" were XR-1 single-model seed means (seen and unseen,
+     Table I), not the two policies; Sec. VI-C now labels them as such.
+2. **Calibration and matching.**
+   - **Sec. IV-C:** Proposition 1's bound is marginal over the seen tasks, weighted by their shares of
+     calibration successes (equal here). It is i.i.d. within a task, and approximate because
+     per-task counts are fixed, not sampled. It does not cover unseen tasks.
+   - **Data:** "within each task both are i.i.d." (was "exchangeable").
+   - **Sec. III:** the matched timer is retrospective, only a comparator; the frozen timer is the
+     deployable one. Matching favors the timer, unless discrete margins leave it fewer false alarms
+     than the monitor.
+   - **Tests table:** gives both counts. Three cells differ: XR-1 seen SAFE-MLP 16/15, XR-1 unseen
+     Mahalanobis 21/20, RLDX-1 unseen SAFE-MLP 30/29.
+3. **H4 and E1.**
+   - **Primary outcome:** the paired difference in continuation success probability r at the two
+     alarm states.
+   - **Horizon:** each continuation gets a fresh horizon H_k. With the remaining time, the earlier
+     alarm would win by having more time.
+   - **Point of no return:** now secondary, counted only if r stays below 0.1 at every later state of
+     a grid of saved states. Bisection and the McNemar test are gone.
+4. **Tables.** The tests table moves first on page 4 and becomes Table II; the single-model table is
+   Table III.
+   - **Table II, per cell:** FPR, FA as monitor / matched timer, Δℓ̄ and 95% CI. Each block names its
+     frozen timer. Bold marks a CI above zero; † / ‡ mark a score unused on all / 3 of 4 folds.
+   - **Table III:** k-NN, PCA-KMeans, RND and the ablation rows are removed (text: "at most 0.039";
+     the ensemble ablations are in Table II).
+   - **New Table IV:** Hide-and-Seek + P by task type, in fractions and seconds. XR-1 from R22's
+     `per_type`; RLDX-1 from R24.
+   - **FIPER:** Sec. III restores v1's distinction: FIPER averages detection time over detected
+     failures only, while ℓ̄ counts a miss as 0.
+   - **RLDX-1 paragraph:** "composite: −0.036" (E1b's same-target split) is replaced by Table IV.
+- **Pending (red "R24"):** six CIs in Table II and RLDX-1's row of Table IV. See
+  `docs/r24_table3_ci_seconds_plan.md` on `claude/r22-fixed-paths`.
+- **Space:**
+  - Fig. 2 is back to 3.8 cm.
+  - Removed: the related-work TWA and conformal sentences, the zero-input saturation detail, the
+    roadmap sentence, the RLDX-1 unseen contrast and one Limitations clause.
+  - 6 pages; page 5 has about three lines free, to fill once R24's numbers are in.
+- `draft_v4` and the `to_send` PDF are **not** refreshed until R24's cells are filled.

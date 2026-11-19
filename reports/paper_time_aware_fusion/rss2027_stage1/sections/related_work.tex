@@ -35,14 +35,9 @@ against elapsed time.
 \textbf{Time, calibration and intervention.}
 FIPER argues that late detection is not enough and proposes a timestep-wise accuracy (TWA) that
 credits earlier detections~\cite{romer2025fiper}; Hide-and-Seek also reports it~\cite{park2026hideseek}.
-Our warning lead is not a new metric: it is one minus FIPER's detection time, and when every
-failure runs to the limit, TWA is the mean of lead and $1 - \mathrm{FPR}$. RESCUE~\cite{ahmedt2026rescue} notes that all its LIBERO
+RESCUE~\cite{ahmedt2026rescue} notes that all its LIBERO
 failures are timeouts, so a score that counts action chunks separates them perfectly, and that a
 fixed-step stopping rule costs less than a progress monitor; it asks whether acting on an alarm
 lowers intervention cost. What we add is a systematic test of early warning beyond a time-only
 comparator at a controlled false-alarm budget, across monitors, tasks and policies. Lead at a fixed false-alarm budget is the
 accuracy--earliness trade-off of early time-series classification~\cite{xing2012early}.
-Split-conformal thresholds give finite-sample
-false-positive control under exchangeability~\cite{angelopoulos2021gentle}; our calibration
-of the fused monitor (Sec.~\ref{sec:guarantee}) is an instance of nested conformal
-prediction~\cite{gupta2022nested}.
