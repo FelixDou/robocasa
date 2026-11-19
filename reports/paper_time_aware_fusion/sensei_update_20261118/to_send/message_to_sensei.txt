@@ -114,6 +114,12 @@ Further changes in this version:
   while our mean lead counts a miss as zero.
 - Space: Table III drops the k-NN, PCA-KMeans, RND and ablation rows (summarized in the text; the
   ensemble ablations are in Table II).
+- Own band in Table II: Table II now ends with a two-row panel for Hide-and-Seek's own band on
+  unseen tasks, alone and fused with E, XR-1 and RLDX-1 side by side, each with its gain at matched
+  false alarms, 95% CI and realized FPR. Alone: 0.147 [0.075, 0.227] at 7.6% and 0.143
+  [0.011, 0.219] at 10.0%. Fused with E: 0.091 [0.014, 0.163] at 7.4% on XR-1, and 0.096
+  [-0.057, 0.160] at 11.8% on RLDX-1, whose interval includes zero. These intervals condition on
+  the fitted calibration band, as the caption says.
 - Timers at the time limit: I checked the evaluation code. A timer alarms at the latest at the
   final inference, which counts as a detection with zero lead, as for any detector. P does so on 20
   of 380 failures, and E on unseen tasks on 190 (its cutoff is at or past the limit on 19 tasks).

@@ -2438,3 +2438,32 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
   clocks and the comparator change, wording, abstract and limitations).
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
   this commit; the earlier one is 0193e73c.
+
+## Update 2026-11-19 (dddd): Hide-and-Seek's own band in Table II
+
+- **New panel at the bottom of Table II** (author's request): Hide-and-Seek's ensemble band on unseen
+  tasks, alone and at α/2 fused with E at α/2. XR-1 and RLDX-1 sit side by side; each cell gives
+  Δℓ̄, its 95% CI and the realized FPR.
+
+  | Band | XR-1 | RLDX-1 |
+  | --- | --- | --- |
+  | Alone | 0.147 [0.075, 0.227], 0.076 | 0.143 [0.011, 0.219], 0.100 |
+  | Fused with E | 0.091 [0.014, 0.163], 0.074 | **0.096 [−0.057, 0.160], 0.118** |
+
+  The RLDX-1 fused cell is new to the paper, and its CI includes zero.
+- **Sources:**
+  - Points and FPRs: R21 `bootstrap.unseen.timers.G_abs.hide_and_seek`.
+  - CIs: R21b's test-only resampling, which conditions on the fitted calibration band (the rule the
+    text already used). Its points equal R21's.
+- **Caption:** now names the panel and says that the band CIs condition on the fitted calibration
+  band. Bold marks a CI above zero.
+- **Text:**
+  - Sec. VI-C points to the panel instead of repeating the numbers, and says that fused with E the
+    band's gain has a CI above zero on XR-1 but not on RLDX-1. Its sentence on conditional CIs
+    moved to the caption.
+  - The H3 paragraph now cites "Table II" (its bottom is now the band panel).
+  - E1's motivation sentence is cut for space.
+- 6 pages; page 5 full.
+- **Message:** a new bullet on the panel.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
+  this commit; the earlier one is 06367e9f.

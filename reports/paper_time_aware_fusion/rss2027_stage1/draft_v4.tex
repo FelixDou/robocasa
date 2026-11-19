@@ -375,9 +375,10 @@ with $\ell = 0$ (P on 20 of 380 failures, unseen E on 190, G on none); as misses
 % validation-chosen path (chosen u = None): XR-1 unseen SAFE-MLP and zero input (all folds), first step
 % (3 of 4); RLDX-1 seen SAFE-MLP (all); RLDX-1 unseen SAFE-MLP (3 of 4). Frozen timers at the target:
 % XR-1 P 21 FA, E 19 FA (of 380); RLDX-1 P 27, E 30 (of 400).
-\caption{Three-seed ensembles on which H1--H3 are tested, constant thresholds. FA: monitor / timer
-matched on the test set; frozen: timer as calibrated (deployable). \textbf{Bold}: 95\% CI above
-zero; gray: controls; $^{\dagger}$/$^{\ddagger}$: score unused on all / 3 of 4 folds.}
+\caption{Three-seed ensembles: constant thresholds, on which H1--H3 are tested, and (bottom)
+Hide-and-Seek's own band. FA: monitor / timer matched on the test set; frozen: timer as calibrated
+(deployable). \textbf{Bold}: 95\% CI above zero; gray: controls; $^{\dagger}$/$^{\ddagger}$: score
+unused on all / 3 of 4 folds. Band CIs condition on the fitted calibration band.}
 \label{tab:h1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -412,6 +413,26 @@ Hide-and-Seek & 0.048 & 19 / 19 & \phantom{$-$}\textbf{0.111} & [0.055, 0.169] \
 SAFE-MLP$^\ddagger$ & 0.075 & 30 / 29 & $-$0.005 & [$-$0.033, 0.012] \\
 SAFE-LSTM & 0.088 & 35 / 35 & \phantom{$-$}0.058 & [$-$0.043, 0.092] \\
 Hide-and-Seek & 0.013 & \phantom{0}5 / \phantom{0}5 & \phantom{$-$}0.040 & [$-$0.005, 0.171] \\
+\bottomrule
+\end{tabular*}
+% Own band (author's request, 2026-11-19): Hide-and-Seek's ensemble band on unseen tasks, alone and at alpha/2
+% fused with E at alpha/2. Points and FPRs: R21 (claude/r21-native-bands, run r21_native_bands_20261118_172324),
+% r21.bootstrap.unseen.timers.G_abs.hide_and_seek.{standalone,fused} (fpr, fp, matched_gain) in
+% seen_unseen_tables_r21.json (53599170...) and rldx_e1b_r21.json (8f9dd45c...): XR-1 29 FA 0.0763 / 28 FA
+% 0.0737, RLDX-1 40 FA 0.1000 / 47 FA 0.1175. CIs: R21b's test-only resampling, conditional on the fitted
+% calibration band (run r21b_band_ci_diagnostic_20261118_183350), r21b.sides.unseen.test.G_abs.hide_and_seek.
+% {standalone,fused}_matched.ci95 in seen_unseen_tables_r21b.json (34bb3cd8...) and rldx_e1b_r21b.json
+% (a0c9d8ed...); their points equal R21's. Full-pipeline CIs, for the record: XR-1 alone [-0.030, 0.208].
+\par\vspace{3pt}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+Hide-and-Seek & \multicolumn{3}{c}{XR-1, unseen tasks + E} & \multicolumn{3}{c}{RLDX-1, unseen tasks + E} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+own band & $\Delta\bar\ell\uparrow$ & 95\% CI & FPR & $\Delta\bar\ell\uparrow$ & 95\% CI & FPR \\
+\midrule
+Alone & \textbf{0.147} & [0.075, 0.227] & 0.076 & \textbf{0.143} & [0.011, 0.219] & 0.100 \\
+Fused with E & \textbf{0.091} & [0.014, 0.163] & 0.074 & 0.096 & [$-$0.057, 0.160] & 0.118 \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}
@@ -588,15 +609,13 @@ the 38 tasks, so G, told $H_k$, is the stronger comparator; Hide-and-Seek gains 
 \textbf{SAFE and Hide-and-Seek.} We rerun both with their own conformal
 band~\cite{gu2025safe,park2026hideseek}, alone (Table~\ref{tab:raw}, Fig.~\ref{fig:leadfpr}) and
 at $\alpha/2$ fused with the timer at $\alpha/2$ (Table~\ref{tab:lead}). Hide-and-Seek's band alone lies above P up to about 10\% FPR and above E at
-every FPR; as an ensemble it warns earlier than E on unseen tasks of both policies (0.147, 95\% CI
-[0.075, 0.227], at 7.6\% FPR; 0.143, [0.011, 0.219], at 10.0\%), our clearest unseen-task gain, but
-not clearly earlier than P or G, and fused with the timer only its gain over E on XR-1 has a CI above
-zero (0.091, [0.014, 0.163], at 7.4\%).
+every FPR; as an ensemble it warns earlier than E on unseen tasks of both policies, at FPRs above
+the target (Table~\ref{tab:h1}, bottom), our clearest unseen-task gain, but not clearly earlier than
+P or G; fused with E, its gain has a CI above zero on XR-1 but not on RLDX-1.
 SAFE-MLP's band stays near or below the timers' and alone warns later than P on RLDX-1 ($-$0.126,
 [$-$0.232, $-$0.037]). The bands
 overshoot the target, inflating their leads in Table~\ref{tab:raw} (Hide-and-Seek's single models on
-XR-1: 7.9\% and 8.5\% FPR); $\Delta\bar\ell$ matches the timer to their false alarms, but a deployed
-band alarms more often than set. Unseen-task CIs are conditional on the calibration set.
+XR-1: 7.9\% and 8.5\% FPR), and a deployed band alarms more often than set.
 
 \textbf{A monitor outside the policy: FIPER.} FIPER~\cite{romer2025fiper} scores
 out-of-distribution observations and action-chunk entropy. In its released rollouts (five tasks,
@@ -610,7 +629,7 @@ warning wherever it occurs.
 \subsection{A second policy}
 \label{sec:h3}
 On RLDX-1's test set, every failure again ran to the limit. On seen tasks, Hide-and-Seek + P gains
-0.111 of the time limit over P (95\% CI [0.055, 0.169]; Table~\ref{tab:h1}, bottom), at 19 false
+0.111 of the time limit over P (95\% CI [0.055, 0.169]; Table~\ref{tab:h1}), at 19 false
 alarms for each; the frozen timer raises 27. \emph{H3 is supported}. Otherwise RLDX-1
 repeats XR-1. Per task type the gains are alike (Table~\ref{tab:seconds}: atomic 0.153 and 0.141,
 composite 0.012 and 0.026); its larger pooled gain comes from its task mix (14 of 20 atomic; XR-1:
@@ -637,8 +656,7 @@ unseen tasks no fused ensemble clearly beats E
 % no McNemar test).
 \textbf{Recoverability at the alarm (E1).} A reset-based first version of H4 found no gain on
 1,000 RLDX-1 scenes ($-$0.001, 95\% CI [$-$0.004, 0.002]): failure is mostly a property of the scene,
-so even resetting only the failures, at P's alarm, would gain 0.038. E1 asks whether earlier alarms
-come while the policy can still recover (Sec.~\ref{sec:intro}). On
+so even resetting only the failures, at P's alarm, would gain 0.038. On
 200 failures (10 per task) of new RLDX-1 rollouts with saved states, at the alarms of Hide-and-Seek
 + P and of P at matched false alarms (both frozen from the test of H3), 20 continuations resampled
 from each alarm state, each with a fresh horizon of $H_k$ inferences, estimate the policy's success
