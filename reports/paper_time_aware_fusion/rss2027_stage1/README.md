@@ -2791,3 +2791,12 @@ back, all in page-5 text so pages 1–4 do not move:
 - 6 pages; page 5 full (right column ends at y = 721.5); references alone on page 6.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is 76130c3a).
+
+## Update 2026-11-19 (tttt): abstract sentence on Hide-and-Seek
+
+- "…(95% CIs above zero), and one of Hide-and-Seek 0.057 (CI includes zero); on a second VLA,
+  Hide-and-Seek adds 0.111 (CI above zero)." was elliptical. It is now its own sentence:
+  "Hide-and-Seek's ensemble adds 0.057, but its CI includes zero; on a second VLA, it adds 0.111 (CI
+  above zero)." Layout unchanged (6 pages, page 5 full, VI-C opens page 5's text).
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is 9e3a7231).

@@ -73,9 +73,9 @@ of one that reads a vision-language-action (VLA) policy. We propose a detector-a
 credits a runtime failure monitor only for warning earlier than a time-only timer at the same false-alarm budget: a per-task timer on seen
 tasks and, on unseen tasks, an elapsed-time timer that is not told the task's time limit. On 760 test rollouts of one VLA on 38 tasks, most apparent gains shrink under
 this test. Fused with the timer on seen tasks (the first alarm wins), three-seed ensembles of the SAFE-MLP and SAFE-LSTM failure
-scores add 0.039 and 0.037 of the time limit at matched false alarms (95\% CIs above zero), and one
-of Hide-and-Seek 0.057 (CI includes zero); on a second VLA, Hide-and-Seek adds 0.111 (CI
-above zero). On unseen tasks, no constant-threshold ensemble gains detectably over the elapsed-time
+scores add 0.039 and 0.037 of the time limit at matched false alarms (95\% CIs above zero).
+Hide-and-Seek's ensemble adds 0.057, but its CI includes zero; on a second VLA, it adds 0.111
+(CI above zero). On unseen tasks, no constant-threshold ensemble gains detectably over the elapsed-time
 timer on either VLA. Hide-and-Seek's own conformal band warns earlier when used alone, on both VLAs
 (0.147 and 0.143, CIs above zero, at realized FPRs of 7.6\% and 10.0\% for a 5\% target). At the
 same false-alarm rates, the full-trajectory band warns earlier than a band trained on the first
