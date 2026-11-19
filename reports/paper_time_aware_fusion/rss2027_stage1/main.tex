@@ -31,6 +31,10 @@
 % Table std as a grey Times superscript (math-mode digits would be Computer Modern).
 \newcommand{\sd}[1]{\textsuperscript{\color{black!55}$\pm$#1}}
 \newcommand{\ctl}{\color{black!55}}
+% Tables II-III (author's layout 2026-11-19): 7 pt dark-gray CIs next to 8 pt estimates; a group heading
+% with its timer note set right.
+\newcommand{\ci}[1]{{\scriptsize\color{black!70}#1}}
+\newcommand{\grp}[2]{\multicolumn{2}{@{}l}{\rlap{\textbf{#1}}} & \multicolumn{3}{r@{}}{\llap{\scriptsize\color{black!70}#2}}}
 \hyphenation{ActProbe RoboCasa}
 
 % Draft notes. Set \notesfalse for the submission build: every note disappears.
@@ -379,44 +383,45 @@ with $\ell = 0$ (P on 20 of 380 failures, unseen E on 190, G on none).}
 % validation-chosen path (chosen u = None): XR-1 unseen SAFE-MLP and zero input (all folds), first step
 % (3 of 4); RLDX-1 seen SAFE-MLP (all); RLDX-1 unseen SAFE-MLP (3 of 4). Frozen timers at the target:
 % XR-1 P 21 FA, E 19 FA (of 380); RLDX-1 P 27, E 30 (of 400).
-\caption{Constant-threshold ensemble results for H1--H3 (5\% FPR target). FA: monitor / timer matched on
-the test set; frozen: timer as calibrated. \textbf{Bold}: 95\% CI above zero.}
+\caption{Constant-threshold ensemble $\Delta\bar\ell$ for H1--H3 at a 5\% FPR target. FA: monitor /
+matched timer. \textbf{Bold}: $\Delta\bar\ell$ with a 95\% CI above zero.}
 \label{tab:h1}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.92}
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccl@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrlrr@{}}
 \toprule
-Monitor & FPR & FA & $\Delta\bar\ell\uparrow$ [95\% CI] \\
+\textbf{Monitor} & {\boldmath$\Delta\bar\ell$} & \textbf{95\% CI} & \textbf{FPR} & \textbf{FA} \\
 \midrule
-\multicolumn{4}{l}{\textbf{XR-1, seen tasks + P} (380 successes; frozen P: 21 FA, FPR 5.5\%)} \\
-SAFE-MLP & 4.2\% & 16 / 15 & \phantom{$-$}\textbf{0.039} [0.008, 0.072] \\
-SAFE-LSTM & 5.3\% & 20 / 20 & \phantom{$-$}\textbf{0.037} [0.008, 0.073] \\
-Hide-and-Seek & 6.1\% & 23 / 23 & \phantom{$-$}0.057 [$-$0.014, 0.121] \\
-Mahalanobis & 5.3\% & 20 / 20 & \phantom{$-$}\textbf{0.032} [0.001, 0.065] \\
-\multicolumn{4}{l}{Input ablations of Hide-and-Seek:} \\
-\quad First step & 5.5\% & 21 / 21 & $-$0.006 [$-$0.014, 0.007] \\
-\quad Zero input & 5.8\% & 22 / 22 & $-$0.004 [$-$0.015, 0.010] \\
-\quad Shuffle & 6.3\% & 24 / 24 & $-$0.014 [$-$0.028, 0.002] \\
+\grp{XR-1 $\cdot$ seen tasks + P}{380 successes, frozen P: 21 FA, 5.5\%} \\
+SAFE-MLP & \textbf{0.039} & \ci{[0.008, 0.072]} & 4.2\% & 16 / 15 \\
+SAFE-LSTM & \textbf{0.037} & \ci{[0.008, 0.073]} & 5.3\% & 20 / 20 \\
+Hide-and-Seek & 0.057 & \ci{[$-$0.014, 0.121]} & 6.1\% & 23 / 23 \\
+Mahalanobis & \textbf{0.032} & \ci{[0.001, 0.065]} & 5.3\% & 20 / 20 \\
+\multicolumn{5}{@{}l}{\textit{Hide-and-Seek input ablations}} \\
+\quad First step & $-$0.006 & \ci{[$-$0.014, 0.007]} & 5.5\% & 21 / 21 \\
+\quad Zero input & $-$0.004 & \ci{[$-$0.015, 0.010]} & 5.8\% & 22 / 22 \\
+\quad Shuffle & $-$0.014 & \ci{[$-$0.028, 0.002]} & 6.3\% & 24 / 24 \\
 \midrule
-\multicolumn{4}{l}{\textbf{XR-1, unseen tasks + E} (frozen E: 19 FA, FPR 5.0\%)} \\
-SAFE-MLP$^a$ & 5.0\% & 19 / 19 & $-$0.006 [$-$0.057, 0.011] \\
-SAFE-LSTM & 6.3\% & 24 / 24 & \phantom{$-$}0.007 [$-$0.073, 0.049] \\
-Hide-and-Seek & 1.1\% & \phantom{0}4 / \phantom{0}4 & \phantom{$-$}0.002 [$-$0.062, 0.132] \\
-Mahalanobis & 5.5\% & 21 / 20 & $-$0.013 [$-$0.099, 0.014] \\
-\multicolumn{4}{l}{Input ablations of Hide-and-Seek:} \\
-\quad First step$^b$ & 5.0\% & 19 / 19 & $-$0.006 [$-$0.057, 0.011] \\
-\quad Zero input$^a$ & 5.0\% & 19 / 19 & $-$0.006 [$-$0.057, 0.011] \\
+\grp{XR-1 $\cdot$ unseen tasks + E}{frozen E: 19 FA, 5.0\%} \\
+SAFE-MLP$^a$ & $-$0.006 & \ci{[$-$0.057, 0.011]} & 5.0\% & 19 / 19 \\
+SAFE-LSTM & 0.007 & \ci{[$-$0.073, 0.049]} & 6.3\% & 24 / 24 \\
+Hide-and-Seek & 0.002 & \ci{[$-$0.062, 0.132]} & 1.1\% & 4 / 4 \\
+Mahalanobis & $-$0.013 & \ci{[$-$0.099, 0.014]} & 5.5\% & 21 / 20 \\
+\multicolumn{5}{@{}l}{\textit{Hide-and-Seek input ablations}} \\
+\quad First step$^b$ & $-$0.006 & \ci{[$-$0.057, 0.011]} & 5.0\% & 19 / 19 \\
+\quad Zero input$^a$ & $-$0.006 & \ci{[$-$0.057, 0.011]} & 5.0\% & 19 / 19 \\
 \midrule
-\multicolumn{4}{l}{\textbf{RLDX-1, seen tasks + P} (400 successes; frozen P: 27 FA, FPR 6.8\%)} \\
-SAFE-MLP$^a$ & 6.8\% & 27 / 27 & \phantom{$-$}0.000 [0.000, 0.000] \\
-SAFE-LSTM & 7.0\% & 28 / 28 & \phantom{$-$}0.024 [$-$0.001, 0.056] \\
-Hide-and-Seek & 4.8\% & 19 / 19 & \phantom{$-$}\textbf{0.111} [0.055, 0.169] \\
+\grp{RLDX-1 $\cdot$ seen tasks + P}{400 successes, frozen P: 27 FA, 6.8\%} \\
+SAFE-MLP$^a$ & 0.000 & \ci{[0.000, 0.000]} & 6.8\% & 27 / 27 \\
+SAFE-LSTM & 0.024 & \ci{[$-$0.001, 0.056]} & 7.0\% & 28 / 28 \\
+Hide-and-Seek & \textbf{0.111} & \ci{[0.055, 0.169]} & 4.8\% & 19 / 19 \\
 \midrule
-\multicolumn{4}{l}{\textbf{RLDX-1, unseen tasks + E} (frozen E: 30 FA, FPR 7.5\%)} \\
-SAFE-MLP$^b$ & 7.5\% & 30 / 29 & $-$0.005 [$-$0.033, 0.012] \\
-SAFE-LSTM & 8.8\% & 35 / 35 & \phantom{$-$}0.058 [$-$0.043, 0.092] \\
-Hide-and-Seek & 1.3\% & \phantom{0}5 / \phantom{0}5 & \phantom{$-$}0.040 [$-$0.005, 0.171] \\
+\grp{RLDX-1 $\cdot$ unseen tasks + E}{frozen E: 30 FA, 7.5\%} \\
+SAFE-MLP$^b$ & $-$0.005 & \ci{[$-$0.033, 0.012]} & 7.5\% & 30 / 29 \\
+SAFE-LSTM & 0.058 & \ci{[$-$0.043, 0.092]} & 8.8\% & 35 / 35 \\
+Hide-and-Seek & 0.040 & \ci{[$-$0.005, 0.171]} & 1.3\% & 5 / 5 \\
 \bottomrule
 \end{tabular*}
 \par\vspace{1pt}{\scriptsize $^{a}$/$^{b}$\,Fusion uses the timer alone in all / 3 of 4 folds (path chosen on validation).\par}
@@ -426,12 +431,12 @@ Hide-and-Seek & 1.3\% & \phantom{0}5 / \phantom{0}5 & \phantom{$-$}0.040 [$-$0.0
 % Review 2026-11-19 (author's request): the band panel, formerly Table II's bottom, is its own table,
 % numbered before the single-model table so that Tables III and IV become IV and V.
 \begin{table}[t]
-\caption{Hide-and-Seek ensembles on unseen tasks. The first three rows report lead gain over E at a 5\%
-calibration FPR target. The last row compares full and first-step bands at matched test false-alarm
-counts. \textbf{Bold}: CI above zero; CIs condition on the fitted band.}
+\caption{Hide-and-Seek ensembles on unseen tasks. The first three rows give $\Delta\bar\ell$ over E at a 5\%
+target. The last row compares bands at matched test FPR. CIs condition on the fitted band.
+FPR in \%. \textbf{Bold}: $\Delta\bar\ell$ with a 95\% CI above zero.}
 \label{tab:band}
 \centering
-\scriptsize
+\footnotesize
 \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.4ex}
 % R25 rows (branch claude/r22-fixed-paths 43093e50, run r25_band_ablation_20261119_160232,
 % reports/r25_band_ablation_evidence/ seen_unseen_tables_r25.json a887c7ff..., rldx_e1b_r25.json 5b0cdb44...):
@@ -439,19 +444,18 @@ counts. \textbf{Bold}: CI above zero; CIs condition on the fitted band.}
 % -0.0256 [-0.0816, 0.0182]) and r25.ablations.hide_and_seek_first.paired (budget 29 / 40 FA, matched 29 / 40;
 % delta 0.2733 [0.1998, 0.3412]; 0.1462 [0.0612, 0.2203]). Zero input (text only if it changes the reading;
 % it does not): delta 0.1926 [0.0962, 0.2818]; 0.1833 [0.0107, 0.2435].
-\setlength{\tabcolsep}{1.5pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcll@{}}
+\setlength{\tabcolsep}{1.2pt}\renewcommand{\arraystretch}{0.92}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr@{\hspace{2pt}}lrr@{\hspace{2pt}}lr@{}}
 \toprule
-Unseen tasks, & \multicolumn{2}{c}{XR-1} & \multicolumn{2}{c}{RLDX-1} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-compared with E & $\Delta\bar\ell\uparrow$ [95\% CI] & FPR & $\Delta\bar\ell\uparrow$ [95\% CI] & FPR \\
+ & \multicolumn{3}{c}{\textbf{XR-1}} & \multicolumn{3}{c}{\textbf{RLDX-1}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\textbf{Comparison} & {\boldmath$\Delta\bar\ell$} & \ci{95\% CI} & \textbf{FPR} & {\boldmath$\Delta\bar\ell$} & \ci{95\% CI} & \textbf{FPR} \\
 \midrule
-Band alone & \phantom{$-$}\textbf{0.147} [0.075, 0.227] & 7.6\% & \phantom{$-$}\textbf{0.143} [0.011, 0.219] & 10.0\% \\
-Band fused with E & \phantom{$-$}\textbf{0.091} [0.014, 0.163] & 7.4\% & \phantom{$-$}0.096 [$-$0.057, 0.160] & 11.8\% \\
-First-step band & $-$0.084 [$-$0.166, $-$0.018] & 3.4\% & $-$0.026 [$-$0.082, 0.018] & 3.8\% \\
-\cmidrule(lr){1-5}
-\multicolumn{5}{l}{Full $-$ first step, matched FPR:} \\
-\quad paired & \phantom{$-$}\textbf{0.273} [0.200, 0.341] & 7.6\% & \phantom{$-$}\textbf{0.146} [0.061, 0.220] & 10.0\% \\
+Full band alone & \textbf{0.147} & \ci{[0.075, 0.227]} & 7.6 & \textbf{0.143} & \ci{[0.011, 0.219]} & 10.0 \\
+Full band + E & \textbf{0.091} & \ci{[0.014, 0.163]} & 7.4 & 0.096 & \ci{[$-$0.057, 0.160]} & 11.8 \\
+First-step band & $-$0.084 & \ci{[$-$0.166, $-$0.018]} & 3.4 & $-$0.026 & \ci{[$-$0.082, 0.018]} & 3.8 \\
+\midrule
+Full $-$ first step & \textbf{0.273} & \ci{[0.200, 0.341]} & 7.6 & \textbf{0.146} & \ci{[0.061, 0.220]} & 10.0 \\
 \bottomrule
 \end{tabular*}
 \vspace{-8pt}

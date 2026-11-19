@@ -2691,3 +2691,26 @@ SAFE's App. B.5 (arXiv:2506.09937v2), and Sirius-Fleet's OOD rule (arXiv:2410.22
 - **Message:** a bullet for the three changes.
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
   this commit (the earlier one is d8427c1b).
+
+## Update 2026-11-19 (nnnn): Tables II and III in the author's layout (RSS_tables_II_III_layout.pdf)
+
+- **Layout** (author's mock-up, with Δℓ̄ in place of "Gain"):
+  - Δℓ̄ (8 pt, bold when its CI lies above zero) and its 95% CI (7 pt, dark gray, macro `\ci`) in
+    separate columns; bold header labels.
+  - Table II's columns: Monitor, Δℓ̄, 95% CI, FPR, FA. Each block opens with a bold heading ("XR-1 ·
+    seen tasks + P") and its timer note set right in small gray type (macro `\grp`, zero-width boxes so
+    it does not widen any column). "Hide-and-Seek input ablations" is italic; thin rules between blocks.
+  - Table III: Comparison, then Δℓ̄, CI and FPR per VLA; rows "Full band alone", "Full band + E",
+    "First-step band", and under a rule "Full − first step". FPR without "%" in the cells, so the two
+    VLAs fit side by side ("FPR in %" in the caption).
+- **Captions:**
+  - II: "Constant-threshold ensemble Δℓ̄ for H1–H3 at a 5% FPR target. FA: monitor / matched timer.
+    Bold: Δℓ̄ with a 95% CI above zero." ("frozen" is defined in Sec. III.)
+  - III: "Hide-and-Seek ensembles on unseen tasks. The first three rows give Δℓ̄ over E at a 5% target.
+    The last row compares bands at matched test FPR. CIs condition on the fitted band. FPR in %. Bold:
+    Δℓ̄ with a 95% CI above zero."
+  - IEEEtran still sets table captions in small capitals (template style).
+- Table II's a/b note stays. Tables at 8 pt with `\arraystretch` 0.92; no line of text lost.
+- **Pages:** 6; page 5 full; references alone on page 6.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced; the tag moves to
+  this commit (the earlier one is 637cb055).

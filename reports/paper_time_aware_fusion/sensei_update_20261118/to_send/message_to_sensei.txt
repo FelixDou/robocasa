@@ -173,6 +173,9 @@ Further changes in this version:
     several unseen-task rows are identical.
   - The abstract names the global timer: "a global timer given the task's time limit warns before
     timeout on all 380 XR-1 test failures".
+  - Tables II and III are reset for reading the intervals: Delta l and its 95% CI in separate
+    columns, the CI in smaller gray type, bold only on Delta l; group headings carry the timer counts
+    on the right.
   - The introduction opens with the zero-input ROC-AUC result.
   - The results run: seen tasks on both VLAs, unseen tasks, own alarm rules, then FIPER.
 - Prior work and references:
