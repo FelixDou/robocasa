@@ -2293,3 +2293,12 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - Fig. 2 at 4.8 cm, to keep page 5 full; 6 pages. **Message:** items 3 and 5 and the verdicts
   paragraph updated. **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced;
   the tag moves to this commit, the earlier one is 2be5bd59.
+
+## Update 2026-11-19 (zzz): Table III row labels
+
+- "(H3)" and "(one model)" removed from Table III (author's request). "(one model)" was also out of
+  date: since R22 the Mahalanobis row is the three-seed average like the others (seeds 20, 20, 18
+  false alarms and 0.031, 0.032, 0.029; average 20 and 0.032, = `r22.ensembles_seen.mahalanobis`).
+  H3's row is still named in the text ("Table III, bottom").
+- 6 pages, page 5 full. **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF
+  replaced; the tag moves to this commit, the earlier one is 0c621a38.
