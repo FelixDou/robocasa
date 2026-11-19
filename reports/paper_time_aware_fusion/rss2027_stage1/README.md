@@ -2538,3 +2538,29 @@ methods and Table II's restored marks. `main.tex` keeps evolving; this copy does
 - **Message:** two bullets (R25, presentation).
 - **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
   this commit; the earlier one is c511120d.
+
+## Update 2026-11-19 (gggg): first-step result in the abstract, Table II's last row, seen/unseen split
+
+1. **Abstract:** "At the same false-alarm rates, the full-trajectory band warns earlier than a band
+   trained on the first observation alone on both policies" replaces the XR-1 fused-band clause
+   (0.091, still in Table II).
+2. **Table II's band panel, last row:** under a thin rule, labeled "Full band − first-step band,
+   matched FPR:" / "paired"; the ∗ note is gone. Sec. VI-D now says how the first-step band is
+   matched: to the full band's test false alarms (29, 40), by the target α ∈ [0.0025, 0.40] with
+   the largest lead within that count, which favors it. Its gain over E sits at another operating
+   point, so 0.147 − (−0.084) ≠ 0.273.
+3. **VI-B "Seen tasks"** no longer discusses unseen tasks. E's 0.975 → 0.725 sentence and the
+   unseen curves (SAFE-MLP on E; Hide-and-Seek far above E and G) now open VI-C.
+- **Fig. 1:** the blue and orange dots on the time axis are removed (author's request); the dot
+  where the score crosses τ_s stays.
+- **Space:**
+  - Removed: the SAFE-MLP band CI, the G gain's CI ("CI includes zero"), "Neither FIPER nor
+    CheckVLA compares against elapsed time" (related work), the band-overshoot sentence (realized
+    FPRs are in Table II and the abstract), FIPER's one-line description, SAFE-LSTM's unseen curve
+    clause, and E1's "would gain 0.038" clause.
+  - Shortened: E1's secondary sentence. The conclusion now opens "Where episodes end at success or
+    timeout, elapsed time is a strong baseline."
+  - 6 pages; page 5 full.
+- **Message:** the R25 bullet mentions the separate row and the abstract.
+- **`draft_v4`:** refreshed (text identical to `main.pdf`), `to_send` PDF replaced. The tag moves to
+  this commit; the earlier one is 8332e6be.

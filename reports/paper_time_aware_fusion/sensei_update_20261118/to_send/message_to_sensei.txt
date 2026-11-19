@@ -148,7 +148,10 @@ Further changes in this version:
   repeated, and compared the two at the full band's false alarms (paired, same bootstrap as the
   band panel). The full band leads more by 0.273 (95% CI [0.200, 0.341]) on XR-1 and 0.146
   ([0.061, 0.220]) on RLDX-1. So the gain needs the trajectory, and the first-step band alone warns
-  no earlier than E. Zero input gives the same reading. Both rows are in Table II's band panel.
+  no earlier than E. Zero input gives the same reading. Both rows are in Table II's band panel;
+  the difference row sits under its own rule ("full band - first-step band, matched FPR"), as it
+  compares the two bands at the same false alarms rather than each with E. The abstract now ends
+  with this result instead of the XR-1 fused-band gain.
 - Presentation:
   - Fig. 1 is redrawn around one bracket, "9.6 s earlier".
   - Fig. 2 is a two-column figure cut at 15% FPR, with a separate key for the line styles and a dot
