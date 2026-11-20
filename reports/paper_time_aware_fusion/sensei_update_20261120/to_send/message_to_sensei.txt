@@ -58,8 +58,18 @@ Other changes:
   Tables II and III show three-seed ensembles. Sec. VI-A now says which is which.
 - "Primary" now refers only to the standalone question. The constant-threshold fusion result on unseen
   tasks is called "the constant-threshold fusion test".
-- To make room, the alone-vs-fused example in the results and a few secondary sentences were cut. The
-  paper is still five pages of content plus one page of references.
+- Table II labels the paired row "Full - first step, matched FPR". Its caption says that in this row
+  the false-alarm counts are the full band's and the first-step band's, and that the first-step
+  operating point was selected to match the full band on the test set. The text gives the paired CIs.
+- The limitations no longer suggest that the unseen-task monitor receives the time limit. They now
+  say: "The evaluation assumes a known task, a benchmark time limit, and an oracle success check. On
+  unseen tasks, the benchmark uses the time limit to score warning lead; neither the monitor nor the
+  elapsed-time timer E receives it."
+- In Fig. 2, the own-band curves are drawn with a heavier dotted line (also in the legend), so
+  Hide-and-Seek's own band, the main result, is not outweighed by its constant-threshold curve.
+- Every page and column now starts at a heading, a paragraph or a sentence.
+- To make room, the alone-vs-fused example in the results, FIPER's one-line description and a few
+  secondary sentences were cut. The paper is still five pages of content plus one page of references.
 
 One question: Fig. 1, the first experiment a reader sees, still shows a fused example (Hide-and-Seek
 fused with P warns 9.6 s earlier), and its caption says so. Should the opening figure instead show a

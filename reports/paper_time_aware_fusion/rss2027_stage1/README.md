@@ -2962,3 +2962,10 @@ starts at a section heading, a paragraph or a sentence:
 - Every column of pages 1–5 still starts at a heading, paragraph or sentence; 6 pages; page 5 full.
 - **`draft_v5`:** `lead_fpr_v5` synced, refreshed (text identical), PDF replaced; the tag moves to this
   commit (the earlier one is babcd33e).
+
+## Update 2026-11-20 (v5-f): message to sensei brought up to date
+
+- `../sensei_update_20261120/to_send/message_to_sensei.txt` "Other changes" now also covers Table II's
+  "Full − first step, matched FPR" row and caption, the limitations' sentence on who receives the time
+  limit, the heavier own-band curves in Fig. 2, the page and column starts, and the cut FIPER
+  description. Not sent.
