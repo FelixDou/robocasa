@@ -2891,3 +2891,20 @@ comments on them. Tag `draft_v5`; files `draft_v5.tex`, `figures/teaser_v5.tex`,
   contribution 2 ends on page 1.
 - **`draft_v5`:** refreshed (text identical), PDF in `../sensei_update_20261120/to_send/` replaced; the
   tag moves to this commit (the earlier one is bef57724).
+
+## Update 2026-11-20 (v5-b): which tables are ensembles; message to sensei for v5
+
+- Sec. VI-A (reviewer): "the tables use three-seed ensembles" was wrong for Tables I and IV. It now
+  reads: "Fig. 2 and Tables I and IV summarize individual models across the three seeds. Tables II and
+  III report three-seed ensembles, which average the three models' scores as in (1), input ablations
+  included, so that no seed is chosen after seeing the data. Table V breaks down the seen-task ensemble
+  gain by task type." (Table V is R22's per-type ensemble gain.) This explains 8.5%/11.2% in Fig. 2 vs
+  7.6%/10.0% in Table II for the same 5% target.
+- Space: the sentence on Hide-and-Seek's fused ensemble against G (0.019) is cut again. 6 pages; page 5
+  one line short; contribution 2 ends on page 1.
+- New `../sensei_update_20261120/to_send/message_to_sensei.txt`: answers directions v3 point by point
+  (the matched-E verification with counts, the hierarchy, the descriptive role of matching, the
+  shortened calibration paragraph, H_k, detector-agnostic scope), the ensemble/single-model note, and one
+  question on whether Fig. 1 should show a standalone example. Not sent.
+- **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
+  is 35cbaea9).

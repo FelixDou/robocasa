@@ -1,0 +1,72 @@
+Subject: RSS 2027 Stage 1 draft v5
+
+Dear Shinoda sensei,
+
+Thank you for the revision directions v3. I attach draft v5 (RSS2027_Stage1_draft_v5.pdf), revised
+along your points. No new rollouts or runs were needed: every number comes from analyses already done.
+
+1. Original monitor vs. time-only timer as the primary result: the abstract, introduction, methods,
+   results and conclusion now follow one order. Monitors alone under their own alarm rule come first
+   (Sec. VI-B, "Monitors alone"), and fusion with the timer second (Sec. VI-C). SAFE and Hide-and-Seek
+   use their published conformal band (SAFE's implementation); the OOD scores are evaluated only with
+   the shared constant threshold, and the paper says so.
+
+2. Hide-and-Seek's own band vs. E at the same realized FPR: I checked the code and the saved outputs.
+   The v4 comparison was already at equal false alarms: E was matched to exactly the band's test false
+   alarms on both policies, and the bootstrap redoes this match in every replicate. v4 printed only the
+   band's FPR, which made it look like an unequal comparison. The new Table II prints both counts:
+   - XR-1: 29 false alarms for the band and 29 for E (7.6% each). Difference in mean lead 0.147 of
+     the time limit, 95% CI [0.075, 0.227].
+   - RLDX-1: 40 and 40 (10.0% each). Difference 0.143, 95% CI [0.011, 0.219].
+   So the gain stays positive at the same FPR on both policies. The same table compares the band with
+   the same band on Hide-and-Seek retrained on the first observation alone, at equal false alarms: the
+   full trajectory leads more by 0.273 ([0.200, 0.341]) and 0.146 ([0.061, 0.220]), which shows that
+   the warning comes from observations made during execution. SAFE-MLP's and SAFE-LSTM's own bands do
+   not warn detectably earlier than E (all CIs include zero). These CIs hold the fitted band fixed and
+   resample the test rollouts.
+
+3. Hierarchy: primary, monitors alone against the timer alone (Fig. 2, Tables I and II); secondary,
+   fusion with the timer (Tables III to V). The research question now opens Sec. V; H1 to H3 are kept
+   unchanged and described as the fusion hypotheses, and H4 as recoverability. The conformal
+   calibration is reduced to technical support (point 5).
+
+4. Matched gain as a descriptive fairness check: Sec. III states that the main evidence is the
+   lead-FPR curves at operating points set on calibration data, and that the gain over a timer matched
+   afterwards on test successes is a descriptive fairness check. Sec. VI-B reads Fig. 2 first:
+   Hide-and-Seek's own-band curve lies above E's from about 4% realized test FPR on XR-1 and at every
+   FPR it reaches on RLDX-1, including its 5% calibration points (8.5% and 11.2%). The matched
+   comparison follows as a separate retrospective check. The paper also says where the curve is not
+   above a timer: below E under about 4% FPR on XR-1, and below G (told H_k) at its calibration points.
+
+5. Conformal path: Proposition 1 and the path construction are removed from the main text. Sec. IV-B
+   is now one paragraph: the validation set chooses how the false-alarm budget is split between score
+   and timer; independent calibration successes set one parameter at the conformal quantile; under
+   exchangeability the false-alarm guarantee is marginal over the seen tasks (approximate here); and the
+   5% target can be missed on unseen tasks. The word "path" no longer appears. The proof and
+   construction stay for Stage 2, since Stage 1 allows no appendix beyond the five pages.
+
+6. H_k: the timers are now introduced in Sec. III, with: "The benchmark uses H_k to score warning lead.
+   On unseen tasks, neither the monitor nor timer E receives H_k; the global timer G ... receives it as
+   an additional benchmark-aware comparison." E remains the main unseen-task comparator.
+
+7. Detector-agnostic message: kept. The test needs only alarm times; FIPER's reanalysis stays, and the
+   Stage 2 plan (E2) applies the test to STAC and to world-model monitors.
+
+Other changes:
+- Fig. 2 and Table II give different FPRs for the same 5% target (8.5% and 11.2% against 7.6% and
+  10.0%) because Fig. 2 and Tables I and IV show individual models across the three seeds, while
+  Tables II and III show three-seed ensembles. Sec. VI-A now says which is which.
+- "Primary" now refers only to the standalone question. The constant-threshold fusion result on unseen
+  tasks is called "the constant-threshold fusion test".
+- To make room, the alone-vs-fused example in the results and a few secondary sentences were cut. The
+  paper is still five pages of content plus one page of references.
+
+One question: Fig. 1, the first experiment a reader sees, still shows a fused example (Hide-and-Seek
+fused with P warns 9.6 s earlier), and its caption says so. Should the opening figure instead show a
+standalone own-band example? That needs the band's alarm time on a chosen rollout, which means one short
+cluster run.
+
+I would be grateful for your comments before the 4 December deadline.
+
+Best regards,
+Felix

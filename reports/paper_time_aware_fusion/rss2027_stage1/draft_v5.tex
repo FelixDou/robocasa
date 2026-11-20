@@ -281,10 +281,12 @@ reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 \textbf{Metrics.} The main evidence is lead against FPR, for monitors and timers alone
 (Fig.~\ref{fig:leadfpr}): a monitor helps where its curve lies above the timer's. For standalone detection we also report balanced accuracy (bACC), the usual
 metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates.
-As in~\cite{park2026hideseek}, each learned detector is trained with three random seeds; the tables
-use \emph{three-seed ensembles}, which average the three models' scores as in~\eqref{eq:score}, input
-ablations included, so that no seed is chosen after seeing the data, and Table~\ref{tab:lead} compares
-single models. For the seen-task ensembles, 95\% confidence intervals (CIs) resample tasks, then
+As in~\cite{park2026hideseek}, each learned detector is trained with three random seeds.
+Fig.~\ref{fig:leadfpr} and Tables~\ref{tab:raw} and~\ref{tab:lead} summarize individual models across
+the three seeds. Tables~\ref{tab:band} and~\ref{tab:h1} report \emph{three-seed ensembles}, which
+average the three models' scores as in~\eqref{eq:score}, input ablations included, so that no seed is
+chosen after seeing the data. Table~\ref{tab:seconds} breaks down the seen-task ensemble gain by task
+type. For the seen-task ensembles, 95\% confidence intervals (CIs) resample tasks, then
 failures (2,000 resamples, paired), conditional on the calibrated thresholds and the matched timer. On
 unseen tasks, each of 1,000 resamples draws tasks, then calibration and test rollouts within task and
 class, recalibrates every fold with its validation-chosen split and re-matches the timer; for own bands
@@ -617,8 +619,7 @@ ensemble warns detectably earlier on either policy (Table~\ref{tab:h1}; 95\% CIs
 threshold comes from other tasks and misses the target: on XR-1, Hide-and-Seek's fused ensemble runs at
 1.1\% FPR, where it and E warn little, while its single models gain 0.042 at 4.9\%
 (Table~\ref{tab:lead}). Its own band fused with E gains 0.091 on XR-1 (CI above zero) and 0.096 on
-RLDX-1, where the interval crosses zero (Table~\ref{tab:band}). G, told $H_k$, is the stronger comparator; Hide-and-Seek's
-fused ensemble gains 0.019 over it on XR-1 (CI includes zero).
+RLDX-1, where the interval crosses zero (Table~\ref{tab:band}).
 
 \section{Stage 2: Planned Experiments}
 \label{sec:plan}
