@@ -2809,3 +2809,55 @@ back, all in page-5 text so pages 1–4 do not move:
   note bullet uses the new a/b wording; Fig. 1's orange timeout bracket is mentioned.
 - New "Latest edits" bullet: the abstract's Hide-and-Seek sentence, and the layout (VI-C at the top
   of page 5's text, pages 1–5 full, restored details).
+
+## Draft v5 (2026-11-20): standalone comparison first (revision directions v3)
+
+Built from the professor's revision directions v3 (RSS2027_revision_directions_v3.docx) and a reviewer's
+comments on them. Tag `draft_v5`; files `draft_v5.tex`, `figures/teaser_v5.tex`,
+`figures/lead_fpr_v5.tex`, `sections/related_work_v5.tex`, `refs_v5.bib`; PDF in
+`../sensei_update_20261120/to_send/`. `draft_v4` stays where it was (9f9b1ad2).
+
+1. **Matched E verified (directions §2).** The own-band rows were already compared with E matched to the
+   band's test false alarms, and the match is exact for Hide-and-Seek: XR-1 alone 29 / 29 FA (7.6%),
+   fused 28 / 28; RLDX-1 alone 40 / 40 (10.0%), fused 47 / 47 (R25 `heads.hide_and_seek.*.matched_timer_fp`;
+   R21b test-variant points agree). The bootstrap redoes the match in every replicate with the band held
+   fixed. SAFE bands: XR-1 SAFE-MLP 12 / 12, SAFE-LSTM 17 / 16; RLDX-1 29 / 29, 28 / 25 (E matched below
+   where its cutoffs skip the count, which favors the band; their CIs include zero either way). No rerun
+   was needed; v5 reports the counts.
+2. **Hierarchy (directions §1, §3).** Primary: a monitor alone under its own alarm rule vs a time-only
+   timer (lead–FPR curves; at calibrated operating points, Δℓ̄). Secondary: fusion (H1–H3, unchanged).
+   - Abstract rewritten in that order: the test, Hide-and-Seek's band (7.6%, 10.0% realized; 0.147,
+     0.143 over E at the same test false alarms), the first-step comparison (0.273, 0.146), SAFE's band
+     (never detectably earlier), then fusion in one sentence.
+   - Introduction states the primary and secondary questions; both contributions follow that order and
+     contribution 2 still ends on page 1.
+   - Sec. III now introduces P, E and G (with "The benchmark uses H_k to score warning lead. On unseen
+     tasks, neither the monitor nor timer E receives H_k; …G… receives it as an additional
+     benchmark-aware comparison") and a "Comparisons" paragraph: alone (primary) vs fused (secondary);
+     curves at calibrated operating points are the main evidence; Δℓ̄ over the matched timer is a
+     descriptive fairness check (directions §4).
+   - Sec. IV: "Alarm rules" says which monitors use their published rule (SAFE, Hide-and-Seek: SAFE's
+     functional conformal band implementation) and names our adaptations (Hide-and-Seek's PCA input,
+     three-seed ensembles). Sec. IV-C (Proposition 1, the path) is replaced by one paragraph,
+     "Fusion and calibration" (directions §5): validation chooses the split, calibration sets one
+     parameter at the conformal quantile, the exchangeability qualification, and why the target can be
+     missed on unseen tasks. No "path" in the text.
+   - Sec. V is "Research Question and Hypotheses": the research question leads; H1–H3 are the
+     registered fusion hypotheses, unchanged.
+   - Sec. VI: B "Monitors alone" (baseline, own bands vs E, the first-step comparison, FIPER), then
+     C "Monitors fused with the timer" (alone vs fused, H1/H2, H3, unseen fusion).
+   - Conclusion answers in the same order.
+3. **Tables.** New Table II (own bands on unseen tasks): Hide-and-Seek, then "over first-step band"
+   (paired), first-step band, fused with E, SAFE-MLP and SAFE-LSTM bands, for both policies, each with
+   Δℓ̄, CI, FPR and "FA: band / E". The fusion ensembles become Table III ("Monitors fused with the
+   timer: …"); IV and V unchanged.
+4. **CI scope (reviewer):** Sec. VI-A no longer says "cover the whole pipeline": "each of 1,000
+   resamples draws tasks, then calibration and test rollouts within task and class, recalibrates every
+   fold with its validation-chosen split and re-matches the timer; for own bands it resamples test
+   rollouts with the fitted band held fixed and re-matches the timer (on seen tasks it also refits the
+   band)."
+5. **Fig. 1** keeps its fusion example (caption says "fused"). A standalone example would need the band's
+   alarm time on that rollout, which the saved evidence does not hold (a cluster run).
+- **Cut for space:** Proposition 1 and the path construction; the intro's sentence on input ablations
+  (contribution 1 states them); "on seen and unseen tasks" in contribution 1.
+- 6 pages; page 5 full; references alone on page 6; all fonts Type 1.
