@@ -2924,3 +2924,24 @@ Author's request: the text at the top of each page begins a paragraph or at leas
 - 6 pages; page 5 full; contribution 2 ends on page 1.
 - **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
   is b0710a58).
+
+## Update 2026-11-20 (v5-d): every column starts at a paragraph or sentence
+
+Author's request (after v5-c, which did the page tops): column tops too. Each column of pages 1–5 now
+starts at a section heading, a paragraph or a sentence:
+- p1 right: "That removes duration …" (intro: "free: elapsed time."; "a failure is, by construction, a
+  timeout"; "all our failures ran to the limit").
+- p3 right: "Training (740), validation (1,860), and test and calibration (20 + 20 per task each, new
+  seeds) are disjoint." (the RLDX-1 data sentence split after "(56.2% success).").
+- p4 right: the FIPER paragraph. The trajectory paragraph gives the paired CIs again ("paired; CIs
+  [0.200, 0.341] and [0.061, 0.220]"), and FIPER's one-line description is cut ("In FIPER's released
+  rollouts …").
+- p5 right: "Its own band fused with E …" ("its single models gain 0.042 at a realized 4.9%"); the
+  limitations open "Lead comparisons use recorded rollouts; a reset test in 1,000 scenes found no
+  detectable success gain." (pointer to Sec. VII dropped).
+- Unchanged from v5-c: p2 left (Sec. II), p2 right ("Time-only timers."), p3 left ("Our adaptations …"),
+  p4 left ("In a separate retrospective comparison …"), p5 left ("On seen tasks …").
+- 6 pages; page 5 full; contribution 2 ends on page 1. These breaks depend on exact line fill: any
+  later edit before them needs a recheck (scratchpad cols.py lists every column's first and last line).
+- **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
+  is 11ac3c88).

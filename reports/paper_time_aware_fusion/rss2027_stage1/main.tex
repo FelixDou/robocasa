@@ -96,13 +96,13 @@ RoboCasa365~\cite{robocasa365}, however, Hide-and-Seek's LSTM~\cite{park2026hide
 inputs, which sees only elapsed time, matches the area under the ROC curve (ROC-AUC) of the same LSTM trained on the policy's
 features (0.888 against 0.878). Monitors are compared on ROC-AUC, balanced accuracy and, increasingly,
 timeliness (FIPER~\cite{romer2025fiper}, Hide-and-Seek), but rarely with what the robot knows for
-free: how long the attempt has run.
+free: elapsed time.
 
 This omission matters under success-terminated, time-limited protocols such as those of
 RoboCasa365 and LIBERO~\cite{liu2023libero}. An episode ends at the first success or at a fixed time
-limit, so a failure is, by construction, an episode that ran out of time (Fig.~\ref{fig:qualitative}), and
+limit, so a failure is, by construction, a timeout (Fig.~\ref{fig:qualitative}), and
 evaluation confounds
-failure prediction with episode duration. In RoboCasa365 all our failed rollouts ran to the limit, and
+failure prediction with episode duration. In RoboCasa365 all our failures ran to the limit, and
 on our validation set a timer at 90\% of the limit flags all of them at a false-positive rate (FPR) of 0.047. SAFE observes that
 elapsed time alone can separate LIBERO outcomes and evaluates each task at a common rollout
 length~\cite[App.~B.5]{gu2025safe}. That removes duration from offline metrics, but a deployed robot
@@ -263,8 +263,8 @@ rollouts) fits every learned detector and P's $\rho_k$. A \emph{validation set} 
 (10 + 10 per task), so that within each task both are i.i.d. and untouched by any choice,
 served to test H1 and H2. For H3, RLDX-1~\cite{kim2026rldx} has sets
 with the same roles on 20 tasks (14 atomic) with at least 13 successes and 10 failures in 50
-rollouts (56.2\% success): training (740), validation (1,860), and test and calibration (20 + 20
-per task each, new seeds).
+rollouts (56.2\% success). Training (740), validation (1,860), and test and calibration (20 + 20 per task
+each, new seeds) are disjoint.
 
 \textbf{Unseen tasks.} Each task is held out once (4 folds): monitors are retrained and
 thresholds calibrated without it, with OOD references and score normalization pooled over the
@@ -578,10 +578,9 @@ tasks ($-$0.126, [$-$0.232, $-$0.037]).
 inference's features, repeated, warns no earlier than E (Table~\ref{tab:band}). Matched to exactly the
 full band's test false alarms (29 and 40, at $\alpha = 0.10$ and $0.135$, its largest-lead targets in
 $[0.0025, 0.40]$ within that count, which favors it), it leads less than the full band by 0.273 on
-XR-1 and 0.146 on RLDX-1 (paired, CIs above zero).
+XR-1 and 0.146 on RLDX-1 (paired; CIs [0.200, 0.341] and [0.061, 0.220]).
 
-\textbf{A monitor outside the policy: FIPER.} FIPER~\cite{romer2025fiper} scores out-of-distribution
-observations and action-chunk entropy. In its released rollouts (five tasks,
+\textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks,
 two on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer added to
 FIPER's code has the better balanced accuracy (0.810 against 0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ ([0.104, 0.188]): the test credits early
 warning wherever it occurs.
@@ -621,7 +620,7 @@ RLDX-1's larger pooled gain reflects its task mix (14 of 20 tasks atomic, agains
 ensemble warns detectably earlier on either policy (Table~\ref{tab:h1}; 95\% CIs include zero), so
 \emph{the constant-threshold fusion test does not support H1 on unseen tasks}. A deployed
 threshold comes from other tasks and misses the target: on XR-1, Hide-and-Seek's fused ensemble runs at
-1.1\% FPR, where it and E warn little, while its single models gain 0.042 at 4.9\%
+1.1\% FPR, where it and E warn little, while its single models gain 0.042 at a realized 4.9\%
 (Table~\ref{tab:lead}). Its own band fused with E gains 0.091 on XR-1 (CI above zero) and 0.096 on
 RLDX-1, where the interval crosses zero (Table~\ref{tab:band}).
 
@@ -668,8 +667,8 @@ the full trajectory warns earlier, so this warning is trajectory-specific. Fused
 monitors add a few hundredths of the time limit, mostly on atomic tasks. Where failures are timeouts, we
 suggest reporting lead over a time-only timer at comparable false alarms, with input ablations.
 
-\textbf{Limitations.} The main lead comparisons use recorded rollouts; a reset-based test in 1,000
-scenes found no detectable success gain (Sec.~\ref{sec:plan}).
+\textbf{Limitations.} Lead comparisons use recorded rollouts; a reset test in 1,000
+scenes found no detectable success gain.
 Lead runs to the time limit, and monitors assume a known task, a time
 limit and an oracle success check. Both policies ran
 on one simulated benchmark, and the OOD scores ran under the shared rule only. Where failures end before the
