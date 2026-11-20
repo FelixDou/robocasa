@@ -2908,3 +2908,19 @@ comments on them. Tag `draft_v5`; files `draft_v5.tex`, `figures/teaser_v5.tex`,
   question on whether Fig. 1 should show a standalone example. Not sent.
 - **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
   is 35cbaea9).
+
+## Update 2026-11-20 (v5-c): every page starts at a paragraph or sentence
+
+Author's request: the text at the top of each page begins a paragraph or at least a sentence.
+- Page 2: Sec. II heading (unchanged).
+- Page 3: "Our adaptations are …" is now its own paragraph, and the alarm-rules sentence before it ends
+  on page 2 ("we use SAFE's code for both."; the pointer to Sec. VI-B is dropped).
+- Page 4: "In a separate retrospective comparison, E exactly matched …" is now its own paragraph.
+- Page 5: "On seen tasks, Hide-and-Seek + P gains 0.111 …" starts the page. To get there, the H2 sentence
+  says "Hide-and-Seek's input ablations gain nothing (−0.014 to −0.004)" instead of listing them (Sec.
+  IV-A defines them), and the H3 paragraph opens "Every failure in RLDX-1's test set again ran to the
+  task's time limit."
+- Right columns still begin mid-sentence (pages 2–5); only page tops were adjusted.
+- 6 pages; page 5 full; contribution 2 ends on page 1.
+- **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
+  is b0710a58).

@@ -201,7 +201,9 @@ step}, the rollout's own first-inference features, repeated, so it also sees the
 
 \textbf{Alarm rules.} SAFE and Hide-and-Seek publish an alarm rule, a time-varying functional
 conformal band~\cite{gu2025safe,park2026hideseek} on the raw score (\emph{own band}); we use SAFE's
-implementation for both (Sec.~\ref{sec:own}). Our adaptations are
+code for both.
+
+Our adaptations are
 Hide-and-Seek's input (the PCA above) and the three-seed ensembles. For the fusion tests we apply a
 shared constant threshold to each score's running maximum, including the OOD scores.
 
@@ -561,7 +563,9 @@ above G's from about 6\% FPR on XR-1 and at every FPR on RLDX-1.
 \textbf{Own alarm rules: Hide-and-Seek's band warns earlier than E.} Calibrated for 5\% on other tasks,
 the own bands realize 3.2\% to 10.0\% FPR on unseen tasks (Table~\ref{tab:band}). Hide-and-Seek's
 own-band curve lies above E's from about 4\% realized test FPR on XR-1 and at every FPR it reaches on
-RLDX-1, including its 5\% calibration points (8.5\% and 11.2\%; Fig.~\ref{fig:leadfpr}). In a separate
+RLDX-1, including its 5\% calibration points (8.5\% and 11.2\%; Fig.~\ref{fig:leadfpr}).
+
+In a separate
 retrospective comparison, E exactly matched the ensemble's false-alarm counts on each policy
 (Table~\ref{tab:band}); at those counts, the ensemble gained 0.147 and 0.143 of the task time limit on
 XR-1 and RLDX-1 (CIs above zero), our clearest evidence of warning beyond elapsed time. It is not
@@ -599,10 +603,10 @@ tasks} for them; Hide-and-Seek's gain is larger but noisier. As single models, m
 few hundredths of the time limit, Hide-and-Seek most (Table~\ref{tab:lead}; k-NN, PCA-KMeans and RND,
 not shown, at most 0.039). The gains come mostly from the 10 atomic tasks (0.020 to 0.141;
 composite: $-$0.021 to 0.026). \emph{H2 is supported}: random and resampled scores gain at
-most 0.005 and never beat SAFE-MLP or Hide-and-Seek in 100 draws each, and Hide-and-Seek retrained
-on the scene, the task's typical trajectory or time alone gains nothing ($-$0.014 to $-$0.004).
+most 0.005 and never beat SAFE-MLP or Hide-and-Seek in 100 draws each, and Hide-and-Seek's input ablations gain
+nothing ($-$0.014 to $-$0.004).
 
-\textbf{RLDX-1 (H3): the gain repeats on a second policy.}\label{sec:h3} On RLDX-1's test set, every failure again ran to the limit. On seen tasks, Hide-and-Seek + P gains
+\textbf{RLDX-1 (H3): the gain repeats on a second policy.}\label{sec:h3} Every failure in RLDX-1's test set again ran to the task's time limit. On seen tasks, Hide-and-Seek + P gains
 0.111 of the time limit over P (95\% CI [0.055, 0.169]; Table~\ref{tab:h1}), at 19 false
 alarms each (the frozen timer: 27). \emph{H3 is supported}. Per task type the gains are alike: on atomic tasks Hide-and-Seek + P warns 5.3\,s
 earlier on RLDX-1 and 5.1\,s on XR-1, on composite tasks almost nothing (Table~\ref{tab:seconds}).
