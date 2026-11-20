@@ -10,7 +10,8 @@ calibrated for 5% FPR, so a realized operating point away from the 5% line shows
 2026-11-19: all lettering at 8 pt (footnotesize; tick labels were 5 pt, titles and labels 7 pt); FPR in % so
 adjacent panels' tick labels do not collide. Visual review 2026-11-19: panels grouped by policy
 (XR-1, RLDX-1) over Seen / Unseen tasks, one x label, the 5% target dot and the 5% realized line side by
-side in the legend, and a caption that defines the lead.
+side in the legend, and a caption that defines the lead. Own-band curves at 1.2 pt (were 0.8 pt), so
+Hide-and-Seek's band, the main result, is not outweighed by its solid constant-threshold curve.
 Usage: python3 analysis/lead_fpr_figure.py <seen_unseen_tables_r18.json> <rldx_e1b_r18.json> figures/lead_fpr.tex
        [<seen_unseen_tables_r21.json> <rldx_e1b_r21.json>]"""
 import hashlib
@@ -109,11 +110,11 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
             curve(L, timer(r, side, "G"), "densely dashed", TIM_C)
         if r21 is not None:
             for keys, color, _ in BANDS:
-                curve(L, band(r21[pol], side, keys[pol]), "thick, densely dotted, forget plot", color)
+                curve(L, band(r21[pol], side, keys[pol]), "line width=1.2pt, densely dotted, forget plot", color)
         if i == 0:
             # Second legend row: a separate key for the line styles and the calibrated point (black, so it reads as a key).
             L += [r"\addlegendimage{black, thick}", r"\addlegendentry{Constant threshold}",
-                  r"\addlegendimage{black, thick, densely dotted}", r"\addlegendentry{Own band}",
+                  r"\addlegendimage{black, line width=1.2pt, densely dotted}", r"\addlegendentry{Own band}",
                   r"\addlegendimage{only marks, mark=*, mark size=1.25pt, black}", r"\addlegendentry{5\% calibration target}",
                   r"\addlegendimage{legend image code/.code={\draw[gray!50, densely dotted, thick] (0.3cm,-0.11cm) -- (0.3cm,0.11cm);}}",
                   r"\addlegendentry{5\% realized test FPR}"]

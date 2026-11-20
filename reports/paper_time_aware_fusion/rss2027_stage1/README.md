@@ -2945,3 +2945,20 @@ starts at a section heading, a paragraph or a sentence:
   later edit before them needs a recheck (scratchpad cols.py lists every column's first and last line).
 - **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
   is 11ac3c88).
+
+## Update 2026-11-20 (v5-e): limitations on H_k; heavier own-band curves in Fig. 2
+
+- **Limitations:** "monitors assume a known task, a time limit and an oracle success check" could suggest
+  the unseen-task monitor receives H_k. Now: "Lead runs to the time limit. The evaluation assumes a known
+  task, a benchmark time limit, and an oracle success check. On unseen tasks, the benchmark uses the time
+  limit to score warning lead; neither the monitor nor the elapsed-time timer E receives it."
+- **Fig. 2:** own-band curves at 1.2 pt (were 0.8 pt), and the legend's "Own band" key matches, so
+  Hide-and-Seek's band (the main result) is not outweighed by its solid constant-threshold curve.
+  Layout unchanged.
+- **Space** (three lines): VI-C "Fused with E, its own band gains 0.091 on XR-1 (CI above zero) and 0.096
+  on RLDX-1 (CI includes zero; Table II)."; E1 drops "(one success in 20 reads 5%)"; the conclusion's
+  "so this warning is trajectory-specific" is cut (the sentence still says the full trajectory warns
+  earlier than the first observation).
+- Every column of pages 1–5 still starts at a heading, paragraph or sentence; 6 pages; page 5 full.
+- **`draft_v5`:** `lead_fpr_v5` synced, refreshed (text identical), PDF replaced; the tag moves to this
+  commit (the earlier one is babcd33e).

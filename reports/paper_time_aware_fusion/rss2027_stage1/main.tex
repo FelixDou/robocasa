@@ -621,8 +621,8 @@ ensemble warns detectably earlier on either policy (Table~\ref{tab:h1}; 95\% CIs
 \emph{the constant-threshold fusion test does not support H1 on unseen tasks}. A deployed
 threshold comes from other tasks and misses the target: on XR-1, Hide-and-Seek's fused ensemble runs at
 1.1\% FPR, where it and E warn little, while its single models gain 0.042 at a realized 4.9\%
-(Table~\ref{tab:lead}). Its own band fused with E gains 0.091 on XR-1 (CI above zero) and 0.096 on
-RLDX-1, where the interval crosses zero (Table~\ref{tab:band}).
+(Table~\ref{tab:lead}). Fused with E, its own band gains 0.091 on XR-1 (CI above zero) and 0.096 on
+RLDX-1 (CI includes zero; Table~\ref{tab:band}).
 
 \section{Stage 2: Planned Experiments}
 \label{sec:plan}
@@ -650,7 +650,7 @@ from each alarm state, each with a fresh horizon of $H_k$ inferences, estimate t
 probability $r$ from it (with only the remaining time, the earlier alarm would win by having more time left, the confound
 this paper removes). H4 holds if the task-resampled 95\% CI of
 the paired difference in $r$ lies above zero. Secondary: a point of no return, where $r$ falls below
-0.1 and stays below it on a grid of saved states (one success in 20 reads 5\%).
+0.1 and stays below it on a grid of saved states.
 
 \textbf{Other monitor families (E2).} The test needs only alarm times: we apply it to STAC~\cite{agia2024sentinel}
 on a policy with overlapping chunks, and to world-model monitors like CheckVLA~\cite{liu2026checkvla}.
@@ -663,14 +663,15 @@ every failure, and a model that sees only elapsed time matches one that reads th
 own alarm rules, Hide-and-Seek's band warns earlier than an elapsed-time timer at equal false alarms on
 unseen tasks of both VLAs, at realized FPRs above the target (7.6\%, 10.0\%); SAFE's band does not, and
 no monitor clearly beats a timer told the limit. Against the same band on the first observation alone,
-the full trajectory warns earlier, so this warning is trajectory-specific. Fused with the timer, most
+the full trajectory warns earlier. Fused with the timer, most
 monitors add a few hundredths of the time limit, mostly on atomic tasks. Where failures are timeouts, we
 suggest reporting lead over a time-only timer at comparable false alarms, with input ablations.
 
 \textbf{Limitations.} Lead comparisons use recorded rollouts; a reset test in 1,000
 scenes found no detectable success gain.
-Lead runs to the time limit, and monitors assume a known task, a time
-limit and an oracle success check. Both policies ran
+Lead runs to the time limit. The evaluation assumes a known task, a benchmark time limit, and an
+oracle success check. On unseen tasks, the benchmark uses the time limit to score warning lead;
+neither the monitor nor the elapsed-time timer E receives it. Both policies ran
 on one simulated benchmark, and the OOD scores ran under the shared rule only. Where failures end before the
 limit (a drop, a collision), the timer is a weaker comparator.
 
