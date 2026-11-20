@@ -2861,3 +2861,33 @@ comments on them. Tag `draft_v5`; files `draft_v5.tex`, `figures/teaser_v5.tex`,
 - **Cut for space:** Proposition 1 and the path construction; the intro's sentence on input ablations
   (contribution 1 states them); "on seen and unseen tasks" in contribution 1.
 - 6 pages; page 5 full; references alone on page 6; all fonts Type 1.
+
+## Update 2026-11-20 (v5-a): Fig. 2 reading, Table II's paired row, three phrases
+
+1. **Fig. 2 reading corrected.** "its curve lies above E's at every FPR" was wrong for XR-1: the
+   single-model own-band curve dips below E at 2.2% and 3.3% test FPR (α = 0.005, 0.01; R21 curves vs R18
+   timers). It lies above E from about 4.6% on XR-1 and at every FPR it reaches on RLDX-1 (6.3% up),
+   including its 5% calibration points (8.5%, 11.2%), where it is below G (−0.012, −0.056). VI-B now
+   reads: "Hide-and-Seek's own-band curve lies above E's from about 4% realized test FPR on XR-1 and at
+   every FPR it reaches on RLDX-1, including its 5% calibration points (8.5% and 11.2%; Fig. 2). In a
+   separate retrospective comparison, E exactly matched the ensemble's false-alarm counts on each policy
+   (Table II); at those counts, the ensemble gained 0.147 and 0.143 …", and G's comparison notes the
+   curve lies below G's there. The baseline sentence now says Hide-and-Seek's *constant-threshold*
+   curve lies above E (checked: above E except −0.005 at 0.7%; above G from about 6% on XR-1, everywhere
+   on RLDX-1).
+2. **Table II:** the paired row is "Full − first step, matched FPR"; the caption adds: "For 'Full − first
+   step', FA gives full-band / first-step-band counts; the first-step operating point was selected to
+   match the full band on the test set." Sub-rows capitalized; tabcolsep 2 pt (the label is longer).
+3. **Wording:**
+   - Abstract: "we evaluate standalone monitors, using the published conformal bands for SAFE and
+     Hide-and-Seek, and then ask how much warning fusion adds".
+   - Sec. V: "H1–H3 address fusion with the timer, and H4 addresses recoverability" (no "registered":
+     the preregistration is internal and H1's design and H3's rule were amended since).
+   - VI-C: "the constant-threshold fusion test" ("primary" now means only the standalone question).
+   - IV-B: "a new success then raises a false alarm with probability at most α, marginally over the
+     seen tasks".
+- **Space:** E's at-the-limit sentence in VI-B now points to Table I's note; the alone-vs-fused example
+  paragraph is cut; limitations "the OOD scores ran under the shared rule only". 6 pages, page 5 full,
+  contribution 2 ends on page 1.
+- **`draft_v5`:** refreshed (text identical), PDF in `../sensei_update_20261120/to_send/` replaced; the
+  tag moves to this commit (the earlier one is bef57724).
