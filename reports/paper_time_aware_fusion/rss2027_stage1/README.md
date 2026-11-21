@@ -2969,3 +2969,24 @@ starts at a section heading, a paragraph or a sentence:
   "Full − first step, matched FPR" row and caption, the limitations' sentence on who receives the time
   limit, the heavier own-band curves in Fig. 2, the page and column starts, and the cut FIPER
   description. Not sent.
+
+## Update 2026-11-21 (v5-g): abstract methods sentence split, results in % of the time limit
+
+1. **Abstract, methods:** "We use a detector-agnostic test based only on alarm times to evaluate
+   standalone monitors on two VLAs, using the published conformal bands for SAFE and Hide-and-Seek. We
+   then measure how much warning each monitor adds to a timer through fusion."
+2. **Abstract, result:** "On unseen tasks, Hide-and-Seek's band warns earlier than an elapsed-time timer
+   that has no access to the task limit. At matched test false-alarm counts, the gain is 14.7% of the
+   time limit on XR-1 and 14.3% on RLDX-1 (both 95% CIs above zero). The band's test FPRs are 7.6% and
+   10.0%, respectively, against a 5% calibration target." The rest of the abstract follows in % too:
+   first-step comparison "27.3% and 14.6% of the time limit"; fusion "a few percent of the time limit on
+   seen tasks (11.1% for Hide-and-Seek on a second VLA)". The body keeps fractions (0.147 etc.).
+3. **Contribution 2:** "On unseen tasks, Hide-and-Seek's own band warns earlier than the elapsed-time
+   timer on both policies. SAFE's bands show no clear gain over that timer. Fused with the timer, most
+   extra warning comes from atomic tasks, on both policies." (the first-observation clause moved out).
+4. **H3 paragraph:** "SAFE-LSTM's seen-task gain is also positive on RLDX-1 (0.024), but its 95% CI
+   [−0.001, 0.056] includes zero." (was "does not repeat"). "(14 of 20 tasks atomic, vs. 10 of 38)".
+- 6 pages; page 5 full; every column still starts at a heading, paragraph or sentence; contribution 2
+  ends on page 1.
+- **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
+  is 280f023d). The message to sensei does not mention these wording edits yet.

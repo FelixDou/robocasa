@@ -71,16 +71,17 @@ recorded outcome: on RoboCasa365, a global timer given the task's time limit war
 all 380 XR-1 test failures at a 5\% false-positive rate (FPR) target, and a model that sees only elapsed
 time matches the ROC-AUC of one that reads a vision-language-action (VLA) policy. A runtime failure
 monitor should therefore be credited only for warning earlier than a time-only timer at a comparable
-false-alarm rate. We apply this detector-agnostic test, which needs only alarm times, to monitors on two
-VLAs: we evaluate standalone monitors, using the published conformal bands for SAFE and
-Hide-and-Seek, and then ask how much warning fusion adds; on unseen tasks the
-timer counts elapsed time without being told the task's limit. Hide-and-Seek's own conformal band,
-calibrated on other tasks for a 5\% FPR, realizes 7.6\% and 10.0\% on unseen tasks and warns earlier
-than that timer at the same test false alarms, by 0.147 and 0.143 of the time limit (95\% CIs above
-zero). At equal false alarms it also warns earlier than the same band trained on the first observation
-alone (by 0.273 and 0.146), so the extra warning comes from the trajectory. SAFE's own band never warns
-detectably earlier than the timers. Fused with the timer, monitors add a few hundredths of the time
-limit on seen tasks (0.111 for Hide-and-Seek on a second VLA), mostly on atomic tasks, where
+false-alarm rate. We use a detector-agnostic test based only on alarm times to evaluate standalone
+monitors on two VLAs, using the published conformal bands for SAFE and Hide-and-Seek. We then measure
+how much warning each monitor adds to a timer through fusion. On unseen tasks, Hide-and-Seek's band
+warns earlier than an elapsed-time timer that has no access to the task limit. At matched test
+false-alarm counts, the gain is 14.7\% of the time limit on XR-1 and 14.3\% on RLDX-1 (both 95\% CIs
+above zero). The band's test FPRs are 7.6\% and 10.0\%, respectively, against a 5\% calibration target.
+At equal false alarms, the band also warns earlier than the same band trained on the first observation
+alone
+(by 27.3\% and 14.6\% of the time limit), so the extra warning comes from the trajectory. SAFE's own band
+never warns detectably earlier than the timers. Fused with the timer, monitors add a few percent of the
+time limit on seen tasks (11.1\% for Hide-and-Seek on a second VLA), mostly on atomic tasks, where
 Hide-and-Seek bought about five seconds of warning on both VLAs.
 \end{abstract}
 
@@ -128,8 +129,8 @@ Our contributions are:
   with the timer, with input ablations that separate trajectory evidence from elapsed time.
   \item \textbf{A re-evaluation of seven monitors on two VLAs, and of FIPER on its benchmark:}
   elapsed time is a strong baseline. On unseen tasks, Hide-and-Seek's own band warns earlier than the
-  elapsed-time timer on both policies, its full trajectory earlier than its first observation; SAFE's
-  band does not. Fused with the timer, most extra warning comes from atomic tasks.
+  elapsed-time timer on both policies. SAFE's bands show no clear gain over that timer. Fused with the
+  timer, most extra warning comes from atomic tasks, on both policies.
 \end{itemize}
 
 \input{sections/related_work}
@@ -609,7 +610,8 @@ nothing ($-$0.014 to $-$0.004).
 0.111 of the time limit over P (95\% CI [0.055, 0.169]; Table~\ref{tab:h1}), at 19 false
 alarms each (the frozen timer: 27). \emph{H3 is supported}. Per task type the gains are alike: on atomic tasks Hide-and-Seek + P warns 5.3\,s
 earlier on RLDX-1 and 5.1\,s on XR-1, on composite tasks almost nothing (Table~\ref{tab:seconds}).
-RLDX-1's larger pooled gain reflects its task mix (14 of 20 tasks atomic, against 10 of 38). SAFE-LSTM's seen-task gain does not repeat ([$-$0.001, 0.056]).
+RLDX-1's larger pooled gain reflects its task mix (14 of 20 tasks atomic, vs.~10 of 38). SAFE-LSTM's seen-task gain is also positive on RLDX-1 (0.024), but its 95\% CI
+[$-$0.001, 0.056] includes zero.
 
 % R22 (claude/r22-fixed-paths 97708ede): r22.unseen_bootstrap (ensembles, G_abs = E, G; 1,000
 % replicates, paths frozen) in seen_unseen_tables_r22.json and rldx_e1b_r22.json; fused test FA vs the
