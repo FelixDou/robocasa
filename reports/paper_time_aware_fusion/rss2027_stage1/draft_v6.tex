@@ -283,7 +283,8 @@ reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 
 \textbf{Metrics.} The main evidence is lead against FPR, for monitors and timers alone
 (Fig.~\ref{fig:leadfpr}): a monitor helps where its curve lies above the timer's. For standalone detection we also report balanced accuracy (bACC), the usual
-metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates.
+metric~\cite{romer2025fiper,park2026hideseek}, which the confound inflates; a failure alarmed only at its final
+inference counts as missed.
 As in~\cite{park2026hideseek}, each learned detector is trained with three random seeds.
 Fig.~\ref{fig:leadfpr} and Tables~\ref{tab:raw} and~\ref{tab:lead} summarize individual models across
 the three seeds. Tables~\ref{tab:band} and~\ref{tab:h1} report \emph{three-seed ensembles}, which
@@ -364,7 +365,6 @@ Hide-and-Seek & 0.739\sd{0.029} & \underline{0.246}\sd{0.009} & \underline{0.786
 % bands from R21's alarms_at_limit). Alarms at the limit per seed: P 20, E 190 (seen and unseen), G 0; monitors
 % 0 to 8.3 (PCA-KMeans seen). Recall before the limit, seen: Mahalanobis 0.681 (the largest), k-NN 0.629.
 % Before R26 (any alarm a detection): P 0.972, E 0.974 / 0.975, Mahalanobis 0.818, Hide-and-Seek 0.742 / 0.790.
-\par\vspace{2pt}\noindent\parbox{\columnwidth}{\scriptsize A failure alarmed only at its final inference counts as missed.}
 \vspace{-8pt}
 \end{table}
 
@@ -570,8 +570,7 @@ lies on E's, as its summed score mostly counts inferences, while Hide-and-Seek's
 above it, and
 above G's from about 5.4\% FPR on XR-1 and at every FPR on RLDX-1.
 
-\textbf{Own alarm rules: Hide-and-Seek's band warns earlier than E.} Calibrated for 5\% on other tasks,
-own bands realize 3.2\% to 10.0\% test FPR (Table~\ref{tab:band}). Hide-and-Seek's
+\textbf{Own alarm rules: Hide-and-Seek's band warns earlier than E.} Hide-and-Seek's
 curve lies above E's from about 4\% test FPR on XR-1 and throughout its plotted overlap
 with E on RLDX-1 (from 6.3\%), including its 5\% calibration points (8.5\%, 11.2\%; Fig.~\ref{fig:leadfpr}).
 
@@ -580,8 +579,8 @@ retrospective comparison, E exactly matched the ensemble's false-alarm counts on
 (Table~\ref{tab:band}); at those counts, the ensemble gained 0.147 and 0.143 of the task time limit on
 XR-1 and RLDX-1 (CIs above zero), our clearest evidence of warning beyond elapsed time. It is not
 clearly earlier than G, which is told $H_k$ (its curve lies below G's at those points; ensemble: 0.070,
-0.019), or than P on seen tasks (0.047, 0.086; all four CIs include zero). SAFE's
-bands never warn detectably earlier than the timers, and SAFE-MLP's warns later than P on RLDX-1's seen
+0.019), or than P on seen tasks (0.047, 0.086; all four CIs include zero). At the
+selected operating point, SAFE's band ensembles never warn detectably earlier than the timers (Table~\ref{tab:band}), and SAFE-MLP's warns later than P on RLDX-1's seen
 tasks ($-$0.126, [$-$0.232, $-$0.037]).
 
 \textbf{Observations after the first inference contributed to the gain.} The same band on Hide-and-Seek retrained on the first
@@ -614,7 +613,7 @@ composite: $-$0.021 to 0.026). \emph{H2 is supported}: random and resampled scor
 most 0.005 and never beat SAFE-MLP or Hide-and-Seek in 100 draws each, and Hide-and-Seek's input ablations gain
 nothing ($-$0.014 to $-$0.004).
 
-\textbf{RLDX-1 (H3): the gain repeats on a second policy.}\label{sec:h3} Every RLDX-1 test failure again ran to the time limit. On seen tasks, Hide-and-Seek + P gains
+\textbf{RLDX-1 (H3): the gain repeats on a second policy.}\label{sec:h3} On seen tasks, Hide-and-Seek + P gains
 0.111 over P (95\% CI [0.055, 0.169]; Table~\ref{tab:h1}), at 19 false
 alarms each. \emph{H3 is supported}. On atomic tasks Hide-and-Seek + P warns 5.3\,s
 earlier on RLDX-1 and 5.1\,s on XR-1, on composite tasks little (Table~\ref{tab:seconds}).

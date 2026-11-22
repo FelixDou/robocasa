@@ -3060,3 +3060,18 @@ Thresholds, false alarms, FPR and mean lead are unchanged.
   page 1; no overfull boxes.
 - **`draft_v6`:** refreshed (text identical to `main.pdf`); the tag moves to this commit (the first v6
   commit is b8ff5a59).
+
+## Update 2026-11-22 (v6-b): Table I's note moved to the metrics
+
+- **Table I:** the note is gone. **Sec. VI-A, Metrics** now says: "For standalone detection we also report
+  balanced accuracy (bACC) … which the confound inflates; a failure alarmed only at its final inference
+  counts as missed."
+- **Layout:**
+  - "Calibrated for 5% on other tasks, own bands realize 3.2% to 10.0% test FPR" is cut again (Table II's
+    FPR column).
+  - "Every RLDX-1 test failure again ran to the time limit." is cut (the introduction says all our failures
+    ran to the limit).
+  - The SAFE sentence is scoped: "At the selected operating point, SAFE's band ensembles never warn
+    detectably earlier than the timers (Table II)".
+- 6 pages; page 5 full; every column starts at a heading, paragraph or sentence; no overfull boxes.
+- **`draft_v6`:** refreshed (text identical to `main.pdf`); the tag moves to this commit.
