@@ -3075,3 +3075,27 @@ Thresholds, false alarms, FPR and mean lead are unchanged.
     detectably earlier than the timers (Table II)".
 - 6 pages; page 5 full; every column starts at a heading, paragraph or sentence; no overfull boxes.
 - **`draft_v6`:** refreshed (text identical to `main.pdf`); the tag moves to this commit.
+
+## Update 2026-11-22 (v6-c): E's terminal flag in Sec. III, first-inference wording, Fig. 2 legibility, Table V note
+
+From a reviewer's comments on v6. The code still caps E's alarm at the final inference
+(`hk_free.timer_idx`), so the distinction now goes in Sec. III.
+
+1. **Sec. III:** "On unseen tasks, neither the monitor nor E uses H_k to warn: if a rollout ends before E
+   can warn, any terminal flag is scored as a miss, with zero lead."
+   - **Limitations:** "neither the monitor nor the elapsed-time timer E uses it to warn (Sec. III)".
+   - **Abstract:** "an elapsed-time timer that does not use the task limit" (was "has no access to").
+2. **Abstract, first-step clause:** "than the same alarm rule applied to a monitor retrained on repeated
+   first-inference features". **Conclusion:** "Against the same alarm rule on a first-inference retraining".
+3. **Sec. VI-B:** "its 5% calibration points (single-model averages, 8.5% and 11.2%; Fig. 2)". The abstract's
+   7.6% and 10.0% are the ensembles'.
+4. **Fig. 2:** own bands as round dots at 1.6 pt (were 1.2 pt densely dotted), also in the legend; panels
+   0.7 cm apart (were 0.5 cm), width 0.275\textwidth.
+5. **Table V caption (author's request):** "Seconds and % are averaged separately over failures, so their
+   signs can differ." This explains XR-1 composite −0.1 s against +2.6%.
+6. **Space:**
+   - Abstract: "(11.1% for Hide-and-Seek on a second VLA)" cut (in Table III and Sec. VI-C).
+   - Sec. III: "as it is set on test successes after the fact" (was "as the matched timer is set …").
+- 6 pages; page 5 full; every column starts at a heading, paragraph or sentence; contribution 2 ends on
+  page 1; no overfull boxes.
+- **`draft_v6`:** refreshed (text identical to `main.pdf`); the tag moves to this commit.

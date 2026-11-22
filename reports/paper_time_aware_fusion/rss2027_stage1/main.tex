@@ -74,14 +74,13 @@ monitor should therefore be credited only for warning earlier than a time-only t
 false-alarm rate. We use a detector-agnostic test based only on alarm times to evaluate standalone
 monitors on two VLAs, using the published conformal bands for SAFE and Hide-and-Seek. We then measure
 how much warning each monitor adds to a timer through fusion. On unseen tasks, Hide-and-Seek's band
-warns earlier than an elapsed-time timer that has no access to the task limit. At matched test
+warns earlier than an elapsed-time timer that does not use the task limit. At matched test
 false-alarm counts, the gain is 14.7\% of the time limit on XR-1 and 14.3\% on RLDX-1 (both 95\% CIs
 above zero). The band's test FPRs are 7.6\% and 10.0\%, respectively, against a 5\% calibration target.
-At equal false alarms, the band also warns earlier than the same band trained on the first observation
-alone
-(by 27.3\% and 14.6\% of the time limit), so observations after the first inference contributed to the
+At equal false alarms, the band also warns earlier than the same alarm rule applied to a monitor retrained
+on repeated first-inference features (by 27.3\% and 14.6\% of the time limit), so observations after the first inference contributed to the
 gain. SAFE's own bands show no clear gain over the timers. Fused with the timer, monitors add a few percent of the
-time limit on seen tasks (11.1\% for Hide-and-Seek on a second VLA), mostly on atomic tasks, where
+time limit on seen tasks, mostly on atomic tasks, where
 Hide-and-Seek bought about five seconds of warning on both VLAs.
 \end{abstract}
 
@@ -160,16 +159,16 @@ $c_k = \min(1, \rho_k + \delta)$, where $\rho_k$ is the 95th percentile of task 
 durations (as fractions of $H_k$) and the shared margin $\delta$ is calibrated (Sec.~\ref{sec:guarantee}).
 P needs successful rollouts of each task, but no failures and no policy features. On unseen tasks, the
 \emph{elapsed-time timer} E alarms after the same number $\kappa$ of inferences on every task. The
-benchmark uses $H_k$ to score warning lead. On unseen tasks, neither the monitor nor timer E receives
-$H_k$; the \emph{global timer} G, which alarms at one fraction $c$ of each task's $H_k$, receives it as
-an additional benchmark-aware comparison.
+benchmark uses $H_k$ to score warning lead. On unseen tasks, neither the monitor nor E uses $H_k$
+to warn: if a rollout ends before E can warn, any terminal flag is scored as a miss, with zero lead. The \emph{global timer} G, which alarms at one fraction $c$ of each
+task's $H_k$, receives it as an additional benchmark-aware comparison.
 
 \textbf{Comparisons.} A monitor is evaluated \emph{alone}, under its own alarm rule (primary), and
 \emph{fused} with the timer, alarming at the first of the two, so its misses are covered and only its
 earlier alarms count (secondary). The main evidence is lead against FPR, at operating points set on
 calibration data. As realized test FPRs differ, we also compare a monitor with the timer \emph{matched}
 to its test false alarms (smallest margin with at most as many); $\Delta\bar\ell$ is the gain in mean
-lead over it, a descriptive fairness check, as the matched timer is set on test successes after the
+lead over it, a descriptive fairness check, as it is set on test successes after the
 fact; a robot would deploy the \emph{frozen} timer, calibrated at the target.
 
 \section{Method}
@@ -517,7 +516,8 @@ Hide-and-Seek & \textbf{0.065}\sd{0.008} & \underline{0.042}\sd{0.029} & \underl
 % matched_gain_seconds, timer_lead_seconds; 0.8 s per inference). RLDX-1: R24 (rldx_e1b_r24.json, 7c9e0d9c...),
 % r24.h3.by_type.seconds (0.4 s per inference: 8 control steps at 20 Hz).
 \caption{Hide-and-Seek + P on seen tasks by task type. Gain: lead over P matched to its false alarms
-($\Delta\bar\ell$, Table~\ref{tab:h1}), in seconds and in \% of $H_k$. Task counts in XR-1 / RLDX-1 order.}
+($\Delta\bar\ell$, Table~\ref{tab:h1}), in seconds and in \% of $H_k$. Seconds and \% are averaged separately over failures, so their signs can differ. Task counts in XR-1 /
+RLDX-1 order.}
 \label{tab:seconds}
 % Visual review 2026-11-19 (author's request): task types as rows, XR-1 and RLDX-1 side by side within each
 % metric, a light gray band behind the seconds. 0.8 s per inference on XR-1, 0.4 s on RLDX-1 (Sec. III).
@@ -572,7 +572,7 @@ above G's from about 5.4\% FPR on XR-1 and at every FPR on RLDX-1.
 
 \textbf{Own alarm rules: Hide-and-Seek's band warns earlier than E.} Hide-and-Seek's
 curve lies above E's from about 4\% test FPR on XR-1 and throughout its plotted overlap
-with E on RLDX-1 (from 6.3\%), including its 5\% calibration points (8.5\%, 11.2\%; Fig.~\ref{fig:leadfpr}).
+with E on RLDX-1 (from 6.3\%), including its 5\% calibration points (single-model averages, 8.5\% and 11.2\%; Fig.~\ref{fig:leadfpr}).
 
 In a separate
 retrospective comparison, E exactly matched the ensemble's false-alarm counts on each policy
@@ -670,7 +670,7 @@ Where episodes end at success or timeout, elapsed time is a strong baseline: tim
 limit catch 95\% to 100\% of failures before it (E, half), and a model that sees only elapsed time matches one that reads the policy. Under their
 own alarm rules, Hide-and-Seek's band warns earlier than an elapsed-time timer at equal false alarms on
 unseen tasks of both VLAs, at realized FPRs above the target (7.6\%, 10.0\%); SAFE's bands show no clear gain, and
-no monitor clearly beats a timer told the limit. Against the same band on the first observation alone,
+no monitor clearly beats a timer told the limit. Against the same alarm rule on a first-inference retraining,
 the full trajectory warns earlier. Fused with the timer, most
 monitors add a few hundredths of the time limit, mostly on atomic tasks. Where failures are timeouts, we
 suggest reporting lead over a time-only timer at comparable false alarms, with input ablations, and
@@ -680,8 +680,7 @@ counting an alarm at the limit as a miss.
 scenes found no detectable success gain.
 Lead runs to the time limit. The evaluation assumes a known task, a benchmark time limit, and an
 oracle success check. On unseen tasks, the benchmark uses the time limit to score warning lead;
-the monitor does not receive it, and the elapsed-time timer E only through its alarm cap, which adds no
-detection or lead (Table~\ref{tab:raw}). Both policies ran
+neither the monitor nor the elapsed-time timer E uses it to warn (Sec.~\ref{sec:setting}). Both policies ran
 on one simulated benchmark, and the OOD scores ran under the shared rule only. Where failures end before the
 limit (a drop, a collision), the timer is a weaker comparator.
 

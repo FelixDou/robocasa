@@ -17,6 +17,7 @@ calibration FPR <= alpha), so its 5% timer points differ from Tables I and III (
 against 21 FA, 0.225). With R22's outputs, each timer's dot is the frozen timer of Tables I and III
 (r22.table2[side][monitor][timer].seed_average.timer); the curves are unchanged (same one-parameter timer
 family). The 5% guide is darker and the panels further apart, so the adjacent 15 and 0 ticks separate.
+Review 2026-11-22: own bands as heavier round dots (1.6 pt, were 1.2 pt densely dotted); panels 0.7 cm apart.
 Usage: python3 analysis/lead_fpr_figure.py <seen_unseen_tables_r18.json> <rldx_e1b_r18.json> figures/lead_fpr.tex
        [<seen_unseen_tables_r21.json> <rldx_e1b_r21.json> [<seen_unseen_tables_r22.json> <rldx_e1b_r22.json>]]"""
 import hashlib
@@ -28,6 +29,7 @@ XMAX = 0.15
 YMAX = 0.45
 ALPHA = 0.05
 GUIDE = "black!55, densely dotted, semithick"     # the 5% realized-FPR guide (darker in draft v6)
+BAND = "line width=1.6pt, line cap=round, dash pattern=on 0pt off 2.4pt"   # own bands: round dots (v6 review: were thin)
 HS_C, MLP_C, LSTM_C, MAHA_C, TIM_C = "blue!65!black", "black", "violet!80!black", "teal!70!black", "orange!85!black"
 MONITORS = (  # key per policy, color, legend
     (("hide_and_seek", "hide_and_seek"), HS_C, "Hide-and-Seek"),
@@ -100,8 +102,8 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None, xr1_r22=Non
          *([] if r22 is None else [f"% Timer dots: frozen timers of Tables I and III from R22: {Path(xr1_r22).name} (sha256 "
                                    f"{sha(xr1_r22)}...), {Path(rldx_r22).name} (sha256 {sha(rldx_r22)}...)."]),
          r"\begin{figure*}[t]", r"\centering", r"\begin{tikzpicture}",
-         r"\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.5cm},",
-         rf"  width=0.28\textwidth, height=4.1cm, xmin=0, xmax={XMAX}, ymin=0, ymax={YMAX},",
+         r"\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.7cm},",
+         rf"  width=0.275\textwidth, height=4.1cm, xmin=0, xmax={XMAX}, ymin=0, ymax={YMAX},",
          r"  xtick={0,0.05,0.1,0.15}, xticklabels={0,5,10,15},",
          r"  ytick={0,0.1,0.2,0.3,0.4}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},",
          r"  tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-5pt},",
@@ -129,11 +131,11 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None, xr1_r22=Non
             curve(L, timer(r, side, "G"), "densely dashed", TIM_C, at=dot(pol, side, "G"))
         if r21 is not None:
             for keys, color, _ in BANDS:
-                curve(L, band(r21[pol], side, keys[pol]), "line width=1.2pt, densely dotted, forget plot", color)
+                curve(L, band(r21[pol], side, keys[pol]), f"{BAND}, forget plot", color)
         if i == 0:
             # Second legend row: a separate key for the line styles and the calibrated point (black, so it reads as a key).
             L += [r"\addlegendimage{black, thick}", r"\addlegendentry{Constant threshold}",
-                  r"\addlegendimage{black, line width=1.2pt, densely dotted}", r"\addlegendentry{Own band}",
+                  r"\addlegendimage{black, " + BAND + "}", r"\addlegendentry{Own band}",
                   r"\addlegendimage{only marks, mark=*, mark size=1.25pt, black}", r"\addlegendentry{5\% calibration target}",
                   r"\addlegendimage{legend image code/.code={\draw[" + GUIDE + r"] (0.3cm,-0.11cm) -- (0.3cm,0.11cm);}}",
                   r"\addlegendentry{5\% realized test FPR}"]
@@ -147,8 +149,8 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None, xr1_r22=Non
     heads = []
     for name, left, right in (("XR-1", "c1r1", "c2r1"), ("RLDX-1", "c3r1", "c4r1")):
         heads += [rf"\draw[black!60] ([yshift=13pt]group {left}.north west) -- ([yshift=13pt]group {right}.north east);",
-                  rf"\node[anchor=south, font=\footnotesize\bfseries, inner sep=1pt] at ([xshift=0.25cm, yshift=13.5pt]group {left}.north east) {{{name}}};"]
-    heads.append(r"\node[anchor=north, font=\footnotesize, inner sep=0pt] at ([xshift=0.25cm, yshift=-11pt]group c2r1.south east) {Test false-positive rate (\%)};")
+                  rf"\node[anchor=south, font=\footnotesize\bfseries, inner sep=1pt] at ([xshift=0.35cm, yshift=13.5pt]group {left}.north east) {{{name}}};"]
+    heads.append(r"\node[anchor=north, font=\footnotesize, inner sep=0pt] at ([xshift=0.35cm, yshift=-11pt]group c2r1.south east) {Test false-positive rate (\%)};")
     L += [r"\end{groupplot}", *heads, r"\end{tikzpicture}\\[1pt]", r"\ref{leadfprlegend}", *caption,
           r"\label{fig:leadfpr}", r"\vspace{-6pt}", r"\end{figure*}", ""]
     Path(out_path).write_text("\n".join(L))
