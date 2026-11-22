@@ -3032,3 +3032,31 @@ From a reviewer's comments on v5 (checked against the saved outputs before any e
   page 1; no overfull boxes; Type 1 fonts.
 - **`draft_v6`:** `draft_v6.tex` (inputs `teaser_v6`, `related_work_v6`, `lead_fpr_v6`, `refs_v6`), text
   identical to `main.pdf`; tag `draft_v6`. v5 files are frozen.
+
+## Update 2026-11-22 (v6-a): Table I counts an alarm at the limit as a miss (R26)
+
+R26 (branch `claude/r22-fixed-paths`, commit `c51b0939`, plan `docs/r26_alarms_at_limit_plan.md`) recounted
+every Table I row with an alarm at a failure's final inference as a miss: `R26 OK`. Gates R0 (this run's
+table1, 59 values), R1 (R14's table1 and timers_alone, 61) and R2 (R21's timers, 2) all have max |diff| 0.
+Thresholds, false alarms, FPR and mean lead are unchanged.
+
+1. **Table I's bACC columns** are now `bacc_before_limit`. Changes:
+   - P 0.972 → 0.946; E 0.974 / 0.975 → 0.724 / 0.725; G unchanged;
+   - Mahalanobis seen 0.818 → 0.814, PCA-KMeans 0.796 → 0.786, Hide-and-Seek 0.742 / 0.790 → 0.739 / 0.786;
+   - the other monitors and own bands change by at most 0.005.
+
+   Ranks: P is now second on seen tasks and Hide-and-Seek second on unseen tasks (E was second on both).
+   The note is one line: "A failure alarmed only at its final inference counts as missed."
+2. **Sec. VI-B:** "learned detectors catch at most 68% of XR-1's seen-task failures before the limit
+   (Mahalanobis 0.681); P and G … catch 95% and 100% (balanced accuracy 0.95 and 0.99, against at most 0.81).
+   E catches only half (0.72): on tasks whose limit is shorter than its alarm time, the episode ends first."
+3. **Conclusion:** "time-only timers told the limit catch 95% to 100% of failures before it (E, half)";
+   recommendation "counting an alarm at the limit as a miss".
+   **Limitations:** E receives the limit "only through its alarm cap, which adds no detection or lead".
+4. **Layout:** restored, now that there is room: "Calibrated for 5% on other tasks, own bands realize 3.2%
+   to 10.0% test FPR (Table II)", "as its summed score mostly counts inferences", and "for that count".
+   "almost nothing" → "little".
+- 6 pages; page 5 full; every column starts at a heading, paragraph or sentence; contribution 2 ends on
+  page 1; no overfull boxes.
+- **`draft_v6`:** refreshed (text identical to `main.pdf`); the tag moves to this commit (the first v6
+  commit is b8ff5a59).
