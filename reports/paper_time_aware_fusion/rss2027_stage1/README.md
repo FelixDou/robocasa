@@ -2990,3 +2990,45 @@ starts at a section heading, a paragraph or a sentence:
   ends on page 1.
 - **`draft_v5`:** refreshed (text identical), PDF replaced; the tag moves to this commit (the earlier one
   is 280f023d). The message to sensei does not mention these wording edits yet.
+
+## Draft v6 (2026-11-22): timer detections at the limit, Fig. 2's timer dots, reviewer wording
+
+From a reviewer's comments on v5 (checked against the saved outputs before any edit).
+
+1. **Timer alarms at the final inference.** Every timer's alarm is capped at the final inference
+   (`hk_free`: `ceil(min(H_k, ...))`), and Table I counts such an alarm as a detection with lead 0.
+   - Counts: P 20 of 380 (R19), E 190 on unseen tasks (R19) and 190 on seen tasks, G none.
+   - Seen E (not counted by R19): its Table I point (R14 `timers_alone.seen.G_abs`, 20 FA, lead 0.1303)
+     lies between R18's E points at κ = 127 (20 FA, lead 0.1332, recall before the limit 0.5) and 141.
+     XR-1 limits are multiples of 150 steps, so H_k = ⌈9.375 m⌉ takes no value in 123..131 and the
+     recall stays 0.5: bACC with these alarms as misses is (0.5 + 360/380)/2 = 0.724.
+   - bACC with them as misses: P 0.946, E 0.724 (seen) and 0.725 (unseen), G 0.988.
+   - Table I note rewritten; Sec. VI-B says P and G warn before the limit on 95% and 100% of seen
+     failures (bACC 0.95 and 0.99 even so, against at most 0.82), E on half. Conclusion: "time-only
+     timers told the limit warn before it on 95% to 100% of failures, and E on half", and the
+     recommendation adds "counting a timer's alarm at the limit as a miss". Limitations: E receives the
+     limit "only through its alarm cap (zero lead; Table I)".
+2. **Fig. 2's timer dots.** R18 calibrated the timers with the monitors' rule (best calibration lead at
+   calibration FPR ≤ α), so its 5% points differed from Tables I and III (XR-1 seen P 22 FA, lead 0.233,
+   against 21 FA, 0.225; RLDX-1 seen P 23 FA against 27; E and G slightly). The dots now come from R22's
+   frozen timers (`r22.table2[side][monitor][timer].seed_average.timer`), the operating points of
+   Tables I and III; the curves are unchanged (one-parameter timer families).
+   `analysis/lead_fpr_figure.py` takes the two R22 files as optional arguments 6 and 7. Caption: "timer
+   dots are the operating points of Tables I and III".
+3. **Fig. 2 polish:** 5% guide darker (black!55, semithick); panels 0.5 cm apart (were 0.32 cm), width
+   0.28\textwidth, so the adjacent 15 and 0 ticks separate.
+4. **Wording:** abstract "so observations after the first inference contributed to the gain" and "SAFE's
+   own bands show no clear gain over the timers"; Sec. VI-B heading "Observations after the first
+   inference contributed to the gain."; conclusion "SAFE's bands show no clear gain"; RLDX-1 band
+   "throughout its plotted overlap with E on RLDX-1 (from 6.3%)"; Hide-and-Seek's constant-threshold curve
+   above G "from about 5.4%" (was 6%; R18 crossing 5.43%).
+5. **Cut or shortened for space:** the own-band sentence restating Table II's FPR column (3.2% to
+   10.0%); "as its summed score mostly counts inferences"; the α values of the first-step band's targets
+   (0.10, 0.135; in the source comments); "(the frozen timer: 27)" (in Table III's heading); "Per task
+   type the gains are alike"; the sentence repeating Table II's "Fused with E" row; Table IV's caption
+   condensed. FIPER's closing sentence: "the test credits early warning from any monitor, inside or
+   outside the policy."
+- 6 pages; page 5 full; every column starts at a heading, paragraph or sentence; contribution 2 ends on
+  page 1; no overfull boxes; Type 1 fonts.
+- **`draft_v6`:** `draft_v6.tex` (inputs `teaser_v6`, `related_work_v6`, `lead_fpr_v6`, `refs_v6`), text
+  identical to `main.pdf`; tag `draft_v6`. v5 files are frozen.

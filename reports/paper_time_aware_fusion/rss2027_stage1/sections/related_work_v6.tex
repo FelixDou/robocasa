@@ -1,0 +1,42 @@
+% Related Work for the RSS 2027 Stage 1 draft.
+% Merged from /mnt/project-files/paper/related_work.tex (related-work thread, 2026-10-17),
+% shortened for the 5-page limit and reframed around the timer and lead time.
+% 2026-10-23: trimmed to citations tied to the problem and the novelty claim (Stage 1 judges
+% relevance, not coverage). Cut: Tri-Info, VLA-Scope, Foresight, REFLECT, Sinha et al.,
+% Code-as-Monitor, AHA, Zollo & Zemel, Cox, FLARE.
+% Claims about other papers were checked by that thread against abstracts or proceedings
+% pages; RESCUE was first read from its arXiv abstract only, then (2026-11-15, draft v3) from its
+% arXiv HTML full text: length-only score AUROC 1.000, all failures 220-step timeouts, fixed-step
+% stopping rule +0.0038 vs +0.0835 reset-equivalents for steps-since-progress.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Failure detection from policy internals.}
+SAFE learns a failure score from a VLA's last-layer features and thresholds it with a
+functional conformal band~\cite{gu2025safe}; we reuse its implementation. SAFECAST changes
+the training data~\cite{rajaprakash2026safecast}. Hide-and-Seek learns from rollout-level
+labels~\cite{park2026hideseek}, FailureSpot targets timestamp-level detection~\cite{ma2026failurespot},
+and Soddy et al. study pre-action predictability~\cite{soddy2026memoryvla}. FIPER notes that accumulated scores flag failures mostly
+because failed rollouts are longer~\cite{romer2025fiper}, and ActProbe feeds the normalized
+timestep to its model~\cite{huang2026actprobe}, but neither reports an elapsed-time detector. Under
+success-terminated execution, however, duration is a shortcut~\cite{geirhos2020shortcut} only
+for offline metrics: online, it is legitimate evidence, much as time limits make the remaining
+time part of the agent's state in reinforcement learning~\cite{pardo2018timelimits}.
+
+\textbf{Action-space and success-only detectors.}
+STAC~\cite{agia2024sentinel} and VLA-FAIL~\cite{seligmann2026vlafail} compare overlapping
+action chunks; ActProbe~\cite{huang2026actprobe} adds chunk magnitude and beats
+internal-feature baselines on RoboCasa. FAIL-Detect~\cite{xu2025faildetect} and
+FIPER~\cite{romer2025fiper} score inputs, outputs or embeddings against successful rollouts
+only. CheckVLA~\cite{liu2026checkvla}, the closest work on our benchmark,
+verifies each action chunk with a world model.
+
+\textbf{Time, calibration and intervention.}
+FIPER argues that late detection is not enough and proposes a timestep-wise accuracy (TWA) that
+credits earlier detections~\cite{romer2025fiper}; Hide-and-Seek also reports it~\cite{park2026hideseek}.
+RESCUE~\cite{ahmedt2026rescue} notes that all its LIBERO
+failures are timeouts, so a score that counts action chunks separates them perfectly, and that a
+fixed-step stopping rule costs less than a progress monitor. What we add is a systematic test of early warning beyond a time-only
+comparator at a controlled false-alarm budget, across monitors, tasks and policies. Lead at a fixed false-alarm budget is the
+accuracy--earliness trade-off of early time-series classification~\cite{xing2012early}.

@@ -12,8 +12,13 @@ adjacent panels' tick labels do not collide. Visual review 2026-11-19: panels gr
 (XR-1, RLDX-1) over Seen / Unseen tasks, one x label, the 5% target dot and the 5% realized line side by
 side in the legend, and a caption that defines the lead. Own-band curves at 1.2 pt (were 0.8 pt), so
 Hide-and-Seek's band, the main result, is not outweighed by its solid constant-threshold curve.
+Draft v6 (review 2026-11-22): R18 calibrates the timers with the monitors' rule (best calibration lead at
+calibration FPR <= alpha), so its 5% timer points differ from Tables I and III (XR-1 seen P: 22 FA, lead 0.233,
+against 21 FA, 0.225). With R22's outputs, each timer's dot is the frozen timer of Tables I and III
+(r22.table2[side][monitor][timer].seed_average.timer); the curves are unchanged (same one-parameter timer
+family). The 5% guide is darker and the panels further apart, so the adjacent 15 and 0 ticks separate.
 Usage: python3 analysis/lead_fpr_figure.py <seen_unseen_tables_r18.json> <rldx_e1b_r18.json> figures/lead_fpr.tex
-       [<seen_unseen_tables_r21.json> <rldx_e1b_r21.json>]"""
+       [<seen_unseen_tables_r21.json> <rldx_e1b_r21.json> [<seen_unseen_tables_r22.json> <rldx_e1b_r22.json>]]"""
 import hashlib
 import json
 import sys
@@ -22,6 +27,7 @@ from pathlib import Path
 XMAX = 0.15
 YMAX = 0.45
 ALPHA = 0.05
+GUIDE = "black!55, densely dotted, semithick"     # the 5% realized-FPR guide (darker in draft v6)
 HS_C, MLP_C, LSTM_C, MAHA_C, TIM_C = "blue!65!black", "black", "violet!80!black", "teal!70!black", "orange!85!black"
 MONITORS = (  # key per policy, color, legend
     (("hide_and_seek", "hide_and_seek"), HS_C, "Hide-and-Seek"),
@@ -61,17 +67,28 @@ def at_alpha(points):
     return hit[0] if hit else None
 
 
-def curve(L, points, style, color):
+def frozen(r22, side, kind):
+    """The calibrated timer of Tables I and III: (fpr, lead), stored with every R22 Table 2 row."""
+    for row in r22["table2"][side].values():
+        if kind in row:
+            t = row[kind]["seed_average"]["timer"]
+            return t["fpr"], t["mean_lead"]
+    raise KeyError((side, kind))
+
+
+def curve(L, points, style, color, at=None):
     L.append(rf"\addplot[{color}, {style}] coordinates {{{coords(points)}}};")
-    p = at_alpha(points)
+    p = at if at is not None else at_alpha(points)
     if p is not None and p[0] <= XMAX:
         L.append(rf"\addplot[only marks, mark=*, mark size=1.25pt, {color}, forget plot] coordinates {{({p[0]:.4f},{p[1]:.4f})}};")
 
 
-def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
+def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None, xr1_r22=None, rldx_r22=None):
     xr1 = json.loads(Path(xr1_path).read_text())["r18"]
     rldx = json.loads(Path(rldx_path).read_text())["r18"]
     r21 = None if xr1_r21 is None else [json.loads(Path(p).read_text())["r21"] for p in (xr1_r21, rldx_r21)]
+    r22 = None if xr1_r22 is None else [json.loads(Path(p).read_text())["r22"] for p in (xr1_r22, rldx_r22)]
+    dot = lambda pol, side, kind: None if r22 is None else frozen(r22[pol], side, kind)
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()[:16]
     panels = [("Seen tasks", xr1, "seen", 0), ("Unseen tasks", xr1, "unseen", 0),
               ("Seen tasks", rldx, "seen", 1), ("Unseen tasks", rldx, "unseen", 1)]
@@ -80,9 +97,11 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
          "% Monitors: mean over seeds 0-2 at each calibration target alpha; timers: deterministic. Dots: alpha = 0.05.",
          *([] if r21 is None else [f"% Bands from R21 (branch claude/r21-native-bands): {Path(xr1_r21).name} (sha256 "
                                    f"{sha(xr1_r21)}...), {Path(rldx_r21).name} (sha256 {sha(rldx_r21)}...)."]),
+         *([] if r22 is None else [f"% Timer dots: frozen timers of Tables I and III from R22: {Path(xr1_r22).name} (sha256 "
+                                   f"{sha(xr1_r22)}...), {Path(rldx_r22).name} (sha256 {sha(rldx_r22)}...)."]),
          r"\begin{figure*}[t]", r"\centering", r"\begin{tikzpicture}",
-         r"\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.32cm},",
-         rf"  width=0.285\textwidth, height=4.1cm, xmin=0, xmax={XMAX}, ymin=0, ymax={YMAX},",
+         r"\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.5cm},",
+         rf"  width=0.28\textwidth, height=4.1cm, xmin=0, xmax={XMAX}, ymin=0, ymax={YMAX},",
          r"  xtick={0,0.05,0.1,0.15}, xticklabels={0,5,10,15},",
          r"  ytick={0,0.1,0.2,0.3,0.4}, yticklabel style={/pgf/number format/.cd, fixed, fixed zerofill, precision=1},",
          r"  tick label style={font=\footnotesize}, label style={font=\footnotesize}, title style={font=\footnotesize, yshift=-5pt},",
@@ -94,20 +113,20 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
         if i == 0:
             opts.append("legend to name=leadfprlegend")
         L.append(r"\nextgroupplot[" + ", ".join(opts) + "]")
-        L.append(rf"\draw[gray!50, densely dotted] (axis cs:0.05,0) -- (axis cs:0.05,{YMAX});")
+        L.append(rf"\draw[{GUIDE}] (axis cs:0.05,0) -- (axis cs:0.05,{YMAX});")
         for keys, color, name in MONITORS:
             curve(L, monitor(r, side, keys[pol]), "thick", color)
             if i == 0:
                 L.append(rf"\addlegendentry{{{name}}}")
         if side == "seen":
-            curve(L, timer(r, side, "P"), "very thick", TIM_C)
+            curve(L, timer(r, side, "P"), "very thick", TIM_C, at=dot(pol, side, "P"))
             if i == 0:
                 L.append(r"\addlegendentry{Timer P / E}")
                 L.append(rf"\addlegendimage{{{TIM_C}, densely dashed}}")
                 L.append(r"\addlegendentry{Timer G}")
         else:
-            curve(L, timer(r, side, "E"), "very thick", TIM_C)
-            curve(L, timer(r, side, "G"), "densely dashed", TIM_C)
+            curve(L, timer(r, side, "E"), "very thick", TIM_C, at=dot(pol, side, "G_abs"))
+            curve(L, timer(r, side, "G"), "densely dashed", TIM_C, at=dot(pol, side, "G"))
         if r21 is not None:
             for keys, color, _ in BANDS:
                 curve(L, band(r21[pol], side, keys[pol]), "line width=1.2pt, densely dotted, forget plot", color)
@@ -116,19 +135,20 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
             L += [r"\addlegendimage{black, thick}", r"\addlegendentry{Constant threshold}",
                   r"\addlegendimage{black, line width=1.2pt, densely dotted}", r"\addlegendentry{Own band}",
                   r"\addlegendimage{only marks, mark=*, mark size=1.25pt, black}", r"\addlegendentry{5\% calibration target}",
-                  r"\addlegendimage{legend image code/.code={\draw[gray!50, densely dotted, thick] (0.3cm,-0.11cm) -- (0.3cm,0.11cm);}}",
+                  r"\addlegendimage{legend image code/.code={\draw[" + GUIDE + r"] (0.3cm,-0.11cm) -- (0.3cm,0.11cm);}}",
                   r"\addlegendentry{5\% realized test FPR}"]
     caption = [r"\caption{Mean warning lead $\bar\ell$, the fraction of the task's time limit remaining at the alarm",
                r"averaged over failures (a miss counts as zero), against test FPR for monitors and timers alone. At a",
                r"given test FPR, a curve above the timer's indicates earlier warning. Curves average three single-model",
                r"seeds. Thresholds target up to 30\% FPR on calibration rollouts; the axis shows realized test rates",
-               r"through 15\%. Timer G is drawn on unseen tasks.}"]
+               r"through 15\%. Timer G is drawn on unseen tasks; timer dots are the operating points of Tables~\ref{tab:raw}",
+               r"and~\ref{tab:h1}.}"]
     # Review 2026-11-19 (author's request): panels grouped by policy under a ruled heading, one shared x label.
     heads = []
     for name, left, right in (("XR-1", "c1r1", "c2r1"), ("RLDX-1", "c3r1", "c4r1")):
         heads += [rf"\draw[black!60] ([yshift=13pt]group {left}.north west) -- ([yshift=13pt]group {right}.north east);",
-                  rf"\node[anchor=south, font=\footnotesize\bfseries, inner sep=1pt] at ([xshift=0.16cm, yshift=13.5pt]group {left}.north east) {{{name}}};"]
-    heads.append(r"\node[anchor=north, font=\footnotesize, inner sep=0pt] at ([xshift=0.16cm, yshift=-11pt]group c2r1.south east) {Test false-positive rate (\%)};")
+                  rf"\node[anchor=south, font=\footnotesize\bfseries, inner sep=1pt] at ([xshift=0.25cm, yshift=13.5pt]group {left}.north east) {{{name}}};"]
+    heads.append(r"\node[anchor=north, font=\footnotesize, inner sep=0pt] at ([xshift=0.25cm, yshift=-11pt]group c2r1.south east) {Test false-positive rate (\%)};")
     L += [r"\end{groupplot}", *heads, r"\end{tikzpicture}\\[1pt]", r"\ref{leadfprlegend}", *caption,
           r"\label{fig:leadfpr}", r"\vspace{-6pt}", r"\end{figure*}", ""]
     Path(out_path).write_text("\n".join(L))
@@ -136,4 +156,4 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:8])
