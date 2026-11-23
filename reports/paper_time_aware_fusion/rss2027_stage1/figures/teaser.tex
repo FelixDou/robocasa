@@ -79,10 +79,9 @@
 \draw[tim, line width=0.8pt] (20, 15.6) -- (20, 13.4) -- (29, 13.4) -- (29, 15.6);
 \node[below, inner sep=1pt, text=tim, font=\footnotesize] at (24.5, 13.2) {7.2\,s to timeout};
 \end{tikzpicture}
-\caption{Hide-and-Seek fused with the per-task timer P warns \textbf{9.6\,s earlier} on this failed XR-1
-rollout. Its score crosses the threshold at inference 8, P alarms at 20, and the task times out at 29
-(0.8\,s per inference, 5\% FPR target). Gray: a successful rollout of the same task. Example, chosen for
-illustration, from \emph{CloseToasterOvenDoor}.}
+\caption{Fusion on a seen task: Hide-and-Seek + P warns \textbf{9.6\,s earlier} than P on this failed XR-1 rollout
+(\emph{CloseToasterOvenDoor}, chosen for illustration). Its score crosses the threshold at inference 8, P alarms at 20,
+and the task times out at 29 (0.8\,s per inference). Gray: a success of the same task.}
 \label{fig:qualitative}
 \vspace{-14pt}
 \end{figure}

@@ -1,0 +1,12 @@
+% Fig. 1: figures/figure1/figure1.tex (built to figure1.pdf). Its data match R18 (timers) and R27b (Hide-and-Seek's 30/70
+% splits); analysis/unseen_lead_figure.py holds the curve computation.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure1/figure1.pdf}
+\caption{Early warning on unseen tasks. (A)~Mean lead: share of the time limit left at the first alarm, over failed
+rollouts (misses count as zero). Hide-and-Seek, published alarm rule: median and range over 20 random 30/70 calibration
+splits (mean of three models), where at least 15 contribute; dots: 5\% calibration target. Timer E uses elapsed time
+alone; G also receives the limit. (B)~One illustrative failed rollout at that target: Hide-and-Seek warned 50.4\,s before E.}
+\label{fig:unseen}
+\vspace{-14pt}
+\end{figure}

@@ -1,0 +1,60 @@
+{
+ "source": "R27b, representative 30/70 assignment (XR-1 split 6)",
+ "rule": "band earlier than E, E before the limit; per task the rollout whose gap is closest to the median gap (0.351 of H_k); the six tasks closest to it",
+ "rollouts": [
+  {
+   "task": "WeighIngredients",
+   "rollout_id": "be906a798f8d77936e5fcf79",
+   "horizon": 188,
+   "L": 188,
+   "band_alarm": 61,
+   "timer_alarm": 127,
+   "start": 28
+  },
+  {
+   "task": "RecycleBottlesByType",
+   "rollout_id": "060bbf0c39a1130abd063bf6",
+   "horizon": 179,
+   "L": 179,
+   "band_alarm": 64,
+   "timer_alarm": 127,
+   "start": 27
+  },
+  {
+   "task": "MakeIceLemonade",
+   "rollout_id": "045fdb07304749e801fdf177",
+   "horizon": 188,
+   "L": 188,
+   "band_alarm": 51,
+   "timer_alarm": 125,
+   "start": 28
+  },
+  {
+   "task": "DeliverStraw",
+   "rollout_id": "74717434c269675fe5e00a6f",
+   "horizon": 160,
+   "L": 160,
+   "band_alarm": 64,
+   "timer_alarm": 127,
+   "start": 24
+  },
+  {
+   "task": "WaffleReheat",
+   "rollout_id": "2da841ff0b3b0a4322d41fd1",
+   "horizon": 254,
+   "L": 254,
+   "band_alarm": 53,
+   "timer_alarm": 127,
+   "start": 38
+  },
+  {
+   "task": "SteamInMicrowave",
+   "rollout_id": "05b039232948e3dce7fd7001",
+   "horizon": 132,
+   "L": 132,
+   "band_alarm": 89,
+   "timer_alarm": 125,
+   "start": 20
+  }
+ ]
+}

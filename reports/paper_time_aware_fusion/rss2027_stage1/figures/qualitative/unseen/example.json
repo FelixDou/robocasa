@@ -1,0 +1,23 @@
+{
+ "note": "Fig. 1 example, chosen for illustration from the shortlist (R27b, XR-1, representative 30/70 assignment 6): a clear scene, gap near the median",
+ "task": "DeliverStraw",
+ "rollout_id": "74717434c269675fe5e00a6f",
+ "policy": "XR-1",
+ "horizon": 160,
+ "L": 160,
+ "band_alarm": 64,
+ "timer_alarm": 127,
+ "seconds_per_inference": 0.8,
+ "frames": {
+  "start": "figures/qualitative/unseen/frames/DeliverStraw_74717434_t24.png",
+  "band": "figures/qualitative/unseen/frames/DeliverStraw_74717434_t64.png",
+  "timer": "figures/qualitative/unseen/frames/DeliverStraw_74717434_t127.png",
+  "limit": "figures/qualitative/unseen/frames/DeliverStraw_74717434_t160.png"
+ },
+ "frame_inferences": {
+  "start": 24,
+  "band": 64,
+  "timer": 127,
+  "limit": 160
+ }
+}

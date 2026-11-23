@@ -1,0 +1,76 @@
+% Self-contained, single-column version. Compile this file from its directory.
+% Plot coordinates are the exported Figure 1 data, copied without smoothing.
+% Band, median and target: published 30/70 calibration procedure (20 assignments).
+% At each realized FPR the range spans the available assignments (at least 15).
+% Lines within each assignment average three training seeds. Markers show the
+% median realized FPR and median lead across assignments at the nominal 5% target.
+% The standalone class is not in this TeX install; a page of exactly the picture's size gives the same output.
+\documentclass{article}
+\usepackage[paperwidth=88mm,paperheight=76mm,margin=0pt]{geometry}
+\pagestyle{empty}\setlength{\parindent}{0pt}\setlength{\topskip}{0pt}\setlength{\maxdepth}{0pt}
+\usepackage{tikz}
+\usepackage{graphicx,pgfplots}
+\pgfplotsset{compat=1.18}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{17252D}
+\definecolor{subtle}{HTML}{47545B}
+\definecolor{axisgray}{HTML}{758087}
+\definecolor{gridgray}{HTML}{E0E5E8}
+\definecolor{hs}{HTML}{184C97}
+\definecolor{hsfill}{HTML}{DDE8F7}
+\definecolor{timerE}{HTML}{B45316}
+\definecolor{timerG}{HTML}{69747B}
+\newcommand{\hfont}{\fontsize{8.8}{10}\selectfont\bfseries}
+\newcommand{\bodyfont}{\fontsize{7.3}{8.3}\selectfont}
+\newcommand{\smfont}{\fontsize{7}{8}\selectfont}
+\newcommand{\labfont}{\fontsize{7.4}{8.4}\selectfont\bfseries}
+\pgfplotsset{lead/.style={scale only axis,width=35.2mm,height=21.5mm,
+ xmin=0,xmax=15,ymin=0,ymax=45,xtick={0,5,10,15},ytick={0,20,40},xticklabels={0,5,10,15},yticklabels={0,20,40},
+ xlabel={},ylabel={},axis lines*=left,axis line style={axisgray,line width=.35pt},
+ tick align=outside,major tick length=1.4pt,tick style={axisgray,line width=.35pt},
+ ymajorgrids,grid style={gridgray,line width=.28pt},ticks=major,
+ tick label style={font=\smfont,text=subtle,inner sep=1pt},
+ scaled ticks=false,clip=true,enlargelimits=false}}
+\newcommand{\plots}[1]{%
+ \addplot[draw=none,fill=hsfill] table {data/#1_range.dat} \closedcycle;
+ \addplot[timerG,line width=.65pt,dash pattern=on 2.4pt off 1.65pt] table {data/#1_timer_g.dat};
+ \addplot[timerE,line width=1.15pt,line join=round] table {data/#1_timer_e.dat};
+ \addplot[hs,line width=1.4pt,line join=round] table {data/#1_median.dat};
+ \addplot[only marks,mark=*,mark size=1.9pt,mark options={fill=hs,draw=white,line width=.55pt}] table {data/#1_target.dat};
+}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={text=ink,inner sep=0pt,outer sep=0pt}]
+\path[use as bounding box] (0,-5) rectangle (88,71);
+% A. Shared scales and legend keep the data area clear.
+\node[anchor=west,font=\hfont] at (1,68.5) {A\hspace{4.5pt}Warning lead on unseen tasks};
+\draw[hsfill,line width=4.5pt] (1,63.3)--(5.5,63.3);
+\draw[hs,line width=1.4pt] (1,63.3)--(5.5,63.3);
+\node[anchor=west,font=\bodyfont] at (6.7,63.3) {Hide-and-Seek};
+\draw[timerE,line width=1.15pt] (26.7,63.3)--(31.1,63.3);
+\node[anchor=west,font=\bodyfont] at (32.3,63.3) {Timer E (elapsed)};
+\draw[timerG,line width=.65pt,dash pattern=on 2.4pt off 1.65pt] (55.6,63.3)--(60.0,63.3);
+\node[anchor=west,font=\bodyfont] at (61.2,63.3) {Timer G (given limit)};
+\node[font=\labfont] at (27.4,58.7) {XR-1};
+\node[font=\labfont] at (67.6,58.7) {RLDX-1};
+\begin{axis}[lead,at={(9.8mm,34.6mm)},anchor=south west]
+ \plots{xr1}
+\end{axis}
+\begin{axis}[lead,at={(50mm,34.6mm)},anchor=south west,yticklabels={}]
+ \plots{rldx1}
+\end{axis}
+\node[rotate=90,font=\bodyfont] at (2.1,45.35) {Mean lead (\% of time limit)};
+\node[font=\bodyfont] at (47.5,27.7) {Realized test false-positive rate (\%)};
+% B. These are event snapshots, with the exact time until the limit printed below.
+\draw[gridgray,line width=.45pt] (1,24.4)--(87,24.4);
+\node[anchor=west,font=\hfont] at (1,21.3) {B\hspace{4.5pt}50.4 s earlier on one failed rollout};
+\node[anchor=east,font=\smfont,text=subtle] at (87,21.3) {XR-1 / \textit{DeliverStraw}};
+\foreach \x/\name/\rgb/\titletext/\remaining in {
+  1/band/hs/Hide-and-Seek alarm/76.8 s remaining,
+  30.3/timer/timerE/Timer E alarm/26.4 s remaining,
+  59.7/limit/ink/Timeout/0 s remaining}{
+ \node[anchor=south west] at (\x,3.55) {\includegraphics[width=27.3mm,trim=0 0 0 50,clip]{frames/\name.png}};
+ \node[anchor=north west,font=\labfont,text=\rgb] at (\x,2.3) {\titletext};
+ \node[anchor=north west,font=\smfont,text=subtle] at (\x,-1.25) {\remaining};
+}
+\end{tikzpicture}
+\end{document}

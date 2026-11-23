@@ -3099,3 +3099,30 @@ From a reviewer's comments on v6. The code still caps E's alarm at the final inf
 - 6 pages; page 5 full; every column starts at a heading, paragraph or sentence; contribution 2 ends on
   page 1; no overfull boxes.
 - **`draft_v6`:** refreshed (text identical to `main.pdf`); the tag moves to this commit.
+
+## Update 2026-11-24 (v6-d): Shinoda sensei's final directions, published calibration split, new Fig. 1
+
+From `RSS2027_final_revision_directions_v5.docx`. New analyses: R27 and R27b (`claude/r22-fixed-paths`,
+`docs/r27_band_split_plan.md`, `docs/r27b_split_controls_plan.md`).
+
+1. **Primary evidence:** lead against FPR leads the abstract, Sec. VI-B and the conclusion. Retrospectively matched
+   gains come second and are labeled a descriptive check.
+2. **Headline moved to the published 30/70 split** (median [range] of 20 random splits, unseen tasks):
+   XR-1 0.064 [0.023, 0.098], RLDX-1 0.101 [0.053, 0.148]. The fixed 50/50 split (0.147, 0.143) beats 20 and 18 of 20
+   random 50/50 splits, so it was a favorable draw. Gains and first-step differences are positive in all 80 splits.
+3. **Curve claim narrowed:** the median curve is above E from about 6% FPR on XR-1 and 7% on RLDX-1, and stays below G
+   through 15%. Sensei's "across realized FPRs" sentence does not hold at low FPR on XR-1.
+4. **Hide-and-Seek:** its alarm rule is the published one. The model is our reimplementation from the paper, as its code
+   is not released, with our own training settings (Sec. IV-A, Limitations).
+5. **Calibration:** the finite-sample guarantee applies to the timers only. Own bands use SAFE's empirical quantile, so
+   5% is a target for them.
+6. **Structure:** H1 to H3 are "Secondary fusion hypotheses". The first-observation control follows the main result.
+   The old single-model table is removed, so the task-type table is Table IV.
+7. **Fig. 1 (author's design, `figures/figure1/`):** (A) lead against FPR on unseen tasks, (B) one failed DeliverStraw
+   rollout, where Hide-and-Seek warns 50.4 s before E. `analysis/check_figure1.py` confirms its data match R18 and R27b.
+   For page 1 the figure is 76 mm tall (was 90.5 mm): shorter axes, frames cropped at the top, tighter spacing. The
+   class line changed because `standalone` is not in this TeX install.
+- 6 pages; page 5 full; every column starts at a heading, paragraph or sentence; contribution 2 ends on page 1; no
+  overfull boxes.
+- **`draft_v6`:** refreshed (text identical to `main.pdf`), inputs `figures/figure1/float_v6`, `related_work_v6`,
+  `lead_fpr_v6`, `refs_v6`; the tag moves to this commit. PDF, LaTeX and message in `../sensei_update_20261124/to_send/`.

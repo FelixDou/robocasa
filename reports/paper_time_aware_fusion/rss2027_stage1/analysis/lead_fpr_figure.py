@@ -139,12 +139,10 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None, xr1_r22=Non
                   r"\addlegendimage{only marks, mark=*, mark size=1.25pt, black}", r"\addlegendentry{5\% calibration target}",
                   r"\addlegendimage{legend image code/.code={\draw[" + GUIDE + r"] (0.3cm,-0.11cm) -- (0.3cm,0.11cm);}}",
                   r"\addlegendentry{5\% realized test FPR}"]
-    caption = [r"\caption{Mean warning lead $\bar\ell$, the fraction of the task's time limit remaining at the alarm",
-               r"averaged over failures (a miss counts as zero), against test FPR for monitors and timers alone. At a",
-               r"given test FPR, a curve above the timer's indicates earlier warning. Curves average three single-model",
-               r"seeds. Thresholds target up to 30\% FPR on calibration rollouts; the axis shows realized test rates",
-               r"through 15\%. Timer G is drawn on unseen tasks; timer dots are the operating points of Tables~\ref{tab:raw}",
-               r"and~\ref{tab:h1}.}"]
+    caption = [r"\caption{Mean warning lead $\bar\ell$ against test FPR for monitors and timers alone. At a given test FPR, a",
+               r"curve above the timer's indicates earlier warning. Curves average three single-model seeds. Thresholds target",
+               r"up to 30\% FPR on calibration rollouts; the axis shows realized test rates through 15\%. Timer G is drawn on",
+               r"unseen tasks; timer dots are the operating points of Tables~\ref{tab:raw} and~\ref{tab:h1}. Own bands: one fixed 50/50 calibration split.}"]
     # Review 2026-11-19 (author's request): panels grouped by policy under a ruled heading, one shared x label.
     heads = []
     for name, left, right in (("XR-1", "c1r1", "c2r1"), ("RLDX-1", "c3r1", "c4r1")):
