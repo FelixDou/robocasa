@@ -3359,3 +3359,28 @@ cut earlier for space and add one pointer, so the page breaks stay as before:
 - "SAFE's band ensembles never clearly beat the timers (at most 17 of 20 splits; Table II)" (SAFE-LSTM on RLDX-1).
 "RLDX-1" no longer breaks at its hyphen there. 6 pages, same column starts, page 5 full, no overfull boxes;
 `draft_v6`, to-send PDF, LaTeX zip (test-compiled) and message updated.
+
+## Draft v7 (2026-11-24): Shinoda sensei's final directions on v6
+
+From `RSS2027_final_revision_directions_v6.docx` (three clarifications; no new analysis; "avoid adding new
+methodological complexity"). Snapshot: `draft_v7.tex` with `figures/figure1/float_v7.tex` (`figure1_v7.pdf`),
+`sections/related_work_v7.tex`, `figures/lead_fpr_v7.tex` and `refs_v7.bib`. To send:
+`../sensei_update_20261124_v7/to_send/` (`RSS2027_Stage1_draft_v7.pdf`, `RSS2027_Stage1_draft_v7_latex.zip`,
+`message_to_sensei.txt`).
+1. **Timer P (Sec. III):** "$\rho_k$ is the 95th percentile of task $k$'s training success durations as a fraction of
+   $H_k$." Checked in the code: `quantile_timer.rho` takes numpy's linear 0.95-quantile of $L/H_k$ over the task's
+   training successes (RLDX-1 through `rldx_test_table`, same function).
+2. **Fig. 1 caption:** "each of 20 random 30/70 calibration splits gives a curve (three-model mean), linearly
+   interpolated on a common FPR grid; line and shading: median and range where at least 15 reach that FPR. The range
+   shows sensitivity to the split, not a confidence interval." This is what `unseen_lead_figure.published_curve`
+   and R27d's `median_curve` (Fig. 2) do: 301 points over 0-15% test FPR, each split's curve interpolated only within
+   its own FPR range. The test rollouts are the same in every split. Fig. 2's caption adds "aligned as in Fig. 1"
+   (`analysis/lead_fpr_figure.py`, regenerated). Table II's caption adds "(not a CI)" after "Median [range] over 20
+   random 30/70 calibration splits".
+3. **Abstract:** "a benchmark-aware timer given the task's time limit" (G), so it is not read as E.
+
+Page 1 kept its v6 length: the caption grew by about one line and the abstract by one, offset by "4.7% FPR" (was "an
+FPR of 0.047"), "every failure is a timeout" (was "a failure is by construction a timeout"), "with less time left"
+(dropped "at the later state"), and in the caption "E uses ..." (was "Timer E uses ...") and "An illustrative failure"
+(was "One illustrative failed rollout"). 6 pages, every column starts and ends as in v6, contribution 2 ends on page 1,
+page 5 full, references on page 6, no overfull boxes.

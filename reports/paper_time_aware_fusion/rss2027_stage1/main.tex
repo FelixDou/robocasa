@@ -67,7 +67,7 @@
 
 \begin{abstract}
 On benchmarks that end an episode at success or timeout, elapsed time alone can predict the
-recorded outcome: on RoboCasa365, a timer given the task's time limit warns before timeout on all 380 XR-1 test
+recorded outcome: on RoboCasa365, a benchmark-aware timer given the task's time limit warns before timeout on all 380 XR-1 test
 failures at a 5\% false-positive rate (FPR) target. A runtime monitor for a vision-language-action (VLA) policy
 should therefore be credited only for warning earlier than a time-only timer at a comparable false-alarm rate. We apply this detector-agnostic test to monitors on two VLAs, alone and fused with a timer. On unseen tasks, Hide-and-Seek under its original alarm rule gives more warning lead than an elapsed-time timer that does not use the task
 limit from about 6\% FPR on XR-1 and 7\% on RLDX-1 (median of 20 random calibration splits). Against a timer matched retrospectively within the same test false-alarm budget (realized FPRs 7.8\% and 10.5\%,
@@ -91,14 +91,16 @@ ROC-AUC of the same LSTM on the policy's features (0.888 against 0.878 on XR-1).
 timeliness (FIPER~\cite{romer2025fiper}, Hide-and-Seek), but rarely with what the robot knows for
 free: elapsed time.
 
+% Draft v7: page 1 kept at its v6 length after the Fig. 1 caption grew ("an FPR of 0.047" -> "4.7% FPR",
+% "a failure is by construction a timeout" -> "every failure is a timeout", "at the later state" dropped).
 This omission matters under success-terminated, time-limited protocols such as
 RoboCasa365 and LIBERO~\cite{liu2023libero}. An episode ends at the first success or at a fixed time
-limit, so a failure is by construction a timeout, and evaluation confounds failure prediction with duration. On our validation set, a timer at 90\% of the limit flags all failures at an FPR of 0.047. SAFE, noting that time alone
+limit, so every failure is a timeout, and evaluation confounds failure prediction with duration. On our validation set, a timer at 90\% of the limit flags all failures at 4.7\% FPR. SAFE, noting that time alone
 separates LIBERO outcomes, evaluates each task at a common rollout length~\cite[App.~B.5]{gu2025safe}. That removes duration from offline metrics, but a deployed robot knows elapsed time. What a monitor can add is an
 earlier alarm.
 
 Earlier warnings may leave more time for recovery, as a pilot of XR-1~\cite{xiaomi2026robotics} on five of our own tasks suggests. Continuations resampled from 40 failing rollouts succeeded 31\% of the time from the failing stage's start and 9\% from a later
-stage-progress alarm, with less time left at the later state. FIPER and RESCUE note the length cue
+stage-progress alarm, with less time left. FIPER and RESCUE note the length cue
 too~\cite{romer2025fiper,ahmedt2026rescue}; the open question is whether monitors carry
 early warning beyond it. We therefore test whether a monitor under its own alarm rule warns
 \emph{earlier} than a time-only timer at comparable false alarms (Fig.~\ref{fig:unseen}) and, secondarily, what fusion adds.
@@ -134,8 +136,11 @@ alarm. A rollout of length $L$ ends at success or at $H_k$. For a failure ($L = 
 time~\cite{romer2025fiper}, with $\ell = 0$ for a miss or an alarm at the final inference (FIPER averages over detected
 failures only). The mean lead $\bar\ell$ over all failures thus combines recall and earliness.
 
+% Draft v7 (final directions on v6, point 1): rho_k is a fraction of H_k, numpy's linear 0.95-quantile of L/H_k
+% over the task's training successes (quantile_timer.rho on dev_fractions; RLDX-1: rldx_test_table,
+% qt.rho(rr.dev_fractions(train, tasks), rr.Q)); timer_idx alarms at ceil(min(1, rho_k + delta) H_k - EPS).
 \textbf{Time-only timers.} The \emph{per-task timer} P alarms once $t \ge c_k H_k$, with
-$c_k = \min(1, \rho_k + \delta)$, where $\rho_k$ is the 95th percentile of task $k$'s training success durations.
+$c_k = \min(1, \rho_k + \delta)$, where $\rho_k$ is the 95th percentile of task $k$'s training success durations as a fraction of $H_k$.
 $\delta$ is calibrated (Sec.~\ref{sec:guarantee}).
 P~needs~each task's successes but no failures or features.
 
@@ -346,7 +351,7 @@ Hide-and-Seek & 0.739\sd{0.029} & \textbf{0.246}\sd{0.009} & \underline{0.786}\s
 % median [min, max] of matched_gain, median fpr, median fp / matched_timer_fp over the 20 assignments.
 \begin{table}[t]
 \caption{Own bands on unseen tasks: $\Delta\bar\ell$ over matched E (first-step rows: full $-$ control). FA: false
-alarms, band / E. Median [range] over 20 random 30/70 calibration splits. \textbf{Bold}: range above zero.}
+alarms, band / E. Median [range] over 20 random 30/70 calibration splits (not a CI). \textbf{Bold}: range above zero.}
 \label{tab:band}
 \centering
 \footnotesize

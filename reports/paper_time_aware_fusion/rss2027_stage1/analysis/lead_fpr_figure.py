@@ -167,7 +167,7 @@ def main(xr1_path, rldx_path, out_path, xr1_r21=None, rldx_r21=None, xr1_r22=Non
                   r"\addlegendimage{only marks, mark=*, mark size=1.25pt, black}", r"\addlegendentry{5\% calibration target}",
                   r"\addlegendimage{legend image code/.code={\draw[" + GUIDE + r"] (0.3cm,-0.11cm) -- (0.3cm,0.11cm);}}",
                   r"\addlegendentry{5\% realized test FPR}"]
-    bands = (r"Own bands: median over 20 random 30/70 calibration splits." if r27d is not None
+    bands = (r"Own bands: median over 20 random 30/70 calibration splits, aligned as in Fig.~\ref{fig:unseen}." if r27d is not None
              else r"Own bands: one fixed 50/50 calibration split.")
     caption = [r"\caption{Mean warning lead $\bar\ell$ against test FPR for monitors and timers alone. Curves average three single-model seeds. Thresholds target",
                r"up to 30\% FPR on calibration rollouts; the axis shows realized test rates through 15\%. Timer G is drawn on",
