@@ -13,10 +13,9 @@
 \label{sec:related}
 
 \textbf{Failure detection from policy internals.}
-SAFE learns a failure score from VLA features, with a conformal band~\cite{gu2025safe}. SAFECAST changes
-the training data of such monitors~\cite{rajaprakash2026safecast}. Hide-and-Seek learns from rollout-level
-labels~\cite{park2026hideseek}, FailureSpot targets timestamp-level detection~\cite{ma2026failurespot},
-and Soddy et al. study pre-action predictability~\cite{soddy2026memoryvla}. FIPER notes that accumulated scores flag failures mostly
+SAFE learns a failure score from VLA features, with a conformal band~\cite{gu2025safe}. Hide-and-Seek learns from rollout-level labels~\cite{park2026hideseek}; SAFECAST changes the
+training data~\cite{rajaprakash2026safecast}, FailureSpot targets timestamps~\cite{ma2026failurespot}, and Soddy et al.
+study pre-action predictability~\cite{soddy2026memoryvla}. FIPER notes that accumulated scores flag failures mostly
 because failed rollouts are longer~\cite{romer2025fiper}, and ActProbe feeds the normalized
 timestep to its model~\cite{huang2026actprobe}, but neither reports an elapsed-time detector. Under
 success-terminated execution, duration is a shortcut~\cite{geirhos2020shortcut} only

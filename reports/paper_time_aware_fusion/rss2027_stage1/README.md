@@ -3187,3 +3187,30 @@ to its Stage 1 test false alarms, instead of Hide-and-Seek + P against P on seen
   H1–H4, RW and CIs wording. 6 pages, page 5 full, every column starts at a heading or paragraph, contribution 2
   on page 1, no overfull boxes.
 - **`draft_v6`** (and `related_work_v6`, `lead_fpr_v6`) regenerated; text identical to `main.pdf`.
+
+## Update 2026-11-24 (v6-g): template formatting restored (RSS 2027 rules)
+
+**Rules checked** (roboticsconference.org/information/cfp/ and /author-faq/, both 2027): Stage 1 is "5+1",
+up to 5 pages of content and exactly 1 page of references; "Do not modify the formatting provided in the
+templates", and changes to "font sizes, page dimensions, line spacing, etc." may lead to desk rejection. Neither
+page names a bibliography style; the template's own text asks for `plainnat.bst`. This supersedes the
+2026-11-04 compliance row that accepted small negative float gaps.
+
+**Changes:**
+- `\bibliographystyle{plainnat}` (was `plainnat_initials`, which only abbreviated given names).
+- All six negative `\vspace` after floats removed (Fig. 1 −14 pt, Fig. 2 −6 pt, tables −1/−8 pt).
+- Table row and rule spacing back to defaults (`\arraystretch` 0.92 and the booktabs rule seps removed).
+  Kept: `\tabcolsep` and the small table fonts (width only; the template has no tables).
+- References fit page 6: Soddy et al., ReDiffuser and SAFECAST print as "et al." (`and others`), partly undoing
+  the earlier full-author-list audit; no citation dropped.
+- Measured cost before cutting: `plainnat` alone ran 3 reference lines onto page 7; template spacing alone
+  spilled 12 content lines.
+- Content cuts (about 12 lines): abstract "under their published conformal bands"; intro SAFE sentence and
+  closing line tightened, pilot paragraph opens with its own sentence; RW SAFECAST/FailureSpot/Soddy merged;
+  Sec. VI-B realized-FPR repeat (in Table II and abstract), "recovery is Stage 2's question", SAFE-MLP's later
+  warning on RLDX-1 (−0.126), FIPER's "(five tasks, two on a real robot)" and closing clause; Sec. VI-C H1
+  atomic/composite ranges and SAFE-LSTM's RLDX-1 sentence (in Table III); Table IV caption shortened.
+- 6 pages: content to the bottom of page 5, references fill page 6; every column starts at a heading,
+  paragraph or sentence; contribution 2 on page 1; no overfull boxes. Pages 1–6 proofread visually.
+- **`draft_v6`** (with `related_work_v6`, `lead_fpr_v6`, `figure1/float_v6`, `refs_v6`) regenerated; text
+  identical to `main.pdf`. The LaTeX zip no longer needs `plainnat_initials.bst`.
