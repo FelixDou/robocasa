@@ -3272,3 +3272,28 @@ shares the margin δ. Layout unchanged (same column starts, page 5 full); `draft
   paragraph. The single-model example stays out.
 - 6 pages, page 5 full, every column starts at a heading, paragraph or sentence, contribution 2 on page 1, no
   overfull boxes. `draft_v6` regenerated (text identical).
+
+## Update 2026-11-24 (v6-k): R27c, every own band on the same 20 random 30/70 splits
+
+R27c (branch `claude/r22-fixed-paths` `4a4b289b`, run `r27c_split_all_bands_20261124_165652`, `R27c OK`; evidence
+`reports/r27c_split_all_bands_evidence/` on that branch, `seen_unseen_tables_r27c.json` `3c33f64f…`,
+`rldx_e1b_r27c.json` `6225710a…`) refits SAFE-MLP's and SAFE-LSTM's bands on R27's 20 random 30/70 assignments and
+compares every band with E and G (unseen) and P (seen) on them. Gates: the fixed 50/50 split reproduces R21 exactly
+(Q0), Hide-and-Seek's rows against E equal R27's (Q1), and every assignment is a 30/70 partition (Q2).
+
+- **Table II:** no split labels; SAFE rows are now median [range] over the 20 splits (XR-1 SAFE-MLP −0.004
+  [−0.016, 0.011], SAFE-LSTM −0.028 [−0.054, 0.005]; RLDX-1 −0.001 [−0.009, 0.008], 0.024 [−0.023, 0.050]);
+  caption "Median [range] over 20 random 30/70 calibration splits. Bold: range above zero."
+- **Sec. IV-A:** every band uses the published 30/70 split ("SAFE states none"); Fig. 2 keeps one fixed 50/50 split.
+- **Sec. VI-B, matching paragraph:** P on seen tasks trails Hide-and-Seek's band in all 20 splits (0.054 [0.032,
+  0.072], 0.067 [0.040, 0.095]); G leads on unseen tasks in 17 and 15 of 20. The fixed 50/50 sentence keeps only the
+  favorable-draw clause.
+- **Sec. VI-B, other monitors:** SAFE's band ensembles never clearly beat the timers and, on seen tasks, trail P in
+  all 20 splits (SAFE-LSTM on both policies; SAFE-MLP on RLDX-1, −0.130 [−0.188, −0.096]).
+- **Conclusion:** "no monitor alone clearly beats a timer told the limit" is narrowed to G on unseen tasks;
+  matching "agrees in all 20 splits, also against P on seen tasks". "Fusion gives smaller gains" (no "secondary").
+- **Intro:** "(0.888 against 0.878 on XR-1)".
+- **Scope:** the split ranges vary only the calibration assignment; no test-rollout bootstrap was run for R27c.
+- 6 pages, page 5 identical to before, every column starts at a heading, paragraph or sentence, contribution 2 on
+  page 1, no overfull boxes. `draft_v6` regenerated (text identical); to-send PDF, LaTeX zip (test-compiled) and
+  message (new point E) updated.
