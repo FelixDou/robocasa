@@ -505,16 +505,16 @@ All {\ctl(38/20)} & 1.3 & 3.9 & 5.7 & 11.1 & 23.3 & 10.2 \\
 % 20/20 for SAFE-LSTM (-0.0409, -0.0272) and RLDX-1 SAFE-MLP (-0.1297 [-0.1878, -0.0962]).
 % R27b (claude/r22-fixed-paths b103e21e, run r27b_split_controls_20261124_020457, R27b OK): 20 random 50/50
 % assignments, ensemble band vs matched E: 0.0944 [0.0273, 0.1418] (XR-1), 0.1062 [0.0431, 0.1546] (RLDX-1),
-% positive in 20/20 on both (r27b.half[j].matched.gain).
+% positive in 20/20 on both (r27b.half[j].matched.gain). Not in the text since v6-o (author's request).
 \textbf{Hide-and-Seek's original alarm rule warns earlier than E (Fig.~\ref{fig:unseen}).} The median curve over the 20 splits gives more lead than E from about
 6\% realized test FPR on XR-1 and at every FPR it reaches on RLDX-1 (from 7\%). Split by split, the curve stays above E at
 every FPR above 7\% in 13 of 20 splits on XR-1 and 17 of 20 on RLDX-1; all splits lie above E from 10.3\% and 8.2\%. The median stays below G, which is told $H_k$, through 15\% on both policies.
 
 \textbf{Retrospective matching gives the same direction (Table~\ref{tab:band}).} The ensemble's band realizes a median 7.8\% and 10.5\%
 test FPR. E, matched to at most its test false alarms, trails it in all 20 splits on both policies, by
-a median of 0.064 [0.023, 0.098] and 0.101 [0.053, 0.148] of the time limit; P on seen tasks, by
-0.054 [0.032, 0.072] and 0.067 [0.040, 0.095]. G, told $H_k$, leads on unseen tasks in 17 and 15 of 20. With random 50/50 splits instead, the median gains
-over E are 0.094 and 0.106, positive in all 20 splits.
+a median of 0.064 [0.023, 0.098] and 0.101 [0.053, 0.148] of the time limit; P on seen tasks, matched the same way, by
+0.054 [0.032, 0.072] and 0.067 [0.040, 0.095]. G, told $H_k$, leads on unseen tasks in 17 and 15 of 20 splits
+(median gains $-$0.035 and $-$0.043), as in~Fig.~\ref{fig:unseen}.
 
 \textbf{Features acquired during execution carry additional predictive information.} A control retrained on repeated
 first-inference features keeps the initial scene and elapsed time, not later features. In every split the full model warns earlier than
@@ -525,8 +525,8 @@ the best control within its test false-alarm budget (chosen on test data, favori
 target, learned detectors catch at most 68\% of XR-1's seen-task failures before the limit; P and G,
 which never read the policy, catch 95\% and 100\% (bACC 0.95 and 0.99, against at most
 0.81). E catches only half (0.72): on tasks with shorter limits, the episode ends first. Across FPRs, on seen tasks the monitors' curves stay near or below P's, except Hide-and-Seek's; on unseen tasks SAFE-MLP's curve lies on E's, as its summed score mostly counts inferences. At the 5\% target, SAFE's band ensembles never clearly beat the timers
-(Table~\ref{tab:band}) and on seen tasks trail P in all 20 splits (SAFE-LSTM on both policies;
-SAFE-MLP on RLDX-1, $-$0.130 [$-$0.188, $-$0.096]).
+(at most 17 of 20 splits; Table~\ref{tab:band}) and on seen tasks trail P in all 20 splits (SAFE-LSTM on both policies;
+SAFE-MLP on \mbox{RLDX-1}, $-$0.130 [$-$0.188, $-$0.096]).
 
 \textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks,
 two on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer in

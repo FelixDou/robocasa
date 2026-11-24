@@ -3348,3 +3348,14 @@ fixed 50/50 split), a stale Metrics clause and an unlabeled CI.
   RLDX-1 is R27's corrected count), Table II, Figs. 1 and 2, E1's 135 of 400, captions, references (no undefined).
 - 6 pages, same column starts, page 5 full, no overfull boxes; `draft_v6`, to-send PDF, LaTeX zip (test-compiled)
   and message updated.
+
+## Update 2026-11-24 (v6-o): the random 50/50 sentence leaves Sec. VI-B
+
+At the author's request, "With random 50/50 splits instead, the median gains over E are 0.094 and 0.106, positive in
+all 20 splits" is deleted (no claim depends on it; R27b keeps the numbers). The freed lines restore two clarifications
+cut earlier for space and add one pointer, so the page breaks stay as before:
+- "P on seen tasks, matched the same way, by 0.054 [0.032, 0.072] and 0.067 [0.040, 0.095]";
+- "G, told $H_k$, leads on unseen tasks in 17 and 15 of 20 splits (median gains −0.035 and −0.043), as in Fig. 1";
+- "SAFE's band ensembles never clearly beat the timers (at most 17 of 20 splits; Table II)" (SAFE-LSTM on RLDX-1).
+"RLDX-1" no longer breaks at its hyphen there. 6 pages, same column starts, page 5 full, no overfull boxes;
+`draft_v6`, to-send PDF, LaTeX zip (test-compiled) and message updated.
