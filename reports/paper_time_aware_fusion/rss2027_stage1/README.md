@@ -3245,3 +3245,9 @@ the first-step, H3, conclusion and Limitations sentences. A wording error introd
 lead score uses H_k", false for G) was corrected to "H_k scores lead but is unused by the monitor and E".
 - 6 pages, page 5 full, every column starts at a heading or paragraph, contribution 2 on page 1, no overfull
   boxes. `draft_v6` regenerated (text identical to `main.pdf`).
+
+## Update 2026-11-24 (v6-i): matching wording in Sec. III
+
+Sec. III now says the matched timer uses "one shared matching parameter across test tasks" (was "one cutoff
+over all test tasks"): matched E shares one cutoff κ, but matched P keeps task-specific cutoffs c_k H_k and
+shares the margin δ. Layout unchanged (same column starts, page 5 full); `draft_v6` regenerated.

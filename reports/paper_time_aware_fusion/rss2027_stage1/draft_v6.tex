@@ -149,7 +149,7 @@ to warn: if a rollout ends before E can warn, any terminal flag is scored as a m
 
 \textbf{Comparisons.} A monitor is evaluated \emph{alone}, under its own alarm rule (primary), and
 \emph{fused} with the timer, alarming at the first of the two, so its misses are covered and only its
-earlier alarms count (secondary). As realized test FPRs differ, we also compare a monitor with the timer \emph{matched} to its test false alarms (one cutoff over all test tasks, the smallest with at most as many); $\Delta\bar\ell$ is the gain in mean
+earlier alarms count (secondary). As realized test FPRs differ, we also compare a monitor with the timer \emph{matched} to its test false alarms (one shared matching parameter across test tasks, the smallest with at most as many); $\Delta\bar\ell$ is the gain in mean
 lead over it, a descriptive fairness check, as it is set on test successes after the
 fact; a robot would deploy the \emph{frozen} timer, calibrated at the target.
 
