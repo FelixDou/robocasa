@@ -3150,3 +3150,40 @@ From a review of draft v6. Each point checked against its source before editing.
   starts, contribution 2 on page 1, no overfull boxes.
 - **`draft_v6`** regenerated from `main.tex` (text identical); the tag moves to this commit. PDF, LaTeX zip and
   message in `../sensei_update_20261124/to_send/` rebuilt.
+
+## Update 2026-11-24 (v6-f): final review (`RSS2027_Stage1_v6_final_review.pdf`), E1 realigned
+
+Each point was checked against code, evidence or the cited paper before editing.
+
+**Corrections (the paper said something inaccurate):**
+1. **Band score.** Own bands average the three normalized *per-inference* scores, with no running maximum
+   (`scripts/xr1_lead_time/r21_native_bands.py`, docstring); Eq. 1 applies to Table III only. Table II's "Fused
+   with E" gives band and E half the budget each (same file, `fused`). Both now stated (Metrics; Table II caption).
+2. **First-step control.** Its target is the best *test* lead within the full band's test false-alarm budget
+   (`r25_band_ablation.py`, `paired`), which favors the control. Sec. VI-B says so.
+3. **0.888 vs 0.878.** From the exploratory August-cohort analysis (report §15.20), with per-task score
+   normalization; the intro now says "earlier XR-1 evaluation", "per-task score normalization", "rollout-level".
+4. **Scope.** "No monitor *alone* clearly beats a timer told the limit" (fused monitors beat P on seen tasks).
+   Abstract: "about 5 s of warning on seen atomic tasks" replaces "a few percent" (RLDX-1 pooled is 11.1%).
+5. **Frozen vs matched E.** Frozen E's κ is calibrated per fold; matched E uses one cutoff over all test tasks.
+6. **Table I heading** no longer shows 55.6% (a collection-cohort number, in Sec. VI-A).
+7. **CheckVLA** (arXiv 2607.26789, abstract): beats periodic replanning at matched policy calls, 36.1% vs 27.6%
+   success on RoboCasa365. Related work acknowledges it.
+
+**Extras:** FIPER's balanced TWA (its Eq. 41, App. B.4, read from the PDF) equals (ℓ̄ + 1 − FPR)/2 when failures
+run to the limit; abstract's SAFE claim limited to the 5% target; second "code not released" removed; reset test
+given with units (success within 1.25 H_k, −0.1 points [−0.4, 0.2], `docs/rldx_e2_plan.md`, second collection);
+"false alarms" spelled out and "full − control" in Table II; darker Table I deviations; Fig. 2 caption says the
+timer dots are frozen operating points; copy edits (inference timing, task selection, fixed quotas per task and
+outcome, future tense in Stage 2, P/G catch rates in the conclusion). Title unchanged.
+
+**E1 realigned (author's decision, 2026-11-24).** H4 and E1 now test the primary comparison: on unseen RLDX-1 tasks,
+recovery from Hide-and-Seek's own-band alarm (frozen at the 30/70 split with the median gain) against E matched
+to its Stage 1 test false alarms, instead of Hide-and-Seek + P against P on seen tasks. Design numbers unchanged
+(200 failures, 20 continuations, fresh H_k, task-resampled CI; point of no return secondary).
+
+- To fit: cut repeats (Comparisons' "main evidence" sentence, the Monitoring paragraph's α moved to Sec. IV-B, the
+  per-paper adaptations sentence, the conclusion's numbers, the Limitations' H_k sentence shortened) and tightened
+  H1–H4, RW and CIs wording. 6 pages, page 5 full, every column starts at a heading or paragraph, contribution 2
+  on page 1, no overfull boxes.
+- **`draft_v6`** (and `related_work_v6`, `lead_fpr_v6`) regenerated; text identical to `main.pdf`.

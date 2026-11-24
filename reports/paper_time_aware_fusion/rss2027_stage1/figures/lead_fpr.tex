@@ -112,10 +112,9 @@
 \node[anchor=north, font=\footnotesize, inner sep=0pt] at ([xshift=0.35cm, yshift=-11pt]group c2r1.south east) {Test false-positive rate (\%)};
 \end{tikzpicture}\\[1pt]
 \ref{leadfprlegend}
-\caption{Mean warning lead $\bar\ell$ against test FPR for monitors and timers alone. At a given test FPR, a
-curve above the timer's indicates earlier warning. Curves average three single-model seeds. Thresholds target
+\caption{Mean warning lead $\bar\ell$ against test FPR for monitors and timers alone. Curves average three single-model seeds. Thresholds target
 up to 30\% FPR on calibration rollouts; the axis shows realized test rates through 15\%. Timer G is drawn on
-unseen tasks; timer dots are the operating points of Tables~\ref{tab:raw} and~\ref{tab:h1}. Own bands: one fixed 50/50 calibration split.}
+unseen tasks; timer dots are the frozen operating points of Tables~\ref{tab:raw} and~\ref{tab:h1}, so they need not lie on the timer's curve. Own bands: one fixed 50/50 calibration split.}
 \label{fig:leadfpr}
 \vspace{-6pt}
 \end{figure*}

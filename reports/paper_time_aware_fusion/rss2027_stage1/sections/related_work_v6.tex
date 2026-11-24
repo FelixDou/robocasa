@@ -29,13 +29,16 @@ action chunks; ActProbe~\cite{huang2026actprobe} adds chunk magnitude and beats
 internal-feature baselines on RoboCasa. FAIL-Detect~\cite{xu2025faildetect} and
 FIPER~\cite{romer2025fiper} score inputs, outputs or embeddings against successful rollouts
 only. CheckVLA~\cite{liu2026checkvla}, the closest work on our benchmark,
-verifies each action chunk with a world model.
+verifies each action chunk with a world model and beats periodic replanning at matched policy calls
+(36.1\% vs.~27.6\% success); we compare warning lead instead.
 
 \textbf{Time, calibration and intervention.}
 FIPER argues that late detection is not enough and proposes a timestep-wise accuracy (TWA) that
 credits earlier detections~\cite{romer2025fiper}; Hide-and-Seek also reports it~\cite{park2026hideseek}.
+When failures run to the limit, its balanced TWA is $(\bar\ell + 1 - \mathrm{FPR})/2$, with $\bar\ell$ our mean
+lead (Sec.~\ref{sec:setting}), so at equal FPR both rank monitors alike.
 RESCUE~\cite{ahmedt2026rescue} notes that all its LIBERO
 failures are timeouts, so a score that counts action chunks separates them perfectly, and that a
-fixed-step stopping rule costs less than a progress monitor. What we add is a systematic test of early warning beyond a time-only
-comparator at a controlled false-alarm budget, across monitors, tasks and policies. Lead at a fixed false-alarm budget is the
+fixed-step stopping rule costs less than a progress monitor. We add the comparison with time-only timers at a controlled
+false-alarm budget, across held-out tasks and policies, with trajectory controls. Lead at a fixed budget is the
 accuracy--earliness trade-off of early time-series classification~\cite{xing2012early}.
