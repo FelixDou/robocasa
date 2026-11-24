@@ -3126,3 +3126,27 @@ From `RSS2027_final_revision_directions_v5.docx`. New analyses: R27 and R27b (`c
   overfull boxes.
 - **`draft_v6`:** refreshed (text identical to `main.pdf`), inputs `figures/figure1/float_v6`, `related_work_v6`,
   `lead_fpr_v6`, `refs_v6`; the tag moves to this commit. PDF, LaTeX and message in `../sensei_update_20261124/to_send/`.
+
+## Update 2026-11-24 (v6-e): split sensitivity, false-alarm budget, pilot sentence, FIPER qualification
+
+From a review of draft v6. Each point checked against its source before editing.
+
+1. **Split sensitivity (Sec. VI-B, contribution 2, conclusion):** the criterion fixed before R27 (curve above E at
+   every FPR above 7% in at least 18 of 20 splits) is not met: 13 of 20 on XR-1, 17 of 20 on RLDX-1
+   (`docs/r27_band_split_plan.md`, Result; the log prints 16 because of the `above_from <= 7%` bug recorded there).
+   Sec. VI-B now says so; contribution 2 and the conclusion say "median of 20 splits".
+2. **"Equal false alarms" → "the same false-alarm budget" (abstract, conclusion):** the timer may use at most the
+   band's test false alarms. Exact in 10 of 20 XR-1 and 11 of 20 RLDX-1 splits, otherwise 1 to 2 fewer; the gain is
+   positive in every exact match (smallest 0.050, 0.053). First-step control: exact in 11 and 13 splits, positive in
+   each (R27b evidence, `r27b.published[*].matched`, `.first_step`). Table II's heading is "Range / 95% CI".
+3. **Pilot sentence (p. 1):** 9% was measured at the pilot's detection, which fired on an overdue stage in 34 of 40
+   failures and on a regression in 6, with less time left (mean 1,904 to 1,381 steps;
+   `docs/recoverability_ladder_v2_pilot_20261017.md`). It now reads "31% … from the failing stage's start and 9%
+   from a later stage-progress alarm, with less time left at the later state".
+4. **FIPER (Sec. VI-B):** the matched comparison is marked post hoc, and PushChair as a lower bound, since the timer
+   cannot go below 20% FPR there against FIPER's 6.4% (report §15.23b).
+- To fit: the conclusion's Hide-and-Seek sentences and the Limitations were tightened (the reset test's 1,000 scenes
+  are stated in Sec. VII), and the FIPER sentence shortened. Layout as in v6-d: 6 pages, page 5 full, same column
+  starts, contribution 2 on page 1, no overfull boxes.
+- **`draft_v6`** regenerated from `main.tex` (text identical); the tag moves to this commit. PDF, LaTeX zip and
+  message in `../sensei_update_20261124/to_send/` rebuilt.

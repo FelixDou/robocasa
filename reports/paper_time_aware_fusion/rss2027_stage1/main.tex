@@ -75,7 +75,7 @@ with a timer. On unseen tasks, Hide-and-Seek (reimplemented from its paper) unde
 published 30/70 calibration split gives more warning lead than an elapsed-time timer that does not use the task
 limit from about 6\% FPR on XR-1 and 7\% on RLDX-1 (median of 20 random splits). Retrospectively matched to the
 ensemble's test false alarms (realized FPRs 7.8\% and 10.5\%, against a 5\% target), the timer trails it in all 20
-splits, by a median of 6.4\% and 10.1\% of the time limit. At equal false alarms, the same alarm rule on a monitor
+splits, by a median of 6.4\% and 10.1\% of the time limit. At the same false-alarm budget, that alarm rule on a monitor
 retrained on repeated first-inference features warns later (medians 17.8\% and 9.1\%), so features acquired during
 execution carry additional predictive information. SAFE's bands show no clear gain over the timers. Fused with the
 timer, monitors add a few percent of the time limit on seen tasks, mostly on atomic tasks.
@@ -104,8 +104,8 @@ knows elapsed time. What a monitor can add is an earlier alarm.
 
 Earlier matters: in an
 XR-1~\cite{xiaomi2026robotics} pilot on five of our tasks, continuations resampled from 40 failing rollouts
-succeeded 31\% of the time from the failing stage's start, but only 9\% once it had run
-longer than in 90\% of successes. FIPER and RESCUE note the length cue
+succeeded 31\% of the time from the failing stage's start and 9\% from a later
+stage-progress alarm, with less time left at the later state. FIPER and RESCUE note the length cue
 too~\cite{romer2025fiper,ahmedt2026rescue}; the open question is whether monitors carry
 early warning beyond it. We therefore test whether a monitor under its own alarm rule warns
 \emph{earlier} than a time-only timer at a comparable false-alarm rate (Fig.~\ref{fig:unseen}) and, secondarily, what
@@ -119,7 +119,7 @@ Our contributions are:
   with the timer, with input ablations separating trajectory evidence from time.
   \item \textbf{A re-evaluation of seven monitors on two VLAs, and of FIPER on its benchmark:}
   elapsed time is a strong baseline. On unseen tasks, Hide-and-Seek's original rule warns earlier than
-  an elapsed-time timer from about \mbox{6--7\%} FPR; SAFE's bands show no clear gain. Fusion gains are mostly on atomic tasks.
+  an elapsed-time timer from about \mbox{6--7\%} FPR (median of 20 splits); SAFE's bands show no clear gain. Fusion gains are mostly on atomic tasks.
 \end{itemize}
 
 \input{sections/related_work}
@@ -375,7 +375,7 @@ $^c$\,Median [range] over 20 splits; other rows: 95\% CI. \textbf{Bold}: above z
 % it does not): delta 0.1926 [0.0962, 0.2818]; 0.1833 [0.0107, 0.2435].
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrlrr@{}}
 \toprule
-\textbf{Own band} & {\boldmath$\Delta\bar\ell$} & \textbf{95\% CI} & \textbf{FPR} & \textbf{FA} \\
+\textbf{Own band} & {\boldmath$\Delta\bar\ell$} & \textbf{Range / 95\% CI} & \textbf{FPR} & \textbf{FA} \\
 \midrule
 \grp{XR-1 $\cdot$ unseen tasks}{frozen E: 19 FA, 5.0\%} \\
 Hide-and-Seek, 30/70$^c$ & \textbf{0.064} & \ci{[0.023, 0.098]} & 7.8\% & 29.5 / 29 \\
@@ -521,8 +521,8 @@ All {\ctl(38/20)} & 1.3 & 3.9 & 5.7 & 11.1 & 23.3 & 10.2 \\
 % SAFE-MLP 29/29, SAFE-LSTM 28/25 (E matched below where its cutoffs skip the count, favoring the band).
 \textbf{Hide-and-Seek's original alarm rule warns earlier than E (Fig.~\ref{fig:unseen}).} With the published
 30/70 split, the median curve over 20 random splits (each the mean of three models) gives more lead than E from about
-6\% realized test FPR on XR-1 and at every FPR it reaches on RLDX-1 (from 7\%). The whole range over splits lies above
-E from 10.3\% and 8.2\%. The median stays below G, which is told $H_k$, through 15\% on both policies.
+6\% realized test FPR on XR-1 and at every FPR it reaches on RLDX-1 (from 7\%). Our criterion set in advance, a curve above E at
+every FPR above 7\% in 18 of 20 splits, is not met (13 and 17 of 20); all splits lie above E from 10.3\% and 8.2\%. The median stays below G, which is told $H_k$, through 15\% on both policies.
 
 \textbf{Retrospective matching gives the same direction (Table~\ref{tab:band}).} The ensemble's band realizes a median
 7.8\% and 10.5\% test FPR. E, matched to at most its test false alarms, trails it in all 20 splits on both policies, by
@@ -544,8 +544,8 @@ which never read the policy, catch 95\% and 100\% (bACC 0.95 and 0.99, against a
 (Table~\ref{tab:band}), and SAFE-MLP's warns later than P on RLDX-1's seen tasks ($-$0.126, [$-$0.232, $-$0.037]).
 
 \textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks,
-two on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer added to
-FIPER's code has the better balanced accuracy (0.810 against 0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ ([0.104, 0.188]): the test credits early
+two on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer in
+FIPER's code has higher balanced accuracy (0.810 vs.~0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ ([0.104, 0.188]; post hoc; a lower bound on PushChair, where the timer cannot reach FIPER's 6.4\% FPR): the test credits early
 warning wherever it occurs.
 % FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.23 (FIPER's public code, pinned
 % commit, plus a step-index timer): Table 15.23a (bACC, test FPR) and 15.23b (matched FPR).
@@ -619,16 +619,16 @@ on a policy with overlapping chunks, and to world-model monitors like CheckVLA~\
 \section{Conclusion and Limitations}
 
 Where episodes end at success or timeout, elapsed time is a strong and necessary baseline: timers told the
-limit catch 95\% to 100\% of failures before it. Many apparent gains shrink against it: SAFE's bands show no clear gain, and no monitor clearly beats a timer told the limit. With its published
-calibration split, Hide-and-Seek under its original alarm rule warns earlier than an elapsed-time timer on unseen tasks
-of both VLAs from about 6\% to 7\% FPR. Retrospective matching at equal test false alarms (realized FPRs 7.8\%, 10.5\%)
-gives the same direction in all 20 splits, with median gains of 6.4\% and 10.1\% of the time limit, and a first-observation control indicates that the additional warning uses information
-acquired during the trajectory. Fusion provides smaller, secondary gains, mostly on atomic tasks. We suggest
+limit catch 95\% to 100\% of failures before it. Many apparent gains shrink against it: SAFE's bands show no clear gain, and no monitor clearly beats a timer told the limit. Under its original
+alarm rule and published calibration split, Hide-and-Seek warns earlier than an elapsed-time timer on unseen tasks
+of both VLAs from about 6\% to 7\% FPR (median of 20 splits). Retrospective matching within the same test false-alarm budget (realized FPRs 7.8\%, 10.5\%)
+gives median gains of 6.4\% and 10.1\% of the time limit, positive in all 20 splits, and a first-observation control indicates that this warning uses information
+acquired during the trajectory. Fusion gives smaller, secondary gains, mostly on atomic tasks. We suggest
 reporting lead over a time-only timer at comparable false alarms, with input ablations, and counting an alarm at
 the limit as a miss.
 
-\textbf{Limitations.} Hide-and-Seek is our reimplementation. Lead comparisons use recorded rollouts; a reset test in 1,000 scenes found no detectable success gain.
-Lead runs to the time limit. The evaluation assumes a known task, a benchmark time limit, and an
+\textbf{Limitations.} Hide-and-Seek is our reimplementation. Lead comparisons use recorded rollouts; a reset test found no detectable success gain.
+Lead runs to the time limit. We assume a known task, a benchmark time limit and an
 oracle success check. On unseen tasks, the benchmark uses the time limit to score warning lead;
 neither the monitor nor the elapsed-time timer E uses it to warn (Sec.~\ref{sec:setting}). Both policies ran
 on one simulated benchmark, and the OOD scores ran under the shared rule only. Where failures end before the
