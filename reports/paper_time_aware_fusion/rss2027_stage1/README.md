@@ -3251,3 +3251,24 @@ lead score uses H_k", false for G) was corrected to "H_k scores lead but is unus
 Sec. III now says the matched timer uses "one shared matching parameter across test tasks" (was "one cutoff
 over all test tasks"): matched E shares one cutoff κ, but matched P keeps task-specific cutoffs c_k H_k and
 shares the margin δ. Layout unchanged (same column starts, page 5 full); `draft_v6` regenerated.
+
+## Update 2026-11-24 (v6-j): author's edits (abstract, intro, Sec. VI-B, Table II, FIPER, E1)
+
+- **Abstract:** no "(reimplemented from its paper)", no "published 30/70 calibration split", no first-observation
+  medians; it says "median of 20 random calibration splits". The disclosure "Hide-and-Seek is our
+  reimplementation" is back in the Limitations (it is otherwise only in Sec. IV-A).
+- **Intro:** "That removes duration from offline metrics, but a deployed robot knows elapsed time. What a monitor can
+  add is an earlier alarm." restored; the 0.888 qualifier moved into the parenthesis ("on an earlier XR-1 cohort").
+- **Sec. VI-B:** the curve paragraph no longer repeats the split and the three-model average; the pre-set criterion
+  is replaced by the per-split description (13 and 17 of 20 above E at every FPR above 7%). The fixed 50/50 split
+  is one sentence (favorable draw; even with it, not clearly earlier than G or P).
+- **Table II:** Hide-and-Seek only at 30/70 (gain and full − first step); the fixed-50/50 Hide-and-Seek rows, its
+  first-step band and its fusion with E removed; SAFE rows labeled 50/50; caption says which split each uses.
+- **FIPER:** the post-hoc and PushChair parenthesis removed.
+- **E1:** "(one frozen 30/70 split)"; the counts sentence refers to "that split's Stage 1 test failures".
+- **Restored with the freed space:** H1 atomic/composite ranges, H2 ablation range, composite seconds, SAFE-LSTM's
+  and SAFE-MLP's RLDX-1 results, FIPER's "(five tasks, two on a real robot)", the realized-FPR sentence. Added:
+  "CIs are pointwise, one per monitor" (Metrics) and "(E2 applies the test to STAC)" (Baselines); H2 is its own
+  paragraph. The single-model example stays out.
+- 6 pages, page 5 full, every column starts at a heading, paragraph or sentence, contribution 2 on page 1, no
+  overfull boxes. `draft_v6` regenerated (text identical).

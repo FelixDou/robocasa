@@ -69,12 +69,11 @@
 On benchmarks that end an episode at success or timeout, elapsed time alone can predict the
 recorded outcome: on RoboCasa365, a timer given the task's time limit warns before timeout on all 380 XR-1 test
 failures at a 5\% false-positive rate (FPR) target. A runtime monitor for a vision-language-action (VLA) policy
-should therefore be credited only for warning earlier than a time-only timer at a comparable false-alarm rate. We apply this detector-agnostic test to monitors on two VLAs, alone and fused with a timer. On unseen tasks, Hide-and-Seek (reimplemented from its paper) under its original alarm rule and
-published 30/70 calibration split gives more warning lead than an elapsed-time timer that does not use the task
-limit from about 6\% FPR on XR-1 and 7\% on RLDX-1 (median of 20 random splits). Against a timer matched retrospectively within the same test false-alarm budget (realized FPRs 7.8\% and 10.5\%,
+should therefore be credited only for warning earlier than a time-only timer at a comparable false-alarm rate. We apply this detector-agnostic test to monitors on two VLAs, alone and fused with a timer. On unseen tasks, Hide-and-Seek under its original alarm rule gives more warning lead than an elapsed-time timer that does not use the task
+limit from about 6\% FPR on XR-1 and 7\% on RLDX-1 (median of 20 random calibration splits). Against a timer matched retrospectively within the same test false-alarm budget (realized FPRs 7.8\% and 10.5\%,
 against a 5\% target), the ensemble gains a median 6.4\% and 10.1\% of the time limit, positive in all 20 splits.
 Within that budget, the same alarm rule on a monitor
-retrained on repeated first-inference features warns later (medians 17.8\% and 9.1\%), so features acquired during
+retrained on repeated first-inference features warns later, so features acquired during
 execution carry additional predictive information. At the 5\% target, SAFE's bands show no clear gain over the timers. On seen atomic tasks, fusing Hide-and-Seek
 with the per-task timer adds about 5\,s of warning on both policies.
 \end{abstract}
@@ -86,18 +85,17 @@ with the per-task timer adds about 5\,s of warning on both policies.
 
 Runtime monitors for vision-language-action (VLA) policies~\cite{kim2024openvla,black2025pi0} map the
 policy's hidden state to a failure score (SAFE~\cite{gu2025safe}), or score how unusual its embeddings
-or actions are relative to successful rollouts~\cite{xu2025faildetect,romer2025fiper}. On
-RoboCasa365~\cite{robocasa365}, however, in an earlier XR-1 evaluation, Hide-and-Seek's LSTM~\cite{park2026hideseek}
+or actions are relative to successful rollouts~\cite{xu2025faildetect,romer2025fiper}. On RoboCasa365~\cite{robocasa365}, however, Hide-and-Seek's LSTM~\cite{park2026hideseek}
 trained on zero inputs, which sees only elapsed time and a per-task score normalization, matched the rollout-level
-ROC-AUC of the same LSTM on the policy's features (0.888 against 0.878). Monitors are compared on ROC-AUC, balanced accuracy and, increasingly,
+ROC-AUC of the same LSTM on the policy's features (0.888 against 0.878, on an earlier XR-1 cohort). Monitors are compared on ROC-AUC, balanced accuracy and, increasingly,
 timeliness (FIPER~\cite{romer2025fiper}, Hide-and-Seek), but rarely with what the robot knows for
 free: elapsed time.
 
 This omission matters under success-terminated, time-limited protocols such as
 RoboCasa365 and LIBERO~\cite{liu2023libero}. An episode ends at the first success or at a fixed time
 limit, so a failure is by construction a timeout, and evaluation confounds failure prediction with duration. On our validation set, a timer at 90\% of the limit flags all failures at an FPR of 0.047. SAFE, noting that time alone
-separates LIBERO outcomes, evaluates each task at a common rollout length~\cite[App.~B.5]{gu2025safe}. That removes duration from offline metrics; a deployed robot
-knows elapsed time. A monitor can add an earlier alarm.
+separates LIBERO outcomes, evaluates each task at a common rollout length~\cite[App.~B.5]{gu2025safe}. That removes duration from offline metrics, but a deployed robot knows elapsed time. What a monitor can add is an
+earlier alarm.
 
 Earlier warnings may leave more time for recovery, as a pilot of XR-1~\cite{xiaomi2026robotics} on five of our own tasks suggests. Continuations resampled from 40 failing rollouts succeeded 31\% of the time from the failing stage's start and 9\% from a later
 stage-progress alarm, with less time left at the later state. FIPER and RESCUE note the length cue
@@ -249,7 +247,7 @@ other tasks. P needs the task's own successes, so the comparator is the elapsed-
 
 \textbf{Baselines.} We compare the three families of Table~\ref{tab:raw}: OOD detectors, failure classifiers
 (SAFE-MLP, SAFE-LSTM and Hide-and-Seek) and the time-only timers. We omit token-uncertainty baselines and STAC~\cite{agia2024sentinel},
-which need discrete action tokens or overlapping chunks: XR-1 produces neither. ActProbe~\cite{huang2026actprobe},
+which need discrete action tokens or overlapping chunks: XR-1 produces neither (E2 applies the test to STAC). ActProbe~\cite{huang2026actprobe},
 reduced to its magnitude feature, never alarms on unseen tasks, so we omit it.
 
 \textbf{Metrics.} The main evidence is lead against FPR, for monitors and timers alone
@@ -263,7 +261,7 @@ ensemble~\eqref{eq:score}; Table~\ref{tab:band}'s bands use the average of the t
 methods at a common calibration target; Fig.~\ref{fig:leadfpr} compares them at equal realized FPR.  On seen tasks, 95\% confidence intervals (CIs) resample tasks, then
 failures (2,000 paired resamples), with thresholds and matched timer fixed. On unseen tasks, 1,000 resamples
 draw tasks, then calibration and test rollouts within task and class, recalibrate every fold and re-match the
-timer; own bands are held fixed (refitted on seen tasks).
+timer; own bands are held fixed (refitted on seen tasks). CIs are pointwise, one per monitor.
 % Draft v4 (R23, author's decision 2026-11-19, before the run): H3 is judged by H1's rule, the 95% CI
 % of Delta l (exact matching) above zero, with the seen-task bootstrap above. H3's registered rule
 % (E1b: 97.5% CIs at the same target and matched on a grid, null fusions on the same-target gain,
@@ -343,8 +341,8 @@ Hide-and-Seek & 0.739\sd{0.029} & \underline{0.246}\sd{0.009} & \underline{0.786
 % CIs R21b test variant (r21b.sides.unseen.test.G_abs[h].standalone_matched).
 \begin{table}[t]
 \caption{Own bands on unseen tasks: $\Delta\bar\ell$ over matched E (first-step rows: full $-$ control). FA: false
-alarms, band / E (or full / control). Fused: half the budget each. $^c$\,Median [range] over
-20 splits; other rows: 95\% CI. \textbf{Bold}: above zero.}
+alarms, band / E. Hide-and-Seek: published 30/70 split, median [range] over 20 splits; SAFE: one fixed 50/50
+split, 95\% CI. \textbf{Bold}: above zero.}
 \label{tab:band}
 \centering
 \footnotesize
@@ -361,24 +359,16 @@ alarms, band / E (or full / control). Fused: half the budget each. $^c$\,Median 
 \textbf{Own band} & {\boldmath$\Delta\bar\ell$} & \textbf{Range / 95\% CI} & \textbf{FPR} & \textbf{FA} \\
 \midrule
 \grp{XR-1 $\cdot$ unseen tasks}{frozen E: 19 FA, 5.0\%} \\
-Hide-and-Seek, 30/70$^c$ & \textbf{0.064} & \ci{[0.023, 0.098]} & 7.8\% & 29.5 / 29 \\
-\quad Full $-$ first step, 30/70$^c$ & \textbf{0.178} & \ci{[0.129, 0.222]} & 7.8\% & -- \\
-Hide-and-Seek, fixed 50/50 & \textbf{0.147} & \ci{[0.075, 0.227]} & 7.6\% & 29 / 29 \\
-\quad Full $-$ first step, 50/50 & \textbf{0.273} & \ci{[0.200, 0.341]} & 7.6\% & 29 / 29 \\
-\quad First-step band & $-$0.084 & \ci{[$-$0.166, $-$0.018]} & 3.4\% & 13 / 13 \\
-\quad Fused with E & \textbf{0.091} & \ci{[0.014, 0.163]} & 7.4\% & 28 / 28 \\
-SAFE-MLP & $-$0.012 & \ci{[$-$0.037, 0.001]} & 3.2\% & 12 / 12 \\
-SAFE-LSTM & $-$0.021 & \ci{[$-$0.111, 0.048]} & 4.5\% & 17 / 16 \\
+Hide-and-Seek, 30/70 & \textbf{0.064} & \ci{[0.023, 0.098]} & 7.8\% & 29.5 / 29 \\
+\quad Full $-$ first step & \textbf{0.178} & \ci{[0.129, 0.222]} & 7.8\% & -- \\
+SAFE-MLP, 50/50 & $-$0.012 & \ci{[$-$0.037, 0.001]} & 3.2\% & 12 / 12 \\
+SAFE-LSTM, 50/50 & $-$0.021 & \ci{[$-$0.111, 0.048]} & 4.5\% & 17 / 16 \\
 \midrule
 \grp{RLDX-1 $\cdot$ unseen tasks}{frozen E: 30 FA, 7.5\%} \\
-Hide-and-Seek, 30/70$^c$ & \textbf{0.101} & \ci{[0.053, 0.148]} & 10.5\% & 42 / 41 \\
-\quad Full $-$ first step, 30/70$^c$ & \textbf{0.091} & \ci{[0.035, 0.157]} & 10.5\% & -- \\
-Hide-and-Seek, fixed 50/50 & \textbf{0.143} & \ci{[0.011, 0.219]} & 10.0\% & 40 / 40 \\
-\quad Full $-$ first step, 50/50 & \textbf{0.146} & \ci{[0.061, 0.220]} & 10.0\% & 40 / 40 \\
-\quad First-step band & $-$0.026 & \ci{[$-$0.082, 0.018]} & 3.8\% & 15 / 14 \\
-\quad Fused with E & 0.096 & \ci{[$-$0.057, 0.160]} & 11.8\% & 47 / 47 \\
-SAFE-MLP & 0.004 & \ci{[$-$0.022, 0.021]} & 7.3\% & 29 / 29 \\
-SAFE-LSTM & 0.033 & \ci{[$-$0.042, 0.095]} & 7.0\% & 28 / 25 \\
+Hide-and-Seek, 30/70 & \textbf{0.101} & \ci{[0.053, 0.148]} & 10.5\% & 42 / 41 \\
+\quad Full $-$ first step & \textbf{0.091} & \ci{[0.035, 0.157]} & 10.5\% & -- \\
+SAFE-MLP, 50/50 & 0.004 & \ci{[$-$0.022, 0.021]} & 7.3\% & 29 / 29 \\
+SAFE-LSTM, 50/50 & 0.033 & \ci{[$-$0.042, 0.095]} & 7.0\% & 28 / 25 \\
 \bottomrule
 \end{tabular*}
 % (template float spacing: no negative \vspace)
@@ -504,15 +494,15 @@ All {\ctl(38/20)} & 1.3 & 3.9 & 5.7 & 11.1 & 23.3 & 10.2 \\
 % RLDX-1 40/40, 47/47; R21b test variant point standalone_matched_timer_fp equal), and the R21b/R25
 % bootstrap redoes the match in each replicate. SAFE bands: XR-1 SAFE-MLP 12/12, SAFE-LSTM 17/16; RLDX-1
 % SAFE-MLP 29/29, SAFE-LSTM 28/25 (E matched below where its cutoffs skip the count, favoring the band).
-\textbf{Hide-and-Seek's original alarm rule warns earlier than E (Fig.~\ref{fig:unseen}).} With the published
-30/70 split, the median curve over 20 random splits (each the mean of three models) gives more lead than E from about
-6\% realized test FPR on XR-1 and at every FPR it reaches on RLDX-1 (from 7\%). Our criterion set in advance, a curve above E at
-every FPR above 7\% in 18 of 20 splits, is not met (13 and 17 of 20); all splits lie above E from 10.3\% and 8.2\%. The median stays below G, which is told $H_k$, through 15\% on both policies.
+\textbf{Hide-and-Seek's original alarm rule warns earlier than E (Fig.~\ref{fig:unseen}).} The median curve over the 20 splits gives more lead than E from about
+6\% realized test FPR on XR-1 and at every FPR it reaches on RLDX-1 (from 7\%). Split by split, the curve stays above E at
+every FPR above 7\% in 13 of 20 splits on XR-1 and 17 of 20 on RLDX-1; all splits lie above E from 10.3\% and 8.2\%. The median stays below G, which is told $H_k$, through 15\% on both policies.
 
-\textbf{Retrospective matching gives the same direction (Table~\ref{tab:band}).} E, matched to at most its test false alarms, trails it in all 20 splits on both policies, by
-a median of 0.064 [0.023, 0.098] and 0.101 [0.053, 0.148] of the time limit. Our fixed 50/50 split gave larger gains (0.147, 0.143), but it beats 20 and 18 of 20 random 50/50
-splits, so it was a favorable draw. Its CIs hold the band fixed; refitting it widens them to include zero. With that
-split the ensemble is not clearly earlier than G (0.070, 0.019) or P on seen tasks (0.047, 0.086).
+\textbf{Retrospective matching gives the same direction (Table~\ref{tab:band}).} The ensemble's band realizes a median 7.8\% and 10.5\%
+test FPR. E, matched to at most its test false alarms, trails it in all 20 splits on both policies, by
+a median of 0.064 [0.023, 0.098] and 0.101 [0.053, 0.148] of the time limit. The fixed 50/50 split used to compare monitors gave
+larger gains (0.147, 0.143) but beats 20 and 18 of 20 random 50/50 splits, a favorable draw; even with it, the
+ensemble is not clearly earlier than G (0.070, 0.019) or P on seen tasks (0.047, 0.086).
 
 \textbf{Features acquired during execution carry additional predictive information.} A control retrained on repeated
 first-inference features keeps the initial scene and elapsed time, not later features. In every split the full model warns earlier than
@@ -523,10 +513,11 @@ the best control within its test false-alarm budget (chosen on test data, favori
 target, learned detectors catch at most 68\% of XR-1's seen-task failures before the limit; P and G,
 which never read the policy, catch 95\% and 100\% (bACC 0.95 and 0.99, against at most
 0.81). E catches only half (0.72): on tasks with shorter limits, the episode ends first. Across FPRs, on seen tasks the monitors' curves stay near or below P's, except Hide-and-Seek's; on unseen tasks SAFE-MLP's curve lies on E's, as its summed score mostly counts inferences. At the selected operating point, SAFE's band ensembles never warn detectably earlier than the timers
-(Table~\ref{tab:band}).
+(Table~\ref{tab:band}), and SAFE-MLP's warns later than P on RLDX-1's seen tasks ($-$0.126, [$-$0.232, $-$0.037]).
 
-\textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper}, length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer in
-FIPER's code has higher balanced accuracy (0.810 vs.~0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ ([0.104, 0.188]; post hoc; a lower bound on PushChair, where the timer cannot reach FIPER's 6.4\% FPR).
+\textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks,
+two on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer in
+FIPER's code has higher balanced accuracy (0.810 vs.~0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ ([0.104, 0.188]).
 % FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.23 (FIPER's public code, pinned
 % commit, plus a step-index timer): Table 15.23a (bACC, test FPR) and 15.23b (matched FPR).
 
@@ -540,14 +531,18 @@ FIPER's code has higher balanced accuracy (0.810 vs.~0.780); yet FIPER leads it 
 % R18 curves: SAFE-LSTM minus E at the same test FPR, unseen: +0.012 to +0.097 (XR-1), +0.006 to +0.122 (RLDX-1).
 % Saturation: R19 r19.zero_input_saturation, RLDX-1 hide_and_seek_zero successes (36 distinct, tie 281 of 400).
 \textbf{XR-1 (H1, H2): small gains from policy evidence.} SAFE-MLP, SAFE-LSTM and Mahalanobis ensembles gain over P with 95\% CIs above zero (Table~\ref{tab:h1}), so \emph{H1 is supported on seen
-tasks} for them; Hide-and-Seek gains more but noisily. Gains come mostly from the 10 atomic tasks. \emph{H2 is supported}: random and resampled scores gain at
-most 0.005 and never beat SAFE-MLP or Hide-and-Seek in 100 draws, and Hide-and-Seek's ablations gain nothing (Table~\ref{tab:h1}).
+tasks} for them; Hide-and-Seek gains more but noisily. The gains come mostly from the 10 atomic tasks (0.020 to 0.141;
+composite: $-$0.021 to 0.026).
+
+\emph{H2 is supported}: random and resampled scores gain at
+most 0.005 and never beat SAFE-MLP or Hide-and-Seek in 100 draws each, and Hide-and-Seek's input ablations gain nothing ($-$0.014 to $-$0.004).
 
 \textbf{RLDX-1 (H3): the gain repeats on a second policy.}\label{sec:h3} Every RLDX-1 test failure again ran to the time limit. On seen tasks, Hide-and-Seek + P gains
 0.111 over P (95\% CI [0.055, 0.169]; Table~\ref{tab:h1}), at 19 false
-alarms each (the frozen timer: 27). \emph{H3 is supported}. On atomic tasks the fusion warns 5.1\,s
-earlier on XR-1 and 5.3\,s on RLDX-1 (Table~\ref{tab:seconds}).
-RLDX-1's larger gain reflects its task mix (14 of 20 atomic vs.~10 of 38).
+alarms each (the frozen timer: 27). \emph{H3 is supported}. On atomic tasks Hide-and-Seek + P warns 5.1\,s
+earlier on XR-1 and 5.3\,s on RLDX-1; on composite tasks, $-$0.1\,s and 0.4\,s (Table~\ref{tab:seconds}).
+RLDX-1's larger pooled gain reflects its task mix (14 of 20 atomic, vs.~10 of 38). SAFE-LSTM also gains on
+RLDX-1's seen tasks (0.024), but its 95\% CI [$-$0.001, 0.056] includes zero.
 
 % R22 (claude/r22-fixed-paths 97708ede): r22.unseen_bootstrap (ensembles, G_abs = E, G; 1,000
 % replicates, paths frozen) in seen_unseen_tables_r22.json and rldx_e1b_r22.json; fused test FA vs the
@@ -581,11 +576,9 @@ ensemble warns detectably earlier on either policy (Table~\ref{tab:h1}; 95\% CIs
 \textbf{Recoverability at the alarm (E1).} In 1,000 seen-task RLDX-1 scenes, resetting at Hide-and-Seek + P's
 alarm rather than P's changed success within $1.25H_k$ by $-$0.1 percentage points (95\% CI [$-$0.4, 0.2]).
 We will therefore test recovery at the primary comparison's alarms: on 200 failures (10 per task) of new RLDX-1 rollouts with saved states, each task held out as in Stage~1, we will
-take the alarms of Hide-and-Seek's own band (frozen at the 30/70 split closest to the median gain, split ID~2) and of E matched to its Stage~1 test false alarms.
-On Stage~1's test failures there, Hide-and-Seek warned before the limit on 135 of 400 and E on 120, but
-both on only 43, in four of 20 tasks. From each alarm state, 20 continuations will estimate the policy's success
-probability $r$, each with a fresh horizon of $H_k$ inferences, as more remaining time could itself raise success. The primary outcome is the fraction of all sampled failures
-recovered by acting on each method's warning, a missed or terminal alarm counting as zero; we
+take the alarms of Hide-and-Seek's own band (one frozen 30/70 split) and of E matched to its Stage~1 test false alarms.
+On that split's Stage~1 test failures, Hide-and-Seek warned before the limit on 135 of 400 and E on 120, but both on only 43, in 4 of 20 tasks. From each alarm state, 20 continuations will estimate the success probability $r$, each with a fresh horizon of $H_k$, as more remaining time could itself raise success. The primary outcome is the fraction of all sampled failures
+recovered by acting on each method's warning, a missed or terminal alarm scoring zero; we
 will consider H4 supported if the task-resampled 95\% CI of the paired difference lies above zero. We will also report continuation success where both warned, with rollout and task counts. 
 
 \textbf{Other monitor families (E2).} The test needs alarm times, outcomes, episode lengths and $H_k$: we apply it to STAC~\cite{agia2024sentinel}
@@ -604,7 +597,7 @@ acquired during execution. Fusion gives smaller, secondary gains, mostly on atom
 reporting lead over a time-only timer at comparable false alarms, with input ablations, and counting an alarm at
 the limit as a miss.
 
-\textbf{Limitations.} Lead comparisons use recorded rollouts; a reset test found no detectable success gain.
+\textbf{Limitations.} Hide-and-Seek is our reimplementation. Lead comparisons use recorded rollouts; a reset test found no detectable success gain.
 We assume a known task, a time limit and an
 oracle success check. On unseen tasks, $H_k$ scores lead but is unused by the monitor and E (Sec.~\ref{sec:setting}). Both policies ran
 on one simulated benchmark, and OOD scores used the shared rule only. Where failures end early (a drop, a collision), timers are weaker comparators.
