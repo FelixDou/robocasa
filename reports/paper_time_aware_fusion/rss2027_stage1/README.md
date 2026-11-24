@@ -3318,3 +3318,12 @@ Hide-and-Seek's unseen curves equal R27b's, i.e. Fig. 1's data (D1), and every a
   it; on unseen tasks SAFE-MLP's stays within 0.02 of E's (−0.009 to +0.016 and −0.005 to +0.011).
 - 6 pages, page breaks and column starts as before, page 5 full, no overfull boxes. `draft_v6` (with
   `figures/lead_fpr_v6.tex`) regenerated (text identical); to-send PDF, LaTeX zip (test-compiled) and message updated.
+
+## Update 2026-11-24 (v6-m): the fixed 50/50 split leaves the paper
+
+With R27d, nothing in the paper used the fixed 50/50 split, so Sec. VI-B's last trace of it ("A fixed 50/50 split gave
+larger gains over E (0.147, 0.143) but beats 20 and 18 of 20 random ones, a favorable draw") is replaced by R27b's
+split-ratio check: "With random 50/50 splits instead, the median gains over E are 0.094 and 0.106, positive in all 20
+splits." (R27b `half`: 0.0944 [0.0273, 0.1418] and 0.1062 [0.0431, 0.1546], 20/20 positive; source comment added.)
+Layout unchanged (6 pages, same column starts, page 5 full, no overfull boxes); `draft_v6`, to-send PDF, LaTeX zip
+(test-compiled) and message updated.
