@@ -3327,3 +3327,24 @@ split-ratio check: "With random 50/50 splits instead, the median gains over E ar
 splits." (R27b `half`: 0.0944 [0.0273, 0.1418] and 0.1062 [0.0431, 0.1546], 20/20 positive; source comment added.)
 Layout unchanged (6 pages, same column starts, page 5 full, no overfull boxes); `draft_v6`, to-send PDF, LaTeX zip
 (test-compiled) and message updated.
+
+## Update 2026-11-24 (v6-n): coherence check; R27e, Table I's own bands on the same 30/70 splits
+
+A full check of the paper against the evidence found every number current except Table I's own-band rows (still R21's
+fixed 50/50 split), a stale Metrics clause and an unlabeled CI.
+
+- **Table I (R27e,** branch `claude/r22-fixed-paths` `d193302e`, `R27e OK`, `seen_unseen_tables_r27e.json`
+  `a14fe354…`**):** the own-band rows are the median over R27's 20 random 30/70 splits of the mean ± std over the three
+  models: SAFE-MLP 0.716/0.192 (seen), 0.691/0.115 (unseen); SAFE-LSTM 0.598/0.139, 0.553/0.112; Hide-and-Seek
+  0.730/0.241, 0.624/0.197 (bACC with an alarm at the limit counted as a miss / lead). The leads equal Fig. 2's dots.
+  Gates: the fixed split reproduces R26's rows (Table I as printed before) and the split means equal R27d's curves.
+  Bold / underline recomputed: the best lead is now the constant-threshold Hide-and-Seek (0.246, 0.251), the second
+  its own band (0.241, 0.197). The note sits in the "Learned classifiers" heading, so the caption keeps two lines.
+- **Sec. VI-B's "catch at most 68% … against at most 0.81" stays:** the own bands' recall before the limit is at most
+  0.510 and their bACC at most 0.730.
+- **Sec. IV-A:** "(Figs. 1 and 2, Tables I and II)". **Metrics:** "own bands are held fixed (refitted on seen tasks)"
+  deleted (it described own-band CIs no longer reported). **FIPER:** "(95% CI [0.104, 0.188])".
+- Checked and current: abstract and contribution numbers (R27, R27d), Sec. VI-B (R27, R27b, R27c; the 17 of 20 on
+  RLDX-1 is R27's corrected count), Table II, Figs. 1 and 2, E1's 135 of 400, captions, references (no undefined).
+- 6 pages, same column starts, page 5 full, no overfull boxes; `draft_v6`, to-send PDF, LaTeX zip (test-compiled)
+  and message updated.

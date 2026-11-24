@@ -184,7 +184,7 @@ score first reaches a one-sided, time-varying conformal band fitted on held-out 
 We implement Hide-and-Seek's published equations
 with a port of SAFE's released routine (same modulation, last-score padding and empirical $(1-\alpha)$ quantile).
 We fit every band with Hide-and-Seek's published 30/70 split of the calibration successes (reference / width; SAFE
-states none), over 20 random assignments per policy (Figs.~\ref{fig:unseen} and~\ref{fig:leadfpr}, Table~\ref{tab:band}). For the fusion tests we apply a
+states none), over 20 random assignments per policy (Figs.~\ref{fig:unseen} and~\ref{fig:leadfpr}, Tables~\ref{tab:raw} and~\ref{tab:band}). For the fusion tests we apply a
 shared constant threshold to each score's running maximum, including the OOD scores.
 
 \subsection{Fusion and calibration}
@@ -261,7 +261,7 @@ ensemble~\eqref{eq:score}; Table~\ref{tab:band}'s bands use the average of the t
 methods at a common calibration target; Fig.~\ref{fig:leadfpr} compares them at equal realized FPR.  On seen tasks, 95\% confidence intervals (CIs) resample tasks, then
 failures (2,000 paired resamples), with thresholds and matched timer fixed. On unseen tasks, 1,000 resamples
 draw tasks, then calibration and test rollouts within task and class, recalibrate every fold and re-match the
-timer; own bands are held fixed (refitted on seen tasks). CIs are pointwise, one per monitor.
+timer. CIs are pointwise, one per monitor.
 % Draft v4 (R23, author's decision 2026-11-19, before the run): H3 is judged by H1's rule, the 95% CI
 % of Delta l (exact matching) above zero, with the seen-task bootstrap above. H3's registered rule
 % (E1b: 97.5% CIs at the same target and matched on a grid, null fusions on the same-target gain,
@@ -303,15 +303,18 @@ Cosine k-NN & 0.784\sd{0.000} & 0.215\sd{0.000} & 0.729\sd{0.000} & 0.157\sd{0.0
 PCA-KMeans & 0.786\sd{0.002} & 0.220\sd{0.003} & 0.728\sd{0.001} & 0.152\sd{0.002} \\
 RND & 0.788\sd{0.001} & 0.208\sd{0.004} & 0.728\sd{0.001} & 0.162\sd{0.001} \\
 \midrule
-% Band rows: R21 (seen_unseen_tables_r21.json, sha256 53599170...), r21.heads[h].seen.P /
-% unseen.G_abs, seed_s.standalone (bacc, mean_lead; same lead and bACC definitions), mean and std (ddof 1).
-\multicolumn{5}{@{}l}{\textit{Learned classifiers}} \\
+% Band rows: R27e (branch claude/r22-fixed-paths d193302e, R27e OK; seen_unseen_tables_r27e.json a14fe354...):
+% r27e.summary[h][side].{bacc_before_limit, mean_lead}: the median over R27's 20 random 30/70 assignments of the mean
+% over the three single models, +- the median of their std (ddof 1); the lead equals Fig. 2's own-band dot (R27d).
+% Fixed 50/50 (R21 via R26, before R27e): SAFE-MLP 0.713/0.214, 0.684/0.097; SAFE-LSTM 0.600/0.159, 0.567/0.126;
+% Hide-and-Seek 0.751/0.303, 0.692/0.263. Recall before the limit, seen (R27e): at most 0.510 (Hide-and-Seek).
+\multicolumn{5}{@{}l}{\textit{Learned classifiers} (own bands: medians over 20 random 30/70 splits)} \\
 SAFE-MLP & 0.761\sd{0.005} & 0.208\sd{0.018} & 0.712\sd{0.003} & 0.128\sd{0.004} \\
-\quad\textit{own band} & 0.713\sd{0.008} & 0.214\sd{0.027} & 0.684\sd{0.005} & 0.097\sd{0.003} \\
+\quad\textit{own band} & 0.716\sd{0.006} & 0.192\sd{0.018} & 0.691\sd{0.007} & 0.115\sd{0.003} \\
 SAFE-LSTM & 0.608\sd{0.013} & 0.129\sd{0.011} & 0.682\sd{0.020} & 0.160\sd{0.015} \\
-\quad\textit{own band} & 0.600\sd{0.016} & 0.159\sd{0.021} & 0.567\sd{0.010} & 0.126\sd{0.014} \\
-Hide-and-Seek & 0.739\sd{0.029} & \underline{0.246}\sd{0.009} & \underline{0.786}\sd{0.002} & \underline{0.251}\sd{0.007} \\
-\quad\textit{own band} & 0.751\sd{0.035} & \textbf{0.303}\sd{0.024} & 0.692\sd{0.010} & \textbf{0.263}\sd{0.006} \\
+\quad\textit{own band} & 0.598\sd{0.016} & 0.139\sd{0.015} & 0.553\sd{0.022} & 0.112\sd{0.020} \\
+Hide-and-Seek & 0.739\sd{0.029} & \textbf{0.246}\sd{0.009} & \underline{0.786}\sd{0.002} & \textbf{0.251}\sd{0.007} \\
+\quad\textit{own band} & 0.730\sd{0.035} & \underline{0.241}\sd{0.014} & 0.624\sd{0.022} & \underline{0.197}\sd{0.025} \\
 \bottomrule
 \end{tabular*}
 
@@ -527,7 +530,7 @@ SAFE-MLP on RLDX-1, $-$0.130 [$-$0.188, $-$0.096]).
 
 \textbf{A monitor outside the policy: FIPER.} In FIPER's released rollouts~\cite{romer2025fiper} (five tasks,
 two on a real robot), length alone gives ROC-AUC 0.92 to 1.00 in four tasks, and a timer in
-FIPER's code has higher balanced accuracy (0.810 vs.~0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ ([0.104, 0.188]).
+FIPER's code has higher balanced accuracy (0.810 vs.~0.780); yet FIPER leads it by $\Delta\bar\ell = 0.146$ (95\% CI [0.104, 0.188]).
 % FIPER numbers: docs/safe_robocasa_experiment_report.md section 15.23 (FIPER's public code, pinned
 % commit, plus a step-index timer): Table 15.23a (bACC, test FPR) and 15.23b (matched FPR).
 
