@@ -3214,3 +3214,34 @@ page names a bibliography style; the template's own text asks for `plainnat.bst`
   paragraph or sentence; contribution 2 on page 1; no overfull boxes. Pages 1–6 proofread visually.
 - **`draft_v6`** (with `related_work_v6`, `lead_fpr_v6`, `figure1/float_v6`, `refs_v6`) regenerated; text
   identical to `main.pdf`. The LaTeX zip no longer needs `plainnat_initials.bst`.
+
+## Update 2026-11-24 (v6-h): 8 pt tables; E1's primary outcome counts every sampled failure
+
+**Tables.** Table text is 8 pt throughout (Tables I and IV were 7 pt; CIs, timer notes and Table III's footnotes
+were 7 pt). Table IV's six numeric columns have equal width (that of "RLDX-1"), centered, with the padding
+computed so the table fills the column; the gray band stays. The title keeps its three lines (author's choice;
+a two-line wrap would break "over a / Timer").
+
+**E1 and H4 (author's request).** On the representative RLDX-1 split, E rarely warns before the limit, so a
+comparison only where both warned would cover few tasks. H4: on unseen tasks, at matched false alarms, acting on
+Hide-and-Seek's own-band warnings recovers more failures than acting on E's. Primary outcome: the fraction of all
+sampled failures recovered by acting on each method's warning, a missed or terminal alarm counting as zero; H4 is
+supported if the task-resampled 95% CI of the paired difference lies above zero. Continuation success on the
+failures where both warned is reported with rollout and task counts. The band is "the 30/70 split closest to
+the median gain, split ID 2". The point-of-no-return secondary outcome was removed to fit.
+
+**Counts in the paper** (Stage 1 test, RLDX-1 unseen tasks, split 2; `reports/r27b_split_controls_evidence/
+rldx_e1b_r27b.json` on `claude/r22-fixed-paths`, `r27b.example.failure_alarms`): the band warns before the limit
+(alarm < L) on 135 of 400 failures. The matched E (one cutoff over all test tasks) warns on 120, in six tasks, and
+both on 43, in four tasks (PreSoakPan 19, LoadDishwasher 13, ScrubCuttingBoard 10, StackBowlsCabinet 1). The
+saved `timer_alarm` is the frozen E (mean lead 0.0707), not the matched E; the matched cutoff, inference 139, was
+reconstructed as the only one reproducing the matched E's saved mean lead (0.098486 = 0.19995 − 0.10146).
+With the frozen E the counts would be 80 and 33 (three tasks).
+
+**Other cuts to fit:** the single-model example in "operating point does not transfer"; composite-task seconds
+(Table IV) and H2's ablation range (Table III); E2's "on a policy with overlapping chunks"; the Limitations' "our
+reimplementation" (still in the abstract and Sec. IV-A) and "Lead runs to the time limit"; tightened wording in
+the first-step, H3, conclusion and Limitations sentences. A wording error introduced while cutting ("only the
+lead score uses H_k", false for G) was corrected to "H_k scores lead but is unused by the monitor and E".
+- 6 pages, page 5 full, every column starts at a heading or paragraph, contribution 2 on page 1, no overfull
+  boxes. `draft_v6` regenerated (text identical to `main.pdf`).
