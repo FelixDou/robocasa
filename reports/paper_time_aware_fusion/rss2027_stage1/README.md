@@ -3297,3 +3297,24 @@ compares every band with E and G (unseen) and P (seen) on them. Gates: the fixed
 - 6 pages, page 5 identical to before, every column starts at a heading, paragraph or sentence, contribution 2 on
   page 1, no overfull boxes. `draft_v6` regenerated (text identical); to-send PDF, LaTeX zip (test-compiled) and
   message (new point E) updated.
+
+## Update 2026-11-24 (v6-l): R27d, Fig. 2's own bands on the same 20 random 30/70 splits
+
+R27d (branch `claude/r22-fixed-paths` `d64bed13`, run `r27d_split_curves_20261124_174901`, `R27d OK`; evidence
+`reports/r27d_split_curves_evidence/` on that branch, `seen_unseen_tables_r27d.json` `11abe1ab…`, `rldx_e1b_r27d.json`
+`64d33238…`) computes every own band's lead-FPR curve (mean of the three single models at each target) on R27's 20
+random 30/70 assignments, seen and unseen tasks. Gates: the fixed split reproduces R21's curves exactly (D0),
+Hide-and-Seek's unseen curves equal R27b's, i.e. Fig. 1's data (D1), and every assignment is a 30/70 partition (D2).
+
+- **Fig. 2:** each own band is now the median over the 20 splits, drawn where at least 15 reach the FPR, with its dot at
+  the median 5% target, as in Fig. 1 (`analysis/lead_fpr_figure.py` with the R27d outputs; without them it reproduces
+  the previous figure exactly). Caption: "Own bands: median over 20 random 30/70 calibration splits." Fig. 2's
+  Hide-and-Seek unseen curve matches Fig. 1's data within 0.0005.
+- **Sec. IV-A:** "We fit every band with Hide-and-Seek's published 30/70 split … over 20 random assignments per policy
+  (Figs. 1 and 2, Table II)." The fixed 50/50 split now appears only in Sec. VI-B's favorable-draw sentence ("A fixed
+  50/50 split gave larger gains over E …").
+- **Sec. VI-B's description of Fig. 2 stays** (rule fixed before the run, "near" = within 0.02): on seen tasks the SAFE
+  bands' median curves never rise above P's (at most −0.001) and Hide-and-Seek's rises up to 0.051 and 0.067 above
+  it; on unseen tasks SAFE-MLP's stays within 0.02 of E's (−0.009 to +0.016 and −0.005 to +0.011).
+- 6 pages, page breaks and column starts as before, page 5 full, no overfull boxes. `draft_v6` (with
+  `figures/lead_fpr_v6.tex`) regenerated (text identical); to-send PDF, LaTeX zip (test-compiled) and message updated.

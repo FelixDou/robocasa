@@ -183,8 +183,8 @@ step}, the rollout's own first-inference features, repeated, so it also sees the
 score first reaches a one-sided, time-varying conformal band fitted on held-out successes~\cite{gu2025safe,park2026hideseek}.
 We implement Hide-and-Seek's published equations
 with a port of SAFE's released routine (same modulation, last-score padding and empirical $(1-\alpha)$ quantile).
-We fit the bands with Hide-and-Seek's published 30/70 split of the calibration successes (reference / width; SAFE
-states none), over 20 random assignments per policy; Fig.~\ref{fig:leadfpr} uses one fixed 50/50 split. For the fusion tests we apply a
+We fit every band with Hide-and-Seek's published 30/70 split of the calibration successes (reference / width; SAFE
+states none), over 20 random assignments per policy (Figs.~\ref{fig:unseen} and~\ref{fig:leadfpr}, Table~\ref{tab:band}). For the fusion tests we apply a
 shared constant threshold to each score's running maximum, including the OOD scores.
 
 \subsection{Fusion and calibration}
@@ -507,7 +507,7 @@ every FPR above 7\% in 13 of 20 splits on XR-1 and 17 of 20 on RLDX-1; all split
 \textbf{Retrospective matching gives the same direction (Table~\ref{tab:band}).} The ensemble's band realizes a median 7.8\% and 10.5\%
 test FPR. E, matched to at most its test false alarms, trails it in all 20 splits on both policies, by
 a median of 0.064 [0.023, 0.098] and 0.101 [0.053, 0.148] of the time limit; P on seen tasks, by
-0.054 [0.032, 0.072] and 0.067 [0.040, 0.095]. G, told $H_k$, leads on unseen tasks in 17 and 15 of 20. Fig.~\ref{fig:leadfpr}'s fixed 50/50 split gave larger gains over E
+0.054 [0.032, 0.072] and 0.067 [0.040, 0.095]. G, told $H_k$, leads on unseen tasks in 17 and 15 of 20. A fixed 50/50 split gave larger gains over E
 (0.147, 0.143) but beats 20 and 18 of 20 random ones, a favorable draw.
 
 \textbf{Features acquired during execution carry additional predictive information.} A control retrained on repeated
