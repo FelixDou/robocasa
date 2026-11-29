@@ -64,6 +64,19 @@ def _percentile_summary(vals: list[float]) -> dict[str, float] | None:
     }
 
 
+def _reset_env_safe(env: Any, seed: int) -> dict[str, Any]:
+    res = env.reset(seed=int(seed))
+    if isinstance(res, tuple) and len(res) == 2:
+        return res[0]
+    return res
+
+
+def _get_instruction_safe(env: Any, obs: dict[str, Any]) -> str:
+    from robocasa.recovery.recovery_rollout import _env_task_instruction, _observation_instruction
+
+    return str(_observation_instruction(obs) or _env_task_instruction(env) or "")
+
+
 def run_live_session_arm(
     *,
     arm_name: str,
@@ -78,7 +91,7 @@ def run_live_session_arm(
     reset_overhead_steps: int = 0,
 ) -> dict[str, Any]:
     """Execute one complete live closed-loop fixed-budget session for ``arm_name``."""
-    from robocasa.recovery.recovery_rollout import _get_instruction, _is_success, _reset_env, _step_env
+    from robocasa.recovery.recovery_rollout import _is_task_success, _step_env
 
     rem_budget = int(budget_steps)
     total_env_steps = 0
@@ -101,9 +114,9 @@ def run_live_session_arm(
         if rem_budget <= 0:
             break
         max_steps_this = min(int(horizon), rem_budget)
-        obs = _reset_env(env, seed=int(seed))
+        obs = _reset_env_safe(env, seed=int(seed))
         policy.reset()
-        instruction = _get_instruction(env, obs)
+        instruction = _get_instruction_safe(env, obs)
 
         if monitor is not None:
             monitor.start_episode(
@@ -162,7 +175,7 @@ def run_live_session_arm(
                 xr1_infer_ms_list.append(dt_p * 1000.0)
 
             t0_e = time.perf_counter()
-            obs, _, terminated, truncated, info = _step_env(env, action)
+            obs, reward, done, info = _step_env(env, action)
             dt_e = time.perf_counter() - t0_e
             total_env_sec += dt_e
             env_step_ms_list.append(dt_e * 1000.0)
@@ -171,10 +184,10 @@ def run_live_session_arm(
                 monitor.record_executed_action(action)
             steps_run = step_t + 1
 
-            if _is_success(env, info):
+            if _is_task_success(info, reward=reward, env=env):
                 succeeded = True
                 break
-            if terminated or truncated:
+            if done:
                 break
 
         total_env_steps += steps_run
@@ -233,7 +246,7 @@ def run_live_session_arm(
 
 def run_live_worker(args: argparse.Namespace) -> None:
     from robocasa.recovery.safe.collect_atomic_rollouts import _runtime
-    from robocasa.recovery.safe.atomic_tasks import task_horizon
+    from robocasa.recovery.safe.atomic_tasks import registered_safe_task_horizons
 
     out_dir = Path(args.output_dir)
     sess_dir = out_dir / "sessions"
@@ -241,6 +254,7 @@ def run_live_worker(args: argparse.Namespace) -> None:
     bundle_dir = Path(args.bundle_dir)
 
     runtime = _runtime()
+    safe_horizons = registered_safe_task_horizons()
     policy_factory = runtime["load_factory"]("robocasa.recovery.xiaomi_robotics_1_policy:make_policy")
     vlm_scorer = Qwen3VLTernaryScorer(Path(args.qwen_model_dir))
     monitor = OnlinePhysicalRecoveryMonitor.from_bundle_dir(
@@ -259,7 +273,7 @@ def run_live_worker(args: argparse.Namespace) -> None:
 
     arms = ("unmonitored", "global_timer", "ours_blackbox_gated")
     for task_idx, task_name in enumerate(args.tasks):
-        horizon = int(task_horizon(task_name))
+        horizon = int(safe_horizons[task_name])
         budget_steps = int(round(float(args.budget_mult) * horizon))
         pending_sessions = [
             s_idx
@@ -287,10 +301,8 @@ def run_live_worker(args: argparse.Namespace) -> None:
             policy = runtime["call_factory"](policy_factory, env, policy_args)
 
             # Generate 100% automated LLM task graph ONCE from raw task_instruction
-            from robocasa.recovery.recovery_rollout import _get_instruction, _reset_env
-
-            probe_obs = _reset_env(env, seed=int(args.seed_base))
-            raw_instr = _get_instruction(env, probe_obs)
+            probe_obs = _reset_env_safe(env, seed=int(args.seed_base))
+            raw_instr = _get_instruction_safe(env, probe_obs)
             if task_name in graphs_cache:
                 target_questions = graphs_cache[task_name]["questions"]
                 llm_graph_gen_ms = float(graphs_cache[task_name]["gen_ms"])

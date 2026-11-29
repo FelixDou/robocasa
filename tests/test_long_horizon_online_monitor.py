@@ -174,6 +174,78 @@ class TestOnlinePhysicalRecoveryMonitor(unittest.TestCase):
         self.assertTrue(deferred_any)
         self.assertFalse(sc_gated_abort)  # Self-correction saved by Test-2 gate!
 
+    def test_run_live_session_arm_end_to_end_with_fake_gym_env(self):
+        from robocasa.recovery.safe.atomic_tasks import registered_safe_task_horizons
+        from scripts.xr1_lead_time.run_live_closed_loop_xr1 import run_live_session_arm
+
+        horizons = registered_safe_task_horizons()
+        for t in ("KettleBoiling", "BreadSelection", "WaffleReheat", "SearingMeat"):
+            self.assertIn(t, horizons)
+
+        class FakeGymEnv:
+            def __init__(self):
+                self.seed_val = 0
+                self.t = 0
+
+            def _obs(self):
+                o = _make_obs(self.t)
+                o["annotation.human.task_description"] = "place kettle on burner"
+                o["video.robot0_agentview_left"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                o["video.robot0_agentview_right"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                o["video.robot0_eye_in_hand"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                return o
+
+            def reset(self, seed=None):
+                self.seed_val = int(seed or 0)
+                self.t = 0
+                return self._obs(), {}
+
+            def step(self, action):
+                self.t += 1
+                # First seed fails forever; second seed succeeds at step 20!
+                succ = (self.seed_val == 2 and self.t >= 20)
+                return self._obs(), float(succ), succ, False, {"success": succ}
+
+        class FakePolicy:
+            def __init__(self):
+                self.step_i = 0
+
+            def reset(self):
+                self.step_i = 0
+
+            @property
+            def at_inference_boundary(self):
+                return self.step_i % 16 == 0
+
+            def __call__(self, obs, instruction=None):
+                act = _make_action(self.step_i)
+                self.step_i += 1
+                return act
+
+        class FakeVLM:
+            def score_batch(self, items, batch_size=16):
+                n = len(items)
+                return np.full(n, -4.0), np.full(n, 2.0), np.full(n, -5.0)
+
+        env = FakeGymEnv()
+        pol = FakePolicy()
+        # Global timer aborts attempt 1 at step 48 (48/64 = 0.75 > 0.70), leaving 52 steps -> attempt 2 succeeds in 20 steps!
+        mon = omon.OnlinePhysicalRecoveryMonitor(_dummy_mlp(), _dummy_config(tau_global=0.70, tau_full=0.05), replan_steps=16, vlm_stride=2)
+        res_u = run_live_session_arm(
+            arm_name="unmonitored", env=env, policy=pol, monitor=None, vlm_scorer=FakeVLM(),
+            target_questions=[{"id": "q0", "question": "Placed?"}], horizon=64, budget_steps=80, attempt_seeds=[1, 2],
+        )
+        res_o = run_live_session_arm(
+            arm_name="ours_blackbox_gated", env=env, policy=pol, monitor=mon, vlm_scorer=FakeVLM(),
+            target_questions=[{"id": "q0", "question": "Placed?"}], horizon=64, budget_steps=80, attempt_seeds=[1, 2],
+        )
+        # Unmonitored spends 64 steps on seed 1, leaving 16 < 20 for seed 2 -> fails!
+        self.assertFalse(res_u["session_succeeded"])
+        # Monitored aborts seed 1 early -> seed 2 succeeds within the exact same 80-step budget!
+        self.assertTrue(res_o["session_succeeded"])
+        self.assertGreaterEqual(res_o["num_aborts"], 1)
+        self.assertIsNotNone(res_o["timings"]["vlm_query"])
+
 
 if __name__ == "__main__":
     unittest.main()
