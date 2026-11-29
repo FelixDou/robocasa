@@ -2110,6 +2110,26 @@ choice open, the code fixes it as follows:
     diagonal.
   - Still open: a place step that starts inside a fixture can catch the
     hand on its open door (jam, seed 710021).
+
+  *Pretrain transfer, pick stance (commit 5ab1411, `transfer_full_stance1`,
+  29 November 2026).* 100 resets, 0 errors, 2 h 24 min. Every stage count as
+  in the two runs before (fridge_open 15/20, pancake and plate 15/15 pass;
+  cabinet_open 6/20, kettle 7/20, mug 2/7, croissant 4/20, jam 0/4, tool
+  0/20, strawberry 0/15, bread 0/6, cabinet_closed 0/2).
+  - *Jam*: all 4 picks went to a stance with a clear corridor (2–12 of 85
+    candidates clear) and grasped from the front; 2 held (none held before).
+    Neither was placed. Seed 710021: after a 2.7 m drive to the board, the
+    sideways hand pressed against a cabinet door there and never reached the
+    place path's first frame. Seed 710024: 90 of 283 frames, then 463 steps
+    on one frame, 1.5 cm off in position but turned: the object path asks
+    the hand to follow the source hand's turns, made top-down.
+  - *Strawberry*: 8 of 15 picks moved to a clear stance (2–10 of 85
+    candidates clear), 7 found none. From the new stance the arm still hit
+    the open fridge doors (links 2–6 or the gripper), and the hand stopped
+    0.03–0.50 m short of its entry pose. The corridor rays (±9 cm, and 15 cm
+    up) do not cover the elbow's sweep between the doors. None held.
+  - *Tool* (drawers): unchanged; scripted picks stop 0.06–0.27 m short with
+    the fingers on the counter or island over the drawer.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
