@@ -1084,7 +1084,7 @@ def _print_summary(res: dict) -> None:
                 f"FPR={100*f['realized_fpr']:4.1f}% rec={100*f['failure_recall']:5.1f}% | "
                 f"vsG={100*p['mean_gain_frac']:+6.2f}pp ({p['mean_gain_sec']:+5.1f}s) "
                 f"[{100*p['ci95_frac'][0]:+5.1f},{100*p['ci95_frac'][1]:+5.1f}] "
-                f"pos={p['tasks_positive']}/{p['tasks_evaluated']}"
+                f"pos={p['positive_tasks']}/{p['total_failure_tasks']}"
             )
 
     _print_proto("2. Protocol R-A: RLDX-1 5-Fold Channel-Aligned (ZERO RLDX training, Auto LLM-graph)", res["protocol_RA_rldx_5fold_aligned"])
