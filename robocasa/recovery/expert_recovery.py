@@ -95,6 +95,13 @@ GRASP_CEILING = 0.25          # m: free height the hand needs above the pads to 
 GRASP_HEADROOM_PROBE = 0.60   # m: how far up the ceiling rays look (beyond GRASP_CEILING only logged)
 GRASP_FINGER = 0.01           # m: finger thickness outside the object's narrow side, for the ceiling rays
 GRASP_HAND_HALF = 0.04        # m: the hand's half breadth along the object's long side, for the ceiling rays
+GRASP_FRONT_HEADROOM = 0.38   # m: with something over the object closer than this, the hand comes in from the front
+GRASP_FRONT_MIN_HEADROOM = 0.08   # m: ... if at least this much is free above the pads (hand half height and lift)
+GRASP_FRONT_ENTRY = 0.45      # m: the front approach starts this far (horizontally) from the robot base ...
+GRASP_FRONT_PRE = 0.12        # m: ... and at least this far in front of the grasp
+GRASP_FRONT_FLOOR = 0.012     # m: the pads close at least this far above the object's bottom (fingers clear the shelf)
+GRASP_FRONT_LIFT = 0.02       # m: lift after closing, before backing out
+GRASP_FRONT_HAND_HALF = 0.035  # m: the hand's half height over the pads when its fingers close sideways
 DOOR_SAMPLE_EVERY = 25        # frames between logged (wanted, actual) door joint values on a door step
 # Scripted door opening (transfer, Gate R): every door the open predicate checks, grasped on its bar.
 DOOR_OPEN_PREDICATES = ("fridge_open", "cabinet_open")
@@ -928,6 +935,63 @@ def grasp_plan(corners, approach, closing, pads, hand_R, *, span=GRIPPER_SPAN):
             "axis_yaw": round(math.atan2(g[1], g[0]), 4), "centre": [round(float(v), 4) for v in centre[:2]]}
 
 
+def front_grasp_plan(corners, approach, closing, pads, hand_R, base, *, span=GRIPPER_SPAN):
+    """A grasp from the front on an object's bounding box: the hand comes in horizontally, from the
+    robot ``base`` (a world pose) toward the box, and the pads close sideways across the box.
+
+    The pads close over the box's centre, at its mid-height but at least ``GRASP_FRONT_FLOOR`` above
+    its bottom. The approach starts at ``entry``: back along the approach, ``GRASP_FRONT_ENTRY`` from
+    the base (and at least ``GRASP_FRONT_PRE`` from the grasp). Of the two finger orientations the
+    one nearer ``hand_R`` is kept. Returns ``{"too_wide": width}`` when the box is wider than
+    ``span`` across the approach, None when the box is at the base.
+    """
+    corners = np.asarray(corners, dtype=float)
+    centre = corners.mean(axis=0)
+    top, bottom = float(corners[:, 2].max()), float(corners[:, 2].min())
+    here = np.asarray(base, dtype=float)[:3, 3]
+    d = np.array([centre[0] - here[0], centre[1] - here[1], 0.0])
+    reach = float(np.linalg.norm(d))
+    if reach < 1e-6:
+        return None
+    d = d / reach
+    c = np.array([-d[1], d[0], 0.0])
+    proj = corners @ c
+    width = float(proj.max() - proj.min())
+    if width > span:
+        return {"too_wide": round(width, 4)}
+    a = np.asarray(approach, dtype=float)
+    a = a / np.linalg.norm(a)
+    ec = np.asarray(closing, dtype=float)
+    ec = ec - (ec @ a) * a
+    ec = ec / np.linalg.norm(ec)
+    E = np.column_stack([a, ec, np.cross(a, ec)])
+    options = []
+    for sgn in (1.0, -1.0):
+        R = np.column_stack([d, sgn * c, np.cross(d, sgn * c)]) @ E.T
+        options.append((float(np.linalg.norm(rotvec(R @ np.asarray(hand_R).T))), R))
+    R = min(options, key=lambda x: x[0])[1]
+    z = max((top + bottom) / 2, bottom + GRASP_FRONT_FLOOR)
+    point = np.array([centre[0], centre[1], z])
+    grasp = pose(point - R @ np.asarray(pads, dtype=float), R)
+    back = max(GRASP_FRONT_PRE, reach - GRASP_FRONT_ENTRY)
+    entry = grasp.copy()
+    entry[:3, 3] -= back * d
+    return {"grasp": grasp, "entry": entry, "mode": "front", "width": round(width, 4),
+            "pad_height": round(z, 4), "top": round(top, 4), "bottom": round(bottom, 4),
+            "entry_distance": round(back, 4), "approach_yaw": round(math.atan2(d[1], d[0]), 4),
+            "centre": [round(float(v), 4) for v in centre[:2]]}
+
+
+def front_path_points(plan):
+    """Where the hand passes on its way in for a ``front_grasp_plan``: the pads' line, both fingers'
+    lines and the hand's top, at the grasp. Rays cast back toward the entry find what would block it."""
+    g = np.array([*plan["centre"], plan["pad_height"]], dtype=float)
+    yaw = plan["approach_yaw"]
+    c = np.array([-math.sin(yaw), math.cos(yaw), 0.0])
+    out = plan["width"] / 2 + GRASP_FINGER
+    return [g, g + out * c, g - out * c, g + np.array([0.0, 0.0, GRASP_FRONT_HAND_HALF])]
+
+
 def ceiling_points(plan):
     """Where the hand comes down for a ``grasp_plan``: the centre, both fingers and both hand edges,
     at pad height. Rays cast up from these find what would stop a top-down grasp."""
@@ -1571,6 +1635,8 @@ class ExpertRun:
         if step.kind == PICK and self.scripted_grasp and reference[0] == "object":
             plan = self.plan_grasp(reference[1])
             if plan is not None and "grasp" in plan:
+                if plan.get("mode") == "front":
+                    return self.front_pick(plan, step, ref_log, align_log)
                 return self.scripted_pick(plan, step, ref_log, align_log)
             ref_log = {**ref_log, "grasp": "replay", "grasp_skipped": plan or "no_box"}
         frames = range(step.start, step.end)
@@ -1949,7 +2015,9 @@ class ExpertRun:
         if got is None:
             return None
         approach, closing, pads = axes()
-        plan = grasp_plan(box_corners(*got), approach, closing, pads, self.world.observe()["eef"][:3, :3])
+        obs = self.world.observe()
+        corners = box_corners(*got)
+        plan = grasp_plan(corners, approach, closing, pads, obs["eef"][:3, :3])
         ceiling = getattr(self.world, "ceiling", None)
         if plan is not None and "grasp" in plan and ceiling is not None:
             try:
@@ -1957,12 +2025,40 @@ class ExpertRun:
             except Exception as exc:   # keep the grasp, say why the check did not run
                 plan["ceiling_error"] = f"{type(exc).__name__}: {exc}"[:200]
                 hit = None
+            headroom = None if hit is None else {"body": hit[0], "clearance": round(float(hit[1]), 4)}
+            front_log = None
+            if hit is not None and GRASP_FRONT_MIN_HEADROOM <= float(hit[1]) < GRASP_FRONT_HEADROOM:
+                # A shelf over the object: come in from the front if the way in is clear.
+                front = front_grasp_plan(corners, approach, closing, pads, obs["eef"][:3, :3], obs["base"])
+                front_log = self.front_way_in(name, front)
+                if front_log is None:
+                    return {**front, "headroom": headroom}
             if hit is not None and float(hit[1]) < GRASP_CEILING:   # a shelf, a counter over a drawer:
                 # the hand cannot come down from above
-                return {"blocked": hit[0], "clearance": round(float(hit[1]), 4), "width": plan["width"]}
+                out = {"blocked": hit[0], "clearance": round(float(hit[1]), 4), "width": plan["width"]}
+                return {**out, "front": front_log} if front_log is not None else out
             # What is over the object farther up (a fridge shelf, a cabinet top), or None: free to the probe.
-            plan["headroom"] = None if hit is None else {"body": hit[0], "clearance": round(float(hit[1]), 4)}
+            plan["headroom"] = headroom
+            if front_log is not None:
+                plan["front"] = front_log
         return plan
+
+    def front_way_in(self, name, front):
+        """None if the front grasp ``front`` can be used: it fits, and nothing stands between its
+        entry and the object; else why not."""
+        if front is None or "grasp" not in front:
+            return front or "no_box"
+        ray = getattr(self.world, "ray_hit", None)
+        if ray is None:
+            return None
+        back = -np.array([math.cos(front["approach_yaw"]), math.sin(front["approach_yaw"]), 0.0])
+        try:
+            hit = ray(name, front_path_points(front), back, front["entry_distance"])
+        except Exception as exc:   # cannot check the way in: do not go in blind
+            return {"ray_error": f"{type(exc).__name__}: {exc}"[:200]}
+        if hit is not None:
+            return {"blocked": hit[0], "distance": round(float(hit[1]), 4)}
+        return None
 
     def scripted_pick(self, plan, step, ref_log, align_log):
         """Top-down grasp from ``grasp_plan``: above the box, down, close, lift."""
@@ -1990,6 +2086,43 @@ class ExpertRun:
         up[2, 3] += GRASP_LIFT
         self.progress["_target"] = up
         self.move_to(up, GRIPPER_CLOSE)
+        self.progress = None
+        return {"phase": "track", "kind": PICK, "steps": self.steps - start, "frames": step.end - step.start,
+                **info, "holding_after": world_holding(self.world)}
+
+    def front_pick(self, plan, step, ref_log, align_log):
+        """Grasp from the front (``front_grasp_plan``): to the entry, straight in, close, lift a
+        little, straight back out."""
+        self.cap += GRASP_STEPS
+        start = self.steps
+        info = {"grasp": "front", **{k: v for k, v in plan.items() if k not in ("grasp", "entry", "mode")}, **ref_log}
+        if align_log is not None:
+            info["align"] = align_log
+        self.progress = {"phase": "track", "kind": PICK, "frames": step.end - step.start, "_start": start,
+                         "_target": plan["entry"], **info}
+        self.move_to(plan["entry"], GRIPPER_OPEN)
+        eef = self.world.observe()["eef"]
+        info["entry_error"] = [round(v, 4) for v in pose_error(eef, plan["entry"])]
+        self.progress["_target"] = plan["grasp"]
+        self.move_to(plan["grasp"], GRIPPER_OPEN)
+        eef = self.world.observe()["eef"]
+        pos, rot = pose_error(eef, plan["grasp"])
+        info["grasp_error"] = [round(pos, 4), round(rot, 4)]
+        if pos >= TRACK_TOL:   # short of the grasp: which way, and what the robot is touching
+            info["grasp_offset"] = [round(float(v), 4) for v in eef[:3, 3] - plan["grasp"][:3, 3]]
+            contacts = getattr(self.world, "robot_contacts", None)
+            if contacts is not None:
+                info["grasp_contacts"] = contacts()
+        self.progress.update(grasp_error=info["grasp_error"])
+        self.hold_gripper(GRIPPER_CLOSE, GRASP_CLOSE_STEPS)
+        up = self.world.observe()["eef"].copy()
+        up[2, 3] += GRASP_FRONT_LIFT
+        self.progress["_target"] = up
+        self.move_to(up, GRIPPER_CLOSE)
+        out = up.copy()
+        out[:3, 3] = plan["entry"][:3, 3] + (up[:3, 3] - plan["grasp"][:3, 3])
+        self.progress["_target"] = out
+        self.move_to(out, GRIPPER_CLOSE)
         self.progress = None
         return {"phase": "track", "kind": PICK, "steps": self.steps - start, "frames": step.end - step.start,
                 **info, "holding_after": world_holding(self.world)}
@@ -2786,6 +2919,11 @@ class SimWorld:
     def ceiling(self, name, points, height):
         """(body, distance) of the nearest collision geom above any of ``points`` within ``height``,
         ignoring the object ``name`` and the robot; None if the space above is free."""
+        return self.ray_hit(name, points, (0.0, 0.0, 1.0), height)
+
+    def ray_hit(self, name, points, direction, length):
+        """(body, distance) of the nearest collision geom along ``direction`` from any of ``points``
+        within ``length``, ignoring the object ``name`` and the robot; None if the way is free."""
         import mujoco
 
         sim = self.kitchen.sim
@@ -2806,14 +2944,15 @@ class SimWorld:
                 b = int(parent[b])
             return (mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, body) or "").startswith(("robot", "gripper", "mobilebase"))
 
-        up = np.array([0.0, 0.0, 1.0])
+        up = np.asarray(direction, dtype=float)
+        up = up / np.linalg.norm(up)
         best = None
         for p in points:
             start, travelled = np.asarray(p, dtype=float).copy(), 0.0
-            while travelled < height:
+            while travelled < length:
                 geom = np.zeros(1, dtype=np.int32)
                 dist = mujoco.mj_ray(m, d, start, up, None, 1, -1, geom)
-                if dist < 0 or travelled + dist >= height:
+                if dist < 0 or travelled + dist >= length:
                     break
                 if ignored(int(geom[0])):
                     travelled += dist + 1e-4

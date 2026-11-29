@@ -2016,6 +2016,61 @@ choice open, the code fixes it as follows:
   rays of a scripted grasp look up to 0.60 m (the grasp is still skipped only
   under 0.25 m). A scripted pick logs `headroom`: the body over the object
   and its clearance, or null if nothing is within 0.60 m.
+
+  *Pretrain transfer, all five tasks (commit cdd3ab0, `transfer_full_slow1`,
+  28 November 2026).* 100 resets, 0 errors, 2 h 22 min. Failed: only
+  GarnishPancake's stages before the strawberry pass.
+
+  | Stage | cc024a7 (last full run) | cdd3ab0 |
+  |---|---|---|
+  | ArrangeBreadBasket cabinet_open | 1/19 | 6/20 |
+  | ArrangeBreadBasket bread_in_basket | – | 0/6 |
+  | GarnishPancake fridge_open | 1/20 | **15/20 (0.75)** |
+  | GarnishPancake pancake_on_plate, plate_on_table | – | 15/15 (already true) |
+  | GarnishPancake strawberry_on_pancake | – | 0/15 |
+  | ArrangeTea kettle_on_tray | 7/20 | 7/20 |
+  | ArrangeTea mug_on_tray | 2/7 | 2/7 |
+  | ArrangeTea cabinet_closed | – | 0/2 |
+  | BreadSelection croissant_on_cutting_board | 4/20 | 4/20 |
+  | BreadSelection jam_on_cutting_board | – | 0/4 |
+  | CuttingToolSelection correct_tool_on_cutting_board | 0/20 | 0/20 |
+
+  - Every failing stage after the doors is a pick and place. By pick:
+    - *Strawberry* (fridge shelf): 13 scripted top-down picks, none held
+      (hand 0.17–0.84 m short); headroom over the strawberry 0.27–0.35 m.
+      2 replayed (shelf under 0.25 m), 1 held.
+    - *Kettle, mug* (counter): all replayed (too wide, 11.7–19 cm and over
+      7.6 cm). Kettle held 10/20, completed 7; mug held 6/7, completed 2.
+    - *Croissant* (counter under wall cabinets, headroom 0.41–0.43 m or
+      none): scripted 10 (held 8, completed 4), replayed 10 (too wide, held 1).
+    - *Jam* (cabinet shelf): 3 replayed (shelf 0.23–0.24 m above), none held;
+      1 scripted (0.30 m), not held.
+    - *Tool* (drawer): 5 replayed with the counter 0.002–0.15 m above, 6
+      replayed too wide, 9 scripted with the hand 0.03–0.27 m short; 3 held,
+      none completed.
+    - *Bread* (wall cabinet floor, shelf 0.20 m above, 7.8–8.6 cm wide): all
+      replayed, 1 held.
+
+  *Amendment (29 November 2026, before the next transfer run).* A grasp from
+  the front for objects under a shelf.
+  - When the ceiling rays find something 0.08–0.38 m over the pads, the hand
+    comes in horizontally instead: `front_grasp_plan` points the approach from
+    the robot base toward the box's centre, level, and closes the fingers
+    sideways across the box (at most 7.6 cm), at the box's mid-height but at
+    least 1.2 cm above its bottom.
+  - The approach starts at an entry pose back along the approach, 0.45 m from
+    the robot base (at least 0.12 m in front of the grasp). Before choosing
+    it, four rays are cast from the grasp back to the entry (the pads' line,
+    both fingers' lines, the hand's top 3.5 cm up), ignoring the object and
+    the robot. If one hits (a drawer front, a door bin, another object), the
+    front grasp is not used: under 0.25 m the source's pick is replayed as
+    before, above it the top-down grasp is kept. The reason is logged as
+    `front`.
+  - `front_pick`: to the entry, straight in, close, lift 2 cm, straight back
+    out to the entry, then the place step as before. Logged with
+    `grasp: "front"`, `entry_error`, `grasp_error` and `holding_after`.
+  - Objects 0.38 m or more under a shelf (the croissants) keep the top-down
+    grasp.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
