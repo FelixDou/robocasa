@@ -69,7 +69,7 @@ echo "========================================================================"
 echo ""
 echo "=== Step 0: Preflight Unit Tests & 360-Rollout Dataset Verification ==="
 "${PYTHON}" -u -m unittest discover -s tests -p "test_long_horizon_benchmark18*.py" -v
-"${PYTHON}" -u -m unittest tests/test_long_horizon_vlm_lora.py -v
+"${PYTHON}" -u -m unittest discover -s tests -p "test_long_horizon_vlm_lora.py" -v
 
 "${PYTHON}" -u - "${PILOT6_RUN_DIR}" "${BENCH12_RUN_DIR}" <<'PY'
 import json, sys
