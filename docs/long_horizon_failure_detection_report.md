@@ -761,6 +761,37 @@ Training the universal grasp detector (`MLP-128`) and one rank-16 `Qwen3-VL-4B` 
 
 ---
 
+### 12.6 Comparison against standard VLA failure-detection baselines (exact 360 rollouts)
+
+- **Code:** commit `c58e14d0` (`scripts/xr1_lead_time/eval_vla_failure_baselines_benchmark18.py`, `tests/test_long_horizon_vla_baselines.py` — 3/3 unit tests passed).
+- **Cluster output:** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/vla_baselines_all18/vla_baselines_benchmark18.json` (123 s on H100).
+- **Exact protocol parity:** Every baseline is evaluated on the exact same 360 synchronized rollouts under (i) **Protocol 1** (All-18 5-fold split-conformal), (ii) **Protocol 2A** (10-Train → 8-Held-Out unseen tasks, 5-fold held-out calibration), and (iii) **Protocol 2B** (True Zero-Shot Transfer — fit & calibrated strictly on 10 Train tasks, ZERO held-out data!), BOTH standalone (`raw`) AND channel-aligned with the global clock floor (`+G_al`). Note that XR-1 outputs non-overlapping chunks of shape `(T, 16, 12)` (`pred_horizon = 16 == replan_steps`), so overlapping STAC-Single is undefined and `stac_action_inconsistency` uses causal adjacent-chunk L2 discontinuity.
+
+| Method (360 rollouts @ 5% nominal FPR; `+G_al` = channel-aligned global floor) | Access | Proto 1 All-18 lead (FPR / rec / vs $G$ / CI) | Proto 2A 10→8 lead (FPR / rec / vs $G$) | Proto 2B True Zero-Shot 10→8 lead (FPR / rec / vs $G$ / CI) |
+|---|---|---|---|---|
+| `global_timer` ($G$) | Time only | 22.38% (4.7% / 100%) | 16.91% (2.6% / 100%) | 15.65–19.54% (2.6% / 100%) |
+| `action_chunk_dispersion` (`run_max`) | Black-box | 9.87% raw / 18.38% `+G_al` (`−4.00 pp`) | 10.24% raw / 13.19% `+G_al` (`−3.72 pp`) | 8.65% raw / 11.33% `+G_al` (`−4.32 pp`) |
+| `action_inconsistency` (`run_max`) | Black-box | 10.26% raw / 20.74% `+G_al` (`−1.64 pp`) | 12.77% raw / 15.93% `+G_al` (`−0.98 pp`) | 8.69% raw / 19.36% `+G_al` (`+3.71 pp`, `[+0.0,+9.0]`) |
+| `mahalanobis_proprio` (`run_max`) | Black-box | 4.58% raw / 16.64% `+G_al` (`−5.74 pp`) | 2.14% raw / 5.37% `+G_al` (`−11.54 pp`) | 5.06% raw / 7.60% `+G_al` (`−8.05 pp`) |
+| `mahalanobis_siglip3cam` (`run_max`) | Black-box | 6.51% raw / 10.18% `+G_al` (`−12.20 pp`) | 5.66% raw / 10.44% `+G_al` (`−6.47 pp`) | 5.34% raw / 10.84% `+G_al` (`−4.82 pp`) |
+| `knn_cosine_siglip3cam` (`run_max`) | Black-box | 7.06% raw / 9.50% `+G_al` (`−12.88 pp`) | 5.48% raw / 12.62% `+G_al` (`−4.29 pp`) | 2.89% raw / 2.89% `+G_al` (`−12.76 pp`) |
+| `mahalanobis_dit` (`run_max`) | White-box DiT | 6.62% raw / 18.91% `+G_al` (`−3.46 pp`) | 8.21% raw / 18.24% `+G_al` (`+1.33 pp`) | 8.20% raw / 16.55% `+G_al` (`+0.90 pp`) |
+| `knn_cosine_dit` (`run_max`) | White-box DiT | 10.94% raw / 15.95% `+G_al` (`−6.43 pp`) | 4.45% raw / 6.01% `+G_al` (`−10.90 pp`) | 7.08% raw / 16.42% `+G_al` (`+0.77 pp`) |
+| `mahalanobis_dit` (`cumulative_sum`*) | White-box DiT | 22.71% raw (`+0.33 pp`, 5/18) | 18.85% raw / 19.38% `+G_al` (`+2.47 pp`) | 24.08% raw / 24.84% `+G_al` (`+9.19 pp`*, 4/8) |
+| `safe_mlp_siglip3cam` (`run_max`) | Black-box | 13.88% raw / 19.82% `+G_al` (`−2.56 pp`) | 5.81% raw / 14.20% `+G_al` (`−2.71 pp`) | 1.89% raw / 15.65% `+G_al` (`+0.00 pp`) |
+| `safe_mlp_proprio` (`run_max`) | Black-box | 21.44% raw (8.8% FPR) / 25.56% `+G_al` (`+3.18 pp`, `[−1.9,+8.8]`, 9/18) | 21.61% raw / 21.54% `+G_al` (`+4.63 pp`, 5/8) | 8.28% raw / 16.85% `+G_al` (`+1.20 pp`, `[−1.7,+6.4]`, 3/8) |
+| `safe_lstm_dit` (`run_max`) | White-box DiT | 26.41% (4.2% / 56.9% / `+4.03 pp`, `[−4.2,+12.9]`) | 8.44% raw / 16.77% `+G_al` (`−0.14 pp`) | 20.58% (7.9% / 48.8% / `+4.92 pp`, `[−5.4,+16.2]`) |
+| `safe_mlp_dit` (`run_max`) | White-box DiT | 31.37% raw (5.7% / **62.9%** / `+8.99 pp`, **`[−0.4,+18.7]`**, 11/18) / 26.26% `+G_al` (`+3.88 pp`, `[−1.7,+9.9]`) | 27.31% raw (4.0% / **52.4%** / `+10.40 pp`, **`[−4.5,+26.7]`**, 4/8) / 17.15% `+G_al` (`+0.24 pp`) | 18.48% raw (1.3% / **45.2%** / `+2.82 pp`, `[−7.6,+14.8]`, 3/8) / 20.19% `+G_al` (`+4.53 pp`, `[−2.4,+12.8]`, 5/8) |
+| **Ours: Black-Box `proprio + ZS VLM` (channel-aligned)** | **Black-box** | **`28.46%` (5.7% / `100%` / `+7.12 pp`, `[+3.1,+11.3]`, `15/18`)** | **`27.85%` (`llm_lora10+grasp`, 5.3% / `100%` / `+8.94 pp`)** | **`23.19%` (`llm_zs+grasp`, 5.3% / `100%` / `+3.64 pp`)** |
+| **Ours: `xr1_dit` grasp + Auto `LLM-graph` VLM (aligned)** | **DiT grasp + VLM** | **`27.71%` (`ZS VLM`, 5.2% / `100%` / `+6.38 pp`, `[+2.1,+10.5]`, `14/18`)** | **`24.48%` (`nostage`, 4.0% / `100%` / `+5.57 pp`, `[+0.3,+15.5]`, 5/8)**; **`27.58%` (`+grasp`, `100%`, `+8.67 pp`, 5/8)** | **`27.95%` (`llm_zs+grasp`, 6.6% / `100%` / `+8.41 pp`, `[+0.2,+17.8]`, `6/8`)** |
+
+**Key findings from the baseline comparison:**
+1. **Unsupervised OOD & action baselines fail cleanly once elapsed-time accumulation is removed:** Every non-cumulative OOD/action baseline (`Mahalanobis`, `k-NN`, `SigLIP`, `Proprio`, `action_inconsistency`, `dispersion`) achieves only `2%–13%` raw lead (`−7 to −19 pp` below `global_timer`). `*`Enabling `cumulative_sum` on positive OOD distances simply creates an **unnormalized step counter**: on All-18 it matches `global_timer` (`22.71%` vs. `22.38%`, `+0.33 pp`, `5/18` tasks), and its apparent Protocol 2B jump (`24.08%`, `4/8` tasks) is an unnormalized horizon artifact (Train-10 tasks have shorter horizons than Held-Out `PackIdenticalLunches`/`SearingMeat`, so summing raw steps fires early on long-horizon tasks).
+2. **Decisive win over ALL black-box supervised SAFE baselines:** `safe_mlp_siglip3cam` fails (`13.88%` All-18, `1.89%` Proto 2B), and `safe_mlp_proprio` trails our black-box monitor across every protocol (`25.56%` vs. `28.46%` All-18, CI `[−1.9,+8.8]` vs. **`[+3.1,+11.3]`**, `9/18` vs. **`15/18`**; `16.85%` vs. **`23.19%–27.95%`** in Proto 2B).
+3. **Honest audit of white-box `safe_mlp_dit__running_max`:** Supervised `SafeMLP` on private XR-1 DiT latents is a genuinely informative white-box baseline (`AUC = 0.911–0.920`), achieving high raw macro lead on 2–4 high-failure/outlier tasks (`PackIdenticalLunches` `66.3%`, `StackBowlsCabinet` `69.5%` on 2 failures, `WaffleReheat` `45.2%` with `3/11` false alarms). However, it (i) suffers severe recall collapse (`62.9%` All-18, `52.4%` Proto 2A, **`45.2%` Proto 2B**, missing `9/10` `ArrangeTea` and `5/7` `WashFruitColander` failures), (ii) has **95% CIs crossing zero in all three protocols**, (iii) drops to `18.48%` raw / `20.19%` `+G_al` under true zero-shot threshold transfer (beaten by **`+7.76 pp`** by our zero-shot automated LLM-graph monitor `27.95%`), and (iv) requires policy-specific internal DiT weights that cannot transfer to a second VLA architecture.
+
+---
+
 ## 13. Artifact index and next experiments
 
 ### Reproducibility & artifact index
@@ -790,6 +821,7 @@ Training the universal grasp detector (`MLP-128`) and one rank-16 `Qwen3-VL-4B` 
 | **12-new-task live smoke (24 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_recovery_bench12new_smoke_20261128_212653` | Commit `9d2bc7cd`; 24/24 verified (`17S/7F`, 69 Subtask-SAFE segments) |
 | **12-new-task full collection (240 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_recovery_bench12new_full_20261128_222736` | Commits `9d2bc7cd` + `1773b7f2` (`SearingMeat` burner fix); 240/240 across 4 shards (`20/task`), completing **360/360 across 18 tasks** |
 | **18-task full Test-1 + LLM-graph + Test-2 eval** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142` | Commits `cbb46bab`, `f43aca6b`, `e8b07741`; All-18 oracle **`+6.58 pp (+10.8 s)` (`14/18`)**; 100% black-box channel-aligned all-18 **`28.46% / 39.3 s` (`+7.12 pp`, CI `[+3.1, +11.3]`, `15/18`)**; Proto B zero-shot auto LLM-graph **`+8.41 pp (+15.0 s)` (CI `[+0.2, +17.8]`, `6/8`)**; Test-2 matched pairs **`vlm_logit_delta` `11/11` (`p=0.0010`), LOTO `0.893`** |
+| **18-task standard VLA baselines (STAC/OOD/SAFE)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/vla_baselines_all18` | Commit `c58e14d0`; All non-cumulative OOD/action baselines fail (`2%–13%` raw); all black-box SAFE baselines crushed (`1.9%–16.9%` Proto 2B); white-box `safe_mlp_dit` has low recall (`45%–63%`), zero-crossing CIs, and trails our zero-shot auto LLM-graph by `−7.76 pp` in Proto 2B |
 
 ### Recommended next steps (in order)
 
