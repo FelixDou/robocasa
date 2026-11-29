@@ -20,6 +20,67 @@ from robocasa.utils.env_utils import convert_action
 
 
 RLDX_SAFE_FEATURE_LAYER = "action_model_msat_action_suffix_pre_action_decoder"
+DEFAULT_STATE_HISTORY_LENGTH = 4
+DEFAULT_STATE_HISTORY_INTERVAL = 2
+DEFAULT_STATE_PAD_DIM = 60
+
+
+def _quat_xyzw_to_axis_angle(quaternion):
+    """Match ``xiaomi_robotics_1_policy.quat_xyzw_to_axis_angle`` bit-for-bit."""
+    quaternion = np.asarray(quaternion, dtype=np.float64).reshape(-1)
+    if quaternion.shape == (3,):
+        return quaternion.astype(np.float32)
+    if quaternion.shape != (4,):
+        raise ValueError(
+            "Expected rotation as a 3D axis angle or 4D xyzw quaternion, got "
+            f"{quaternion.shape}"
+        )
+    norm = np.linalg.norm(quaternion)
+    if norm < 1e-12:
+        return np.zeros(3, dtype=np.float32)
+    quaternion = quaternion / norm
+    if quaternion[3] < 0:
+        quaternion = -quaternion
+    xyz = quaternion[:3]
+    sin_half = np.linalg.norm(xyz)
+    if sin_half < 1e-12:
+        return np.zeros(3, dtype=np.float32)
+    angle = 2.0 * np.arctan2(sin_half, np.clip(quaternion[3], -1.0, 1.0))
+    return (xyz / sin_half * angle).astype(np.float32)
+
+
+def _observation_to_state(observation):
+    """Extract the 14D RoboCasa365 proprioceptive vector identically to XR-1."""
+    state = np.concatenate(
+        [
+            np.asarray(
+                observation["state.end_effector_position_relative"],
+                dtype=np.float32,
+            ).reshape(-1),
+            _quat_xyzw_to_axis_angle(
+                observation["state.end_effector_rotation_relative"]
+            ),
+            np.asarray(observation["state.gripper_qpos"], dtype=np.float32).reshape(-1),
+            np.asarray(observation["state.base_position"], dtype=np.float32).reshape(
+                -1
+            ),
+            _quat_xyzw_to_axis_angle(observation["state.base_rotation"]),
+        ]
+    ).astype(np.float32)
+    if state.shape != (14,):
+        raise ValueError(f"Expected a 14D RoboCasa365 state, got {state.shape}")
+    return state
+
+
+def _sample_state_history(history, length, interval):
+    items = list(history)
+    if not items:
+        raise ValueError("Observation history cannot be empty")
+    indices = [
+        max(0, len(items) - 1 - (length - 1 - index) * interval)
+        for index in range(length)
+    ]
+    return np.ascontiguousarray(np.stack([items[index] for index in indices], axis=0))
 
 
 class MsgSerializer:
@@ -158,6 +219,27 @@ class RLDXZeroMQPolicy:
         self._inference_index = 0
         self._pending_inference_record = None
         self._latest_inference_record = None
+        self._state_queue_length = (
+            DEFAULT_STATE_HISTORY_LENGTH - 1
+        ) * DEFAULT_STATE_HISTORY_INTERVAL + 1
+        self._state_queue = collections.deque(maxlen=self._state_queue_length)
+        self._latest_observation_state_history = None
+
+    def _append_state_observation(self, obs):
+        self._state_queue.append(_observation_to_state(obs))
+
+    def _build_observation_state_history(self):
+        """Build causal (240,) float32 state history matching XR-1 bit-for-bit."""
+        state_history = _sample_state_history(
+            self._state_queue,
+            DEFAULT_STATE_HISTORY_LENGTH,
+            DEFAULT_STATE_HISTORY_INTERVAL,
+        )
+        padded = np.zeros(
+            (DEFAULT_STATE_HISTORY_LENGTH, DEFAULT_STATE_PAD_DIM), dtype=np.float32
+        )
+        padded[:, : state_history.shape[-1]] = state_history
+        return np.ascontiguousarray(padded.reshape(-1), dtype=np.float32)
 
     def __call__(self, obs, instruction=None):
         instruction = instruction or obs["annotation.human.task_description"]
@@ -166,11 +248,19 @@ class RLDXZeroMQPolicy:
             self._pending_inference_record = None
             self._latest_inference_record = None
             self._inference_index = 0
+            self._state_queue.clear()
+            self._latest_observation_state_history = None
             self.last_instruction = instruction
             if self.reset_memory_on_instruction_change:
                 self.needs_memory_reset = True
 
+        self._append_state_observation(obs)
+
         if not self.action_plan:
+            if self.collect_safe_features:
+                self._latest_observation_state_history = (
+                    self._build_observation_state_history()
+                )
             element = self._make_rldx_observation(obs, instruction)
             options = {
                 "session_ids": [self.session_id],
@@ -343,6 +433,12 @@ class RLDXZeroMQPolicy:
             "actions": np.asarray(action_matrix, dtype=np.float32),
             "metadata": metadata,
         }
+        if self._latest_observation_state_history is not None:
+            record["auxiliary_features"] = {
+                "observation_state_history": np.ascontiguousarray(
+                    self._latest_observation_state_history, dtype=np.float32
+                )
+            }
         self._inference_index += 1
         self._pending_inference_record = record
         self._latest_inference_record = record
@@ -365,6 +461,8 @@ class RLDXZeroMQPolicy:
         self._inference_index = 0
         self._pending_inference_record = None
         self._latest_inference_record = None
+        self._state_queue.clear()
+        self._latest_observation_state_history = None
         try:
             self.client.reset(options={"session_ids": [self.session_id]})
         except Exception:

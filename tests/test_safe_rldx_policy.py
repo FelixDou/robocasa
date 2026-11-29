@@ -172,6 +172,53 @@ class TestSafeRLDXPolicy(unittest.TestCase):
         self.assertEqual(policy._inference_index, 0)
         self.assertFalse(policy.action_plan)
         self.assertIsNone(policy.pop_inference_record())
+        self.assertEqual(len(policy._state_queue), 0)
+
+    def test_causal_observation_state_history_matches_xr1_schema(self):
+        from robocasa.recovery.xiaomi_robotics_1_policy import (
+            observation_to_state as xr1_obs_to_state,
+            sample_history as xr1_sample_history,
+        )
+
+        def make_obs(step):
+            ang = 0.1 * (step + 1)
+            q_eef = np.array([0.0, 0.0, np.sin(ang / 2.0), np.cos(ang / 2.0)], dtype=np.float32)
+            q_base = np.array([0.0, np.sin(ang / 4.0), 0.0, np.cos(ang / 4.0)], dtype=np.float32)
+            return {
+                "annotation.human.task_description": "place the mug on the tray",
+                "video.robot0_agentview_left": np.zeros((4, 4, 3), dtype=np.uint8),
+                "video.robot0_agentview_right": np.zeros((4, 4, 3), dtype=np.uint8),
+                "video.robot0_eye_in_hand": np.zeros((4, 4, 3), dtype=np.uint8),
+                "state.end_effector_position_relative": np.array([step, step + 1, step + 2], dtype=np.float32) * 0.01,
+                "state.end_effector_rotation_relative": q_eef,
+                "state.base_position": np.array([0.1 * step, -0.05 * step, 0.0], dtype=np.float32),
+                "state.base_rotation": q_base,
+                "state.gripper_qpos": np.array([0.04 - 0.005 * step, -0.04 + 0.005 * step], dtype=np.float32),
+            }
+
+        policy = self.make_policy(
+            [response(), response(), response()],
+            collect_safe_features=True,
+        )
+        xr1_queue = []
+        for step in range(5):
+            obs = make_obs(step)
+            xr1_queue.append(xr1_obs_to_state(obs))
+            policy(obs)
+            rec = policy.pop_inference_record()
+            if step in (0, 2, 4):
+                self.assertIsNotNone(rec)
+                aux = rec["auxiliary_features"]["observation_state_history"]
+                self.assertEqual(aux.shape, (240,))
+                self.assertEqual(aux.dtype, np.float32)
+                self.assertTrue(np.all(np.isfinite(aux)))
+                # Exact bit-for-bit parity with XiaomiRobotics1Policy state history
+                expected_4x14 = xr1_sample_history(xr1_queue[-7:], 4, 2)
+                expected_4x60 = np.zeros((4, 60), dtype=np.float32)
+                expected_4x60[:, :14] = expected_4x14
+                np.testing.assert_array_equal(aux, expected_4x60.reshape(-1))
+            else:
+                self.assertIsNone(rec)
 
 
 if __name__ == "__main__":

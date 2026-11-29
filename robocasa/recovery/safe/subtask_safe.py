@@ -98,6 +98,62 @@ RECOVERY_PREDICATES = {
         "microwave_open", "waffle_grasped", "waffle_in_bowl", "bowl_grasped",
         "bowl_in_microwave", "microwave_closed", "microwave_started",
     ),
+    # Remaining 14 EVAL_COMPOSITE_PREDICATES tasks (enables full recovery_observations
+    # logging across all 32 RoboCasa composite eval tasks for cross-VLA transfer)
+    "PrepareCoffee": (
+        "mug_grasped", "mug_under_dispenser", "coffee_started", "gripper_released",
+    ),
+    "ScrubCuttingBoard": (
+        "sponge_grasped", "board_contact_count_reached",
+        "board_sweep_range_reached", "gripper_released",
+    ),
+    "PanTransfer": (
+        "pan_grasped", "vegetable_on_plate", "pan_on_stove",
+        "robot_did_not_touch_food", "gripper_released",
+    ),
+    "WeighIngredients": (
+        "packaged_food_grasped", "packaged_food_on_scale", "packaged_food_upright",
+        "cabinet_closed", "gripper_released",
+    ),
+    "StirVegetables": (
+        "vegetable1_in_pot", "vegetable2_in_pot", "spatula_grasped",
+        "vegetables_stirred", "spatula_released",
+    ),
+    "WashLettuce": (
+        "water_on", "lettuce_under_water", "washed_time_reached",
+    ),
+    "RinseSinkBasin": (
+        "water_on", "left_basin_rinsed", "center_basin_rinsed", "right_basin_rinsed",
+    ),
+    "StoreLeftoversInBowl": (
+        "chicken_in_bowl", "vegetable_in_bowl", "bowl_in_fridge", "gripper_released",
+    ),
+    "HeatKebabSandwich": (
+        "kebab_in_toaster_oven", "baguette_in_toaster_oven",
+        "toaster_oven_closed", "timer_set",
+    ),
+    "PortionHotDogs": (
+        "plate1_has_one_bun", "plate1_has_one_sausage",
+        "plate2_has_one_bun", "plate2_has_one_sausage", "gripper_released",
+    ),
+    "SeparateFreezerRack": (
+        "freezer_open", "meat_in_tupperware", "vegetables_in_tupperware",
+        "meat_container_on_second_rack", "vegetable_container_on_top_rack",
+        "gripper_released",
+    ),
+    "GatherTableware": (
+        "cabinets_open", "glasses_clustered",
+        "bowl_separated_from_glasses", "gripper_released",
+    ),
+    "CategorizeCondiments": (
+        "bottle_in_cabinet", "shaker_in_cabinet",
+        "bottle_next_to_counterpart", "shaker_next_to_counterpart",
+        "gripper_released",
+    ),
+    "RecycleBottlesByType": (
+        "plastic_bottles_clustered", "glass_bottles_clustered",
+        "bottles_on_table", "gripper_released",
+    ),
 }
 
 

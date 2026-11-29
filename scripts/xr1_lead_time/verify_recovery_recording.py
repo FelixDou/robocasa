@@ -33,7 +33,13 @@ def _expected_frame_steps(num_steps, stride):
     return [i + 1 for i in range(num_steps) if i % stride == 0 or i == num_steps - 1]
 
 
-def verify(root, expected_tasks=None, expected_per_task=None, stride=None):
+def verify(
+    root,
+    expected_tasks=None,
+    expected_per_task=None,
+    stride=None,
+    require_state_history=False,
+):
     root = Path(root)
     errors = root / "errors.jsonl"
     if errors.exists() and errors.read_text().strip():
@@ -44,7 +50,7 @@ def verify(root, expected_tasks=None, expected_per_task=None, stride=None):
     if expected_tasks is None:
         expected_tasks = summary_cfg.get("tasks") or ["ArrangeBreadBasket", "CuttingToolSelection"]
     if expected_per_task is None:
-        expected_per_task = summary_cfg.get("xiaomi_num_trials") or 2
+        expected_per_task = summary_cfg.get("num_rollouts") or summary_cfg.get("xiaomi_num_trials") or 2
     if stride is None:
         stride = int(summary_cfg.get("video_frame_stride") or 1)
 
@@ -81,6 +87,20 @@ def verify(root, expected_tasks=None, expected_per_task=None, stride=None):
                 raise ValueError(f"{rollout}: missing simulator observation for {name}")
         if not history or history[0]["environment_step"] != 0 or history[-1]["environment_step"] != n:
             raise ValueError(f"{rollout}: recovery history must cover reset through termination")
+        if require_state_history:
+            import numpy as np
+
+            tp = row.get("tensor_path") or row.get("safe_feature_path")
+            if not tp:
+                raise ValueError(f"{rollout}: missing tensor_path for state history check")
+            with np.load(root / tp, allow_pickle=False) as npz:
+                if "auxiliary__observation_state_history" not in npz.files:
+                    raise ValueError(f"{rollout}: missing auxiliary__observation_state_history")
+                sh = np.asarray(npz["auxiliary__observation_state_history"])
+                if sh.shape != (len(decisions), 240) or not np.all(np.isfinite(sh)):
+                    raise ValueError(
+                        f"{rollout}: invalid observation_state_history shape {sh.shape}"
+                    )
         outcome = "failed" if row["failed"] else "succeeded"
         per_task_outcomes[(task, outcome)] += 1
         grasp_keys = [k for k in RECOVERY_PREDICATES[task] if "grasped" in k]
@@ -101,7 +121,9 @@ def verify(root, expected_tasks=None, expected_per_task=None, stride=None):
         f"{t}: {per_task_outcomes[(t, 'succeeded')]}S/{per_task_outcomes[(t, 'failed')]}F"
         for t in expected_tasks
     )
-    print(f"PASS: {len(rows)} synchronized XR-1 recordings ({summary_line})")
+    families = sorted({str(r.get("model_family") or "unknown") for r in rows})
+    fam_str = "/".join(families)
+    print(f"PASS: {len(rows)} synchronized {fam_str} recordings ({summary_line})")
 
 
 def main(argv=None):
@@ -110,12 +132,14 @@ def main(argv=None):
     parser.add_argument("--tasks", nargs="+")
     parser.add_argument("--expected-per-task", type=int)
     parser.add_argument("--stride", type=int)
+    parser.add_argument("--require-state-history", action="store_true")
     args = parser.parse_args(argv)
     verify(
         args.root,
         expected_tasks=args.tasks,
         expected_per_task=args.expected_per_task,
         stride=args.stride,
+        require_state_history=args.require_state_history,
     )
 
 

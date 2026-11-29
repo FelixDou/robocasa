@@ -275,6 +275,7 @@ def extract_dataset(
     state_list = []
     chunk_list = []
     exec_act_list = []
+    exec_act_w16_list = []
     label_rows = []
     seen_ids = set()
     input_hashes = {}
@@ -306,18 +307,25 @@ def extract_dataset(
             if not np.array_equal(dec_steps, stored_steps):
                 raise ValueError(f"{rid}: inference_environment_steps mismatch between trace and tensor")
 
-            feats = rollout_npz["features"]  # (D, 5, 16, 1024)
+            feats = rollout_npz["features"]  # (D, flow_steps, action_horizon, feat_dim)
             dit_last = np.asarray(feats[:, -1, -1, :], dtype=np.float16)
             dit_mean = np.asarray(feats[:, -1, :, :].mean(axis=1), dtype=np.float16)
-            state_hist = np.asarray(rollout_npz["auxiliary__observation_state_history"], dtype=np.float32)
+            if "auxiliary__observation_state_history" in rollout_npz.files:
+                state_hist = np.asarray(
+                    rollout_npz["auxiliary__observation_state_history"], dtype=np.float32
+                )
+            else:
+                state_hist = np.zeros((n_dec, 240), dtype=np.float32)
             chunk_sum = summarize_action_chunks(rollout_npz["policy_action_chunks"])
             exec_sum = summarize_executed_actions(actions_npz, dec_steps, replan_steps=replan)
+            exec_sum_w16 = summarize_executed_actions(actions_npz, dec_steps, replan_steps=16)
 
             dit_last_list.append(dit_last)
             dit_mean_list.append(dit_mean)
             state_list.append(state_hist)
             chunk_list.append(chunk_sum)
             exec_act_list.append(exec_sum)
+            exec_act_w16_list.append(exec_sum_w16)
 
             if not skip_vision:
                 f_idx = causal_frame_indices(dec_steps, trace["video_frame_environment_steps"])
@@ -328,15 +336,20 @@ def extract_dataset(
                 siglip_list.append(vis)
 
             # Ground-truth relation truth at every decision step t (strictly at step t).
-            hist = trace["recovery_observations"]
-            pred_names = sorted(hist[0]["values"].keys())
-            series = {p: pilot6.expand_recovery_series(hist, n_steps, p) for p in pred_names}
-            pred_at_dec = {p: [bool(series[p][int(t)]) for t in dec_steps] for p in pred_names}
+            hist = trace.get("recovery_observations") or []
+            if hist:
+                pred_names = sorted(hist[0]["values"].keys())
+                series = {p: pilot6.expand_recovery_series(hist, n_steps, p) for p in pred_names}
+                pred_at_dec = {p: [bool(series[p][int(t)]) for t in dec_steps] for p in pred_names}
+            else:
+                pred_at_dec = {}
 
             episodes_meta.append(
                 {
                     "rollout_id": rid,
                     "task": task,
+                    "task_instruction": str(row.get("task_instruction") or ""),
+                    "model_family": str(row.get("model_family") or ""),
                     "seed": int(row["environment_seed"]),
                     "success": not bool(row["failed"]),
                     "horizon": int(row["rollout_horizon"]),
@@ -361,6 +374,7 @@ def extract_dataset(
         "state_history": np.concatenate(state_list, axis=0).astype(np.float32),
         "action_chunks": np.concatenate(chunk_list, axis=0).astype(np.float32),
         "executed_actions": np.concatenate(exec_act_list, axis=0).astype(np.float32),
+        "executed_actions_w16": np.concatenate(exec_act_w16_list, axis=0).astype(np.float32),
     }
     if siglip_list:
         arrays["siglip_3cam"] = np.concatenate(siglip_list, axis=0)  # (N_dec, 3, 1152) fp16

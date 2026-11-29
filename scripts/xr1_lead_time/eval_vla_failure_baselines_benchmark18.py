@@ -244,7 +244,7 @@ def load_raw_stac_scores(
             if not line.strip():
                 continue
             row = json.loads(line)
-            tp = row.get("safe_feature_path")
+            tp = row.get("safe_feature_path") or row.get("tensor_path")
             if tp:
                 path_by_rid[row["rollout_id"]] = base / tp
 
@@ -259,8 +259,9 @@ def load_raw_stac_scores(
                 continue
             chunks = np.asarray(payload["policy_action_chunks"], dtype=np.float64)
         n_dec = int(ep["end_row"]) - int(ep["start_row"])
-        if chunks.ndim == 3 and len(chunks) == n_dec and chunks.shape[1] > exec_horizon:
-            stac_by_rid[rid] = stac_single(chunks, exec_horizon)
+        ep_exec = int(ep.get("replan_steps") or exec_horizon)
+        if chunks.ndim == 3 and len(chunks) == n_dec and chunks.shape[1] > ep_exec:
+            stac_by_rid[rid] = stac_single(chunks, ep_exec)
     return stac_by_rid
 
 
