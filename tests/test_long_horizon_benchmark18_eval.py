@@ -193,6 +193,24 @@ class Benchmark18EvalTests(unittest.TestCase):
         self.assertTrue(u["non_vacuous"])
         self.assertGreater(u["union_monitor"]["macro_lead_frac"], u["global_timer_5pct"]["macro_lead_frac"])
 
+        # Channel-aligned Protocol A & Protocol B preserve 100% failure recall even with a physical outlier!
+        # Inject one noisy physical excursion into a train success (should NOT kill global clock fallback!)
+        noisy_train = list(train_eps)
+        noisy_train[0] = pilot6.EpisodeData(
+            **{
+                **noisy_train[0].__dict__,
+                "missed_effect_age": np.full_like(noisy_train[0].missed_effect_age, 250.0),
+            }
+        )
+        pba = t1b.evaluate_zero_shot_transfer_aligned(noisy_train, test_eps)
+        self.assertEqual(pba["arms"]["full_physical"]["failure_recall"], 1.0)
+        self.assertGreaterEqual(
+            pba["arms"]["full_physical"]["macro_lead_frac"],
+            pba["arms"]["global_timer"]["macro_lead_frac"],
+        )
+        paa = t1b.evaluate_channel_aligned_split_conformal(noisy_train + test_eps[-10:], num_folds=5)
+        self.assertEqual(paa["arms"]["full_physical"]["failure_recall"], 1.0)
+
     def test_strict_equal_duration_test2_excludes_short_and_is_causal(self):
         # 2 episodes: one short (only 2 decisions before restore), one long (5 decisions before restore)
         dec_steps = (np.arange(12, dtype=int) * 16).tolist()

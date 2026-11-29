@@ -541,6 +541,223 @@ def evaluate_zero_shot_threshold_transfer(
     }
 
 
+def _quantile_upper(vals: list[float], q: float) -> float:
+    s = sorted(vals)
+    idx = max(0, min(len(s) - 1, math.ceil(q * len(s)) - 1))
+    return float(s[idx])
+
+
+def _fit_aligned_universal_params(
+    fit_pool: list[pilot6.EpisodeData],
+    *,
+    alpha: float = 0.05,
+    loss_ref: int = 16,
+    use_task_stage: bool = False,
+) -> dict:
+    """Fit task-agnostic normalized clocks AND per-channel 95th-percentile offsets
+    strictly on ``fit_pool`` so noisy physical excursions never drown out the global
+    or stage clock fallback when combined via ``max(clock, phys)``.
+    """
+    ep_fracs = [float(ep.num_steps) / float(ep.horizon) for ep in fit_pool]
+    by_sid_frac: dict[str, list[float]] = defaultdict(list)
+    by_task_sid_frac: dict[tuple[str, str], list[float]] = defaultdict(list)
+    all_delays: list[int] = []
+    for ep in fit_pool:
+        h = float(ep.horizon)
+        for sid, dur in ep.stage_durations.items():
+            by_sid_frac[sid].append(float(dur) / h)
+            by_task_sid_frac[(ep.task, sid)].append(float(dur) / h)
+        all_delays.extend(ep.placement_delays)
+
+    global_frac_q = _quantile_upper(ep_fracs, 1.0 - alpha) if ep_fracs else 1.0
+    stage_frac_q = {sid: _quantile_upper(v, 1.0 - alpha) for sid, v in by_sid_frac.items() if len(v) >= 3}
+    task_stage_frac_q = (
+        {k: _quantile_upper(v, 1.0 - alpha) for k, v in by_task_sid_frac.items() if len(v) >= 3}
+        if use_task_stage
+        else {}
+    )
+    pooled_grace = max(1.0, _quantile_upper([float(x) for x in all_delays], 0.90)) if all_delays else 16.0
+
+    def _raw_channels(ep: pilot6.EpisodeData) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        h = float(ep.horizon)
+        t = ep.decision_steps.astype(float)
+        g_c = t / h - global_frac_q + 1.0 / h
+        stg_ex = np.full(len(t), -np.inf, dtype=float)
+        for i, (step, sid) in enumerate(zip(ep.decision_steps, ep.decision_stages)):
+            sq = task_stage_frac_q.get((ep.task, sid)) if use_task_stage else None
+            if sq is None:
+                sq = stage_frac_q.get(sid)
+            entry = ep.stage_entries.get(sid)
+            if sq is not None and entry is not None and step >= entry:
+                stg_ex[i] = float(step - entry) / h - sq + 1.0 / h
+        miss_term = (ep.missed_effect_age - pooled_grace + 1.0) / h
+        loss_term = (ep.loss_age - float(loss_ref) + 1.0) / h
+        phys = np.maximum(miss_term, loss_term)
+        return g_c, stg_ex, phys
+
+    # Align each channel's finite upper tail strictly on fit_pool so max(g, stg, phys)
+    # has matched 95th-percentile scale across all three channels!
+    stg_maxima = [float(np.max(_raw_channels(ep)[1])) for ep in fit_pool]
+    phys_maxima = [float(np.max(_raw_channels(ep)[2])) for ep in fit_pool]
+    fin_stg = [x for x in stg_maxima if np.isfinite(x)]
+    fin_phys = [x for x in phys_maxima if np.isfinite(x)]
+    stg_offset = max(0.0, _quantile_upper(fin_stg, 1.0 - alpha)) if fin_stg else 0.0
+    phys_offset = max(0.0, _quantile_upper(fin_phys, 1.0 - alpha)) if fin_phys else 0.0
+    return {
+        "global_frac_q": global_frac_q,
+        "stage_frac_q": stage_frac_q,
+        "task_stage_frac_q": task_stage_frac_q,
+        "pooled_grace": pooled_grace,
+        "loss_ref": float(loss_ref),
+        "use_task_stage": use_task_stage,
+        "stg_offset": stg_offset,
+        "phys_offset": phys_offset,
+    }
+
+
+def _aligned_channel_scores(ep: pilot6.EpisodeData, p: dict) -> dict[str, np.ndarray]:
+    h = float(ep.horizon)
+    t = ep.decision_steps.astype(float)
+    g_raw = t / h
+    g_c = g_raw - p["global_frac_q"] + 1.0 / h
+    stg_ex = np.full(len(t), -np.inf, dtype=float)
+    for i, (step, sid) in enumerate(zip(ep.decision_steps, ep.decision_stages)):
+        sq = p["task_stage_frac_q"].get((ep.task, sid)) if p["use_task_stage"] else None
+        if sq is None:
+            sq = p["stage_frac_q"].get(sid)
+        entry = ep.stage_entries.get(sid)
+        if sq is not None and entry is not None and step >= entry:
+            stg_ex[i] = float(step - entry) / h - sq + 1.0 / h - p["stg_offset"]
+    miss_term = (ep.missed_effect_age - p["pooled_grace"] + 1.0) / h
+    loss_term = (ep.loss_age - p["loss_ref"] + 1.0) / h
+    phys = np.maximum(miss_term, loss_term) - p["phys_offset"]
+    univ_stage = np.maximum(g_c, stg_ex)
+    return {
+        "global_timer": g_raw,
+        "global_centered": g_c,
+        "stage_clock": univ_stage,
+        "global_plus_phys": np.maximum(g_c, phys),
+        "full_physical": np.maximum(univ_stage, phys),
+    }
+
+
+def evaluate_channel_aligned_split_conformal(
+    episodes: list[pilot6.EpisodeData],
+    *,
+    num_folds: int = 5,
+    alpha: float = 0.05,
+    loss_ref: int = 16,
+    use_task_stage: bool = False,
+) -> dict:
+    """5-fold split-conformal with fit-pool channel-quantile alignment & global floor.
+
+    Eliminates both (a) rare-success task_timer collapse (e.g., 3-success tasks
+    falling back to horizon with 0% recall) and (b) noisy physical excursions
+    drowning out the global/stage clock cutoff inside ``max(stage_clock, phys)``.
+    """
+    groups: dict[tuple[bool, str], list[pilot6.EpisodeData]] = defaultdict(list)
+    for ep in episodes:
+        groups[(ep.success, ep.task)].append(ep)
+    folds: list[list[pilot6.EpisodeData]] = [[] for _ in range(num_folds)]
+    offset = 0
+    for key in sorted(groups):
+        for ep in pilot6._hash_order(groups[key], "fold"):
+            folds[offset % num_folds].append(ep)
+            offset += 1
+
+    arms = ("global_timer", "stage_clock", "global_plus_phys", "full_physical")
+    oof: dict[str, dict[str, int | None]] = {a: {} for a in arms}
+    for fold_idx, held in enumerate(folds):
+        held_ids = {e.rollout_id for e in held}
+        train_succ = pilot6._hash_order(
+            [e for e in episodes if e.success and e.rollout_id not in held_ids],
+            f"cal_al/{fold_idx}",
+        )
+        n_total = len(train_succ)
+        n_cal = min(n_total - 5, max(19, math.ceil(n_total * 2 / 3))) if n_total >= 25 else max(1, n_total // 2)
+        cal_pool = train_succ[:n_cal]
+        fit_pool = train_succ[n_cal:]
+        params = _fit_aligned_universal_params(
+            fit_pool, alpha=alpha, loss_ref=loss_ref, use_task_stage=use_task_stage
+        )
+        cutoffs = {}
+        for arm in arms:
+            maxima = [float(np.max(_aligned_channel_scores(ep, params)[arm])) for ep in cal_pool]
+            cutoffs[arm] = pilot6._conformal_threshold(maxima, alpha=alpha)
+        for ep in held:
+            sc = _aligned_channel_scores(ep, params)
+            for arm in arms:
+                oof[arm][ep.rollout_id] = pilot6._alarm_step(ep.decision_steps, sc[arm], cutoffs[arm])
+
+    failures = [e for e in episodes if not e.success]
+    return {
+        "arms": {a: _summarize_alarm_dict(episodes, oof[a]) for a in arms},
+        "paired": {
+            "stage_clock_minus_global_timer": pilot6._paired_bootstrap_ci(failures, oof["stage_clock"], oof["global_timer"]),
+            "global_plus_phys_minus_global_timer": pilot6._paired_bootstrap_ci(failures, oof["global_plus_phys"], oof["global_timer"]),
+            "full_physical_minus_stage_clock": pilot6._paired_bootstrap_ci(failures, oof["full_physical"], oof["stage_clock"]),
+            "full_physical_minus_global_timer": pilot6._paired_bootstrap_ci(failures, oof["full_physical"], oof["global_timer"]),
+        },
+    }
+
+
+def evaluate_zero_shot_transfer_aligned(
+    train_episodes: list[pilot6.EpisodeData],
+    test_episodes: list[pilot6.EpisodeData],
+    *,
+    alpha: float = 0.05,
+    loss_ref: int = 16,
+) -> dict:
+    """Protocol B-Aligned: True Zero-Shot Threshold Transfer with fit-pool channel alignment.
+
+    Fits global/stage normalized durations AND per-channel 95th-percentile offsets
+    on Train-10 ``fit_pool``, calibrates exact finite-sample conformal cutoffs on
+    disjoint Train-10 ``cal_pool`` (ZERO test/held-out data touched!), and evaluates
+    directly on ``test_episodes``.
+    """
+    train_tasks = {e.task for e in train_episodes}
+    test_tasks = {e.task for e in test_episodes}
+    if train_tasks & test_tasks:
+        raise ValueError(f"Protocol B-Aligned leakage: overlapping tasks {train_tasks & test_tasks}")
+    train_succ = pilot6._hash_order([e for e in train_episodes if e.success], "protoB_al/cal")
+    n_total = len(train_succ)
+    if n_total < 25:
+        raise ValueError(f"Need >= 25 train successes for Protocol B-Aligned, got {n_total}")
+    n_cal = min(n_total - 10, max(39, math.ceil(n_total * 2 / 3))) if n_total >= 49 else math.ceil(n_total * 2 / 3)
+    cal_pool = train_succ[:n_cal]
+    fit_pool = train_succ[n_cal:]
+    params = _fit_aligned_universal_params(fit_pool, alpha=alpha, loss_ref=loss_ref, use_task_stage=False)
+
+    arms = ("global_timer", "stage_clock", "global_plus_phys", "full_physical")
+    cutoffs = {}
+    for arm in arms:
+        maxima = [float(np.max(_aligned_channel_scores(ep, params)[arm])) for ep in cal_pool]
+        cutoffs[arm] = pilot6._conformal_threshold(maxima, alpha=alpha)
+
+    alarms: dict[str, dict[str, int | None]] = {a: {} for a in arms}
+    for ep in test_episodes:
+        sc = _aligned_channel_scores(ep, params)
+        for arm in arms:
+            alarms[arm][ep.rollout_id] = pilot6._alarm_step(ep.decision_steps, sc[arm], cutoffs[arm])
+
+    failures = [e for e in test_episodes if not e.success]
+    return {
+        "n_train_fit_successes": len(fit_pool),
+        "n_train_cal_successes": len(cal_pool),
+        "global_frac_q": round(params["global_frac_q"], 4),
+        "stg_offset": round(params["stg_offset"], 4),
+        "phys_offset": round(params["phys_offset"], 4),
+        "cutoffs": {k: (round(v, 5) if v is not None else None) for k, v in cutoffs.items()},
+        "arms": {a: _summarize_alarm_dict(test_episodes, alarms[a]) for a in arms},
+        "paired": {
+            "stage_clock_minus_global_timer": pilot6._paired_bootstrap_ci(failures, alarms["stage_clock"], alarms["global_timer"]),
+            "global_plus_phys_minus_global_timer": pilot6._paired_bootstrap_ci(failures, alarms["global_plus_phys"], alarms["global_timer"]),
+            "full_physical_minus_stage_clock": pilot6._paired_bootstrap_ci(failures, alarms["full_physical"], alarms["stage_clock"]),
+            "full_physical_minus_global_timer": pilot6._paired_bootstrap_ci(failures, alarms["full_physical"], alarms["global_timer"]),
+        },
+    }
+
+
 def _load_vlm_bundle(vlm_dir: Path) -> tuple[dict[str, dict], dict[str, np.ndarray]]:
     idx = json.loads((vlm_dir / "vlm_destination_index.json").read_text())
     arrs = dict(np.load(vlm_dir / "vlm_destination_scores.npz"))
@@ -827,6 +1044,9 @@ def run_test1_benchmark18(
         for ep in held_eps
     ]
     protocol_a_pooled: dict[str, dict] = {"oracle_reference": _eval_trim(oracle_held)}
+    protocol_a_aligned: dict[str, dict] = {
+        "oracle_reference": evaluate_channel_aligned_split_conformal(oracle_held, num_folds=num_folds, use_task_stage=True)
+    }
     protocol_a_union: dict[str, dict] = {
         "oracle_reference": evaluate_union_bound_split_conformal_adaptive(oracle_held, num_folds=num_folds)
     }
@@ -846,6 +1066,9 @@ def run_test1_benchmark18(
         for ep in held_eps
     ]
     protocol_a_pooled["univ_grasp_stage_only_no_vlm"] = _eval_trim(grasp_only_held)
+    protocol_a_aligned["univ_grasp_stage_only_no_vlm"] = evaluate_channel_aligned_split_conformal(
+        grasp_only_held, num_folds=num_folds, use_task_stage=False
+    )
 
     def _target_keys_for_source(src_name: str, ep: dict, v_by_rid: dict[str, dict]) -> list[str]:
         if src_name.startswith("llm_graph"):
@@ -881,6 +1104,9 @@ def run_test1_benchmark18(
             ]
             held_monitor_eps[vname] = eps_v
             protocol_a_pooled[vname] = _eval_trim(eps_v)
+            protocol_a_aligned[vname] = evaluate_channel_aligned_split_conformal(
+                eps_v, num_folds=num_folds, use_task_stage=False
+            )
             if stg_m in ("grasp_only", "grasp_and_vlm"):
                 protocol_a_union[vname] = evaluate_union_bound_split_conformal_adaptive(eps_v, num_folds=num_folds)
 
@@ -901,9 +1127,15 @@ def run_test1_benchmark18(
                 for ep in held_eps
             ]
             protocol_a_pooled[f"{src_name}__true_grasp_raw_hard_verholds"] = _eval_trim(tg_eps)
+            protocol_a_aligned[f"{src_name}__true_grasp_raw_hard_verholds"] = evaluate_channel_aligned_split_conformal(
+                tg_eps, num_folds=num_folds, use_task_stage=True
+            )
 
     # 5. Protocol B: True Zero-Shot Threshold Transfer (calibrate strictly on 10 Train tasks!)
+    #    PLUS All-18-Task (360-rollout) zero-privileged end-to-end evaluation!
     protocol_b: dict[str, dict] = {}
+    protocol_b_aligned: dict[str, dict] = {}
+    all18_end_to_end: dict[str, dict] = {}
     zs_v_by_rid, zs_pt, zs_bt = vlm_tracks["zeroshot_hand"]
     has_train10_zs = all(e["rollout_id"] in zs_v_by_rid for e in train_eps)
     if has_train10_zs:
@@ -935,6 +1167,7 @@ def run_test1_benchmark18(
             for ep in train_eps
         ]
         protocol_b["oracle_reference"] = evaluate_zero_shot_threshold_transfer(oracle_train, oracle_held)
+        protocol_b_aligned["oracle_reference"] = evaluate_zero_shot_transfer_aligned(oracle_train, oracle_held)
         # Grasp-stage-only Protocol B
         grasp_only_train = [
             build_arbitrary_target_monitor_episode(
@@ -952,6 +1185,29 @@ def run_test1_benchmark18(
         protocol_b["univ_grasp_stage_only_no_vlm"] = evaluate_zero_shot_threshold_transfer(
             grasp_only_train, grasp_only_held
         )
+        protocol_b_aligned["univ_grasp_stage_only_no_vlm"] = evaluate_zero_shot_transfer_aligned(
+            grasp_only_train, grasp_only_held
+        )
+        # All-18-Task (360-rollout) zero-privileged end-to-end (aligned 5-fold split-conformal!)
+        all18_end_to_end["oracle_all18_aligned"] = evaluate_channel_aligned_split_conformal(
+            oracle_train + oracle_held, num_folds=num_folds, use_task_stage=True
+        )
+        all18_end_to_end["grasp_stage_only_all18_aligned"] = evaluate_channel_aligned_split_conformal(
+            grasp_only_train + grasp_only_held, num_folds=num_folds, use_task_stage=False
+        )
+        for suffix, key_cfg in (
+            ("gv_raw_hard_verholds", ("grasp_and_vlm", "raw", "hard_binary", "verified_targets_only")),
+            ("gv_raw_soft_verholds", ("grasp_and_vlm", "raw", "soft_evidence", "verified_targets_only")),
+            ("grasp_raw_hard_verholds", ("grasp_only", "raw", "hard_binary", "verified_targets_only")),
+        ):
+            vname = f"zeroshot_hand__{suffix}"
+            if vname in held_monitor_eps:
+                all18_end_to_end[f"{vname}__all18_aligned"] = evaluate_channel_aligned_split_conformal(
+                    train_cache[key_cfg] + held_monitor_eps[vname], num_folds=num_folds, use_task_stage=False
+                )
+                all18_end_to_end[f"{vname}__all18_pooled"] = _eval_trim(
+                    train_cache[key_cfg] + held_monitor_eps[vname]
+                )
         # Transfer Train-10 calibrated thresholds directly to every Held-Out-8 VLM monitor!
         for src_name in vlm_tracks:
             for suffix, key_cfg in (
@@ -965,9 +1221,12 @@ def run_test1_benchmark18(
                     protocol_b[vname] = evaluate_zero_shot_threshold_transfer(
                         train_cache[key_cfg], held_monitor_eps[vname]
                     )
+                    protocol_b_aligned[vname] = evaluate_zero_shot_transfer_aligned(
+                        train_cache[key_cfg], held_monitor_eps[vname]
+                    )
 
     summary = {
-        "schema_version": 1,
+        "schema_version": 2,
         "grasp_stream": grasp_stream,
         "train_tasks": list(train_tasks),
         "heldout_tasks": list(heldout_tasks),
@@ -977,8 +1236,11 @@ def run_test1_benchmark18(
         "baseline_placement_transfer_10to8": baseline_placement_transfer,
         "vlm_destination_diagnostics_heldout8": vlm_diag,
         "protocol_a_5fold_pooled_5pct_fpr": protocol_a_pooled,
+        "protocol_a_5fold_aligned_5pct_fpr": protocol_a_aligned,
         "protocol_a_5fold_union_5pct_fpr": protocol_a_union,
         "protocol_b_zero_shot_transfer_10to8": protocol_b,
+        "protocol_b_aligned_zero_shot_transfer_10to8": protocol_b_aligned,
+        "all18_end_to_end_5pct_fpr": all18_end_to_end,
     }
 
     output_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -1043,6 +1305,54 @@ def run_test1_benchmark18(
                 f"FPR={am['realized_fpr']*100:4.1f}% rec={am['failure_recall']*100:4.1f}% | "
                 f"vs_G={vg['mean_gain_frac']*100:+5.2f}pp ({vg['mean_gain_sec']:+5.1f}s) "
                 f"[{ci[0]*100:+5.1f},{ci[1]*100:+5.1f}] pos={vg['positive_tasks']}/{vg['total_failure_tasks']}"
+            )
+
+    print(f"\n=== PROTOCOL A-ALIGNED: 8 HELD-OUT TASKS (CHANNEL-ALIGNED + GLOBAL FLOOR, 5% FPR, {grasp_stream}) ===")
+    for name, ev in protocol_a_aligned.items():
+        fp = ev["arms"]["full_physical"]
+        sc = ev["arms"]["stage_clock"]
+        gm = ev["arms"]["global_timer"]
+        vs_g = ev["paired"]["full_physical_minus_global_timer"]
+        vs_s = ev["paired"]["full_physical_minus_stage_clock"]
+        ci = vs_g["ci95_frac"]
+        print(
+            f"  {name:44s} G={gm['macro_lead_frac']*100:5.2f}% | stg={sc['macro_lead_frac']*100:5.2f}% | "
+            f"full={fp['macro_lead_frac']*100:5.2f}% ({fp['macro_lead_sec']:4.1f}s) "
+            f"FPR={fp['realized_fpr']*100:4.1f}% rec={fp['failure_recall']*100:5.1f}% | "
+            f"vs_stg={vs_s['mean_gain_frac']*100:+5.2f}pp | "
+            f"vs_G={vs_g['mean_gain_frac']*100:+5.2f}pp ({vs_g['mean_gain_sec']:+5.1f}s) "
+            f"[{ci[0]*100:+5.1f},{ci[1]*100:+5.1f}] pos={vs_g['positive_tasks']}/{vs_g['total_failure_tasks']}"
+        )
+
+    if protocol_b_aligned:
+        print(f"\n=== PROTOCOL B-ALIGNED: TRUE ZERO-SHOT THRESHOLD TRANSFER (10-TRAIN CAL -> 8-HELDOUT TEST, {grasp_stream}) ===")
+        for name, pb in protocol_b_aligned.items():
+            arm_k = "stage_clock" if name == "univ_grasp_stage_only_no_vlm" else "full_physical"
+            am = pb["arms"][arm_k]
+            gm = pb["arms"]["global_timer"]
+            vg = pb["paired"][f"{arm_k}_minus_global_timer"]
+            ci = vg["ci95_frac"]
+            print(
+                f"  {name:44s} G={gm['macro_lead_frac']*100:5.2f}% ({gm['realized_fpr']*100:3.1f}%) | "
+                f"full={am['macro_lead_frac']*100:5.2f}% ({am['macro_lead_sec']:4.1f}s) "
+                f"FPR={am['realized_fpr']*100:4.1f}% rec={am['failure_recall']*100:5.1f}% | "
+                f"vs_G={vg['mean_gain_frac']*100:+5.2f}pp ({vg['mean_gain_sec']:+5.1f}s) "
+                f"[{ci[0]*100:+5.1f},{ci[1]*100:+5.1f}] pos={vg['positive_tasks']}/{vg['total_failure_tasks']}"
+            )
+
+    if all18_end_to_end:
+        print(f"\n=== ALL-18-TASK (360-ROLLOUT) ZERO-PRIVILEGED END-TO-END ({grasp_stream}) ===")
+        for name, ev in all18_end_to_end.items():
+            fp = ev["arms"]["full_physical"]
+            gm = ev["arms"]["global_timer"]
+            vs_g = ev["paired"]["full_physical_minus_global_timer"]
+            ci = vs_g["ci95_frac"]
+            print(
+                f"  {name:44s} G={gm['macro_lead_frac']*100:5.2f}% ({gm['realized_fpr']*100:3.1f}%) | "
+                f"full={fp['macro_lead_frac']*100:5.2f}% ({fp['macro_lead_sec']:4.1f}s) "
+                f"FPR={fp['realized_fpr']*100:4.1f}% rec={fp['failure_recall']*100:5.1f}% | "
+                f"vs_G={vs_g['mean_gain_frac']*100:+5.2f}pp ({vs_g['mean_gain_sec']:+5.1f}s) "
+                f"[{ci[0]*100:+5.1f},{ci[1]*100:+5.1f}] pos={vs_g['positive_tasks']}/{vs_g['total_failure_tasks']}"
             )
 
     print("Wrote:", output_dir / "test1_benchmark18_summary.json")

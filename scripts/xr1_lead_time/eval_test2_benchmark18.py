@@ -198,6 +198,20 @@ def extract_strict_equal_duration_cohort(
     return rows
 
 
+def _best_active_vlm_relation(
+    ep: pilot6.EpisodeData,
+    vlm_arrays: dict[str, np.ndarray] | None,
+) -> str:
+    """Return the first target placement predicate for ``ep.task`` present in ``vlm_arrays``."""
+    if vlm_arrays is None:
+        return ""
+    spec = pilot6.TASK_SPECS.get(ep.task, {})
+    for _, _, tp in spec.get("placements", ()):
+        if f"{ep.rollout_id}__{tp}__zoh_logit_diff" in vlm_arrays:
+            return tp
+    return ""
+
+
 def evaluate_online_continuation_modulation(
     ep_objs: list[pilot6.EpisodeData],
     meta_by_rid: dict[str, dict],
@@ -248,6 +262,11 @@ def evaluate_online_continuation_modulation(
         # Collect active physical-event decision windows strictly causally
         p_vec = np.full(n_dec, 0.5, dtype=np.float64)
         active_idx = np.flatnonzero((ep.missed_effect_age >= 0) | (ep.loss_age >= 0))
+        active_rel = (
+            first_by_rid[ep.rollout_id]["relation"]
+            if ep.rollout_id in first_by_rid
+            else _best_active_vlm_relation(ep, vlm_arrays)
+        )
         if active_idx.size > 0 and tr_mask.any():
             ev_rows = []
             ev_pos = []
@@ -265,7 +284,7 @@ def evaluate_online_continuation_modulation(
                     epm,
                     arrays,
                     vlm_arrays,
-                    relation="",
+                    relation=active_rel,
                     onset_step=onset_est,
                     confirmed_step=conf_est,
                     window_end_step=t_cur + 1,
@@ -573,9 +592,22 @@ def run_test2_benchmark18(
         }
 
     # Online Continuation-Modulated Alarm Integration (Test 1 + Test 2)
-    online_mod = evaluate_online_continuation_modulation(
-        ep_objs, meta_by_rid, b_arrays, v_arrays, first_by_rid, feature_cols=COMPACT_4FEAT
-    )
+    online_mod = {
+        "compact_4feat": evaluate_online_continuation_modulation(
+            ep_objs, meta_by_rid, b_arrays, v_arrays, first_by_rid, feature_cols=COMPACT_4FEAT
+        ),
+        "visual_vlm_dynamics": evaluate_online_continuation_modulation(
+            ep_objs, meta_by_rid, b_arrays, v_arrays, first_by_rid, feature_cols=FEATURE_GROUPS["visual_vlm_dynamics"]
+        ),
+        "vlm_delta_only": evaluate_online_continuation_modulation(
+            ep_objs,
+            meta_by_rid,
+            b_arrays,
+            v_arrays,
+            first_by_rid,
+            feature_cols=["vlm_logit_delta", "vlm_logit_delta_onset", "vlm_logit_last"],
+        ),
+    }
 
     by_task_counts = defaultdict(lambda: {"sc_multi": 0, "sc_broad": 0, "pers_fail": 0, "pairs": 0})
     for ev in sc_multi:
@@ -645,20 +677,24 @@ def run_test2_benchmark18(
                 f"LOTO={pm['loto_pair_wins']}/{pm['n_pairs']} (p={pm['loto_sign_p']:.4f}, AUC={pm['loto_auroc']:.4f})"
             )
 
-    if not online_mod.get("skipped"):
-        bf = online_mod["baseline_full_physical"]
+    print("\n=== ONLINE CONTINUATION-MODULATED ALARM INTEGRATION (18-TASK 5% FPR) ===")
+    for mkey, om in online_mod.items():
+        if om.get("skipped"):
+            continue
+        bf = om["baseline_full_physical"]
         print(
-            f"\n=== ONLINE CONTINUATION-MODULATED ALARM INTEGRATION (18-TASK 5% FPR) ===\n"
-            f"  baseline_full_physical    lead={bf['macro_lead_frac']*100:5.2f}% ({bf['macro_lead_sec']:4.1f}s) "
+            f"  [{mkey}] baseline lead={bf['macro_lead_frac']*100:5.2f}% ({bf['macro_lead_sec']:4.1f}s) "
             f"FPR={bf['realized_fpr']*100:4.1f}% rec={bf['failure_recall']*100:4.1f}%"
         )
-        for lk, mv in online_mod["modulated_variants"].items():
+        for lk, mv in om["modulated_variants"].items():
             mf = mv["full_physical"]
             vg = mv["vs_unmodulated_full_physical"]
+            ci = vg["ci95_frac"]
             print(
-                f"  {lk:25s} lead={mf['macro_lead_frac']*100:5.2f}% ({mf['macro_lead_sec']:4.1f}s) "
+                f"    {lk:22s} lead={mf['macro_lead_frac']*100:5.2f}% ({mf['macro_lead_sec']:4.1f}s) "
                 f"FPR={mf['realized_fpr']*100:4.1f}% rec={mf['failure_recall']*100:4.1f}% | "
-                f"vs_base={vg['mean_gain_frac']*100:+5.2f}pp ({vg['mean_gain_sec']:+5.1f}s)"
+                f"vs_base={vg['mean_gain_frac']*100:+5.2f}pp ({vg['mean_gain_sec']:+5.1f}s) "
+                f"[{ci[0]*100:+4.1f},{ci[1]*100:+4.1f}]"
             )
 
     print("Wrote:", output_dir / "test2_benchmark18_summary.json")
