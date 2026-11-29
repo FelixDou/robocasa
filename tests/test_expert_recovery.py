@@ -2051,8 +2051,9 @@ class ScriptedGraspTest(unittest.TestCase):
 
         _, out = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])}, ceiling=ceiling, ray_hit=ray_hit)
         self.assertEqual(asked, [("obj", 5, er.GRASP_HEADROOM_PROBE)])
-        self.assertEqual([r[:3] for r in rays], [("obj", 4, 1.0)])
+        self.assertEqual(rays[0][:3], ("obj", 4, 1.0))                  # the way in from here
         self.assertTrue(out["stage_completed"], out)
+        self.assertEqual(out["phases"][0]["pick_stance"]["skipped"], "none_clear")   # no clear side anywhere
         self.assertEqual(out["phases"][0]["grasp"], "replay")
         self.assertEqual(out["phases"][0]["grasp_skipped"], {"blocked": "shelf_main", "clearance": 0.12, "width": 0.04,
                                                             "front": {"blocked": "drawer_front", "distance": 0.05}})
@@ -2087,6 +2088,49 @@ class ScriptedGraspTest(unittest.TestCase):
         pick = out["phases"][0]
         self.assertEqual(pick["grasp"], "scripted")
         self.assertEqual(pick["front"], {"blocked": "door_bin", "distance": 0.1})
+
+    def test_under_a_shelf_the_base_moves_to_the_clear_side_before_the_front_grasp(self):
+        # Only the side 60 degrees to the left of the robot's current direction is open.
+        state = {}
+
+        def ray_hit(name, points, direction, length):
+            obj, base = state["obj0"], state["base0"]
+            here = math.atan2(base[1] - obj[1], base[0] - obj[0])
+            open_dir = np.array([math.cos(here + math.pi / 3), math.sin(here + math.pi / 3), 0.0])
+            return None if float(np.asarray(direction) @ open_dir) > 0.97 else ("fridge_door", 0.1)
+
+        class Hook(GraspWorld):
+            pass
+
+        demo = carried(demo_source(world_pose(0.55, 0.05, 0.9), world_pose(0.6, -0.4, 0.9), world_pose(0, 0, 0.3)))
+        world = Hook({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])}, mobile=(1.0, 2.0, 0.6),
+                     eef_rel=(0.4, 0.2, 0.8), predicate=mug_on_tray)
+        world.ceiling = lambda *a: ("fridge_shelf", 0.30)
+        world.ray_hit = ray_hit
+        base = world.base_T()
+        world.objects = {"obj": base @ world_pose(0.6, 0.15, 0.6, yaw=1.0),
+                         "container": base @ world_pose(0.5, -0.3, 0.6)}
+        state.update(world=world, base0=world.base_T()[:3, 3].copy(), obj0=world.objects["obj"][:3, 3].copy())
+        program = er.plan_attempts("ArrangeTea", "mug_on_tray", facts_of(world), FakeLibrary([demo]), n=1)[0]
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=10 ** 5, budget=10 ** 5,
+                           scripted_grasp=True)
+        out = run.run(program["phases"])
+        pick = out["phases"][0]
+        self.assertTrue(pick["pick_stance"]["moved"], pick["pick_stance"])
+        obj, base0 = state["obj0"], state["base0"]
+        open_yaw = math.atan2(base0[1] - obj[1], base0[0] - obj[0]) + math.pi / 3
+        self.assertLess(abs(er.wrap(pick["pick_stance"]["direction"] - open_yaw)), 0.25)   # stands on the open side
+        self.assertEqual((pick["grasp"], pick["holding_after"]), ("front", True))
+        self.assertTrue(out["stage_completed"], out)
+
+    def test_a_round_object_is_as_wide_as_its_box_side_at_any_angle(self):
+        base = world_pose(0.0, 0.0, 0.9)
+        R0 = er.rot_from_vec([0.0, math.pi / 2, 0.0])
+        jar = (world_pose(0.8, 0.0, 1.2, yaw=math.pi / 4), np.zeros(3), np.array([0.034, 0.034, 0.05]))
+        self.assertAlmostEqual(er.front_grasp_plan(er.box_corners(*jar), *GRASP_AXES, R0, base)["width"], 0.068)
+        loaf = (world_pose(0.8, 0.0, 1.2, yaw=math.pi / 4), np.zeros(3), np.array([0.02, 0.034, 0.05]))
+        self.assertAlmostEqual(er.front_grasp_plan(er.box_corners(*loaf), *GRASP_AXES, R0, base)["too_wide"],
+                               round((0.02 + 0.034) * 2 * math.sqrt(0.5), 4))
 
     def test_the_front_grasp_comes_in_level_from_the_base_and_closes_across(self):
         base = world_pose(0.0, 0.0, 0.9)

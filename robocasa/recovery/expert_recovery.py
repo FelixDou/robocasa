@@ -102,6 +102,15 @@ GRASP_FRONT_PRE = 0.12        # m: ... and at least this far in front of the gra
 GRASP_FRONT_FLOOR = 0.012     # m: the pads close at least this far above the object's bottom (fingers clear the shelf)
 GRASP_FRONT_LIFT = 0.02       # m: lift after closing, before backing out
 GRASP_FRONT_HAND_HALF = 0.035  # m: the hand's half height over the pads when its fingers close sideways
+GRASP_ROUND = 1.15            # a box whose two horizontal sides differ less than this ratio is taken as round
+PICK_STANCE_R = (0.50, 0.70)  # m: a front-grasp stance puts the robot base this far (horizontally) from the object ...
+PICK_STANCE_R_STEP = 0.05
+PICK_STANCE_SPREAD = 2.1      # rad: ... within this much either way of the current direction ...
+PICK_STANCE_YAW_STEP = math.radians(15)   # ... in these steps
+PICK_STANCE_HAND = 0.09       # m: the hand's half breadth across the corridor to the object (fingers closing sideways)
+PICK_STANCE_FOREARM = 0.15    # m: a corridor ray this far over the pads stands for the forearm
+PICK_STANCE_SHORT = 0.15      # m: the corridor rays stop this short of the robot base
+PICK_STANCE_GAP = 0.05        # m: the base box keeps this far from anything at the stance
 DOOR_SAMPLE_EVERY = 25        # frames between logged (wanted, actual) door joint values on a door step
 # Scripted door opening (transfer, Gate R): every door the open predicate checks, grasped on its bar.
 DOOR_OPEN_PREDICATES = ("fridge_open", "cabinet_open")
@@ -957,6 +966,11 @@ def front_grasp_plan(corners, approach, closing, pads, hand_R, base, *, span=GRI
     c = np.array([-d[1], d[0], 0.0])
     proj = corners @ c
     width = float(proj.max() - proj.min())
+    sides = sorted(float(np.linalg.norm((corners[1 << (2 - k)] - corners[0])[:2])) for k in range(3)
+                   if np.linalg.norm((corners[1 << (2 - k)] - corners[0])[:2])
+                   >= 0.5 * np.linalg.norm(corners[1 << (2 - k)] - corners[0]))
+    if len(sides) == 2 and sides[0] > 1e-9 and sides[1] / sides[0] < GRASP_ROUND:
+        width = min(width, sides[1])   # round (a jar, a fruit): as wide as its box side, at any angle
     if width > span:
         return {"too_wide": round(width, 4)}
     a = np.asarray(approach, dtype=float)
@@ -1634,6 +1648,12 @@ class ExpertRun:
             transform, ref_log = self.replay_transform(source, i0, reference, obs)
         if step.kind == PICK and self.scripted_grasp and reference[0] == "object":
             plan = self.plan_grasp(reference[1])
+            front_refused = isinstance(plan, dict) and isinstance(plan.get("front"), dict) and "blocked" in plan["front"]
+            if self.align_base and plan is not None and (plan.get("mode") == "front" or front_refused):
+                # Under a shelf: stand where the way in from the front is clear, then plan again.
+                ref_log = {**ref_log, "pick_stance": self.pick_stance(reference[1])}
+                if ref_log["pick_stance"].get("moved"):
+                    plan = self.plan_grasp(reference[1])
             if plan is not None and "grasp" in plan:
                 if plan.get("mode") == "front":
                     return self.front_pick(plan, step, ref_log, align_log)
@@ -2042,6 +2062,84 @@ class ExpertRun:
             if front_log is not None:
                 plan["front"] = front_log
         return plan
+
+    def pick_stance(self, name):
+        """Drive the base to a stance for a front grasp on ``name``: the robot base
+        ``PICK_STANCE_R`` from the object, facing it, with a clear corridor between them (rays at
+        the pads' height across the hand's breadth, and over them for the forearm) and room for the
+        base box. Of those, the one the base reaches with the least driving. A log; ``moved`` if it
+        drove."""
+        box, ray = getattr(self.world, "object_box", None), getattr(self.world, "ray_hit", None)
+        if box is None or ray is None:
+            return {"skipped": "no_rays"}
+        got = box(name)
+        if got is None:
+            return {"skipped": "no_box"}
+        corners = box_corners(*got)
+        top, bottom = float(corners[:, 2].max()), float(corners[:, 2].min())
+        centre = corners.mean(axis=0)
+        pad = np.array([centre[0], centre[1], max((top + bottom) / 2, bottom + GRASP_FRONT_FLOOR)])
+        obs = self.world.observe()
+        here = obs["base"][:3, 3]
+        yaw0 = math.atan2(here[1] - pad[1], here[0] - pad[0])   # from the object toward the robot now
+        grid, shape = None, None
+        obstacles = getattr(self.world, "obstacles", None)
+        tried, clear_rays, best = 0, 0, None
+        cands = []
+        n = int(round(PICK_STANCE_SPREAD / PICK_STANCE_YAW_STEP))
+        radii = np.arange(PICK_STANCE_R[0], PICK_STANCE_R[1] + 1e-9, PICK_STANCE_R_STEP)
+        for k in range(-n, n + 1):
+            yaw = yaw0 + k * PICK_STANCE_YAW_STEP
+            out = np.array([math.cos(yaw), math.sin(yaw), 0.0])
+            side = np.array([-out[1], out[0], 0.0])
+            for r in radii:
+                where = pose([pad[0] + r * out[0], pad[1] + r * out[1], here[2]], rot_z(yaw + math.pi))
+                cands.append((k, float(r), where, out, side))
+        if obstacles is not None:
+            shape_of = getattr(self.world, "base_shape", None)
+            shape = shape_of() if shape_of is not None else bp.BaseShape()
+            start = np.asarray(obs["mobile"][:2], dtype=float)
+            kept, thin = [], []
+            for nm, poly in obstacles():
+                if not bp.point_in_polygon(start, poly):
+                    kept.append(poly)
+                    thin.append("door" in str(nm).lower())
+            goals = [align_goal(np.eye(4), c[2], obs["base"], obs["mobile"]) for c in cands]
+            if kept:
+                grid = bp.NavGrid(kept, extra_points=[start] + [g[:2] for g in goals], thin=thin, shape=shape)
+        else:
+            goals = [align_goal(np.eye(4), c[2], obs["base"], obs["mobile"]) for c in cands]
+        for (k, r, where, out, side), goal in zip(cands, goals):
+            tried += 1
+            if grid is not None and grid.clearance(goal) < PICK_STANCE_GAP:
+                continue
+            length = r - PICK_STANCE_SHORT
+            starts = [pad, pad + PICK_STANCE_HAND * side, pad - PICK_STANCE_HAND * side,
+                      pad + np.array([0.0, 0.0, PICK_STANCE_FOREARM])]
+            try:
+                if ray(name, starts, out, length) is not None:
+                    continue
+            except Exception as exc:
+                return {"skipped": f"ray_error: {type(exc).__name__}: {exc}"[:200]}
+            clear_rays += 1
+            drive = math.hypot(goal[0] - obs["mobile"][0], goal[1] - obs["mobile"][1]) \
+                + 0.2 * abs(wrap(goal[2] - obs["mobile"][2]))
+            key = (round(drive, 6), abs(r - sum(PICK_STANCE_R) / 2))
+            if best is None or key < best[0]:
+                best = (key, goal, k, r, math.atan2(out[1], out[0]))
+        log = {"tried": tried, "clear": clear_rays}
+        if best is None:
+            return {**log, "skipped": "none_clear"}
+        _, goal, k, r, direction = best
+        log.update({"turn": round(k * PICK_STANCE_YAW_STEP, 3), "distance": round(r, 3),
+                    "direction": round(direction, 3), "goal": [round(float(v), 4) for v in goal]})
+        aligned = self.align(goal)
+        log["align"] = {key: aligned[key] for key in ("offset", "yaw_offset", "skipped", "plan", "reached")
+                        if key in aligned}
+        log["moved"] = "skipped" not in aligned or aligned["skipped"] != "goal_blocked"
+        if aligned.get("skipped") == "aligned":
+            log["moved"] = False
+        return log
 
     def front_way_in(self, name, front):
         """None if the front grasp ``front`` can be used: it fits, and nothing stands between its
