@@ -81,11 +81,12 @@ if [[ -z "$UV" ]]; then
 fi
 
 # Auto-discover client Python containing zmq + msgpack + imageio_ffmpeg + robocasa
+# Prefer xiaomi_robotics_1_robocasa365 (battle-tested across 360/360 composite rollouts).
 CLIENT="${RLDX_CLIENT_PY:-}"
 if [[ -z "$CLIENT" ]]; then
   for cand in \
-    "$STORAGE/envs/robocasa_openpi/bin/python" \
     "$STORAGE/envs/xiaomi_robotics_1_robocasa365/bin/python" \
+    "$STORAGE/envs/robocasa_openpi/bin/python" \
     "$RLDX_REPO/rldx/eval/sim/robocasa365/robocasa365_uv/.venv/bin/python" \
     "$(command -v python 2>/dev/null || true)"; do
     if [[ -n "$cand" && -x "$cand" ]]; then
@@ -322,7 +323,7 @@ PY
       sleep 5
     done
     echo "Shard $s: RLDX server ready on port $port"
-    env PYTHONPATH="$CLIENT_PYTHONPATH" CUDA_VISIBLE_DEVICES="$gpu" MUJOCO_EGL_DEVICE_ID="$gpu" \
+    env PYTHONPATH="$CLIENT_PYTHONPATH" PYTHONFAULTHANDLER=1 CUDA_VISIBLE_DEVICES="$gpu" MUJOCO_EGL_DEVICE_ID="$gpu" \
       "$CLIENT" -u -m "$COLLECTOR" \
       --tasks "${shard_tasks[@]}" \
       "${COMMON_ARGS[@]}" \
