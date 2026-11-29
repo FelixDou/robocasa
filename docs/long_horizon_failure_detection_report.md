@@ -792,6 +792,32 @@ Training the universal grasp detector (`MLP-128`) and one rank-16 `Qwen3-VL-4B` 
 
 ---
 
+### 12.7 Step 2 preflight: RLDX-1 cross-VLA transfer readiness & task-selection audit (2026-11-29)
+
+Before implementing Step 2 (zero-shot cross-policy transfer of the XR-1-trained black-box monitor to `RLWRLD/RLDX-1-FT-RC365`), a cluster preflight audit on `r18n10` established four key facts that govern the implementation:
+
+1. **RLDX-1 server & checkpoint are already patched and cached on cluster:**
+   - Repo: `/gs/fs/tga-shinoda/felid/RLDX-1` @ `ef05cd4` (SAFE feature patch already applied across `rldx/model/core/rldx.py`, `rldx/policy/policy_runtime.py`, `rldx/policy/rldx_policy.py`, `rldx/policy/step_request.py`).
+   - Cached weights: `/gs/bs/tga-shinoda/felid/hf_home/hub/models--RLWRLD--RLDX-1-FT-RC365`.
+   - Client environment check: base `python` on `r18n10` lacked `zmq` (conda was not activated); when resuming, verify which client env (`$STORAGE_BS/envs/robocasa_openpi/bin/python`, `$STORAGE_BS/envs/xiaomi_robotics_1_robocasa365/bin/python`, or `$RLDX_SIM_PY`) has `zmq`, `msgpack`, `imageio_ffmpeg`, and `robocasa`, and note the active checkout was `/gs/fs/tga-shinoda/felid/robocasa_xr1_pilot6_4b3666de`.
+2. **Historical RLDX-1 success rates across the 18 XR-1 benchmark tasks (42 existing `rldx*` dirs under `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/`):**
+   - **Balanced (`33%–41%` SR — immediately usable):**
+     - `PreSoakPan` (`TRAIN10`): **`40.9%`** (`70S / 101F`, `n=171`)
+     - `StackBowlsCabinet` (`HELDOUT8`): **`34.7%`** (`52S / 98F`, `n=150`)
+     - `LoadDishwasher` (`TRAIN10`): **`33.2%`** (`66S / 133F`, `n=199`)
+     - `GarnishPancake` (`TRAIN10`): **`16.0%`** (`8S / 42F`, `n=50`, borderline)
+   - **Too low SR (`0%–6%` — DO NOT include in 20-rollout collection):**
+     - `ArrangeBreadBasket` (`0.0%`, `0/50`), `DeliverStraw` (`0.0%`, `0/50`), `BreadSelection` (`2.0%`, `1/50`), `KettleBoiling` (`2.0%`, `1/50`), `WaffleReheat` (`2.0%`, `1/50`), `PackIdenticalLunches` (`6.0%`, `3/50`), `WashFruitColander` (`6.0%`, `3/50`).
+   - **Not yet tested in historical RLDX-1 SAFE runs (`n=0`):**
+     - `ArrangeTea`, `SearingMeat` (`HELDOUT8`), plus `CuttingToolSelection`, `GetToastedBread`, `MakeIceLemonade`, `SetUpCuttingStation`, `SteamInMicrowave` (`TRAIN10`).
+   - **Task-selection plan when resuming Step 2:** Query `rldx1_original_safe35_natural50_20260808_203158` (and other `rldx*` composite runs) for ALL composite tasks with `25%–75%` RLDX-1 natural SR (e.g., `StackBowlsCabinet`, `PreSoakPan`, `LoadDishwasher`, `ScrubCuttingBoard`, `WashLettuce`, plus any balanced composite tasks from the 35-task pool or quick smoke-checked untested tasks). Because our monitor uses **100% automated LLM task graphs** (no hand-authored `TASK_SPECS`), evaluating RLDX-1 on balanced composite tasks **completely outside XR-1's 10 training tasks** yields a stronger **double zero-shot** test (unseen policy architecture + unseen tasks).
+3. **Critical cross-VLA feature-parity fix to implement before RLDX-1 collection:**
+   - `RLDXZeroMQPolicy` (`robocasa/recovery/rldx_zmq_policy.py`) already receives the exact 5 RoboCasa Gym proprio keys (`state.end_effector_position_relative`, `state.end_effector_rotation_relative`, `state.gripper_qpos`, `state.base_position`, `state.base_rotation`), but does not currently record `auxiliary__observation_state_history` (240-D) in its SAFE inference record like `XiaomiRobotics1Policy` does.
+   - Adding a read-only causal `state_queue` logger (`observation_to_state` + `sample_history(length=4, interval=2)` zero-padded to `(4, 60) -> 240`, identical to `XiaomiRobotics1Policy` without touching any server request or simulator action) makes **`state_history` (240-D) + `executed_actions` (18-D, fixed 16-step = 0.8 s causal window) = 258-D** bit-for-bit identical in schema, units, and timescale across XR-1 and RLDX-1 (avoiding policy-specific `policy_action_chunks` column-order differences).
+   - Because RLDX-1 uses `pred_horizon = 16 > replan_steps = 8`, Step 2 will also run **exact official overlapping STAC-Single** on 100% of RLDX-1 rollouts alongside RLDX Mahalanobis/k-NN and RLDX `SafeMLP`/`SafeLSTM`.
+
+---
+
 ## 13. Artifact index and next experiments
 
 ### Reproducibility & artifact index
