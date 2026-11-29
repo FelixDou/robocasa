@@ -2071,6 +2071,45 @@ choice open, the code fixes it as follows:
     `grasp: "front"`, `entry_error`, `grasp_error` and `holding_after`.
   - Objects 0.38 m or more under a shelf (the croissants) keep the top-down
     grasp.
+
+  *Pretrain transfer, front grasp (commit 2c3b9df, `transfer_full_front1`,
+  29 November 2026).* 100 resets, 0 errors, 2 h 22 min. Every stage as in
+  `transfer_full_slow1`: the front grasp changed no count.
+  - *Strawberry*: 7 front grasps, none held; 6 picks had the way in blocked
+    and kept the top-down grasp (none held); 2 were too wide from the front.
+    The way in was blocked by a fridge door each time (`front: blocked`,
+    0.08–0.41 m from the strawberry), and in the front grasps the arm hit an
+    open fridge door: elbow and wrist links (2–7) or the fingers, in 9 of
+    the 13 grasps that had contacts. The hand stopped 0.07–0.42 m short of
+    its entry pose. The robot stands where the source stood relative to the
+    strawberry, and from there the line to it crosses a door the robot has
+    just opened.
+  - *Jam*: 1 front grasp, held, but the place step then pressed the hand
+    against the open cabinet door and its handle and stayed on its first
+    frame until the step cap (seed 710021). 3 others were refused as too wide
+    from the front (0.080–0.096 m): the box's diagonal, for a jar 6.8 cm
+    across.
+  - *Bread*: still too wide or replayed.
+
+  *Amendment (29 November 2026, before the next transfer run).* A stance for
+  the front grasp, and round objects.
+  - `pick_stance`: before a front grasp, or when one was refused because
+    something blocks the way in, the base looks for a stance with a clear
+    corridor to the object. Candidates put the robot base 0.50–0.70 m from
+    the object, facing it, every 15 degrees within 120 degrees of its
+    current direction. A candidate needs four rays from the object toward
+    the robot base to be free up to 0.15 m from it (at the pads' height and
+    0.09 m to either side for the hand's breadth, and 0.15 m higher for the
+    forearm), and the base box at least 0.05 m from every obstacle footprint
+    (the doors where they stand now included). Of those, the one the base
+    reaches with the least driving; the base drives there and the grasp is
+    planned again. Logged per pick as `pick_stance` (`tried`, `clear`,
+    `turn`, `direction`, `distance`, `goal`, `align`, `moved`, or `skipped`).
+  - A box whose two horizontal sides differ by less than 15 % is taken as
+    round: across any approach it is as wide as its longer side, not its
+    diagonal.
+  - Still open: a place step that starts inside a fixture can catch the
+    hand on its open door (jam, seed 710021).
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
