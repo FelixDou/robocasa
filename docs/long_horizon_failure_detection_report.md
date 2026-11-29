@@ -875,7 +875,50 @@ Because RLDX-1 completes successful rollouts **`1.42×` slower** relative to epi
 
 ---
 
-## 14. Artifact index and next experiments
+## 14. Closed-loop recovery-gated budget evaluation (`Test 1 + Test 2`)
+
+To translate passive failure-detection lead time directly into downstream robotics deployment metrics (**task throughput in successes/hour** and **fixed-budget task success rate** $P(\text{Success} \le B)$), we evaluated closed-loop abort-and-retry controllers across **all 18 XR-1 tasks (`360` rollouts)** and **all 6 RLDX-1 tasks (`120` rollouts)** using:
+- **Exact Renewal-Reward Throughput** ($\mathbb{E}[Y_C] / \mathbb{E}[L_C + R]$ in successes/hr at 20 Hz, tested at both $R = 0$ and $R = 60$ steps = `3.0 s` physical kitchen reset overhead),
+- **Exact Analytical Finite-Budget Success Probability** $P(\text{Success} \le B)$ for $B \in \{1.5H, 2.0H, 3.0H, 5.0H\}$ via exact 1D dynamic programming (zero Monte Carlo variance) with task-clustered paired bootstrap 95% CIs,
+- **Test-1 + Test-2 Continuous VLM Recovery-Progress Gate (`apply_vlm_recovery_gate`):** whenever the Test-1 physical alarm triggers, holds/defers the abort for up to `96` steps (`4.8 s`) if strictly causal `Qwen3-VL-4B` destination progress $\Delta\ell_{\text{VLM}}(i; w) > \theta_{\text{gate}}$ (`0.5, 1.0, 2.0` logits), letting active self-corrections finish uninterrupted while aborting stalled failures immediately.
+
+- **Code:** commits `d72937a8`, `043afa6f` (`scripts/xr1_lead_time/eval_closed_loop_recovery_budget.py`, `tests/test_long_horizon_closed_loop_budget.py` — `3/3` tests passing; `221 s` on H100).
+- **Cluster output:** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/closed_loop_recovery_budget_*/closed_loop_recovery_budget.json`.
+
+### 14.1 XR-1 All-18 closed-loop throughput & fixed-budget success rate (`360` rollouts, `R = 0` & `R = 60` steps)
+
+| Controller (`XR-1` All-18, 5-fold OOF; `R = 0` steps) | Operating $\alpha$ | Realized FPR | Throughput (succ/hr) | Gain vs. Unmonitored (95% CI) | `2.0H` Budget SR ($\Delta$ vs. Unmon.) | Throughput Gain vs. $G$ (95% CI) |
+|---|---|---:|---:|---|---:|---|
+| `no_monitor` (unmonitored policy) | — | `0.0%` | `26.19` | baseline (`3,617` steps/S) | `74.8%` (`—`) | — |
+| `global_timer` ($G$) | `0.05` | `3.6%` | `28.45` | `+12.1%` `[+6.9, +16.2]` | `78.3%` (`+3.5 pp`) | baseline $G$ |
+| `safe_mlp_proprio__raw` (black-box SAFE) | `0.05` | `3.1%` | `27.94` | `+8.6%` `[−0.3, +20.1]` | `77.2%` (`+2.4 pp`) | `−3.0%` `[−10.6, +6.9]` |
+| `safe_mlp_dit__raw` (white-box SAFE) | `0.05` | `3.1%` | `28.00` | `+12.5%` `[−1.5, +27.6]` | `78.0%` (`+3.1 pp`) | `+0.1%` `[−10.0, +12.6]` |
+| **Ours: `ours_blackbox_gv__ungated`** | **`0.05`** | **`4.2%`** | **`29.01`** | **`+14.0%` `[+6.9, +21.5]`** | **`78.1%` (`+3.3 pp`)** | **`+1.6%` `[−2.7, +6.7]`** |
+| `global_timer` ($G$) | `0.10` | `10.9%` | `28.70` | `+14.4%` `[+2.8, +23.6]` | `79.9%` (`+5.1 pp`) | baseline $G$ |
+| `safe_mlp_dit__raw` (white-box SAFE) | `0.10` | `9.3%` | `29.53` | `+15.6%` `[−5.2, +42.6]` | `77.7%` (`+2.9 pp`) | `+2.5%` `[−13.2, +24.1]` |
+| `safe_mlp_dit__aligned` (white-box SAFE) | `0.10` | `10.4%` | `29.42` | `+15.1%` `[−0.2, +31.0]` | `79.1%` (`+4.3 pp`) | `+2.1%` `[−9.7, +15.5]` |
+| `ours_blackbox_gv__ungated` (Test-1 only) | `0.10` | `9.3%` | `29.73` | `+19.5%` `[+8.2, +29.5]` | `80.3%` (`+5.5 pp`) | `+4.8%` `[−0.3, +16.3]` |
+| **Ours: `ours_blackbox_gv + Test-2 vlm_gate (d=0.5)`** | **`0.10`** | **`7.8%`** | **`29.88`** | **`+19.7%` `[+9.5, +29.0]`** | **`80.3%` (`+5.5 pp`)** | **`+5.3%` `[+0.4, +16.4]`** *(**CI > 0!**)* |
+| **Ours: `ours_blackbox_gv + Test-2 vlm_gate (d=0.5)` (`R=60` = 3s reset)** | **`0.10`** | **`7.8%`** | **`28.25`** | **`+18.6%` `[+8.6, +27.9]`** | **`79.2%` (`+4.6 pp`)** | **`+5.3%` `[+0.3, +16.3]`** *(**CI > 0!**)* |
+| `oracle_full__vlm_gate_d1.0` (privileged ceiling) | `0.10` | `10.4%` | `30.63` | `+21.5%` `[+11.8, +32.6]` | `81.0%` (`+6.2 pp`) | `+7.4%` `[−0.5, +23.9]` |
+| `global_timer` ($G$) | `0.20` | `21.2%` | `28.70` | `+17.2%` `[−2.8, +33.0]` | `76.5%` (`+1.7 pp`) | baseline $G$ |
+| `ours_blackbox_gv__ungated` (Test-1 only) | `0.20` | `21.8%` | `29.06` | `+18.7%` `[+0.1, +34.8]` | `78.8%` (`+4.0 pp`) | `+16.5%` `[−6.1, +39.4]` |
+| **Ours: `ours_blackbox_gv + Test-2 vlm_gate (d=0.5)`** | **`0.20`** | **`18.1%`** | **`30.30`** | **`+22.1%` `[+6.0, +37.1]`** | **`80.4%` (`+5.6 pp`)** | **`+28.0%` `[−4.0, +64.5]`** |
+| `oracle_full__ungated` (privileged ceiling) | `0.20` | `18.1%` | `31.76` | `+29.0%` `[+14.2, +44.0]` | `82.5%` (`+7.7 pp`) | **`+40.2%` `[+1.7, +85.0]`** |
+
+**Key findings from Step 3A:**
+1. **Test-1 + Test-2 closed-loop synergy (`vlm_logit_delta` recovery gate):**
+   - At `alpha = 0.10`, adding the zero-shot `vlm_logit_delta > 0.5` recovery gate on top of our black-box Test-1 monitor **rescues `3 / 18` false-abort successes (`FPR: 9.3% → 7.8%`) with `0 / 167` missed failures (`fail_missed_by_gate = 0`)**, pushing closed-loop throughput to **`29.88 / hr` (`+19.7%` vs. unmonitored, CI `[+9.5%, +29.0%]`)** and making it the **ONLY black-box controller that statistically significantly outperforms `global_timer` (`+5.3%`, 95% CI `[+0.4%, +16.4%]` at `R = 0` AND `+5.3%`, CI `[+0.3%, +16.3%]` with `R = 60` steps = `3.0 s` reset overhead)**!
+   - At higher aggression (`alpha = 0.20`), the same gate rescues **`7 / 42` (`16.7%`) of all false aborts (`FPR: 21.8% → 18.1%`) with `0` missed failures**, boosting black-box throughput by **`+1.24 / hr` (`29.06 → 30.30 / hr`, `+22.1%` vs. unmonitored)** and lifting `2.0H` budget SR from `78.8%` → **`80.4%` (`+5.6 pp` vs. unmonitored, `+3.9 pp` vs. `global_timer = 76.5%`)**.
+   - Even on top of the privileged simulator Oracle at `alpha = 0.10`, `vlm_gate_d1.0` strictly Pareto-dominates the ungated Oracle (`FPR: 11.9% → 10.4%`, throughput `30.39 → 30.63 / hr`, `2.0H SR: 80.9% → 81.0%`).
+   - By contrast, white-box `safe_mlp_dit__raw` loses `−2.2 pp` to `global_timer` on `2.0H` budget SR at `alpha = 0.10` (`77.7%` vs. `79.9%`) and its throughput CI vs. unmonitored crosses zero (`[−5.2%, +42.6%]`) due to high task variance and missed failures.
+2. **RLDX-1 closed-loop budget (`120` rollouts, `6` tasks, `R = 0`, zero RLDX training):**
+   - Unmonitored RLDX-1 achieves `19.60 / hr` (`3,883` steps/S, `2.0H = 61.8%`). Because RLDX-1 successes run close to horizon (`p95 = 0.927`), `global_timer` **degrades** throughput (`18.57 / hr`, **`−4.5%`**, `2.0H = 57.4%` at `alpha = 0.10`).
+   - Our zero-shot XR-1 → RLDX-1 black-box monitor (`ours_xr1_zeroshot_llm_lora10`) stays net-positive (`20.10 / hr`, `+2.3%` vs. unmonitored, **`+7.9%` vs. $G$**, `6.5%` FPR), while exact overlapping `stac_single_exact_mean__raw` (`16 > 8`) reaches `21.14–21.52 / hr` (`+10.5%–12.9%` vs. unmonitored, `2.0H = 64.4%–65.0%` at `6.5%` FPR, CI crossing zero), confirming again that action-chunk oscillation and physical-consequence monitoring offer complementary signals when a slower policy uses overlapping chunks.
+
+---
+
+## 15. Artifact index and next experiments
 
 ### Reproducibility & artifact index
 
@@ -907,7 +950,8 @@ Because RLDX-1 completes successful rollouts **`1.42×` slower** relative to epi
 | **18-task standard VLA baselines (STAC/OOD/SAFE)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/vla_baselines_all18` | Commit `c58e14d0`; All non-cumulative OOD/action baselines fail (`2%–13%` raw); all black-box SAFE baselines crushed (`1.9%–16.9%` Proto 2B); white-box `safe_mlp_dit` has low recall (`45%–63%`), zero-crossing CIs, and trails our zero-shot auto LLM-graph by `−7.76 pp` in Proto 2B |
 | **Step 2: RLDX-1 6-task synchronized collection (120 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_recovery_transfer6_full_20261129_190747` | Commits `1343b0e3`–`76d38cb3`; `120/120` verified (`46S/74F`, `22,366` decisions, `4/6` unseen tasks, `(D, 240)` XR-1-schema state history + `(D, 16, 12)` chunks for exact STAC-Single) |
 | **Step 2: Cross-VLA zero-shot transfer eval (`XR-1 → RLDX-1`)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_cross_vla_eval_20261129_235525` | Commits `c135935c`, `59b8224e`; Zero-shot grasp **`0.9606`** (`0.9257` unseen, within `0.010` of white-box MSAT `0.9705`); auto LLM-graph VLM **`0.8307` ZS → `0.8587` XR-1 LoRA**; Protocol R-A `@ 10%` FPR **`11.71%` (`+5.87 pp`, CI `[+1.9, +10.1]`, `6.5%` FPR, `90.5%` rec, `5/6`–`6/6` tasks)** — ONLY method with strictly positive 95% CI vs. exact STAC-Single & all 20 RLDX baselines |
+| **Step 3A: Closed-loop recovery-gated budget eval (XR-1 All-18 + RLDX-1 6-task)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/closed_loop_recovery_budget_*` | Commits `d72937a8`, `043afa6f`; XR-1 All-18 `ours_blackbox_gv + Test-2 vlm_gate`: **`29.88 / hr` (`+19.7%` vs. unmonitored, CI `[+9.5%, +29.0%]`; `+5.3%` vs. $G$, CI `[+0.4%, +16.4%]`, `7.8%` FPR, `0` missed failures)** — persists at `R=60` steps (`+5.3%` vs. $G$, CI `[+0.3%, +16.3%]`); at `alpha=0.20` rescues `7/42` false aborts (`30.30 / hr`, `+22.1%`, `2.0H SR = 80.4%`, `+5.6 pp`) |
 
-### Recommended next step (Step 3)
+### Optional follow-up (paper polish)
 
-- **Active closed-loop recovery-gated budget evaluation on XR-1 (leveraging Test 1 + Test 2):** Deploy our black-box Test-1 physical alarm + Test-2 continuous VLM recovery-progress gate (`vlm_logit_delta`) inside a fixed-compute-budget closed-loop retry / abort-and-reset controller (abort & retry when physical alarm fires AND `vlm_logit_delta <= 0`, while letting active self-corrections with `vlm_logit_delta > 0` finish uninterrupted) to quantify direct gains in **wall-clock steps per success** and **task success rate under fixed step budget** relative to blind unmonitored rollouts, `global_timer` aborts, and ungated physical aborts.
+- **Publication figures & tables generation + optional live online latency benchmark:** All 3 core experimental pillars (**Step 1** 18-task standard VLA baselines, **Step 2** RLDX-1 zero-shot cross-VLA transfer with exact STAC-Single, and **Step 3A** exact closed-loop recovery-gated budget evaluation across 480 rollouts / 24 task-policy pairs) are now complete. Optional next actions: (a) generate publication-ready vector figures/LaTeX tables directly from the saved JSONs, and/or (b) run a compact live online closed-loop latency & execution demo (Step 3B) measuring real-time wall-clock overhead of running the 148-D grasp MLP + async `Qwen3-VL-4B` verifier alongside XR-1.
