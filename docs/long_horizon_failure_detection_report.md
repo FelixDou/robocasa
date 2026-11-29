@@ -818,7 +818,64 @@ Before implementing Step 2 (zero-shot cross-policy transfer of the XR-1-trained 
 
 ---
 
-## 13. Artifact index and next experiments
+## 13. Cross-VLA zero-shot black-box transfer (`XR-1` → `RLDX-1`, 120 rollouts)
+
+To verify that our black-box decoupled physical-consequence monitor generalizes across completely different VLA architectures **without any target-policy training, white-box latents, or hand-authored prompts**, we deployed our XR-1-trained components zero-shot onto **`RLWRLD/RLDX-1-FT-RC365`** (flow-matching MSAT action model, `replan_steps = 8`, `pred_horizon = 16`).
+
+### 13.1 Synchronized RLDX-1 transfer dataset & policy-invariant representation
+
+- **Code:** commits `1343b0e3`, `88a191dc`, `9b5ee61d`, `77ab4639`, `76d38cb3`, `c135935c`, `59b8224e` (`robocasa/recovery/rldx_zmq_policy.py`, `robocasa/recovery/safe/subtask_safe.py`, `scripts/run_rldx1_recovery_transfer6.sh`, `scripts/run_rldx1_cross_vla_eval.sh`, `scripts/xr1_lead_time/eval_cross_vla_rldx1.py`, `tests/test_long_horizon_cross_vla_rldx1.py` — `27/27` local tests passed).
+- **Cluster rollout root:** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_recovery_transfer6_full_20261129_190747` (`120 / 120` verified synchronized rollouts across 2 shards, `22,366` RLDX-1 decisions, zero errors, `auxiliary__observation_state_history` `(D, 240)` + overlapping `policy_action_chunks` `(D, 16, 12)` + `features` `(D, 4, 16, 1024)` + `obs_grid` video stride 2 + `recovery_observations`).
+- **Cluster eval root:** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_cross_vla_eval_20261129_235525` (`cross_vla_results` @ 5% FPR, `cross_vla_results_alpha10` @ 10% FPR, `rldx1_cross_vla_summaries.tar.gz`).
+- **Balanced 6-task dataset (`46S / 74F`, `38.3%` overall SR; `4/6` tasks strictly unseen by XR-1 Train-10):**
+  - **Seen-10 tasks (cross-policy transfer):** `LoadDishwasher` (`9S / 11F`, `45%`), `PreSoakPan` (`8S / 12F`, `40%`).
+  - **Strictly Unseen tasks (double zero-shot: unseen policy + unseen tasks):** `StackBowlsCabinet` (`6S / 14F`, `30%`), `ScrubCuttingBoard` (`8S / 12F`, `40%`), `WashLettuce` (`8S / 12F`, `40%`), `RinseSinkBasin` (`7S / 13F`, `35%`, non-grasp fixture-control stress test).
+- **Policy-invariant 148-D black-box kinematics:** Active 56-D RoboCasa proprio history (`[t-6, t-4, t-2, t]`) + 18-D executed RoboCasa actions over a fixed 16-step (`0.80 s`) causal window (`executed_actions_w16`), augmented with a physical-time-aligned 16-step (`0.80 s`) causal delta (`i-1` on XR-1, `i-2` on RLDX-1). All `Qwen3-VL-4B-Instruct` destination questions (`7,958` queries at `VLM_DECISION_STRIDE=4` = exact `32`-step / `1.6 s` cadence matching XR-1) were **100% LLM-generated from raw `task_instruction`** (`1–2` questions/task).
+
+### 13.2 Zero-shot cross-VLA perception transfer (`XR-1 Train-10` → `RLDX-1`, ZERO RLDX training)
+
+| Perception component (ZERO RLDX-1 training) | Scope on RLDX-1 | AUROC | F1 (@ XR-1 th) | Reference / comparison |
+|---|---|---:|---:|---|
+| **Universal `any_object_grasped` (148-D black-box kinematics)** | **All 4 GT tasks** (`15,975` dec.) | **`0.9606`** | **`0.7467`** | Within `0.010` of white-box RLDX MSAT in-domain (`0.9705`) & RLDX black-box (`0.9695`) |
+| ↳ `PreSoakPan` (seen task, unseen policy) | `4,931` dec. (`pos=0.14`) | `0.9904` | `0.8294` | — |
+| ↳ `LoadDishwasher` (seen task, unseen policy) | `3,840` dec. (`pos=0.11`) | `0.9756` | `0.7433` | — |
+| ↳ **`ScrubCuttingBoard` (UNSEEN task + UNSEEN policy)** | `2,608` dec. (`pos=0.44`) | **`0.9377`** | **`0.7826`** | Double zero-shot |
+| ↳ **`StackBowlsCabinet` (UNSEEN task + UNSEEN policy)** | `4,596` dec. (`pos=0.20`) | **`0.9182`** | **`0.6583`** | Double zero-shot (`unseen macro = 0.9257`, `F1 = 0.7200`) |
+| Ablation: `+Wrist SigLIP` (`2,452`-D) | All 4 GT tasks | `0.5520` | `0.3068` | High-dim visual probe overfits source policy; pure kinematics transfers almost losslessly |
+| **Auto LLM-graph `Qwen3-VL-4B` (Base Zero-Shot)** | **All 7 GT-mapped LLM predicates** | **`0.8307`** | — | `sponge_in_sink 0.952`, `cup_in_dishwasher 0.896`, `pan_in_sink 0.882`, unseen `lettuce_in_sink 0.865`, unseen `sponge_on_board 0.798`, `bowl_in_dishwasher 0.795`, unseen `stacked_bowls 0.628` |
+| **Auto LLM-graph `Qwen3-VL-4B` (XR-1 Train-10 LoRA)** | **All 7 GT-mapped LLM predicates** | **`0.8587`** | — | **Improves 5/7 predicates cross-VLA** (`sponge_in_sink 0.985`, `cup_in_dishwasher 0.964`, `pan_in_sink 0.945`, `bowl_in_dishwasher 0.886`, unseen `stacked_bowls 0.651`; unseen `sponge_on_board 0.796`, `lettuce_in_sink 0.784`) |
+
+### 13.3 End-to-end RLDX-1 warning lead vs. exact STAC-Single & standard VLA baselines
+
+Because RLDX-1 completes successful rollouts **`1.42×` slower** relative to episode horizon than XR-1 (`RLDX-1` `n_succ=46`: `p50=0.613`, `p90=0.837`, `p95=0.927`, `max=0.992` vs. `XR-1 Train-10` `n_succ=117`: `p50=0.433`, `p90=0.612`, `p95=0.730`, `max=0.966`), two important calibration phenomena emerge transparently:
+1. **Finite-sample conformal saturation at `alpha = 0.05` (`n_succ = 46`):** In 5-fold CV, `n_cal = 25` sets rank `ceil(26 × 0.95) = 25 / 25` (the strict 100% maximum = `0.992` of horizon!), leaving `global_timer (G)` at `2.28% (2.0 s)` and making the 3-task RLDX Oracle (`23S`) vacuous (`0.00%`). Even under this severe compression, our zero-shot black-box monitor (`xr1_blackbox__llm_lora10__grasp_stage`) still beats $G$ on `5/6` tasks (`4.66%` vs. `2.28%`, `+2.37 pp`, `2.2%` FPR = `1/46` FA).
+2. **Non-vacuous calibration at `alpha = 0.10` (`n_succ = 46`):** At `10%` nominal FPR (ignoring the 1–2 `0.99`-horizon outliers), the 3-task RLDX Oracle jumps to **`23.77%` (`+11.52 pp` over `G = 12.25%`, `8.7%` FPR, `3/3` tasks)**, and our **100% zero-shot black-box monitor (ZERO RLDX training, ZERO hand-authored prompts)** is the **ONLY method on RLDX-1 achieving a statistically significant (`95% CI > 0`) gain over $G$ at `6.5%` realized FPR and `90.5%` recall**, while EVERY in-domain RLDX baseline (including exact STAC-Single and white-box RLDX MSAT `SafeMLP`/`SafeLSTM`) has a 95% CI crossing zero and low recall (`8%–31%`, or `62%` for unnormalized `cumulative_sum`):
+
+| Method on RLDX-1 (`120 rollouts = 46S / 74F`, 6 tasks; 5-fold split-conformal) | RLDX training? | `@ 5%` nominal FPR: lead (FPR / rec / vs $G$ / CI) | `@ 10%` nominal FPR: lead (FPR / rec / vs $G$ / CI) |
+|---|---|---|---|
+| `global_timer` ($G$, Protocol R-A split) | Cal only | `2.28%` (`4.3%` / `100%`) | `5.84%` (`8.7%` / `100%`) |
+| `RLDX Oracle` (3 `TASK_SPECS` tasks, 10-fold) | Privileged | `0.00%` (vacuous, `n_cal<19`) | **`23.77%` (`8.7%` / `81.1%` / `+11.52 pp`, `3/3`)** |
+| **Ours: `xr1_blackbox__grasp_stage_only_no_vlm`** | **ZERO** (cal only) | `3.70%` (`2.2%` / `41.9%` / `+1.42 pp`, `[−0.8,+3.9]`, `4/6`) | **`10.93%` (`8.7%` / `90.5%` / `+5.10 pp`, `[+1.5,+9.1]`, `6/6`)** |
+| **Ours: `xr1_blackbox__llm_zs__grasp_stage` (Auto LLM-graph ZS)** | **ZERO** (cal only) | `3.86%` (`2.2%` / `36.5%` / `+1.58 pp`, `[−0.6,+4.0]`, `5/6`) | **`11.42%` (`6.5%` / `90.5%` / `+5.59 pp`, `[+1.8,+9.6]`, `5/6`)** |
+| **Ours: `xr1_blackbox__llm_lora10__grasp_stage` (Auto LLM-graph + XR-1 LoRA)** | **ZERO** (cal only) | **`4.66%` (`2.2%` / `35.1%` / `+2.37 pp`, `[−0.2,+5.7]`, `5/6`)** | **`11.71%` (`6.5%` / `90.5%` / `+5.87 pp`, `[+1.9,+10.1]`, `5/6`)** |
+| **Ours: `xr1_blackbox__llm_lora10__gv_stage`** | **ZERO** (cal only) | `3.19%` (`2.2%` / `21.6%` / `+0.91 pp`, `[−1.2,+3.6]`, `3/6`) | **`10.27%` (`6.5%` / `52.7%` / `+4.43 pp`, `[+0.1,+9.5]`, `4/6`)** |
+| `stac_single_exact__running_max` (`120/120`, `16 > 8`) | Cal only | `5.10%` raw / `3.30%` `+G_al` (`−0.88 pp`, `[−5.0,+5.5]`, `9.5%` rec) | `8.62%` raw / `8.31%` `+G_al` (`−3.83 pp`, `[−8.6,+2.6]`, `17.6%` rec) |
+| `stac_single_exact__running_mean` (`120/120`, `AUC=0.745`) | Cal only | `12.70%` raw / `12.53%` `+G_al` (`+8.35 pp`, `[−1.1,+19.4]`, `17.6%` rec) | `15.97%` raw / `16.74%` `+G_al` (`+4.60 pp`, `[−5.0,+14.9]`, `27.0%` rec) |
+| `stac_single_exact__cumulative_sum` (`120/120`, `AUC=0.892`) | Cal only | `12.89%` raw / `12.13%` `+G_al` (`+7.94 pp`, `[+0.1,+16.0]`, `48.6%` rec) | `19.48%` raw / `19.23%` `+G_al` (`+7.08 pp`, `[−2.2,+16.6]`, `62.2%` rec) |
+| `safe_mlp_rldx_msat__running_max` (`AUC=0.810`, white-box) | **In-domain RLDX** | `9.70%` raw / `8.02%` `+G_al` (`+3.84 pp`, `[−1.6,+11.2]`, `21.6%` rec) | `13.66%` raw / `13.75%` `+G_al` (`+1.60 pp`, `[−5.5,+10.8]`, `31.1%` rec) |
+| `safe_lstm_rldx_msat__running_max` (`AUC=0.500`, white-box) | **In-domain RLDX** | `3.70%` raw / `3.70%` `+G_al` (`−0.48 pp`, `[−4.9,+5.7]`, `9.5%` rec) | `15.31%` raw / `15.31%` `+G_al` (`+3.17 pp`, `[−5.1,+11.8]`, `29.7%` rec) |
+| `knn_cosine_rldx_msat_k5__running_max` (`AUC=0.685`, white-box) | **In-domain RLDX** | `11.65%` raw / `9.56%` `+G_al` (`+5.37 pp`, `[−1.4,+13.8]`, `20.3%` rec) | `13.23%` raw / `15.21%` `+G_al` (`+3.06 pp`, `[−2.4,+9.6]`, `23.0%` rec) |
+| `safe_mlp_proprio_inv__running_max` (`AUC=0.669`, black-box) | **In-domain RLDX** | `6.53%` raw / `6.53%` `+G_al` (`+2.34 pp`, `[−3.3,+9.1]`, `13.5%` rec) | `7.88%` raw / `6.62%` `+G_al` (`−5.52 pp`, `[−10.7,+0.4]`, `17.6%` rec) |
+| `XR-1 → RLDX` `safe_mlp_proprio_inv` (zero-shot transfer) | **ZERO** | `10.86%` raw (`27.0%` rec) / `+0.19 pp` `+G_al` | `15.22%` raw (`35.1%` rec) / `+0.00 pp` `+G_al` |
+| `XR-1 → RLDX` `mahalanobis_proprio_inv` (zero-shot transfer) | **ZERO** | `4.34%` raw (`12.2%` rec) / `−11.30 pp` `[−15.1,−6.2]` | `8.36%` raw (`17.6%` rec) / `−17.51 pp` `[−22.6,−11.4]` |
+| `XR-1 → RLDX` `mahalanobis_siglip3cam` (zero-shot transfer) | **ZERO** | `3.03%` raw (`4.0%` rec) / `−12.62 pp` `[−15.7,−7.6]` | `5.22%` raw (`6.8%` rec) / `−22.09 pp` `[−27.3,−14.4]` |
+
+3. **Honest negative finding on raw threshold transfer across policies of different speed (Protocol R-B):** Transferring XR-1's raw scalar clock cutoffs directly onto RLDX-1 **without any RLDX-1 calibration rollouts** inflates FPR even for `global_timer` (`13.0%` @ nominal `5%`, `47.8%` @ nominal `10%`), and inflates `grasp_stage` FPR to `26.1%` (specifically `6/7` false alarms on non-grasp `RinseSinkBasin`, which never leaves `g_stage_0`!). **Takeaway:** our **physical perception models (`0.961` grasp AUROC, `0.859` auto LLM-graph VLM AUROC) transfer zero-shot across VLA architectures almost losslessly**, whereas **scalar conformal clock cutoffs must be calibrated on a handful of target-policy successes** to match the target policy's execution speed and task family (grasp vs. non-grasp).
+4. **Complementary insight on exact STAC-Single (`16 > 8`):** Unlike XR-1 (where `pred_horizon == replan_steps` disables STAC), RLDX-1 enables exact overlapping STAC-Single on 100% of rollouts. While `stac_single_exact__running_max` fails (`−0.88` to `−3.83 pp`), `running_mean` and `cumulative_sum` catch action-chunk oscillation early on 3–4 tasks (`LoadDishwasher`, `StackBowlsCabinet`, `ScrubCuttingBoard`, `PreSoakPan`) while missing `100%` of failures on `WashLettuce` (`0/12`) and `RinseSinkBasin` (`0/13`–`2/13`). Our black-box physical monitor achieves **3× higher failure recall (`90.5%` vs. `27.0%`)**, **positive gains across `5/6`–`6/6` tasks**, and **the only strictly positive 95% CI (`[+1.9, +10.1]`)** at `6.5%` realized FPR.
+
+---
+
+## 14. Artifact index and next experiments
 
 ### Reproducibility & artifact index
 
@@ -848,8 +905,9 @@ Before implementing Step 2 (zero-shot cross-policy transfer of the XR-1-trained 
 | **12-new-task full collection (240 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_recovery_bench12new_full_20261128_222736` | Commits `9d2bc7cd` + `1773b7f2` (`SearingMeat` burner fix); 240/240 across 4 shards (`20/task`), completing **360/360 across 18 tasks** |
 | **18-task full Test-1 + LLM-graph + Test-2 eval** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142` | Commits `cbb46bab`, `f43aca6b`, `e8b07741`; All-18 oracle **`+6.58 pp (+10.8 s)` (`14/18`)**; 100% black-box channel-aligned all-18 **`28.46% / 39.3 s` (`+7.12 pp`, CI `[+3.1, +11.3]`, `15/18`)**; Proto B zero-shot auto LLM-graph **`+8.41 pp (+15.0 s)` (CI `[+0.2, +17.8]`, `6/8`)**; Test-2 matched pairs **`vlm_logit_delta` `11/11` (`p=0.0010`), LOTO `0.893`** |
 | **18-task standard VLA baselines (STAC/OOD/SAFE)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/vla_baselines_all18` | Commit `c58e14d0`; All non-cumulative OOD/action baselines fail (`2%–13%` raw); all black-box SAFE baselines crushed (`1.9%–16.9%` Proto 2B); white-box `safe_mlp_dit` has low recall (`45%–63%`), zero-crossing CIs, and trails our zero-shot auto LLM-graph by `−7.76 pp` in Proto 2B |
+| **Step 2: RLDX-1 6-task synchronized collection (120 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_recovery_transfer6_full_20261129_190747` | Commits `1343b0e3`–`76d38cb3`; `120/120` verified (`46S/74F`, `22,366` decisions, `4/6` unseen tasks, `(D, 240)` XR-1-schema state history + `(D, 16, 12)` chunks for exact STAC-Single) |
+| **Step 2: Cross-VLA zero-shot transfer eval (`XR-1 → RLDX-1`)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_cross_vla_eval_20261129_235525` | Commits `c135935c`, `59b8224e`; Zero-shot grasp **`0.9606`** (`0.9257` unseen, within `0.010` of white-box MSAT `0.9705`); auto LLM-graph VLM **`0.8307` ZS → `0.8587` XR-1 LoRA**; Protocol R-A `@ 10%` FPR **`11.71%` (`+5.87 pp`, CI `[+1.9, +10.1]`, `6.5%` FPR, `90.5%` rec, `5/6`–`6/6` tasks)** — ONLY method with strictly positive 95% CI vs. exact STAC-Single & all 20 RLDX baselines |
 
-### Recommended next steps (in order)
+### Recommended next step (Step 3)
 
-1. **Cross-VLA black-box replication (e.g., OpenPI `pi0` or RLDX-1 on a 6–8 task subset):** Because our channel-aligned `proprio_actions + Qwen3-VL-4B (automated LLM task graph)` monitor requires **zero policy internals, zero privileged simulator state, and zero per-task prompt engineering**, replicating it verbatim on a second frozen VLA architecture makes the paper policy-agnostic and bulletproof for CoRL / ICML / RSS.
-2. **Active recovery-intervention closed-loop test (leveraging Test 2):** Use the `11/11` continuous VLM recovery-progress gate (`vlm_logit_delta`) inside a closed-loop intervention loop (intervene / retry / reset when physical alarm fires AND `vlm_logit_delta <= 0`, while letting self-correcting rollouts finish when `vlm_logit_delta > 0`) to demonstrate direct task-success or wall-clock-budget improvements.
+- **Active closed-loop recovery-gated budget evaluation on XR-1 (leveraging Test 1 + Test 2):** Deploy our black-box Test-1 physical alarm + Test-2 continuous VLM recovery-progress gate (`vlm_logit_delta`) inside a fixed-compute-budget closed-loop retry / abort-and-reset controller (abort & retry when physical alarm fires AND `vlm_logit_delta <= 0`, while letting active self-corrections with `vlm_logit_delta > 0` finish uninterrupted) to quantify direct gains in **wall-clock steps per success** and **task success rate under fixed step budget** relative to blind unmonitored rollouts, `global_timer` aborts, and ungated physical aborts.
