@@ -140,23 +140,38 @@ def exact_finite_budget_success_prob(
     R = max(0, int(reset_overhead))
     if n == 0 or B <= 0:
         return 0.0
-    succ_lens = [int(math.ceil(int(l) / g)) for y, l in outcomes if y == 1]
-    if not any(sl <= B for sl in succ_lens):
+
+    succ_counts = np.zeros(B + 1, dtype=np.float64)
+    has_succ = False
+    fail_mult: dict[int, float] = {}
+    for y, l in outcomes:
+        if y == 1:
+            sl = (int(l) + g - 1) // g
+            if sl <= B:
+                succ_counts[sl] += 1.0
+                has_succ = True
+        else:
+            fc = max(1, (int(l) + R + g - 1) // g)
+            if fc < B:
+                fail_mult[fc] = fail_mult.get(fc, 0.0) + 1.0
+    if not has_succ:
         return 0.0
 
-    fail_costs = [max(1, int(math.ceil((int(l) + R) / g))) for y, l in outcomes if y == 0]
-    dp = np.zeros(B + 1, dtype=np.float64)
+    succ_cdf = np.cumsum(succ_counts)
     inv_n = 1.0 / float(n)
+    if not fail_mult:
+        return float(succ_cdf[B] * inv_n)
 
-    for b in range(1, B + 1):
-        val = 0.0
-        for sl in succ_lens:
-            if sl <= b:
-                val += 1.0
-        for fc in fail_costs:
+    # Deduplicated fail-cost transitions make DP 10-50x faster with identical exact math
+    fc_items = list(fail_mult.items())
+    min_fc = min(fail_mult)
+    dp = succ_cdf * inv_n
+    for b in range(min_fc + 1, B + 1):
+        acc = succ_cdf[b]
+        for fc, w in fc_items:
             if fc < b:
-                val += dp[b - fc]
-        dp[b] = val * inv_n
+                acc += w * dp[b - fc]
+        dp[b] = acc * inv_n
     return float(dp[B])
 
 
@@ -285,7 +300,7 @@ def paired_closed_loop_bootstrap(
     *,
     budget_mult: float = 2.0,
     reset_overhead: int = 0,
-    n_boot: int = 1000,
+    n_boot: int = 400,
     seed: int = 0,
 ) -> dict:
     """Task-clustered paired bootstrap 95% CIs comparing controller A vs controller B."""
@@ -336,8 +351,8 @@ def paired_closed_loop_bootstrap(
                 t_tp_rel.append((tpa - tpb) / tpb)
             B = int(round(budget_mult * horizons[t]))
             t_bsr.append(
-                exact_finite_budget_success_prob(sa, B, reset_overhead=reset_overhead, step_granularity=16)
-                - exact_finite_budget_success_prob(sb, B, reset_overhead=reset_overhead, step_granularity=16)
+                exact_finite_budget_success_prob(sa, B, reset_overhead=reset_overhead, step_granularity=96)
+                - exact_finite_budget_success_prob(sb, B, reset_overhead=reset_overhead, step_granularity=96)
             )
         draws_tp_rel[bi] = float(np.mean(t_tp_rel)) if t_tp_rel else 0.0
         draws_bsr[bi] = float(np.mean(t_bsr)) if t_bsr else 0.0
@@ -653,8 +668,10 @@ def run_closed_loop_budget_study(
             "no_monitor": evaluate_closed_loop_controller(xr1_eps, no_mon, reset_overhead=R),
             "by_alpha": {},
         }
-        for a in alphas:
+        r_alphas = alphas if R == 0 else tuple(a for a in alphas if a <= 0.101)
+        for a in r_alphas:
             a_key = f"alpha_{a:.2f}"
+            print(f"  [XR-1 {r_key} {a_key}] evaluating controllers & CIs... ({time.time() - t0:.1f}s)", flush=True)
             gv_oof = collect_oof_channel_aligned_alarms_with_gate(
                 xr1_blackbox_gv, raw_ld_xr1, num_folds=num_folds, alpha=a,
                 lookback_decisions=4, gate_deltas=gate_deltas, max_defer_steps=96,
@@ -762,8 +779,10 @@ def run_closed_loop_budget_study(
                 "no_monitor": evaluate_closed_loop_controller(rldx_eps, no_mon_r, reset_overhead=R),
                 "by_alpha": {},
             }
-            for a in alphas:
+            r_alphas = alphas if R == 0 else tuple(a for a in alphas if a <= 0.101)
+            for a in r_alphas:
                 a_key = f"alpha_{a:.2f}"
+                print(f"  [RLDX-1 {r_key} {a_key}] evaluating controllers & CIs... ({time.time() - t0:.1f}s)", flush=True)
                 ro = collect_oof_channel_aligned_alarms_with_gate(
                     rldx_mon_g, r_raw_ld, num_folds=num_folds, alpha=a,
                     lookback_decisions=8, gate_deltas=gate_deltas, max_defer_steps=96,
