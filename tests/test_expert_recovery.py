@@ -2003,11 +2003,13 @@ class ScriptedGraspTest(unittest.TestCase):
             np.testing.assert_allclose(er.inverse(targets[opened]) @ targets[k],
                                        er.inverse(eefs[opened]) @ eefs[k], atol=1e-9)
 
-    def scene(self, boxes, ceiling=None):
+    def scene(self, boxes, ceiling=None, ray_hit=None):
         demo = carried(demo_source(world_pose(0.55, 0.05, 0.9), world_pose(0.6, -0.4, 0.9), world_pose(0, 0, 0.3)))
         world = GraspWorld(boxes, mobile=(1.0, 2.0, 0.6), eef_rel=(0.4, 0.2, 0.8), predicate=mug_on_tray)
         if ceiling is not None:
             world.ceiling = ceiling
+        if ray_hit is not None:
+            world.ray_hit = ray_hit
         base = world.base_T()
         world.objects = {"obj": base @ world_pose(0.6, 0.15, 0.6, yaw=1.0),
                          "container": base @ world_pose(0.5, -0.3, 0.6)}
@@ -2036,27 +2038,71 @@ class ScriptedGraspTest(unittest.TestCase):
         np.testing.assert_allclose(pts[3:, :2], [[1.0, 2.0 + er.GRASP_HAND_HALF], [1.0, 2.0 - er.GRASP_HAND_HALF]],
                                    atol=1e-12)
 
-    def test_something_over_the_object_keeps_the_replayed_pick(self):
-        asked = []
+    def test_something_low_over_the_object_with_the_front_blocked_keeps_the_replayed_pick(self):
+        asked, rays = [], []
 
         def ceiling(name, points, height):
             asked.append((name, len(points), height))
             return ("shelf_main", 0.12)
 
-        _, out = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])}, ceiling=ceiling)
+        def ray_hit(name, points, direction, length):
+            rays.append((name, len(points), round(float(np.linalg.norm(direction)), 6), length))
+            return ("drawer_front", 0.05)
+
+        _, out = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])}, ceiling=ceiling, ray_hit=ray_hit)
         self.assertEqual(asked, [("obj", 5, er.GRASP_HEADROOM_PROBE)])
+        self.assertEqual([r[:3] for r in rays], [("obj", 4, 1.0)])
         self.assertTrue(out["stage_completed"], out)
         self.assertEqual(out["phases"][0]["grasp"], "replay")
-        self.assertEqual(out["phases"][0]["grasp_skipped"], {"blocked": "shelf_main", "clearance": 0.12, "width": 0.04})
+        self.assertEqual(out["phases"][0]["grasp_skipped"], {"blocked": "shelf_main", "clearance": 0.12, "width": 0.04,
+                                                            "front": {"blocked": "drawer_front", "distance": 0.05}})
         _, clear = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])}, ceiling=lambda *a: None)
         self.assertEqual(clear["phases"][0]["grasp"], "scripted")
         self.assertIsNone(clear["phases"][0]["headroom"])
 
-    def test_a_shelf_beyond_the_ceiling_keeps_the_scripted_pick_and_is_logged(self):
+    def test_with_no_room_for_the_hand_over_the_pads_the_front_is_not_tried(self):
         _, out = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])},
-                            ceiling=lambda *a: ("fridge_shelf", 0.31))
+                            ceiling=lambda *a: ("counter_main", 0.03), ray_hit=lambda *a: None)
+        self.assertEqual(out["phases"][0]["grasp"], "replay")
+        self.assertEqual(out["phases"][0]["grasp_skipped"], {"blocked": "counter_main", "clearance": 0.03, "width": 0.04})
+
+    def test_a_high_shelf_keeps_the_top_down_pick_and_is_logged(self):
+        _, out = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])},
+                            ceiling=lambda *a: ("wall_cabinet", 0.42))
         self.assertEqual(out["phases"][0]["grasp"], "scripted")
-        self.assertEqual(out["phases"][0]["headroom"], {"body": "fridge_shelf", "clearance": 0.31})
+        self.assertEqual(out["phases"][0]["headroom"], {"body": "wall_cabinet", "clearance": 0.42})
+
+    def test_under_a_shelf_with_the_front_clear_the_hand_comes_in_from_the_front(self):
+        world, out = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])},
+                                ceiling=lambda *a: ("fridge_shelf", 0.30), ray_hit=lambda *a: None)
+        self.assertTrue(out["stage_completed"], out)
+        pick = out["phases"][0]
+        self.assertEqual((pick["grasp"], pick["holding_after"]), ("front", True))
+        self.assertEqual(pick["headroom"], {"body": "fridge_shelf", "clearance": 0.30})
+        self.assertLess(pick["grasp_error"][0], er.TRACK_TOL)
+
+    def test_a_shelf_with_the_front_blocked_but_room_above_keeps_the_top_down_pick(self):
+        _, out = self.scene({"obj": ([0.015, 0.0, 0.0], [0.02, 0.03, 0.03])},
+                            ceiling=lambda *a: ("fridge_shelf", 0.30), ray_hit=lambda *a: ("door_bin", 0.1))
+        pick = out["phases"][0]
+        self.assertEqual(pick["grasp"], "scripted")
+        self.assertEqual(pick["front"], {"blocked": "door_bin", "distance": 0.1})
+
+    def test_the_front_grasp_comes_in_level_from_the_base_and_closes_across(self):
+        base = world_pose(0.0, 0.0, 0.9)
+        box = (world_pose(0.8, 0.0, 1.2, yaw=0.3), np.zeros(3), np.array([0.02, 0.025, 0.03]))
+        R0 = er.rot_from_vec([0.0, math.pi / 2, 0.0])          # the hand already pointing forward
+        plan = er.front_grasp_plan(er.box_corners(*box), *GRASP_AXES, R0, base)
+        np.testing.assert_allclose(plan["grasp"][:3, 3], [0.8, 0.0, 1.2], atol=1e-9)   # mid-height, centred
+        np.testing.assert_allclose(plan["grasp"][:3, :3] @ np.array(GRASP_AXES[0]), [1.0, 0.0, 0.0], atol=1e-9)
+        self.assertAlmostEqual(abs(float(plan["grasp"][:3, :3] @ np.array(GRASP_AXES[1]) @ [0.0, 1.0, 0.0])), 1.0)
+        self.assertAlmostEqual(plan["entry_distance"], 0.8 - er.GRASP_FRONT_ENTRY)
+        np.testing.assert_allclose(plan["entry"][:3, 3], [er.GRASP_FRONT_ENTRY, 0.0, 1.2], atol=1e-9)
+        low = (world_pose(0.8, 0.0, 1.2), np.zeros(3), np.array([0.02, 0.025, 0.005]))
+        self.assertAlmostEqual(er.front_grasp_plan(er.box_corners(*low), *GRASP_AXES, R0, base)["pad_height"],
+                               1.2 - 0.005 + er.GRASP_FRONT_FLOOR)                 # clear of the shelf
+        wide = (world_pose(0.8, 0.0, 1.2), np.zeros(3), np.array([0.02, 0.05, 0.03]))
+        self.assertEqual(er.front_grasp_plan(er.box_corners(*wide), *GRASP_AXES, R0, base), {"too_wide": 0.1})
 
     def test_an_object_too_wide_for_the_gripper_keeps_the_replayed_pick(self):
         _, out = self.scene({"obj": ([0.0, 0.0, 0.0], [0.06, 0.06, 0.03])})
