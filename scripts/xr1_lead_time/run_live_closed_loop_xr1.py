@@ -116,6 +116,9 @@ def run_live_session_arm(
         max_steps_this = min(int(horizon), rem_budget)
         obs = _reset_env_safe(env, seed=int(seed))
         policy.reset()
+        # Deterministic per-attempt flow-matching noise for exact paired A/B/C comparison
+        if hasattr(policy, "sampling_seed_base"):
+            policy.sampling_seed_base = int(seed) * 1000
         instruction = _get_instruction_safe(env, obs)
 
         if monitor is not None:
