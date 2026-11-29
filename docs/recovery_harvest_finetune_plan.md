@@ -2130,6 +2130,29 @@ choice open, the code fixes it as follows:
     up) do not cover the elbow's sweep between the doors. None held.
   - *Tool* (drawers): unchanged; scripted picks stop 0.06–0.27 m short with
     the fingers on the counter or island over the drawer.
+
+  *Decision (29 November 2026, before Gate R): Gate R runs as a measurement
+  before the transfer check passes.* After five full transfer runs, three of
+  them with no change in any stage count, 3 of 12 stages pass (fridge_open,
+  and pancake_on_plate and plate_on_table, already true at the start). None
+  of the 26 class-2 states is stuck on one of those stages, so restricting
+  Gate R to the stages that pass would attempt nothing. The class-2 states
+  are stuck on strawberry_on_pancake (6; transfer 0/15),
+  correct_tool_on_cutting_board (5; 0/20), mug_on_tray (4; 2/7),
+  jam_on_cutting_board (3; 0/4), basket_on_dining_counter (3; never
+  reached), kettle_on_tray (2; 7/20), and bread_in_basket, croissant and
+  cabinet_closed (1 each; 0/6, 4/20, 0/2).
+  - Gate R runs now, unchanged: 10 attempts per class-2 state, full-task
+    success within 0.5 H, passed at a share of 0.5 (13 of 26 states). The
+    transfer check is kept as a report and no longer blocks the launch
+    (`R2_SKIP_CHECKS=1`); self-replay had passed.
+  - Expected from the transfer rates (1 − (1 − p)^10 for at least one expert
+    completion in 10 attempts): the mug, kettle and croissant states
+    (7) are likely to get one, jam and basket perhaps; strawberry and tools
+    (11) are not. So Gate R is not expected to pass. It is run for what it
+    measures that the transfer runs do not: the expert at the real alarm
+    states, XR-1 finishing the task after it, the recorded successes, and
+    per state where the expert fails.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
