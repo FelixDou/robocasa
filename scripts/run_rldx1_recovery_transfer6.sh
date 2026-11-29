@@ -39,13 +39,14 @@ fi
 if [[ -n "${TRANSFER_TASKS:-}" ]]; then
   read -r -a TASKS <<< "$TRANSFER_TASKS"
 else
-  # Default balanced 6-task composite transfer set (4 strictly unseen by XR-1 Train-10 +
-  # 2 shared-task cross-policy controls). Override via TRANSFER_TASKS after safe35 SR audit.
+  # Validated 6-task balanced composite set (all 33%-48% natural RLDX-1 SR):
+  # 4 strictly unseen by XR-1 Train-10 (StackBowlsCabinet, ScrubCuttingBoard,
+  # WashLettuce, RinseSinkBasin) + 2 shared-task cross-policy controls (PreSoakPan, LoadDishwasher).
   TASKS=(
     StackBowlsCabinet
-    PrepareCoffee
     ScrubCuttingBoard
     WashLettuce
+    RinseSinkBasin
     PreSoakPan
     LoadDishwasher
   )
@@ -57,10 +58,21 @@ MODEL="${RLDX_MODEL_PATH:-RLWRLD/RLDX-1-FT-RC365}"
 COLLECTOR="robocasa.recovery.safe.collect_atomic_rollouts"
 CLIENT_PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
 
-# Auto-discover uv binary
+# Auto-discover RLDX server runner: prefer prebuilt .venv/bin/python (fast, zero uv sync),
+# else fall back to uv run python.
+SERVER_PY="${RLDX_SERVER_PY:-}"
 UV="${UV_BIN:-}"
+if [[ -z "$SERVER_PY" && -x "$RLDX_REPO/.venv/bin/python" ]]; then
+  SERVER_PY="$RLDX_REPO/.venv/bin/python"
+fi
 if [[ -z "$UV" ]]; then
-  for cand in "$(command -v uv 2>/dev/null || true)" "$HOME/.local/bin/uv" "$HOME/.cargo/bin/uv"; do
+  for cand in \
+    "$(command -v uv 2>/dev/null || true)" \
+    "$HOME/.local/bin/uv" \
+    "$HOME/.cargo/bin/uv" \
+    "$STORAGE/envs/robocasa_openpi/bin/uv" \
+    "$STORAGE/envs/xiaomi_robotics_1_server/bin/uv" \
+    "$STORAGE/bin/uv"; do
     if [[ -n "$cand" && -x "$cand" ]]; then
       UV="$cand"
       break
@@ -138,10 +150,10 @@ export WANDB_MODE=disabled WANDB_DISABLED=true WANDB_ENABLED=0 NO_ALBUMENTATIONS
 export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
 
-test -n "$UV" && test -x "$UV" || {
-  echo "ERROR: Could not find uv binary; set UV_BIN=/path/to/uv." >&2
+if [[ -z "$SERVER_PY" && ( -z "$UV" || ! -x "$UV" ) ]]; then
+  echo "ERROR: Neither $RLDX_REPO/.venv/bin/python nor uv binary found; set RLDX_SERVER_PY or UV_BIN." >&2
   exit 1
-}
+fi
 test -f "$RLDX_REPO/rldx/eval/run_rldx_server.py" || {
   echo "ERROR: Missing RLDX server entrypoint at $RLDX_REPO/rldx/eval/run_rldx_server.py" >&2
   exit 1
@@ -207,7 +219,7 @@ echo "Run root:  $OUT_ROOT"
 echo "Code:      $(git rev-parse --short HEAD) ($REPO)"
 echo "RLDX repo: $(git -C "$RLDX_REPO" rev-parse --short HEAD) ($RLDX_REPO)"
 echo "Client py: $CLIENT"
-echo "UV bin:    $UV"
+echo "Server py: ${SERVER_PY:-uv:$UV}"
 echo "Tasks:     ${#TASKS[@]} (${TASKS[*]})"
 echo "GPUs:      ${GPUS[*]:0:$NUM_SHARDS} (shards=$NUM_SHARDS)"
 echo "Rollouts:  $NUM_ROLLOUTS/task, seed=$SEED, replan=8, video_stride=$VIDEO_FRAME_STRIDE"
@@ -270,12 +282,21 @@ for ((s = 0; s < NUM_SHARDS; s++)); do
 
   (
     cd "$RLDX_REPO"
-    exec env CUDA_VISIBLE_DEVICES="$gpu" "$UV" run python -u rldx/eval/run_rldx_server.py \
-      --model-path "$MODEL" \
-      --embodiment-tag GENERAL_EMBODIMENT \
-      --host 127.0.0.1 \
-      --port "$port" \
-      --use-sim-policy-wrapper
+    if [[ -n "$SERVER_PY" ]]; then
+      exec env CUDA_VISIBLE_DEVICES="$gpu" "$SERVER_PY" -u rldx/eval/run_rldx_server.py \
+        --model-path "$MODEL" \
+        --embodiment-tag GENERAL_EMBODIMENT \
+        --host 127.0.0.1 \
+        --port "$port" \
+        --use-sim-policy-wrapper
+    else
+      exec env CUDA_VISIBLE_DEVICES="$gpu" "$UV" run python -u rldx/eval/run_rldx_server.py \
+        --model-path "$MODEL" \
+        --embodiment-tag GENERAL_EMBODIMENT \
+        --host 127.0.0.1 \
+        --port "$port" \
+        --use-sim-policy-wrapper
+    fi
   ) >"$server_log" 2>&1 &
   spid=$!
   SERVER_PIDS+=("$spid")
