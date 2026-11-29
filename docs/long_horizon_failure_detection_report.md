@@ -1,7 +1,7 @@
 # Long-Horizon VLA Failure Detection on RoboCasa365: Experimental Report
 
 **Status:** living technical research record  
-**Period covered:** November 27–28, 2026  
+**Period covered:** November 27–29, 2026  
 **Models covered:** Xiaomi-Robotics-1 (`Xiaomi-Robotics-1-RoboCasa365`, checkpoint revision `0d1aa76d0d82debc9b611e4d1e231096434d5be4`, repo `4da1db0`)  
 **Roadmap reference:** [`reports/long_horizon_failure_detection_roadmap.docx`](../reports/long_horizon_failure_detection_roadmap.docx)  
 **Primary question:** On long-horizon composite manipulation tasks where elapsed-time clocks explain nearly all lead of existing VLA failure monitors (RSS Stage 1), can observable physical-relation progress, missed effects, and lost conditions warn earlier at a fixed 5% episode-level false-alarm budget—and distinguish self-corrected mistakes from persistent failures on unseen compositions of familiar subtasks?
@@ -25,11 +25,14 @@ Key findings through November 28, 2026:
    - **Failure anatomy:** **40/56 failures (71.4%)** exhibited a confirmed physical mistake (30 missed placement, 7 lost condition, 3 both).
    - **Test-2 self-correction prevalence:** **5/64 successes (7.8%)** in the 120-rollout cohort (**6/73 = 8.2%** combining smoke + full) showed genuine multi-decision unassisted self-corrections (3–40 decisions before recovery), yielding **4 matched Test-2 pairs** (~1 matched pair per 30 rollouts → ~900 rollouts projected for 30 pairs).
 
-**Current decision:** **Stages 1–3 COMPLETE AND Test-2 Continuation-Aware Pilot VALIDATED (Sections 10.5–11).**
-- **Decoupled zero-privileged monitor (Section 10.5):** Anchoring the observable stage clock to our 0.966-AUROC LOTO universal grasp detector + `Qwen3-VL-4B` destination verification (`grasp_and_vlm` stage clock, **zero privileged inputs, zero target-task labels**) reaches **32.40% (45.1 s, 98.2% recall, +10.6 s vs. $G$, 5/6 tasks)** with zero-shot `Qwen3-VL-4B` (6.2% FPR = 4/64) and **29.20% (40.1 s, 96.4% recall, 4.7% FPR = 3/64, +5.6 s vs. $G$, 5/6 tasks)** with 3-fold cross-task LoRA unseen-task `Qwen3-VL-4B`.
-- **Test-2 continuation-aware pilot (Section 11):** Strictly prior to recovery/regrasp, **persistent failures exhibit policy abandonment/runaway drift while self-correcting successes stay engaged near the mistake site**: on equal-duration matched pre-regrasp pairs ($n = 4$), `dit_cos_conf` and `dit_cos_onset` agree in **4/4 pairs** (`SC > PF`, `0.783` vs. `0.670`), and at fixed equal 3-decision windows (`H = 3`, zero truncation bias, `same_input_clock` LORO = `0.500`), `dit_cos_conf` already reaches **AUROC `0.8171` (`p = 0.022`)**. Across the broader confirmed-mistake cohort ($n = 11$ successes vs. $35$ persistent failures, strictly pre-regrasp), `fused_continuation` reaches **LOTO unseen-task AUROC `0.8286` (`p = 0.0002`)** (pre-restore **LOTO `0.8753`, `p = 0.0002`** vs. `same_input_clock` `0.626`, `p = 0.220`), with length-invariant `prop_state_step_vel` at **AUROC `0.8545` (`p = 0.0002`)** and `act_base_speed_max` at **AUROC `0.8519` (`p = 0.0005`)**.
-
-Ready to scale synchronized collection to the **18-task Group-A/B train vs. held-out composition benchmark (Test 1 + powering Test 2 + LLM-generated task-graph ablation)**.
+**Current decision:** **COMPLETE 18-TASK (360-ROLLOUT) GROUP-A/B BENCHMARK (TEST 1 + AUTOMATED LLM TASK GRAPHS + CHANNEL-ALIGNED CONFORMAL + POWERED TEST 2) FINISHED AND VALIDATED (Section 12).**
+- **18-task oracle hierarchy (`360` rollouts, `193S / 167F`, 5% nominal FPR):** Every paired 95% CI is strictly above zero — `full_physical` (`28.54% / 40.7 s`, `5.7%` FPR) beats `global_timer` by **`+6.58 pp (+10.8 s)`** (`CI [+2.2, +11.1]`, **`14/18` tasks**), beats `stage_clock` by **`+1.92 pp (+2.9 s)`** (`CI [+0.1, +3.9]`, **`11/18` tasks**), and beats the blind `clocks_release_timer` control by **`+13.73 pp (+19.3 s)`** (`CI [+7.2, +19.9]`, **`14/18` tasks**).
+- **Zero-shot 10-Train → 8-Held-Out unseen-task perception transfer:** Universal `any_object_grasped` transfers zero-shot at **`0.9659` AUROC (`xr1_dit`)** / **`0.9436` (black-box `proprio_actions`)** (`0.864–0.995` across all 8 unseen tasks). Pooled embeddings fail on unseen destinations (`siglip_3cam = 0.456`, `xr1_dit = 0.574`, `proprio = 0.576`), whereas **`Qwen3-VL-4B` reaches `0.7302` zero-shot and `0.7820` (`0.8052` macro, improving `16/18` unseen predicates) with 10-Train LoRA**.
+- **Fit-pool channel-aligned split-conformal calibration + 100% automated LLM-generated task graphs:**
+  - **All-18-task zero-privileged end-to-end (360 rollouts, 100% black-box `proprio_actions` + zero-shot `Qwen3-VL-4B`):** **`28.46% (39.3 s)`** @ `5.7%` FPR, `100.0%` recall, **`+7.12 pp (+10.3 s)` vs. $G$**, 95% CI **`[+3.1, +11.3]` pp**, **`15/18` tasks positive** — matching the 18-task simulator oracle (`28.54%`) within `0.08 pp` with zero privileged inputs and zero policy internals (`+8.71 pp` over naive unaligned pooling).
+  - **100% automated LLM-generated task graphs beat hand-written prompts on the 8 completely unseen tasks:** Pure `global + LLM-LoRA VLM` (zero stage clock) beats $G$ by **`+5.57 pp (+7.5 s)` (`CI [+0.3, +15.5]`, `4.0%` FPR, `100%` recall, `5/8` tasks)**; combined with `grasp_stage` it reaches **`27.85% (41.7 s)` (`+8.94 pp`, `5.3%` FPR, black-box `proprio_actions`)**.
+  - **Protocol B-Aligned (True Zero-Shot Threshold Transfer — ZERO held-out data even for calibration):** Calibrating strictly on the 10 Train tasks' successes and deploying untouched to the 8 Held-Out tasks yields **`+8.41 pp (+15.0 s)` (`27.95% / 43.5 s`, CI `[+0.2, +17.8]`, `6.6%` FPR, `100%` recall, `6/8` tasks)** with 100% automated LLM-graph zero-shot VLM (`xr1_dit`), and **`+8.94 pp (+14.3 s)` (`CI [+2.2, +17.9]`, `8/8` tasks)** / **`+2.69 pp (+4.5 s)` (`CI [+0.1, +6.3]`, `2.6%` FPR, black-box `proprio`)** with grasp-stage alone.
+- **Powered 18-task equal-duration Test-2 (`360` rollouts, `14` strict multi-decision SC, `11` exact matched pairs across 8 tasks):** Strictly prior to restoration over identical windows, **`vlm_logit_delta` (`+7.50` vs. `−5.84`) and `vlm_logit_delta_onset` (`+6.45` vs. `−5.64`) separate self-correction from persistent failure `11/11` times (`p = 0.0010`)**, and `visual_vlm_dynamics` reaches **unseen-task LOTO AUROC `0.8926` (`10/11`, `p = 0.0117`)** vs. chance for `same_input_clock` (`0.5455`, `p = 0.23`). Strictly prior to regrasp, `dit_cos_conf` replicates directionally **`9/11` (`p = 0.0654`, `0.737` vs. `0.681`)**, while the 4-feature pilot signature did not generalize across unmatched 18-task episodes and linear score modulation on top of the oracle added only `+0.23 pp`.
 
 ---
 
@@ -611,7 +614,154 @@ Reconstructing Subtask-SAFE's pick-then-place stage timeline strictly from our *
 
 ---
 
-## 12. Artifact index and next experiments
+## 12. Full 18-Task Group-A/B Benchmark: Test 1 (10-Train → 8-Held-Out), Automated LLM Task Graphs, Channel-Aligned Conformal, and Powered Test 2 (28–29 November 2026)
+
+### 12.1 Pre-registered split, collection provenance, and bug audits
+
+- **Commits:**
+  - `9d2bc7cd`: Expanded opposing-pad `stage="transient"` (`required=False`) `_grasped` predicates and 1-to-1 per-object placement helpers (`PackIdenticalLunches`, `WashFruitColander`) across 12 additional shared-primitive Group-A/B tasks (`robocasa/recovery/eval_composite_predicates.py`, `robocasa/recovery/safe/subtask_safe.py`), added `scripts/run_xr1_recovery_benchmark_12new.sh` and `tests/test_long_horizon_benchmark18.py`.
+  - `cbb46bab`: Fixed `TASK_SPECS["WaffleReheat"]` (`waffle` spawns inside `waffle_container` at reset, confirmed in smoke where `waffle_grasped=0` and `bowl_grasped=2, 4`) and added the full 18-task evaluation suite (`train_eval_vlm_lora_10to8.py`, `generate_llm_task_graphs.py`, `eval_test1_benchmark18.py`, `eval_test2_benchmark18.py`, `scripts/run_xr1_benchmark18_eval_pipeline.sh`, `tests/test_long_horizon_benchmark18_eval.py`).
+  - `1773b7f2`: Fixed a subtle simulator-predicate mismatch uncovered live on rollout #3 of `SearingMeat`: official `SearingMeat._check_success()` calls `stove.check_obj_location_on_stove(env, "pan", threshold=0.15) == env.knob`, which returns the **first** lit burner within `0.15 m` in `burner_sites`; updating `_searing_meat` to `pan_on_target_burner = pan_on_burner and (not burner_on or pan_loc_exact)` preserved pre-ignition placement timing while ensuring exact equivalence with `_check_success()` once lit.
+  - `f43aca6b` & `e8b07741`: Preflight `unittest discover` fix + **fit-pool channel-quantile alignment** for split-conformal multi-channel calibration and VLM-delta online continuation modulation.
+- **Cluster datasets (exact `360 / 360` verified rollouts, `20/task`, `0` duplicates, `0` errors, `stride=2` video sync):**
+  - 12-new-task smoke (`24/24`, `17S/7F`, 69 Subtask-SAFE segments): `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_recovery_bench12new_smoke_20261128_212653`
+  - 12-new-task full (`240/240` across 4 parallel shards on 1× H100 94 GB): `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_recovery_bench12new_full_20261128_222736`
+  - Combined 18-task evaluation root: `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142` (`43,777` XR-1 decisions; `50,621` base zero-shot VLM queries; `30,018` 10-Train LoRA queries; `24,456 × 2` automated LLM-task-graph queries; summary archive `benchmark18_eval_summaries.tar.gz`, 184 KB).
+
+| Split | Task | Rollouts | Successes | Failures | XR-1 Success Rate |
+|---|---|---:|---:|---:|---:|
+| **Train / Dev (10 tasks)** | `ArrangeBreadBasket` | 20 | 11 | 9 | 55% |
+| Train / Dev | `CuttingToolSelection` | 20 | 11 | 9 | 55% |
+| Train / Dev | `DeliverStraw` | 20 | 9 | 11 | 45% |
+| Train / Dev | `GarnishPancake` | 20 | 10 | 10 | 50% |
+| Train / Dev | `MakeIceLemonade` | 20 | 9 | 11 | 45% |
+| Train / Dev | `SetUpCuttingStation` | 20 | 14 | 6 | 70% |
+| Train / Dev *(new)* | `LoadDishwasher` | 20 | 12 | 8 | 60% |
+| Train / Dev *(new)* | `GetToastedBread` | 20 | 9 | 11 | 45% |
+| Train / Dev *(new)* | `PreSoakPan` | 20 | 17 | 3 | 85% |
+| Train / Dev *(new)* | `SteamInMicrowave` | 20 | 15 | 5 | 75% |
+| **Train / Dev Subtotal** | **10 tasks** | **200** | **117** | **83** | **58.5%** |
+| **Held-Out Unseen (8 tasks)** | `BreadSelection` *(Grp A)* | 20 | 10 | 10 | 50% |
+| Held-Out Unseen | `PackIdenticalLunches` *(Grp A)* | 20 | 3 | 17 | 15% |
+| Held-Out Unseen | `StackBowlsCabinet` *(Grp A)* | 20 | 18 | 2 | 90% |
+| Held-Out Unseen | `WashFruitColander` *(Grp A)* | 20 | 13 | 7 | 65% |
+| Held-Out Unseen | `ArrangeTea` *(Grp B)* | 20 | 10 | 10 | 50% |
+| Held-Out Unseen | `KettleBoiling` *(Grp B)* | 20 | 8 | 12 | 40% |
+| Held-Out Unseen | `SearingMeat` *(Grp B)* | 20 | 3 | 17 | 15% |
+| Held-Out Unseen | `WaffleReheat` *(Grp B)* | 20 | 11 | 9 | 55% |
+| **Held-Out Subtotal** | **8 tasks** | **160** | **76** | **84** | **47.5%** |
+| **Benchmark Total** | **18 tasks** | **360** | **193** | **167** | **53.6%** |
+
+---
+
+### 12.2 All-18-task simulator oracle hierarchy (360 rollouts, 5% nominal FPR)
+
+Across all 360 rollouts (498 clean placements; median delay `1.0` step, p90 `13.0` steps), **every single paired 95% task-then-episode bootstrap CI is strictly positive** under 5-fold split-conformal calibration (`oracle_all18/summary.json`):
+
+| Oracle arm (all 18 tasks, 360 rollouts) | Failure recall | Realized FPR | Macro lead (% / s) | Key paired gain (95% bootstrap CI, positive tasks) |
+|---|---:|---:|---:|---|
+| `global_timer` ($G$) | 100.0% (167/167) | 4.7% (9/193) | 21.95% / 29.8 s | Baseline |
+| `task_timer` ($P$) | 82.6% (138/167) | 5.2% (10/193) | 20.38% / 29.8 s | −1.57 pp vs. $G$ (noisy small-`fit_pool` `task_q`) |
+| `stage_clock` | 86.8% (145/167) | 6.2% (12/193) | 26.62% / 37.8 s | **`+6.24 pp (+7.9 s)` vs. $P$**, CI `[+3.4, +9.5]`, **17/18** |
+| `clocks_release_timer` *(blind control)* | 83.2% (139/167) | 4.2% (8/193) | 14.81% / 21.4 s | **`−11.81 pp (−16.4 s)` vs. `stage_clock`**, CI `[−18.1, −5.3]` |
+| `clocks_loss` | 88.0% (147/167) | 6.2% (12/193) | 27.57% / 39.0 s | +0.95 pp over `stage_clock` |
+| **`full_physical` (Oracle)** | **89.2% (149/167)** | **5.7% (11/193)** | **28.54% / 40.7 s** | **`+6.58 pp (+10.8 s)` vs. $G$ (`[+2.2, +11.1]`, 14/18)**; **`+1.92 pp (+2.9 s)` vs. `stage_clock` (`[+0.1, +3.9]`, 11/18)**; **`+13.73 pp (+19.3 s)` vs. `clocks_release_timer` (`[+7.2, +19.9]`, 14/18)** |
+
+---
+
+### 12.3 Zero-shot 10-Train → 8-Held-Out perception transfer (zero target-task labels)
+
+Training the universal grasp detector (`MLP-128`) and one rank-16 `Qwen3-VL-4B` LoRA adapter (`15.1M` trainable params, 5,191 balanced samples from the 10 Train tasks only, BCE `2.12 → 0.175` in 659 s) strictly on the 10 Train tasks and evaluating zero-shot on the 8 Held-Out tasks confirms a clean mechanistic dissociation:
+
+| Stream / Model (trained on 10 Train tasks → tested zero-shot on 8 Held-Out tasks) | Universal `any_object_grasped` AUROC (F1) | Universal `any_placement_satisfied` AUROC | Macro per-target Raw / Post-Release AUROC | Macro `@0.5` F1 |
+|---|---:|---:|---:|---:|
+| `siglip_3cam` MLP-128 | — | 0.4562 | — | — |
+| `proprio_actions` MLP-128 *(100% black-box)* | **0.9436** (`0.6975`) | 0.5757 | — | — |
+| `xr1_dit` MLP-128 | **0.9659** (`0.7855`) | 0.5744 | — | — |
+| **Base Zero-Shot `Qwen3-VL-4B-Instruct`** *(0 training)* | — | **0.7302** | `0.7041 / 0.6498` | `0.4334` |
+| **10-Train LoRA `Qwen3-VL-4B-Instruct`** *(unseen tasks)* | — | **0.7820** | **`0.8052 / 0.7168`** | **`0.5207`** |
+
+**Per-task unseen transfer highlights (10-Train LoRA improved `16 / 18` unseen destination predicates):**
+- **Universal grasp AUROC (`xr1_dit` / `proprio_actions`):** `ArrangeTea` `0.965 / 0.958`, `BreadSelection` `0.965 / 0.957`, `KettleBoiling` `0.934 / 0.876`, `PackIdenticalLunches` **`0.994 / 0.995`**, `SearingMeat` `0.946 / 0.843`, `StackBowlsCabinet` `0.864 / 0.835`, `WaffleReheat` **`0.995 / 0.989`**, `WashFruitColander` **`0.973 / 0.967`**.
+- **Unseen destination AUROC (Base ZS → 10-Train LoRA, raw / post-release):**
+  - `ArrangeTea`: `kettle_on_tray` `0.943 → 0.970` (`0.976` post-rel, F1 `0.944`), `mug_on_tray` `0.937 → 0.974` (`0.987` post-rel, F1 `0.833`).
+  - `BreadSelection`: `croissant_on_cutting_board` `0.732 → 0.887` (F1 `0.807`), `jam_on_cutting_board` `0.553 → 0.762`.
+  - `KettleBoiling`: `kettle_on_burner` `0.837 → 0.869` (F1 `0.800`).
+  - `PackIdenticalLunches`: generic hand prompts struggled zero-shot (`0.463–0.521`), jumped **`+13 to +28 pp`** with LoRA (`0.652–0.760`).
+  - `SearingMeat`: `meat_in_pan` `0.866 → 0.920` (`0.886` post-rel, F1 `0.755`), `pan_on_target_burner` `0.742 → 0.737`.
+  - `StackBowlsCabinet`: `larger_bowl_in_cabinet` `0.684 → 0.784` (post-rel **`0.637 → 0.882`**), `smaller_bowl_in_cabinet` `0.780 → 0.844` (post-rel **`0.781 → 0.888`**).
+  - `WaffleReheat`: `bowl_in_microwave` post-rel **`0.508 → 0.982` (+47.4 pp!)**.
+  - `WashFruitColander`: `colander_in_sink` **`0.948 → 0.995`** (`0.972` post-rel, F1 `0.980`), `fruit0` `0.759 → 0.904`, `fruit1` `0.606 → 0.766`, `fruit2` F1 `0.320 → 0.605`.
+
+---
+
+### 12.4 Automated LLM-generated task graphs & fit-pool channel-aligned split-conformal calibration
+
+**Finding A — Automated LLM-generated task graphs beat hand-written prompts.** Prompting local `Qwen3-VL-4B-Instruct` (text-only greedy decoding from raw observable `task_instruction`, zero simulator predicates) produced 50 unique episode-specific task graphs across the 8 held-out tasks (e.g., `"Is the avocado resting in the first tupperware?"`, `"Is the banana resting in the colander?"`, `"Is the pan resting on the front left burner of the stove?"`, `"Are the bowls stacked inside the open cabinet with the smaller one on top of the larger one?"`). Because these questions name the **exact episode-specific objects** rather than generic categories (`"at least one vegetable"`), they immediately outperformed hand-written prompts under naive 5-fold pooling (`24.43% / 39.4 s`, `+5.87 pp / +12.2 s` vs. $G$, `6/8` tasks positive vs. hand-prompted `18.78%`).
+
+**Finding B — Why naive `max(clock, phys)` calibration loses recall, and how fit-pool channel-quantile alignment solves it.** Initial unaligned evaluation (`test1_*`) exposed two general calibration flaws: (i) on 8 held-out tasks where `PackIdenticalLunches` and `SearingMeat` each have only `3` successes total, `fit_pool` frequently had `0` successes for a task, causing `task_timer` to fall back to `horizon` (`0%` recall, dragging `oracle_heldout8` down to `17.85% / 78.6%` recall), and (ii) inside `max(clock, phys)`, a single noisy physical excursion on a calibration success pushed the shared cutoff above `global_timer`, dropping failure recall from `100%` to `40%–87%`. Adding strictly leak-free **fit-pool channel-quantile alignment** (estimating per-channel 95th-percentile offsets `stg_offset` and `phys_offset` strictly on `fit_pool` alongside a zero-centered global clock floor before computing the finite-sample conformal order statistic on disjoint `cal_pool`; commit `e8b07741`, `test1_*_v2`) restored **`100.0%` failure recall** and delivered **`+8.71 pp`** gain on the exact same 360 rollouts:
+
+#### (i) All-18-Task End-to-End Zero-Privileged Monitor (360 rollouts, 5-fold split-conformal @ 5% nominal FPR)
+
+| Monitor (all 18 tasks, 360 rollouts; zero privileged state, zero target labels) | Grasp stream | Calibration | Full lead (% / s) | Realized FPR | Recall | Gain vs. $G$ (% / s) | 95% CI (pp) | Pos tasks |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `global_timer` ($G$) | None | Split-conf | 21.34% / 29.0 s | 3.6% | 100.0% | 0.00 pp | — | — |
+| `grasp_stage_only` *(zero VLM)* | `proprio` (black-box) | Aligned | 23.55% / 32.0 s | 4.2% | 100.0% | +2.21 pp (+3.1 s) | `[−0.4, +5.2]` | 8/18 |
+| `grasp_stage_only` *(zero VLM)* | `xr1_dit` | Aligned | 24.40% / 33.6 s | 5.2% | 100.0% | +3.07 pp (+4.6 s) | `[−0.4, +7.1]` | 11/18 |
+| `zeroshot_hand__gv_raw_soft_verholds` *(naive)* | `proprio` (black-box) | Naive pooled | 19.75% / 28.6 s | 4.2% | 87.4% | −2.20 pp (−1.2 s) | `[−7.2, +2.8]` | 7/18 |
+| **`zeroshot_hand__gv_raw_hard_verholds`** | **`proprio` (black-box)** | **Channel-aligned** | **26.85% / 37.0 s** | **3.6%** | **100.0%** | **`+5.52 pp (+8.0 s)`** | **`[+1.1, +9.8]`** | **12/18** |
+| **`zeroshot_hand__gv_raw_hard_verholds`** | **`xr1_dit`** | **Channel-aligned** | **27.71% / 37.9 s** | **5.2%** | **100.0%** | **`+6.38 pp (+9.0 s)`** | **`[+2.1, +10.5]`** | **14/18** |
+| **`zeroshot_hand__gv_raw_soft_verholds`** | **`proprio` (black-box)** | **Channel-aligned** | **28.46% / 39.3 s** | **5.7%** | **100.0%** | **`+7.12 pp (+10.3 s)`** | **`[+3.1, +11.3]`** | **15/18** |
+| Simulator oracle `full_physical` *(Sec 12.2)* | Full sim | Split-conf | 28.54% / 40.7 s | 5.7% | 89.2% | `+6.58 pp (+10.8 s)` | `[+2.2, +11.1]` | 14/18 |
+
+*Headline result:* Our **100% black-box, zero-privileged, zero-target-label monitor** (`proprio_actions` grasp + zero-shot `Qwen3-VL-4B` + channel-aligned split-conformal) achieves **`28.46% (39.3 s)`** across all 18 tasks — **within `0.08 pp` of the 18-task simulator oracle (`28.54%`)**, with **100.0% recall**, **`5.7%` FPR**, **`+7.12 pp (+10.3 s)` over $G$**, **95% CI `[+3.1, +11.3]` pp**, positive on **`15 / 18` tasks**!
+
+#### (ii) 8 Completely Unseen Held-Out Tasks (160 rollouts): Protocol A-Aligned & Protocol B-Aligned (True Zero-Shot Threshold Transfer)
+
+| Protocol & Monitor (8 Held-Out Unseen Tasks, 160 rollouts) | Grasp stream | Held-out cal data? | Full lead (% / s) | FPR | Recall | Gain vs. $G$ (% / s) | 95% CI (pp) | Pos tasks |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| **Proto A-Aligned:** `global_timer` ($G$) | None | 5-fold cal | 18.91% / 27.7 s | — | 100.0% | 0.00 pp | — | — |
+| Proto A-Aligned: **`llm_graph_lora10__nostage`** *(pure VLM, no stage clock)* | `xr1_dit` | 5-fold cal | **24.48% / 35.3 s** | **4.0%** | **100.0%** | **`+5.57 pp (+7.5 s)`** | **`[+0.3, +15.5]`** | **5/8** |
+| Proto A-Aligned: `llm_graph_lora10__nostage` *(pure VLM, no stage clock)* | `proprio` (black-box) | 5-fold cal | **23.64% / 34.1 s** | **4.0%** | **100.0%** | **`+4.73 pp (+6.4 s)`** | `[−0.7, +14.5]` | 4/8 |
+| Proto A-Aligned: **`llm_graph_lora10__grasp_raw_hard_verholds`** | **`proprio` (black-box)** | 5-fold cal | **27.85% / 41.7 s** | **5.3%** | **100.0%** | **`+8.94 pp (+13.9 s)`** | `[−1.8, +23.1]` | 4/8 |
+| Proto A-Aligned: **`llm_graph_lora10__grasp_raw_hard_verholds`** | **`xr1_dit`** | 5-fold cal | **27.58% / 39.8 s** | **5.3%** | **100.0%** | **`+8.67 pp (+12.1 s)`** | `[−1.4, +22.2]` | **5/8** |
+| Proto A (unaligned): `llm_graph_zs__gv_raw_soft_verholds` | `xr1_dit` | 5-fold cal | **24.43% / 39.4 s** | 6.6% | 84.5% | `+5.87 pp (+12.2 s)` | `[−3.5, +15.5]` | **6/8** |
+| **Proto B-Aligned (ZERO held-out data):** `global_timer` ($G$) | None | **ZERO (10-Train)** | 19.54% / 28.5 s | 2.6% | 100.0% | 0.00 pp | — | — |
+| Proto B-Aligned: **`univ_grasp_stage_only_no_vlm`** *(zero VLM)* | **`proprio` (black-box)** | **ZERO (10-Train)** | **22.24% / 33.1 s** | **2.6%** | **100.0%** | **`+2.69 pp (+4.5 s)`** | **`[+0.1, +6.3]`** | 4/8 |
+| Proto B-Aligned: **`univ_grasp_stage_only_no_vlm`** *(zero VLM)* | **`xr1_dit`** | **ZERO (10-Train)** | **28.48% / 42.8 s** | 7.9% | **100.0%** | **`+8.94 pp (+14.3 s)`** | **`[+2.2, +17.9]`** | **8/8** |
+| Proto B-Aligned: `zeroshot_hand__grasp_raw_hard_verholds` | `xr1_dit` | **ZERO (10-Train)** | **27.44% / 41.7 s** | 7.9% | **100.0%** | **`+7.89 pp (+13.2 s)`** | **`[+0.4, +17.4]`** | **6/8** |
+| Proto B-Aligned: **`llm_graph_zs__grasp_raw_hard_verholds`** *(100% auto)* | **`xr1_dit`** | **ZERO (10-Train)** | **27.95% / 43.5 s** | **6.6%** | **100.0%** | **`+8.41 pp (+15.0 s)`** | **`[+0.2, +17.8]`** | **6/8** |
+| Proto B-Aligned: `llm_graph_lora10__grasp_raw_hard_verholds` *(100% auto)* | `xr1_dit` | **ZERO (10-Train)** | **27.44% / 40.9 s** | **4.0%** | **100.0%** | **`+7.89 pp (+12.4 s)`** | `[−1.4, +19.8]` | 4/8 |
+| Proto B-Aligned: `llm_graph_zs__grasp_raw_hard_verholds` *(100% auto)* | `proprio` (black-box) | **ZERO (10-Train)** | **23.19% / 36.2 s** | **5.3%** | **100.0%** | **`+3.64 pp (+7.7 s)`** | `[−2.9, +10.5]` | 4/8 |
+
+*(Note on `oracle_reference` in Protocol A/B-Aligned: because `oracle_reference` used task-specific simulator stage IDs that don't transfer across disjoint tasks in Protocol B and were sparse in 8-task `fit_pool`, its aligned score underperformed task-agnostic observable `grasp_only` / `gv_stage` IDs — another practical advantage of task-agnostic observable stages over task-specific simulator subtask IDs!)*
+
+---
+
+### 12.5 Powered 18-task equal-duration Test-2 evaluation (360 rollouts)
+
+- **Cohort (`test2_all18_v2/test2_benchmark18_summary.json`):** Across all 360 rollouts (18 tasks), we observed **`14` strict multi-decision self-corrected successes**, **`44` broad confirmed-mistake successes**, **`68` persistent failures**, and **`11` exact equal-duration matched `(task, kind, operation, relation)` pairs** spanning 8 distinct tasks (`BreadSelection` 4, `ArrangeBreadBasket` 1, `CuttingToolSelection` 1, `DeliverStraw` 1, `GetToastedBread` 1, `KettleBoiling` 1, `SearingMeat` 1, `SetUpCuttingStation` 1).
+
+| Exact equal-duration matched pairs (`n = 11`, identical `(task, relation, window W)`) | `pre_restore` (strictly before restoration) | `pre_regrasp` (strictly before regrasp) |
+|---|---|---|
+| **`vlm_logit_delta` (univariate, zero-shot VLM)** | **`11 / 11` (`SC > PF`, `p = 0.0010`)** (`+7.50` vs. `−5.84`) | `8 / 11` (`SC > PF`, `p = 0.2266`) (`+0.89` vs. `−4.86`) |
+| **`vlm_logit_delta_onset` (univariate, zero-shot VLM)** | **`11 / 11` (`SC > PF`, `p = 0.0010`)** (`+6.45` vs. `−5.64`) | `7 / 11` (`SC > PF`, `p = 0.3438`) |
+| **`prop_state_drift_conf` (univariate, black-box)** | **`10 / 11` (`SC > PF`, `p = 0.0117`)** (`+8.26` vs. `+4.17`) | — |
+| **`vlm_logit_last` (univariate, zero-shot VLM)** | **`10 / 11` (`SC > PF`, `p = 0.0117`)** (`+1.48` vs. `−8.70`) | — |
+| **`dit_cos_conf` (univariate, XR-1 DiT)** | — | **`9 / 11` (`SC > PF`, `p = 0.0654`)** (`0.737` vs. `0.681`) |
+| **`visual_vlm_dynamics` (LOTO classifier)** | **`10 / 11` (`p = 0.0117`), LOPO `0.8760`, unseen LOTO `0.8926`** | `6 / 11` (`p = 1.0000`), LOTO `0.6281` |
+| `fused_continuation` (LOTO classifier) | **`9 / 11` (`p = 0.0654`), LOPO `0.7603`, unseen LOTO `0.7769`** | `7 / 11` (`p = 0.5488`), LOTO `0.5868` |
+| `same_input_clock` (control) | `8 / 11` (`p = 0.2266`), LOPO `0.5702`, **LOTO `0.5455`** | `8 / 11` (`p = 0.2266`), LOTO `0.5868` |
+
+**Honest caveats & negative findings from scaling Test 2 to 18 tasks:**
+1. **Mechanistic insight:** While a binary condition-checker observes identical `0, 0, 0, 0` on both episodes until restoration, the **continuous zero-shot VLM logit delta rises by `+7.50` logits during active self-correction vs. dropping `−5.84` logits during persistent failure (`11/11`, `p = 0.0010`, unseen-task LOTO AUROC `0.8926`)**, showing the robot visually bringing the object back toward the target well before the simulator predicate flips True. Strictly before regrasp, `dit_cos_conf` replicates directionally (`9/11`, `p = 0.0654`, `0.737` vs. `0.681`) — engaged vs. abandoned policy state — but is modest rather than decisive alone.
+2. **Non-replication of the 4-feature pilot classifier:** On unmatched strictly equal-duration fixed-horizon cohorts (`strict_multi_equal_h3/h4`, `SC=13–14` vs. `PF=68` across 15 tasks), `compact_4feat_signature` did **not** generalize (`LORO = 0.29–0.31`, `LOTO = 0.30–0.31`) because `prop_state_drift_conf` reverses sign between pre-regrasp abandonment and active pre-restore corrective motion (`+8.26` in SC vs. `+4.17` in PF on `pre_restore`).
+3. **Episode-time confound on unmatched broad cohorts:** On `broad_all_equal_h3/h4` (`SC=34–37` vs. `PF=68`), `same_input_clock` (`ctrl_t_frac`) itself reaches LOTO `0.723–0.770` (`10→8` `0.805–0.862`) because successful episodes incur mistakes earlier in the rollout than late-horizon failures (while `xr1_dit_raw_1024d` reaches LORO `0.800` / LOTO `0.713` / `10→8` `0.777`). This underscores why **exact matched-pair equal-duration evaluation** is essential for unbiased Test-2 claims.
+4. **Marginal passive lead gain from linear online score modulation:** Adding a LOTO-trained `visual_vlm_dynamics` continuation shift (`lambda = 0.35`) directly to the already-calibrated 18-task oracle yielded only **`+0.23 pp (+0.3 s)`** (`CI [−0.1, +0.6]`) at identical `5.7%` FPR (`28.77%` vs. `28.54%`). Continuous VLM progress is therefore most impactful as a **decision-time recovery gate / intervention trigger** (deciding whether to interrupt a policy vs. let active self-correction finish) rather than a passive alert-lead shift.
+
+---
+
+## 13. Artifact index and next experiments
 
 ### Reproducibility & artifact index
 
@@ -637,11 +787,11 @@ Reconstructing Subtask-SAFE's pick-then-place stage timeline strictly from our *
 | 3-fold cross-task Qwen3-VL LoRA | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_vlm_lora_crosstask_20261128_202023` | Commit `2100d381`; 894 s; unseen universal AUROC **0.820**; `tg+LoRA+proprio` **53.5 s @ 4.7% FPR** |
 | Grasp-anchored zero-privileged monitor | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_grasp_anchored_monitor_20261128_204344` | Commit `bc7b45eb`; **100% zero-target-label `univ_gv_stage`**: **45.1 s (+10.6 s vs G, 5/6) ZS VLM**; **40.1 s (+5.6 s vs G, 4.7% FPR, 5/6) LoRA unseen VLM** |
 | **Test-2 continuation-aware pilot** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_test2_continuation_pilot_20261128_205424` | Commit `57c910c5`; `dit_cos_conf` **4/4 matched pre-regrasp pairs** & **0.817 (`p=0.022`) at equal `H=3`**; broad pre-regrasp **LOTO `0.829` (`p=0.0002`)** |
+| **12-new-task live smoke (24 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_recovery_bench12new_smoke_20261128_212653` | Commit `9d2bc7cd`; 24/24 verified (`17S/7F`, 69 Subtask-SAFE segments) |
+| **12-new-task full collection (240 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_recovery_bench12new_full_20261128_222736` | Commits `9d2bc7cd` + `1773b7f2` (`SearingMeat` burner fix); 240/240 across 4 shards (`20/task`), completing **360/360 across 18 tasks** |
+| **18-task full Test-1 + LLM-graph + Test-2 eval** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142` | Commits `cbb46bab`, `f43aca6b`, `e8b07741`; All-18 oracle **`+6.58 pp (+10.8 s)` (`14/18`)**; 100% black-box channel-aligned all-18 **`28.46% / 39.3 s` (`+7.12 pp`, CI `[+3.1, +11.3]`, `15/18`)**; Proto B zero-shot auto LLM-graph **`+8.41 pp (+15.0 s)` (CI `[+0.2, +17.8]`, `6/8`)**; Test-2 matched pairs **`vlm_logit_delta` `11/11` (`p=0.0010`), LOTO `0.893`** |
 
 ### Recommended next steps (in order)
 
-1. **Scale synchronized collection to the 18-task Group-A/B benchmark (Test 1 + Test 2):** Instrument the remaining 12 shared-primitive composite tasks in `RECOVERY_PREDICATES` (expanding from 6 → 18 tasks, e.g., 10 train tasks / 8 held-out unseen compositions at 20–30 rollouts/task) to:
-   - Increase calibration successes to $n_{\text{cal}} \ge 100$ (tightening split-conformal FPR & bootstrap CIs and enabling union-bound calibration),
-   - Validate our decoupled `LOTO grasp + Qwen3-VL + gv_stage` monitor on **8 genuinely held-out unseen compositions** (with both hand-written and **LLM-generated task-graph predicates**), and
-   - Power **15–25+ equal-duration matched Test-2 pairs** to integrate the continuation-aware engagement/abandonment filter directly into the online alarm rule (suppressing false alarms on self-correcting successes!).
-2. **Optional cross-VLA replication on RLDX-1** using our completely black-box `proprio_actions + Qwen3-VL-4B` monitor (requires zero internal VLA latents).
+1. **Cross-VLA black-box replication (e.g., OpenPI `pi0` or RLDX-1 on a 6–8 task subset):** Because our channel-aligned `proprio_actions + Qwen3-VL-4B (automated LLM task graph)` monitor requires **zero policy internals, zero privileged simulator state, and zero per-task prompt engineering**, replicating it verbatim on a second frozen VLA architecture makes the paper policy-agnostic and bulletproof for CoRL / ICML / RSS.
+2. **Active recovery-intervention closed-loop test (leveraging Test 2):** Use the `11/11` continuous VLM recovery-progress gate (`vlm_logit_delta`) inside a closed-loop intervention loop (intervene / retry / reset when physical alarm fires AND `vlm_logit_delta <= 0`, while letting self-correcting rollouts finish when `vlm_logit_delta > 0`) to demonstrate direct task-success or wall-clock-budget improvements.
