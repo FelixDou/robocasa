@@ -14,6 +14,8 @@
 #
 # Optional environment overrides:
 #   PILOT_GPUS         Space-separated GPU indices (default: auto-detected)
+#   EGL_GPU            Optional GPU index to pin MuJoCo EGL rendering across all shards
+#                      (useful if one node GPU has a flaky EGL context while CUDA is healthy)
 #   TRANSFER_TASKS     Space-separated composite tasks (default: 6 balanced tasks)
 #   NUM_ROLLOUTS       Attempts per task (default: 20; --smoke forces 2)
 #   SEED               Base official_rldx seed (default: 7; --smoke: 907)
@@ -280,7 +282,8 @@ for ((s = 0; s < NUM_SHARDS; s++)); do
   for ((t = s; t < ${#TASKS[@]}; t += NUM_SHARDS)); do
     shard_tasks+=("${TASKS[$t]}")
   done
-  echo "Shard $s: GPU=$gpu port=$port tasks=(${shard_tasks[*]}) dir=$shard_dir"
+  egl_gpu="${EGL_GPU:-$gpu}"
+  echo "Shard $s: server_GPU=$gpu egl_GPU=$egl_gpu port=$port tasks=(${shard_tasks[*]}) dir=$shard_dir"
 
   (
     cd "$RLDX_REPO"
@@ -323,7 +326,7 @@ PY
       sleep 5
     done
     echo "Shard $s: RLDX server ready on port $port"
-    env PYTHONPATH="$CLIENT_PYTHONPATH" PYTHONFAULTHANDLER=1 CUDA_VISIBLE_DEVICES="$gpu" MUJOCO_EGL_DEVICE_ID="$gpu" \
+    env PYTHONPATH="$CLIENT_PYTHONPATH" PYTHONFAULTHANDLER=1 CUDA_VISIBLE_DEVICES="$egl_gpu" MUJOCO_EGL_DEVICE_ID="$egl_gpu" \
       "$CLIENT" -u -m "$COLLECTOR" \
       --tasks "${shard_tasks[@]}" \
       "${COMMON_ARGS[@]}" \
