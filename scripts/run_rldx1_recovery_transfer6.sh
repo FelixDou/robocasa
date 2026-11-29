@@ -227,6 +227,7 @@ echo "Resume:    ${RESUME_FLAG[*]:-no}"
 
 echo "=== Preflight RLDX policy + cross-VLA unit tests ==="
 env PYTHONPATH="$CLIENT_PYTHONPATH" "$CLIENT" -m unittest discover -s "$REPO/tests" -p "test_safe_rldx_policy.py" -v
+env PYTHONPATH="$CLIENT_PYTHONPATH" "$CLIENT" -m unittest discover -s "$REPO/tests" -p "test_long_horizon_cross_vla_rldx1.py" -v
 
 SERVER_PIDS=()
 WORKER_PIDS=()

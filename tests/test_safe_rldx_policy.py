@@ -1,10 +1,17 @@
+from pathlib import Path
 import sys
 import types
 import unittest
 
 import numpy as np
 
-from tests.safe_import_helper import install_lightweight_robocasa_packages
+try:
+    from tests.safe_import_helper import install_lightweight_robocasa_packages
+except ModuleNotFoundError:
+    _TESTS_DIR = str(Path(__file__).resolve().parent)
+    if _TESTS_DIR not in sys.path:
+        sys.path.insert(0, _TESTS_DIR)
+    from safe_import_helper import install_lightweight_robocasa_packages
 
 
 install_lightweight_robocasa_packages()
