@@ -916,6 +916,37 @@ To translate passive failure-detection lead time directly into downstream roboti
    - Unmonitored RLDX-1 achieves `19.60 / hr` (`3,883` steps/S, `2.0H = 61.8%`). Because RLDX-1 successes run close to horizon (`p95 = 0.927`), `global_timer` **degrades** throughput (`18.57 / hr`, **`−4.5%`**, `2.0H = 57.4%` at `alpha = 0.10`).
    - Our zero-shot XR-1 → RLDX-1 black-box monitor (`ours_xr1_zeroshot_llm_lora10`) stays net-positive (`20.10 / hr`, `+2.3%` vs. unmonitored, **`+7.9%` vs. $G$**, `6.5%` FPR), while exact overlapping `stac_single_exact_mean__raw` (`16 > 8`) reaches `21.14–21.52 / hr` (`+10.5%–12.9%` vs. unmonitored, `2.0H = 64.4%–65.0%` at `6.5%` FPR, CI crossing zero), confirming again that action-chunk oscillation and physical-consequence monitoring offer complementary signals when a slower policy uses overlapping chunks.
 
+### 14.2 Live online closed-loop XR-1 + `Qwen3-VL-4B` execution & real-time latency benchmark (Step 3B)
+
+To validate that the entire pipeline runs **live online in real time** with **zero privileged simulator state, zero white-box XR-1 DiT latents (`collect_safe_features=False`), zero held-out training or calibration rollouts, and 100% automated LLM task graphs**, we deployed `OnlinePhysicalRecoveryMonitor` (`online_monitor.py`) live alongside the frozen XR-1 server and live `Qwen3-VL-4B-Instruct` (`bfloat16`) across **4 held-out unseen tasks** (`BreadSelection`, `KettleBoiling`, `SearingMeat`, `WaffleReheat`), executing **24 exact-paired fixed-budget (`B = 2.0H`) live sessions × 3 arms = 72 live sessions** on fresh unseen seeds (`3900007+`, identical kitchen seeds + `sampling_seed_base = seed * 1000`, zero-shot `alpha = 0.05` fitted strictly on XR-1 Train-10):
+
+- **Code:** commits `b7dc5c47`, `6d7ddbe6`, `ce6460dd` (`scripts/xr1_lead_time/online_monitor.py`, `scripts/xr1_lead_time/run_live_closed_loop_xr1.py`, `scripts/run_xr1_live_closed_loop_step3b.sh`, `tests/test_long_horizon_online_monitor.py` — `3/3` parity & live-arm tests passing).
+- **Cluster outputs:**
+  - Live smoke (`alpha = 0.10`, 4 sessions): `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_live_closed_loop_smoke_20261130_012310`
+  - **Full exact-paired live benchmark (`alpha = 0.05`, 24 paired sessions / 72 arm sessions):** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_live_closed_loop_full_20261130_020417` (`online_monitor_config.json`: `tau_G = 0.84`, `tau_full = 0.2909`).
+
+| Live Arm (`24` paired unseen sessions, `B = 2.0H`, `alpha = 0.05` zero-shot from Train-10) | Session SR | Macro / Pooled Throughput | Steps / Success | False Aborts (on Unmon. successes) | Paired vs. Unmonitored (`W–L–T`) | Live Wall-Clock (sec / success, incl. sync VLM) |
+|---|---:|---:|---:|---:|---|---:|
+| `unmonitored` (frozen XR-1) | `70.8%` (`17/24`) | `20.56` / `13.90` / hr | `5,180.8` | `0 / 17` | baseline | `6,425.3 s` (`378.0 s/S`) |
+| `global_timer` ($G$, `tau=0.84`) | `62.5%` (`15/24`) | `16.79` / `12.13` / hr (`−18.3%`) | `5,934.6` (`+14.5%` worse) | **`3 / 17` (`17.6%`)** | `6–3–15` (`−1.2%` of $B$, `p=0.51`) | `6,519.5 s` (`434.6 s/S`) |
+| **`ours_blackbox_gated` (live 148-D MLP + Auto LLM-graph `Qwen3-VL-4B` + Test-2 gate)** | **`75.0%` (`18/24`, `+4.2 pp` vs. U, `+12.5 pp` vs. G)** | **`22.79` / `15.50` / hr (`+10.8%` / `+11.5%`)** | **`4,643.9` (`−10.4%`)** | **`0 / 17` (`0.0%`)** | **`5–0–19` (`+2.9%` of $B$, `p=0.0625`, ZERO losses!)** | **`6,635.2 s` (`368.6 s/S`, `−2.5%` net wall-clock!)** |
+
+**Per-task live highlights (`24` unseen sessions, `19/19` tied sessions matched to the exact single step between `unmonitored` and `ours_blackbox_gated`):**
+- **`WaffleReheat`:** `4/6` (`9.9/hr`) unmonitored → **`5/6` (`14.3/hr`, `+44%` throughput!)** with `ours_blackbox_gated` — specifically rescuing failed session `s03` (`8100*` → **live success in `6460` steps** via 2 early physical aborts unlocking Attempt 3!) and saving `1,042` steps (`52.1 s`) on `s04` and `1,106` steps (`55.3 s`) on `s05`.
+- **`KettleBoiling`:** `6/6` (`51.2/hr`) unmonitored → **`6/6` (`55.8/hr`, `+9.0%`)** with `ours_blackbox_gated` (saving `316` steps on `s00` and `380` steps on `s04`), while `global_timer` dropped to `5/6` (`37.8/hr`) due to false aborts.
+- **`BreadSelection` (`3/6`, `12.5/hr`) & `SearingMeat` (`4/6`, `8.6/hr`):** `ours_blackbox_gated` matched `unmonitored` cleanly with **zero false aborts** (`0/7`), whereas `global_timer` falsely killed `SearingMeat s01` (`6407` success → `8700*` failure, dropping to `3/6` / `6.2/hr`).
+- **Test-2 gate note at conservative `alpha = 0.05`:** The live monitor issued `20` causal Test-2 deferrals across `BreadSelection` (`10`) and `WaffleReheat` (`10`) with `0 / 17` false aborts and `0` live gate rescues (matching Step 3A's finding that Test-2 rescue wins materialize at aggressive operating points `alpha = 0.10–0.20` where ungated FPR rises to `9%–22%`).
+
+**Live real-time H100 latency telemetry (`5,246` live decisions, `2,635` live `Qwen3-VL-4B` queries):**
+
+| Live Component | Calls (`n`) | Mean Latency | p50 Latency | p95 Latency | Notes |
+|---|---:|---:|---:|---:|---|
+| Frozen `XR-1` policy inference (16-step / `800 ms` chunk) | `5,232` | `379.7 ms` | `387.4 ms` | `534.3 ms` | Baseline policy compute |
+| **148-D black-box `grasp_mlp` (pure NumPy)** | `5,246` | **`0.243 ms`** | **`0.227 ms`** | **`0.275 ms`** | `0.03%` of real-time cycle |
+| **Streaming `monitor_logic` (stage + physical + conformal + gate)** | `5,246` | **`0.016 ms`** | **`0.017 ms`** | **`0.023 ms`** | `16` microseconds |
+| **Live `Qwen3-VL-4B-Instruct` (`bfloat16`, `vlm_stride=2`)** | `2,635` | **`263.3 ms`** | **`262.8 ms`** | **`484.3 ms`** | Faster than XR-1; `1–2` questions/call |
+| **Total amortized monitor overhead per `800 ms` chunk** | — | **`131.9 ms`** | — | — | **`16.49%` of real-time robot cycle** (`10.5%` of total sim+infer wall-clock; `379.7 + 131.9 = 511.6 ms < 800 ms` synchronously, ~`0 ms` stall asynchronously; net **`−2.5%` fewer real wall-clock seconds/success** even synchronously!) |
+
 ---
 
 ## 15. Artifact index and next experiments
@@ -951,7 +982,8 @@ To translate passive failure-detection lead time directly into downstream roboti
 | **Step 2: RLDX-1 6-task synchronized collection (120 rollouts)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_recovery_transfer6_full_20261129_190747` | Commits `1343b0e3`–`76d38cb3`; `120/120` verified (`46S/74F`, `22,366` decisions, `4/6` unseen tasks, `(D, 240)` XR-1-schema state history + `(D, 16, 12)` chunks for exact STAC-Single) |
 | **Step 2: Cross-VLA zero-shot transfer eval (`XR-1 → RLDX-1`)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_cross_vla_eval_20261129_235525` | Commits `c135935c`, `59b8224e`; Zero-shot grasp **`0.9606`** (`0.9257` unseen, within `0.010` of white-box MSAT `0.9705`); auto LLM-graph VLM **`0.8307` ZS → `0.8587` XR-1 LoRA**; Protocol R-A `@ 10%` FPR **`11.71%` (`+5.87 pp`, CI `[+1.9, +10.1]`, `6.5%` FPR, `90.5%` rec, `5/6`–`6/6` tasks)** — ONLY method with strictly positive 95% CI vs. exact STAC-Single & all 20 RLDX baselines |
 | **Step 3A: Closed-loop recovery-gated budget eval (XR-1 All-18 + RLDX-1 6-task)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/closed_loop_recovery_budget_*` | Commits `d72937a8`, `043afa6f`; XR-1 All-18 `ours_blackbox_gv + Test-2 vlm_gate`: **`29.88 / hr` (`+19.7%` vs. unmonitored, CI `[+9.5%, +29.0%]`; `+5.3%` vs. $G$, CI `[+0.4%, +16.4%]`, `7.8%` FPR, `0` missed failures)** — persists at `R=60` steps (`+5.3%` vs. $G$, CI `[+0.3%, +16.3%]`); at `alpha=0.20` rescues `7/42` false aborts (`30.30 / hr`, `+22.1%`, `2.0H SR = 80.4%`, `+5.6 pp`) |
+| **Step 3B: Live online closed-loop XR-1 + `Qwen3-VL-4B` benchmark (`72` live sessions)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_live_closed_loop_full_20261130_020417` (smoke: `..._smoke_20261130_012310`) | Commits `b7dc5c47`, `6d7ddbe6`, `ce6460dd`; `24` exact-paired unseen sessions (`4` held-out tasks, zero-shot `alpha=0.05` from Train-10): **`75.0%` (`18/24`) vs. `70.8%` Unmon. & `62.5%` $G$**; **`22.79/hr` (`+10.8%` macro / `−10.4%` steps/S)**; **`5–0–19` paired (`0/17` false aborts vs. `3/17` for $G$)**; real-time H100 latency **`0.24 ms` grasp MLP, `0.016 ms` monitor, `263 ms` VLM = `131.9 ms` amortized (`16.5%` of `800 ms` robot cycle), `−2.5%` net wall-clock s/S even synchronously** |
 
-### Optional follow-up (paper polish)
+### Paper-ready status
 
-- **Publication figures & tables generation + optional live online latency benchmark:** All 3 core experimental pillars (**Step 1** 18-task standard VLA baselines, **Step 2** RLDX-1 zero-shot cross-VLA transfer with exact STAC-Single, and **Step 3A** exact closed-loop recovery-gated budget evaluation across 480 rollouts / 24 task-policy pairs) are now complete. Optional next actions: (a) generate publication-ready vector figures/LaTeX tables directly from the saved JSONs, and/or (b) run a compact live online closed-loop latency & execution demo (Step 3B) measuring real-time wall-clock overhead of running the 148-D grasp MLP + async `Qwen3-VL-4B` verifier alongside XR-1.
+All four experimental pillars (**18-task Test-1/Test-2 & standard VLA baselines**, **RLDX-1 cross-VLA zero-shot transfer with exact STAC-Single**, **exact closed-loop recovery-gated budget evaluation across 480 rollouts**, and **live real-time closed-loop XR-1 + `Qwen3-VL-4B` execution across 72 unseen sessions**) are complete, verified, and archived on `/gs/bs` and GitHub. Ready for publication figure/table generation and manuscript drafting.
