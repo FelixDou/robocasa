@@ -214,6 +214,7 @@ def run_live_session_arm(
     attempt_seeds: list[int],
     reset_overhead_steps: int = 0,
     reprompt_max_steps: int = 480,
+    reprompt_min_steps: int = 96,
 ) -> dict[str, Any]:
     """Execute one complete live closed-loop fixed-budget session for ``arm_name``."""
     from robocasa.recovery.recovery_rollout import _is_task_success, _step_env, set_observation_instruction
@@ -331,14 +332,16 @@ def run_live_session_arm(
                 elif arm_name == "ours_blackbox_in_place_reprompt":
                     if reprompt_active:
                         assert reprompt_target_id is not None and reprompt_start_step is not None
-                        p_target = float(dec.vlm_probs_ema.get(reprompt_target_id, 0.0))
-                        if p_target >= 0.5:
-                            reprompt_verified_consec += 1
-                        else:
-                            reprompt_verified_consec = 0
+                        elapsed_rp = step_t - reprompt_start_step
+                        if dec.vlm_queried:
+                            p_target = float(dec.vlm_probs_ema.get(reprompt_target_id, 0.0))
+                            if p_target >= 0.65 and not dec.any_grasp:
+                                reprompt_verified_consec += 1
+                            else:
+                                reprompt_verified_consec = 0
 
-                        if reprompt_verified_consec >= 2:
-                            # Subgoal verified in-place! Restore full instruction and continue!
+                        if elapsed_rp >= int(reprompt_min_steps) and reprompt_verified_consec >= 2:
+                            # Subgoal verified across 2 distinct VLM frames post-release! Restore full instruction.
                             reprompt_active = False
                             active_instruction = instruction
                             policy.reset()
@@ -347,7 +350,7 @@ def run_live_session_arm(
                             monitor.notify_in_place_recovery_verified(step_t, reprompt_target_id)
                             reprompt_events[-1]["outcome"] = "target_verified_resumed"
                             reprompt_events[-1]["end_step"] = int(step_t)
-                        elif (step_t - reprompt_start_step) >= int(reprompt_max_steps):
+                        elif elapsed_rp >= int(reprompt_max_steps):
                             # Bounded in-place attempt expired -> clean fallback to abort-and-retry
                             reprompt_active = False
                             reprompt_events[-1]["outcome"] = "fallback_abort"
