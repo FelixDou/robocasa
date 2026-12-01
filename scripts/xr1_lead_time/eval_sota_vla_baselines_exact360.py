@@ -39,12 +39,110 @@ from robocasa.recovery.safe.baselines.detectors import (
     HideAndSeekDetector,
     HideAndSeekFirstDetector,
     HideAndSeekZeroDetector,
-    PCAKMeansDetector,
     RNDDetector,
 )
 from . import analyze_recovery_pilot6 as pilot6
 from . import eval_cross_vla_rldx1 as xvla
 from . import eval_vla_failure_baselines_benchmark18 as vbase
+
+
+class _NumpyPCA:
+    """Exact SVD-based PCA with zero scikit-learn dependency (matches sklearn.decomposition.PCA)."""
+
+    def __init__(self, n_components: int, seed: int = 0):
+        self.n_components = int(n_components)
+        self.seed = int(seed)
+        self.mean_: np.ndarray | None = None
+        self.components_: np.ndarray | None = None
+
+    def fit(self, X: np.ndarray) -> "_NumpyPCA":
+        A = np.asarray(X, dtype=np.float64)
+        self.mean_ = A.mean(axis=0, keepdims=True)
+        Z = A - self.mean_
+        k = int(min(self.n_components, Z.shape[0] - 1, Z.shape[1]))
+        if k < 1:
+            self.components_ = np.eye(Z.shape[1], dtype=np.float64)
+            return self
+        if Z.shape[1] <= 2048:
+            cov = (Z.T @ Z) / max(1, Z.shape[0] - 1)
+            evals, evecs = np.linalg.eigh(cov)
+            order = np.argsort(evals)[::-1][:k]
+            self.components_ = evecs[:, order].T  # (k, D)
+        else:
+            rng = np.random.default_rng(self.seed)
+            oversamp = min(Z.shape[1], k + 16)
+            omega = rng.standard_normal((Z.shape[1], oversamp))
+            Q, _ = np.linalg.qr(Z @ omega, mode="reduced")
+            _, _, vt = np.linalg.svd(Q.T @ Z, full_matrices=False)
+            self.components_ = vt[:k]
+        return self
+
+    def transform(self, X: np.ndarray) -> np.ndarray:
+        A = np.asarray(X, dtype=np.float64)
+        return (A - self.mean_) @ self.components_.T
+
+
+class _NumpyPCAKMeansDetector:
+    """Success-only PCA-KMeans OOD detector (matches PCAKMeansDetector without sklearn)."""
+
+    name = "pca_kmeans"
+
+    def __init__(self, seed: int = 0, clusters: int = 32, pca_components: int = 64, max_fit_rows: int = 30000, max_iter: int = 25):
+        self.seed = int(seed)
+        self.clusters = int(clusters)
+        self.pca_components = int(pca_components)
+        self.max_fit_rows = int(max_fit_rows)
+        self.max_iter = int(max_iter)
+
+    def fit(self, rollouts: list[dict[str, Any]]) -> "_NumpyPCAKMeansDetector":
+        succ = [r for r in rollouts if not bool(r["failed"])]
+        rows = np.concatenate([np.asarray(r["features"], dtype=np.float64) for r in succ], axis=0)
+        rng = np.random.default_rng(self.seed)
+        if len(rows) > self.max_fit_rows:
+            rows = rows[np.sort(rng.choice(len(rows), size=self.max_fit_rows, replace=False))]
+        self.mean_ = rows.mean(axis=0, keepdims=True)
+        self.std_ = rows.std(axis=0, keepdims=True) + 1e-6
+        Z = (rows - self.mean_) / self.std_
+        self.pca_ = _NumpyPCA(self.pca_components, seed=self.seed).fit(Z)
+        P = self.pca_.transform(Z)  # (N, k)
+        c = min(self.clusters, len(P))
+        # KMeans++ initialization
+        centers = np.empty((c, P.shape[1]), dtype=np.float64)
+        centers[0] = P[int(rng.integers(len(P)))]
+        d2 = np.sum((P - centers[0]) ** 2, axis=1)
+        for ci in range(1, c):
+            tot = float(d2.sum())
+            if tot <= 1e-12:
+                centers[ci] = P[int(rng.integers(len(P)))]
+            else:
+                probs = d2 / tot
+                centers[ci] = P[int(rng.choice(len(P), p=probs))]
+            d2 = np.minimum(d2, np.sum((P - centers[ci]) ** 2, axis=1))
+        for _ in range(self.max_iter):
+            # Squared Euclidean distances via dot expansion
+            p_norm = np.sum(P * P, axis=1, keepdims=True)
+            c_norm = np.sum(centers * centers, axis=1)[None, :]
+            dists = np.maximum(p_norm + c_norm - 2.0 * (P @ centers.T), 0.0)
+            assign = np.argmin(dists, axis=1)
+            new_centers = centers.copy()
+            for ci in range(c):
+                m = assign == ci
+                if np.any(m):
+                    new_centers[ci] = P[m].mean(axis=0)
+            if np.allclose(new_centers, centers, atol=1e-5):
+                centers = new_centers
+                break
+            centers = new_centers
+        self.centers_ = centers
+        return self
+
+    def score(self, rollout: dict[str, Any]) -> np.ndarray:
+        Z = (np.asarray(rollout["features"], dtype=np.float64) - self.mean_) / self.std_
+        P = self.pca_.transform(Z)
+        p_norm = np.sum(P * P, axis=1, keepdims=True)
+        c_norm = np.sum(self.centers_ * self.centers_, axis=1)[None, :]
+        dists = np.maximum(p_norm + c_norm - 2.0 * (P @ self.centers_.T), 0.0)
+        return np.sqrt(np.min(dists, axis=1))
 
 
 def load_raw_action_chunks(
@@ -133,44 +231,67 @@ def _fit_score_sota_for_split(
     all_vla = {r["rollout_id"]: r for r in _make_detector_rollout_dicts(unique_all, X_vla, raw_chunks, default_replan)}
     all_prop = {r["rollout_id"]: r for r in _make_detector_rollout_dicts(unique_all, X_prop, raw_chunks, default_replan)}
 
-    fit_vla = [all_vla[e["rollout_id"]] for e in fit_eps]
-    fit_prop = [all_prop[e["rollout_id"]] for e in fit_eps]
+    # Pre-reduce VLA (1024-D -> 128-D) and proprio (148-D -> 64-D) strictly on fit rows
+    # using exact pure-NumPy SVD PCA so HideAndSeek / RND run with zero sklearn dependency!
+    fit_vla_rows = np.concatenate([all_vla[e["rollout_id"]]["features"] for e in fit_eps], axis=0)
+    fit_prop_rows = np.concatenate([all_prop[e["rollout_id"]]["features"] for e in fit_eps], axis=0)
+    pca_vla = _NumpyPCA(128, seed=seed).fit(fit_vla_rows)
+    pca_prop = _NumpyPCA(64, seed=seed).fit(fit_prop_rows)
+
+    all_vla_pca = {
+        rid: {**r, "features": pca_vla.transform(r["features"])} for rid, r in all_vla.items()
+    }
+    all_prop_pca = {
+        rid: {**r, "features": pca_prop.transform(r["features"])} for rid, r in all_prop.items()
+    }
+    # For success-only RND, fit PCA strictly on fit_succ rows (zero failure leakage!)
+    fit_succ_vla_rows = np.concatenate([all_vla[e["rollout_id"]]["features"] for e in fit_succ], axis=0)
+    fit_succ_prop_rows = np.concatenate([all_prop[e["rollout_id"]]["features"] for e in fit_succ], axis=0)
+    pca_vla_s = _NumpyPCA(128, seed=seed).fit(fit_succ_vla_rows)
+    pca_prop_s = _NumpyPCA(64, seed=seed).fit(fit_succ_prop_rows)
+    all_vla_succ_pca = {
+        rid: {**r, "features": pca_vla_s.transform(r["features"])} for rid, r in all_vla.items()
+    }
+    all_prop_succ_pca = {
+        rid: {**r, "features": pca_prop_s.transform(r["features"])} for rid, r in all_prop.items()
+    }
+
     has_actions_all = all(all_vla[e["rollout_id"]]["actions"] is not None for e in unique_all)
 
     detector_specs: list[tuple[str, Any, dict[str, dict]]] = [
         (
             "hide_and_seek_vla",
-            HideAndSeekDetector(seed=seed, epochs=epochs, hidden_dim=128, pca_components=128, device=device),
-            all_vla,
+            HideAndSeekDetector(seed=seed, epochs=epochs, hidden_dim=128, pca_components=None, device=device),
+            all_vla_pca,
         ),
         (
             "hide_and_seek_proprio",
-            HideAndSeekDetector(seed=seed, epochs=epochs, hidden_dim=128, pca_components=64, device=device),
-            all_prop,
+            HideAndSeekDetector(seed=seed, epochs=epochs, hidden_dim=128, pca_components=None, device=device),
+            all_prop_pca,
         ),
         (
             "hide_and_seek_zero_ctrl",
             HideAndSeekZeroDetector(seed=seed, epochs=epochs, hidden_dim=64, device=device),
-            all_vla,
+            all_vla_pca,
         ),
         (
             "hide_and_seek_first_ctrl",
-            HideAndSeekFirstDetector(seed=seed, epochs=epochs, hidden_dim=128, pca_components=128, device=device),
-            all_vla,
+            HideAndSeekFirstDetector(seed=seed, epochs=epochs, hidden_dim=128, pca_components=None, device=device),
+            all_vla_pca,
         ),
         (
             "fiper_rnd_vla",
-            RNDDetector(seed=seed, epochs=epochs, hidden_dim=128, output_dim=64, pca_components=128, device=device),
-            all_vla,
+            RNDDetector(seed=seed, epochs=epochs, hidden_dim=128, output_dim=64, pca_components=None, device=device),
+            all_vla_succ_pca,
         ),
         (
             "fiper_rnd_proprio",
-            RNDDetector(seed=seed, epochs=epochs, hidden_dim=128, output_dim=32, pca_components=64, device=device),
-            all_prop,
+            RNDDetector(seed=seed, epochs=epochs, hidden_dim=128, output_dim=32, pca_components=None, device=device),
+            all_prop_succ_pca,
         ),
         (
             "pca_kmeans_vla",
-            PCAKMeansDetector(seed=seed, clusters=32, pca_components=64),
+            _NumpyPCAKMeansDetector(seed=seed, clusters=32, pca_components=64),
             all_vla,
         ),
     ]
@@ -185,7 +306,7 @@ def _fit_score_sota_for_split(
 
     out: dict[str, tuple[dict[str, np.ndarray], dict[str, np.ndarray], dict[str, np.ndarray]]] = {}
     for dname, det, pool_map in detector_specs:
-        fit_rows = fit_prop if pool_map is all_prop else fit_vla
+        fit_rows = [pool_map[e["rollout_id"]] for e in fit_eps]
         det.fit(fit_rows)
         raw_scores = {
             e["rollout_id"]: np.asarray(det.score(pool_map[e["rollout_id"]]), dtype=np.float64)

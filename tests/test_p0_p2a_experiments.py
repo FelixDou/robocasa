@@ -176,6 +176,22 @@ class TestP0bSotaBaselineLoaders(unittest.TestCase):
             self.assertEqual(dicts[0]["replan_steps"], 8)
             self.assertFalse(dicts[0]["failed"])
 
+    def test_numpy_pca_and_kmeans_no_sklearn(self):
+        rng = np.random.default_rng(42)
+        X_s = rng.normal(0.0, 1.0, size=(200, 32))
+        X_f = rng.normal(4.0, 1.0, size=(40, 32))
+        rollouts = [
+            {"rollout_id": f"s{i}", "failed": False, "features": X_s[i * 20 : (i + 1) * 20]}
+            for i in range(10)
+        ] + [
+            {"rollout_id": "f0", "failed": True, "features": X_f},
+        ]
+        det = p0b._NumpyPCAKMeansDetector(seed=0, clusters=4, pca_components=8).fit(rollouts)
+        sc_s = det.score(rollouts[0])
+        sc_f = det.score(rollouts[-1])
+        self.assertEqual(sc_s.shape, (20,))
+        self.assertGreater(float(sc_f.mean()), float(sc_s.mean()) + 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()
