@@ -23,11 +23,12 @@ STORAGE="${STORAGE_BS:-/gs/bs/tga-shinoda/felid}"
 TS="$(date +%Y%m%d_%H%M%S)"
 
 DEFAULT_ARMS="unmonitored global_timer grasp_stage_only ours_blackbox_ungated ours_blackbox_fixed_grace ours_blackbox_gated"
-if [[ "${INCLUDE_IN_PLACE:-0}" == "1" ]]; then
+if [[ "${INCLUDE_IN_PLACE:-1}" == "1" ]]; then
   DEFAULT_ARMS="${DEFAULT_ARMS} ours_blackbox_in_place_reprompt"
 fi
 
-export LIVE_TASKS="${LIVE_TASKS:-BreadSelection PackIdenticalLunches StackBowlsCabinet WashFruitColander ArrangeTea KettleBoiling SearingMeat WaffleReheat}"
+# Horizon-balanced snake ordering across 2 GPUs (11850 vs 11400 steps) and 4 GPUs (5400-6000 steps)
+export LIVE_TASKS="${LIVE_TASKS:-SearingMeat WaffleReheat PackIdenticalLunches WashFruitColander KettleBoiling BreadSelection StackBowlsCabinet ArrangeTea}"
 export LIVE_ARMS="${LIVE_ARMS:-$DEFAULT_ARMS}"
 export NUM_SESSIONS="${NUM_SESSIONS:-8}"
 export BUDGET_MULT="${BUDGET_MULT:-2.0}"

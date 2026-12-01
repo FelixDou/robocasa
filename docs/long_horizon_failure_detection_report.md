@@ -1104,6 +1104,26 @@ Evaluated using the repository's official `robocasa.recovery.safe.baselines.dete
 
 ---
 
+### 14.4 Stage 2 (P3): Live Online In-Place Subgoal Recovery Smoke Test (`α = 0.10`, `R = 60` reset overhead, 2026-12-01)
+
+To test whether semantic task-graph awareness enables **targeted in-place subgoal recovery** (preserving already-completed subtasks rather than wiping the kitchen on every alarm), we ran `12` exact-paired fresh-seed (`4200007+`) live sessions across `3` unseen Held-Out tasks (`BreadSelection`, `KettleBoiling`, `WaffleReheat`; `4` sessions/task, `B = 2.0H`, `α = 0.10` zero-shot from Train-10, explicit physical reset overhead **`R = 60` steps = `3.0 s`** charged on every reset, zero privileged state, zero white-box latents, 100% automated LLM task graphs + subgoals):
+
+- **Code:** commit `8d8e9d2c` (`scripts/xr1_lead_time/generate_llm_task_graphs.py`, `scripts/xr1_lead_time/online_monitor.py`, `scripts/xr1_lead_time/run_live_closed_loop_xr1.py`, `scripts/run_p3_in_place_recovery_smoke.sh`, `tests/test_long_horizon_online_monitor.py` — `6/6` tests passing).
+- **Cluster output:** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_p3_in_place_smoke_20261201_193442` (`12/12` paired sessions, `36` live arm-sessions, `0` errors).
+- **Auto-generated LLM subgoals from raw `task_instruction`:** `BreadSelection` → `[('place_croissant', 'Place the croissant on the cutting board.'), ('place_jam_jar', 'Place the jam jar on the cutting board.')]`; `KettleBoiling` → `[('place_kettle_on_stove', 'Place the kettle on the stove burner.')]`; `WaffleReheat` → `[('place_bowl_in_microwave', 'Place the bowl with waffle inside the microwave.')]`.
+
+| Live Arm (`12` paired unseen sessions, `α = 0.10`, `B = 2.0H`, `R = 60` reset steps) | Session SR | Macro / Pooled Throughput | Steps / Success | Paired vs. Unmon. (`W–L–T`, sign `p`, `dTP` 95% CI) | Att-0 FA on Unmon. Succ | Live Wall-Clock (total / per success) |
+|---|---:|---:|---:|---|---:|---:|
+| `unmonitored` (frozen XR-1) | `58.3%` (`7/12`) | `16.94` / `12.92` / hr | `5,572.4` | baseline | `0 / 3` | `2,549.1 s` (`364.2 s/S`) |
+| `ours_blackbox_gated` (abort-and-retry) | `66.7%` (`8/12`, `+8.3 pp`) | `28.11` / `17.90` / hr | `4,022.4` (`−27.8%`) | **`6–0–6` (`p = 0.0312`)**, **`+60.6%`** `[+22.2%, +253.9%]` | **`0 / 3`** | `2,279.5 s` (`284.9 s/S`, **`−21.8%`**) |
+| **`ours_blackbox_in_place_reprompt` (P3: bounded `480`-step in-place subgoal + fallback)** | **`75.0%` (`9/12`, `+16.7 pp`)** | **`29.42` / `20.39` / hr** | **`3,531.4` (`−36.6%`)** | **`7–0–5` (`p = 0.0156`)**, **`+57.8%`** `[+18.6%, +251.1%]` | **`0 / 3`** | **`2,229.9 s` (`247.8 s/S`, `−32.0%`!)** |
+
+- **Per-task live breakdown:** `BreadSelection` `0/4` (unmon.) / `0/4` (`gated`) → **`1/4` (`4.9/hr`)** (`in_place_reprompt`, rescuing `s03` in `3,024` steps); `KettleBoiling` `3/4` (`33.9/hr`) → **`4/4` (`59.9/hr`, `+76.7%`)** for both `gated` & `in_place`; `WaffleReheat` `4/4` (`16.9/hr`) → **`4/4` (`24.5/hr` `gated`, `23.5/hr` `in_place`, `+39%–45%`)**.
+- **In-place recovery telemetry (`rp = 8` interventions):** **`6 / 8` (`75.0%`)** targeted subgoals were visually verified in-place without resetting the kitchen (`resc = 1` full-session rescue over abort-and-retry), and **`2 / 8`** timed out cleanly at `480` steps and fell back to abort-and-retry with minimal throughput cost (`−2.0%` vs. `gated` on `WaffleReheat`, `1–1–10` paired vs. `gated`, `+8.3 pp` SR).
+- **H100 live latency (`1,977` decisions, `996` VLM queries):** `xr1_infer` `290.9 ms` (`p50 225.2 ms`), `grasp_mlp` **`0.223 ms`**, `monitor_logic` **`0.020 ms`**, `vlm_query` **`141.4 ms`** (`p50 62.5 ms`) → **total amortized monitor overhead `70.96 ms` per `800 ms` chunk (`8.87%` of real-time robot cycle)**, delivering **`−32.0%` fewer real wall-clock seconds per success** even synchronously!
+
+---
+
 ## 15. Artifact index and next experiments
 
 ### Next experiments in priority order
@@ -1149,6 +1169,7 @@ Evaluated using the repository's official `robocasa.recovery.safe.baselines.dete
 | **Step 3A: Closed-loop recovery-gated budget eval (XR-1 All-18 + RLDX-1 6-task)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/closed_loop_recovery_budget_*` | Commits `d72937a8`, `043afa6f`; XR-1 All-18 `ours_blackbox_gv + Test-2 vlm_gate`: **`29.88 / hr` (`+19.7%` vs. unmonitored, CI `[+9.5%, +29.0%]`; `+5.3%` vs. $G$, CI `[+0.4%, +16.4%]`, `7.8%` FPR, `0` missed failures)** — persists at `R=60` steps (`+5.3%` vs. $G$, CI `[+0.3%, +16.3%]`); at `alpha=0.20` rescues `7/42` false aborts (`30.30 / hr`, `+22.1%`, `2.0H SR = 80.4%`, `+5.6 pp`) |
 | **Step 3B: Live online closed-loop XR-1 + `Qwen3-VL-4B` benchmark (`72` live sessions)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_live_closed_loop_full_20261130_020417` (smoke: `..._smoke_20261130_012310`) | Commits `b7dc5c47`, `6d7ddbe6`, `ce6460dd`; `24` exact-paired unseen sessions (`4` held-out tasks, zero-shot `alpha=0.05` from Train-10): **`75.0%` (`18/24`) vs. `70.8%` Unmon. & `62.5%` $G$**; **`22.79/hr` (`+10.8%` macro / `−10.4%` steps/S)**; **`5–0–19` paired (`0/17` false aborts vs. `3/17` for $G$)**; real-time H100 latency **`0.24 ms` grasp MLP, `0.016 ms` monitor, `263 ms` VLM = `131.9 ms` amortized (`16.5%` of `800 ms` robot cycle), `−2.5%` net wall-clock s/S even synchronously** |
 | **Stage 1 Suite: P2a + P0b (SOTA) + P0a (Direct VLM Judge)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/p0_p2a_experiments_20261201_182529` (`p0_p2a_summaries.tar.gz`, `166K`) | Commits `5f36f449`, `05ec3040`; **P2a:** 6/6 black-box routing, `N_cal=10–30` unlabeled target succ fixes R-B FPR (`7.6%–8.0%`, `+3.9 to +5.7 pp`, 100%-pos IQR); **P0a (`83,709` live `Qwen3-VL-4B` queries):** all 12 direct-judge variants trail $G$ on All-18 (`−0.3 to −15.8 pp`) & collapse on RLDX-1 (`AUC 0.53–0.59`); **P0b:** `ActProbe`/`FIPER-RND`/`PCA-KMeans`/`HideAndSeek-Proprio` fail on XR-1 (`−1 to −21 pp`), `HideAndSeek-Zero` exposes `+8.49 pp` step-count confound on Proto 2B, ours beats white-box `HideAndSeek-VLA` on All-18 (`28.46%` / `100%` rec vs. `27.68%` / `65.3%` rec) |
+| **Stage 2 (P3): Live In-Place Subgoal Recovery Smoke (`36` live arm-sessions)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_p3_in_place_smoke_20261201_193442` | Commit `8d8e9d2c`; `12` paired unseen sessions (`3` tasks, `α=0.10`, `B=2.0H`, `R=60` reset overhead): `unmonitored` `58.3%` (`7/12`, `16.9/hr`) → `ours_blackbox_gated` `66.7%` (`8/12`, `28.1/hr`, **`6–0–6`, `p=0.0312`**, `+60.6%` dTP CI `[+22.2%, +253.9%]`) → **`ours_blackbox_in_place_reprompt` `75.0%` (`9/12`, `29.4/hr`, `7–0–5`, `p=0.0156`, `−32.0%` real wall-clock s/S, `6/8 = 75%` subgoals verified in-place, `0/3` att-0 FA, `70.96 ms` = `8.87%` real-time overhead)** |
 
 ### Paper-ready status
 
