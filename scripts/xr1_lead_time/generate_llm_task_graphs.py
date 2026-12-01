@@ -44,14 +44,58 @@ TASK_GRAPH_USER_TEMPLATE = (
     "List the 1 to 4 core object-placement destination states required to complete this task "
     "(ignore opening/closing doors or turning knobs; focus on objects placed into or onto "
     "their destination containers, boards, burners, racks, sinks, trays, or appliances).\n"
-    'Return a JSON array of objects, each with keys "id" (short snake_case) and '
+    'Return a JSON array of objects, each with keys "id" (short snake_case), '
     '"question" (a single Yes/No visual question asking whether the object is currently '
-    "resting at its destination and not held in the robot gripper)."
+    'resting at its destination and not held in the robot gripper), and "subgoal" '
+    '(a concise imperative robot command to achieve that single placement, e.g. '
+    '"Place the jam jar on the cutting board.").'
 )
 
 
+def question_to_subgoal_instruction(item: dict[str, str], task_instruction: str = "") -> str:
+    """Convert an LLM task-graph predicate item into a concise RoboCasa imperative subgoal."""
+    raw_sub = str(item.get("subgoal") or "").strip()
+    if len(raw_sub) >= 6:
+        cleaned = raw_sub.rstrip("?! ").strip()
+        if cleaned and not cleaned.endswith("."):
+            cleaned += "."
+        return cleaned
+
+    q = str(item.get("question") or "").strip()
+    if q:
+        body = q.rstrip("? ").strip()
+        body = re.sub(
+            r"\s*,?\s*(?:and\s+)?(?:is\s+|are\s+)?not\s+(?:being\s+)?held\s+in\s+(?:the\s+)?(?:robot(?:'s)?\s+)?gripper.*$",
+            "",
+            body,
+            flags=re.IGNORECASE,
+        ).strip()
+        body = re.sub(r"^(?:is|are|has|have)\s+", "", body, flags=re.IGNORECASE).strip()
+        body = re.sub(r"\bcurrently\s+", "", body, flags=re.IGNORECASE)
+        body = re.sub(r"\bbeen\s+", "", body, flags=re.IGNORECASE)
+        # Match "<object> (resting|placed|put|sitting|positioned|located|inside|in|on|onto|into) <dest>"
+        m = re.match(
+            r"^(?P<obj>.+?)\s+(?:(?:resting|placed|put|sitting|positioned|located|set|loaded|stacked)\s+)?"
+            r"(?P<prep>onto|into|inside|on\s+top\s+of|in|on)\s+(?P<dest>.+)$",
+            body,
+            flags=re.IGNORECASE,
+        )
+        if m is not None:
+            obj = m.group("obj").strip(" ,.")
+            prep = m.group("prep").strip().lower()
+            dest = m.group("dest").strip(" ,.")
+            if obj and dest:
+                return f"Place {obj} {prep} {dest}."
+
+    pid = str(item.get("id") or "").strip()
+    if pid:
+        words = pid.replace("_", " ").strip()
+        return f"Place the {words}."
+    return (task_instruction or "").strip()
+
+
 def parse_llm_task_graph_response(raw_text: str, task_instruction: str) -> list[dict[str, str]]:
-    """Parse JSON list of ``{id, question}`` from LLM text with robust cleanup & fallback."""
+    """Parse JSON list of ``{id, question, subgoal}`` from LLM text with robust cleanup & fallback."""
     txt = (raw_text or "").strip()
     # Strip optional markdown fences
     txt = re.sub(r"^```(?:json)?\s*", "", txt)
@@ -81,7 +125,12 @@ def parse_llm_task_graph_response(raw_text: str, task_instruction: str) -> list[
             if clean_id in seen_ids:
                 clean_id = f"{clean_id}_{idx}"
             seen_ids.add(clean_id)
-            items.append({"id": clean_id, "question": q})
+            rec = {"id": clean_id, "question": q}
+            sub = str(entry.get("subgoal") or "").strip()
+            if sub:
+                rec["subgoal"] = sub
+            rec["subgoal"] = question_to_subgoal_instruction(rec, task_instruction=task_instruction)
+            items.append(rec)
             if len(items) >= 4:
                 break
 
@@ -94,6 +143,7 @@ def parse_llm_task_graph_response(raw_text: str, task_instruction: str) -> list[
                     f'Task: "{task_instruction.strip()}" Has the main target object been '
                     "placed at its requested destination and released by the robot gripper?"
                 ),
+                "subgoal": task_instruction.strip(),
             }
         )
     return items

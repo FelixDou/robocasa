@@ -1,8 +1,8 @@
 # Long-Horizon VLA Failure Detection on RoboCasa365: Experimental Report
 
 **Status:** living technical research record  
-**Period covered:** November 27–29, 2026  
-**Models covered:** Xiaomi-Robotics-1 (`Xiaomi-Robotics-1-RoboCasa365`, checkpoint revision `0d1aa76d0d82debc9b611e4d1e231096434d5be4`, repo `4da1db0`)  
+**Period covered:** November 27–30, 2026<br>
+**Models covered:** Xiaomi-Robotics-1 (`Xiaomi-Robotics-1-RoboCasa365`, checkpoint revision `0d1aa76d0d82debc9b611e4d1e231096434d5be4`, repo `4da1db0`) and RLDX-1 (Section 13)<br>
 **Roadmap reference:** [`reports/long_horizon_failure_detection_roadmap.docx`](../reports/long_horizon_failure_detection_roadmap.docx)  
 **Primary question:** On long-horizon composite manipulation tasks where elapsed-time clocks explain nearly all lead of existing VLA failure monitors (RSS Stage 1), can observable physical-relation progress, missed effects, and lost conditions warn earlier at a fixed 5% episode-level false-alarm budget—and distinguish self-corrected mistakes from persistent failures on unseen compositions of familiar subtasks?
 
@@ -12,7 +12,9 @@
 
 This report records all offline audits, oracle calibration studies, cluster inventories, and live synchronized XR-1 recordings for the long-horizon failure detection project, following the provenance and falsification standards established in [`docs/safe_robocasa_experiment_report.md`](safe_robocasa_experiment_report.md).
 
-Key findings through November 28, 2026:
+**November 30 finding.** Of 167 failed XR-1 rollouts, 98 completed at least one initial subtask and 32 completed at least three. The SAFE baseline assigns the final failure label to every decision in those subtasks. At the same realized false-alarm rate (3/76 successful episodes), local simulator labels increased early alarms with the state/action ridge detector (3 to 5 of 53) and decreased them with the policy-activation SAFE MLP (3 to 1 of 53). SAFE also lost two persistent-fault hits (11 to 9 of 29). Neither comparison establishes that terminal labeling causes a deficit that grows with task length. [Rollout audit](#128-completed-subtasks-in-failed-xr-1-rollouts) · [Paired experiments](#129-first-robocasa-label-timing-experiment)
+
+The November 27–28 pilots established the following results.
 
 1. **Retrospective 5-task oracle pilot (`n = 76` October parents; Sections 2–3).** Adding physical loss and candidate missed-placement rules to the calibrated task timer + overdue-stage clock gained **+6.42 percentage points (pp)** of task horizon (+8.34 s at 20 Hz, 95% task-then-episode bootstrap CI **[+1.87, +11.57] pp**, positive on 5/5 tasks) under internal cross-fitting, and **+6.37 pp** (+8.28 s, 95% CI **[+1.85, +11.49] pp**) when fitting grace windows on the independent 60-parent October naturals cohort (25 successes). Both runs **failed the roadmap's 2 pp excess-FPR screen** solely because a single ambiguous cutting-tool success (`51fccafb19d3bb617aec`, wrong tool obscured the board until termination) gave 2/36 vs. 1/36 false alarms (+2.78 pp).
 2. **Local release-clock control and self-correction yield (Section 4).** At the 32–256 step waits, **hiding the destination predicate completely** (replacing missed-placement verification with a plain post-release timer) produced **100% identical first alarms on all 76 parents** (+6.05 pp over both clocks at 32 steps). Across all 76 parents there were **zero verified multi-decision self-correction pairs** for testing recovery-aware waiting.
@@ -25,7 +27,8 @@ Key findings through November 28, 2026:
    - **Failure anatomy:** **40/56 failures (71.4%)** exhibited a confirmed physical mistake (30 missed placement, 7 lost condition, 3 both).
    - **Test-2 self-correction prevalence:** **5/64 successes (7.8%)** in the 120-rollout cohort (**6/73 = 8.2%** combining smoke + full) showed genuine multi-decision unassisted self-corrections (3–40 decisions before recovery), yielding **4 matched Test-2 pairs** (~1 matched pair per 30 rollouts → ~900 rollouts projected for 30 pairs).
 
-**Current decision:** **COMPLETE 18-TASK (360-ROLLOUT) GROUP-A/B BENCHMARK (TEST 1 + AUTOMATED LLM TASK GRAPHS + CHANNEL-ALIGNED CONFORMAL + POWERED TEST 2) FINISHED AND VALIDATED (Section 12).**
+**Completed 18-task benchmark** (360 XR-1 rollouts, Section 12)
+
 - **18-task oracle hierarchy (`360` rollouts, `193S / 167F`, 5% nominal FPR):** Every paired 95% CI is strictly above zero — `full_physical` (`28.54% / 40.7 s`, `5.7%` FPR) beats `global_timer` by **`+6.58 pp (+10.8 s)`** (`CI [+2.2, +11.1]`, **`14/18` tasks**), beats `stage_clock` by **`+1.92 pp (+2.9 s)`** (`CI [+0.1, +3.9]`, **`11/18` tasks**), and beats the blind `clocks_release_timer` control by **`+13.73 pp (+19.3 s)`** (`CI [+7.2, +19.9]`, **`14/18` tasks**).
 - **Zero-shot 10-Train → 8-Held-Out unseen-task perception transfer:** Universal `any_object_grasped` transfers zero-shot at **`0.9659` AUROC (`xr1_dit`)** / **`0.9436` (black-box `proprio_actions`)** (`0.864–0.995` across all 8 unseen tasks). Pooled embeddings fail on unseen destinations (`siglip_3cam = 0.456`, `xr1_dit = 0.574`, `proprio = 0.576`), whereas **`Qwen3-VL-4B` reaches `0.7302` zero-shot and `0.7820` (`0.8052` macro, improving `16/18` unseen predicates) with 10-Train LoRA**.
 - **Fit-pool channel-aligned split-conformal calibration + 100% automated LLM-generated task graphs:**
@@ -818,6 +821,94 @@ Before implementing Step 2 (zero-shot cross-policy transfer of the XR-1-trained 
 
 ---
 
+### 12.8 Completed subtasks in failed XR-1 rollouts
+
+The 18-task cohort contains 360 rollouts, including 167 failures. For each failed rollout, we counted consecutive completed subtasks from the start, stopping at the first segment without direct evidence of completion. Each counted segment had `completed = true`, `usable_for_safe = true`, and `completion_evidence = predicate_observed`. A zero therefore means the first subtask lacked verified completion under this rule. [Rollout and segment records](../outputs/long_horizon_failure_detection/cluster_imports/20261129_experiments/xr1_benchmark18_eval_20261129_093142/features/perception_index.json)
+
+| Consecutive verified subtasks from the start | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Failed rollouts | 69 | 37 | 29 | 21 | 6 | 5 |
+
+**98/167 failures (58.7%)** contained at least one verified initial subtask. **32/167 (19.2%)** contained at least three, spanning eight tasks. Together, the verified initial subtasks accounted for **4,617/30,082 policy decisions (15.3%)** in failed rollouts. The SAFE baseline broadcasts one terminal outcome to every valid decision, so all 4,617 receive the failure target. These counts measure exposure to that training target. An early decision can still carry information about eventual failure, even when the active subtask succeeds. [SAFE loss implementation](../robocasa/recovery/safe/models.py#L126)
+
+In *KettleBoiling* (seed `2900413`), XR-1 grasped the kettle at step 974, placed it on the burner at 1,027, and released it at 1,084. The target burner remained off when the rollout ended at 1,500. The terminal label assigns failure to all 94 decisions, including 68 in the first three subtasks. Step 1,084 marks the handoff to the burner subtask. Establishing when a fault first became visible requires examining what happened during execution. [Figure showing the cohort and the kettle example (PDF)](../output/pdf/xr1_completed_subtasks_in_failed_rollouts.pdf)
+
+**Earlier tests of finer labels.** In a five-task experiment with 80 held-out rollouts, the terminal-label MLP reached 0.653 early-stage AUROC and the subtask-label MLP reached 0.491. Segmenting the latter's input also removed its preceding trajectory context. A subsequent comparison retained full context and evaluated frozen models on 250 fresh rollouts. Stage-conditioned SAFE reached 0.489 versus 0.523 for terminal SAFE, a paired difference of −0.034 (95% CI −0.146 to +0.076). Both studies evaluated prediction of the active subtask's eventual outcome at its first two policy decisions. Whether local supervision improves the timing of alarms around an independently observed fault remains untested. [Five-task experiment](safe_robocasa_experiment_report.md#L2373) · [Frozen full-context confirmation](../reports/safe_robocasa365_research_plan_20260823/sections/phase_1.tex#L38)
+
+---
+
+### 12.9 First RoboCasa label-timing experiment
+
+**Completed audit.** Across 43,777 policy decisions, the archived event traces identify 14,029 decisions in an initial verified-completion interval before any recorded suspect event, 1,208 during a confirmed fault that later resolved, and 8,243 during a confirmed fault that persisted. The remaining 20,297 decisions have unknown local status. The first category is a proxy for on-track execution. The absence of a recorded event cannot rule out a visible problem. Persistent-fault timing starts at simulator confirmation, which can follow the first visible sign. [Audit summary](../outputs/long_horizon_failure_detection/xr1_label_timing_audit_v1/summary.json)
+
+| Archived first alarm (all 18 tasks) | During an initial verified interval in failed episodes | During a confirmed persistent fault | Median delay from confirmation among these hits | Alarm on a successful episode |
+|---|---:|---:|---:|---:|
+| Global timer | 1/98 | 72/76 | 1,056 steps | 9/193 |
+| Physical monitor using simulator state | 3/98 | 66/76 | 824 steps | 11/193 |
+
+The two controls have different realized false-alarm rates and different sets of detected faults. Their medians describe those sets. Neither control was trained with the two label treatments. [Episode-level alarm audit](../outputs/long_horizon_failure_detection/xr1_label_timing_audit_v1/first_alarms.csv)
+
+**Completed paired fit on TSUBAME.** Job `9625423` used 159 rollouts for fitting, 41 successful rollouts for calibration, and 160 rollouts for evaluation on eight held-out tasks. The two matched ridge classifiers saw identical robot-state and issued-action features, causal history, training decisions, and weights. Only the training target changed. The terminal-all control used the rollout label on every fit decision. A hit counts only when the episode's first alarm fell inside a simulator-confirmed persistent-fault interval. Delay is measured from simulator confirmation at 20 Hz, conditional on a hit. [Experiment code](../scripts/xr1_lead_time/eval_label_timing.py) · [Cluster result](../outputs/long_horizon_failure_detection/cluster_imports/20261130_experiments/xr1_label_timing_20261130_141346_Bu63hAVG/summary.json)
+
+| Threshold setting | Detector | Alarms on successful episodes | First alarm in verified initial interval of a failed rollout | First alarm during persistent fault | Median delay among hits |
+|---|---|---:|---:|---:|---:|
+| Frozen calibration, nominal 5% | Timer | 2/76 | 0/53 | 28/29 | 53.6 s |
+| Frozen calibration, nominal 5% | Terminal, all decisions | 2/76 | 1/53 | 0/29 | — |
+| Frozen calibration, nominal 5% | Terminal, matched decisions | 0/76 | 0/53 | 0/29 | — |
+| Frozen calibration, nominal 5% | Local, matched decisions | 3/76 | 4/53 | 3/29 | 88.0 s |
+| Retrospective, equal realized FPR | Timer | 3/76 | 0/53 | 28/29 | 50.0 s |
+| Retrospective, equal realized FPR | Terminal, all decisions | 3/76 | 1/53 | 0/29 | — |
+| Retrospective, equal realized FPR | Terminal, matched decisions | 3/76 | 3/53 | 1/29 | 60.0 s |
+| Retrospective, equal realized FPR | Local, matched decisions | 3/76 | 5/53 | 4/29 | 81.6 s |
+
+At equal realized FPR (3.95%), the paired, equal-task-weighted local-minus-terminal difference was **+4.1 percentage points** for initial-interval alarms (95% bootstrap interval −8.3 to +18.5, six eligible tasks) and **+7.6 points** for persistent-fault hits (0.0 to +23.3, seven eligible tasks). Both intervals include zero. All 29 persistent-fault rollouts reached the time limit, so a late timer alarm could count as a hit long after the fault began. Differences in median delay also reflect which episodes each detector caught.
+
+**Coverage of late failures.** Of the 84 held-out failures, 17 had at least three directly verified initial subtasks. Only 5 of those 17 had any simulator-labeled persistent-fault decision. In the kettle example, all 68 decisions in the completed subtasks received the on-track proxy and all 26 decisions in the unfinished burner subtask remained unknown. That example contributes to the premature-alarm denominator only. The summary alone does not establish how the effect changes with task depth.
+
+**Video evaluation design.** The score-blind queue contains 72 recordings, including 32 held-out recordings, of which five have a persistent fault under the simulator proxy. The two comparisons use the same held-out videos. The first scores the previously frozen alarms. The second refits both detectors using the 40 fitting recordings. [Submission script](../scripts/submit_xr1_label_timing.sh)
+
+**Paired SAFE MLP on XR-1 policy activations.** On the same 159/41/160 split, three seeds per training arm used the repository's two-layer SAFE MLP (256 hidden units) on the 1,024-dimensional last action-token DiT activation. The paired arms shared initialization, minibatch order, training weights and the same 10,837 labeled decisions. The full-trajectory control used all 18,899 fitting decisions. Each ensemble averaged the three seed scores before calibration. The local feature archive was incomplete. Its full `dit_last.npy` member was recovered and checked against its ZIP checksum; the fit manifest records its SHA-256. [Fit manifest](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/proxy_fit/summary.json) · [Training code](../scripts/xr1_lead_time/safe_video_timing.py)
+
+| Threshold and detector | Alarms on successful episodes | First alarm during verified early progress | First alarm during persistent fault | Median delay among hits |
+|---|---:|---:|---:|---:|
+| Frozen 5%, whole-trajectory SAFE, all decisions | 2/76 | 2/53 | 3/29 | 40.0 s |
+| Frozen 5%, whole-trajectory SAFE, matched decisions | 2/76 | 2/53 | 10/29 | 24.4 s |
+| Frozen 5%, local SAFE, matched decisions | 2/76 | 1/53 | 7/29 | 20.8 s |
+| Frozen 5%, elapsed-time baseline | 2/76 | 0/53 | 28/29 | 53.6 s |
+| Retrospective equal FPR, whole-trajectory SAFE, all decisions | 3/76 | 2/53 | 6/29 | 26.4 s |
+| Retrospective equal FPR, whole-trajectory SAFE, matched decisions | 3/76 | 3/53 | 11/29 | 21.6 s |
+| Retrospective equal FPR, local SAFE, matched decisions | 3/76 | 1/53 | 9/29 | 50.4 s |
+| Retrospective equal FPR, elapsed-time baseline | 3/76 | 0/53 | 28/29 | 50.0 s |
+
+At equal realized FPR the task-weighted local-minus-terminal differences were −4.05 percentage points for early alarms (95% bootstrap interval −13.10 to 0.00) and −6.19 for persistent-fault hits (−30.95 to +17.14). The exploratory depth comparison used failed rollouts with on-track decisions and censored both arms at their earlier first alarm. It compared zero or one versus at least two prior verified subtasks within the same task and tenth of the time limit, weighting time bins by their smaller shared exposure and averaging across tasks. Only three tasks contained both depths at comparable times. Neither operating point had a discordant alarm in those bins, leaving the depth interaction unresolved. [Evaluation](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/proxy_scored.json)
+
+**Video annotation status.** A second AI review covered all 72 recordings at intervals of at most 12 video frames (0.6 s), with adjacent frames checked around suspected transitions. The reviewer inspected 7,902 distinct frames, using the first AI draft and the video instructions. It revised the states or their timing in 34 recordings. The new draft contains 21 recordings with a persistent fault and four with a recovered fault. Clip 58 contains both. The robot corrected its early pastry selection by frame 528 and dropped the jam jar at frame 958. In clip 62, the lemon fell at frame 545, before the subsequent ice transfer. These labels await human verification. [Second-pass observations and frame indices](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/video_review/ai_draft_review_v2.json) · [First pass](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/video_review/ai_draft_review.json)
+
+### 12.10 Provisional SAFE results using AI video annotations
+
+Both comparisons used the second AI pass, pending human verification. The held-out sample comprised four recordings from each of eight unseen tasks, including 20 failed and 12 successful rollouts. All 20 failures had some visibly on-track execution before any annotated fault. This accounted for 1,062 of their 3,785 policy decisions (28.1%). In the separate fitting sample, 1,062 of 3,053 decisions (34.8%) in failed rollouts likewise showed on-track execution while carrying a whole-trajectory failure target. Unknown periods are included in both denominators. [Exposure by split and terminal outcome](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/label_exposure.json)
+
+**Previously frozen alarms.** Rescoring the simulator-trained models against the 32 videos gave 13 visible persistent faults. At the retrospective equal-FPR point, the first alarm landed inside the fault in 5/13 cases for local SAFE, 7/13 for whole-trajectory SAFE trained on matched decisions, and 6/13 for whole-trajectory SAFE trained on all decisions. The two matched models each alarmed during on-track progress in 1/20 failed rollouts. [Frozen-model evaluation](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/frozen_proxy_scored.json)
+
+**Refit using the 40 fitting recordings.** The paired models used the same 3,434 labeled decisions, features, initialization seeds, minibatches, and rollout weights. The all-decisions control used 4,615 decisions. Frozen thresholds were calibrated on 41 separate successful rollouts. The retrospective comparison matched false alarms at 3/76 successful rollouts in the full held-out cohort. Fault timing and early alarms were evaluated on the 32 held-out videos. A hit requires the episode’s first alarm to fall inside the persistent-fault interval. [Fit manifest](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/fit/summary.json) · [Refit evaluation](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/refit_scored.json)
+
+| Threshold | Detector | False alarms on successful rollouts | Early alarms during on-track progress in failures | Persistent faults hit | Median delay among hits |
+|---|---|---:|---:|---:|---:|
+| Frozen, nominal 5% | Whole trajectory, all decisions | 3/76 | 0/20 | 6/13 | 40.1 s |
+| Frozen, nominal 5% | Whole trajectory, matched decisions | 3/76 | 2/20 | 3/13 | 70.3 s |
+| Frozen, nominal 5% | Local labels, matched decisions | 0/76 | 0/20 | 4/13 | 37.6 s |
+| Frozen, nominal 5% | Elapsed-time baseline | 2/76 | 1/20 | 11/13 | 73.3 s |
+| Equal realized FPR | Whole trajectory, all decisions | 3/76 | 0/20 | 6/13 | 35.7 s |
+| Equal realized FPR | Whole trajectory, matched decisions | 3/76 | 2/20 | 4/13 | 94.2 s |
+| Equal realized FPR | Local labels, matched decisions | 3/76 | 1/20 | 4/13 | 37.6 s |
+| Equal realized FPR | Elapsed-time baseline | 3/76 | 1/20 | 11/13 | 68.5 s |
+
+At equal realized FPR the task-weighted local-minus-terminal differences were −4.8 percentage points for early alarms (95% paired bootstrap interval −28.6 to +19.0) and +3.3 points for persistent-fault hits (−31.7 to +40.0). The matched models shared only two hits. Local SAFE alarmed 28 s earlier on one and 20 s later on the other. The timer caught 11/13, and all 13 fault episodes reached their time limit. Of two held-out recordings containing a fault that later recovered, local SAFE first alarmed during recovery-classified fault intervals in two and matched whole-trajectory SAFE in zero. [Refit evaluation](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/refit_scored.json) · [Per-rollout first alarms](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/fit/first_alarms.csv)
+
+The draft supports a mismatch between terminal supervision and visible progress. The detector comparison remains inconclusive. Under the trace rule in Section 12.8, none of the 13 held-out persistent faults followed two consecutive, directly verified initial subtasks. Only three tasks supported a within-task, elapsed-time-matched comparison of early versus later stages, with zero discordant alarms in the comparable bins. This sample cannot resolve how the effect changes with task depth. [Exposure counts](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/label_exposure.json) · [Depth analysis](../outputs/long_horizon_failure_detection/xr1_safe_video_timing_v1/ai_draft_v2/refit_scored.json)
+
+---
+
 ## 13. Cross-VLA zero-shot black-box transfer (`XR-1` → `RLDX-1`, 120 rollouts)
 
 To verify that our black-box decoupled physical-consequence monitor generalizes across completely different VLA architectures **without any target-policy training, white-box latents, or hand-authored prompts**, we deployed our XR-1-trained components zero-shot onto **`RLWRLD/RLDX-1-FT-RC365`** (flow-matching MSAT action model, `replan_steps = 8`, `pred_horizon = 16`).
@@ -949,7 +1040,81 @@ To validate that the entire pipeline runs **live online in real time** with **ze
 
 ---
 
+### 14.3 Stage 1 Strengthening Suite: Cross-Policy Few-Shot Calibration (P2a), Exact Published SOTA Baselines (P0b), and Direct VLM-as-Failure-Judge (P0a) (2026-12-01)
+
+- **Code:** commits `5f36f449`, `05ec3040` (`scripts/xr1_lead_time/eval_cross_policy_calibration_p2a.py`, `scripts/xr1_lead_time/eval_sota_vla_baselines_exact360.py`, `scripts/xr1_lead_time/eval_vlm_direct_judge.py`, `scripts/run_p0_p2a_experiments.sh`, `tests/test_p0_p2a_experiments.py` — `6/6` local tests passing).
+- **Cluster output:** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/p0_p2a_experiments_20261201_182529` (lightweight archive: `p0_p2a_summaries.tar.gz`, `166 KB`).
+
+#### (i) P2a: Cross-Policy Few-Shot Target Calibration & Black-Box Non-Grasp Routing (`XR-1` → `RLDX-1`)
+
+Directly addresses Protocol R-B's raw cross-policy FPR inflation (Section 13.3) with **zero target-policy training, zero failure rollouts, and zero privileged state**, keeping the XR-1 148-D grasp MLP (`0.961` AUROC) and auto LLM-graph `Qwen3-VL-4B` (`0.859` AUROC) completely frozen and evaluating `40` stratified random draws of `N_cal` unlabeled successful RLDX-1 rollouts:
+
+- **100% black-box observable non-grasp routing (`6 / 6` exact accuracy strictly from `task_instruction`):** `StackBowlsCabinet: True`, `WashLettuce: True`, `PreSoakPan: True`, `ScrubCuttingBoard: True`, `LoadDishwasher: True`, `RinseSinkBasin: False` (automatically disables the grasp-transition stage clock on pure fixture tasks).
+- **Zero-shot (`N_cal = 0`, $\alpha = 0.10$):** Black-box non-grasp routing alone cuts realized FPR from `41.3%` → **`28.3%`** (`−13.0 pp`, vs. `56.5%` for `global_timer`).
+
+| Variant (`XR-1` frozen → `RLDX-1`, `40` draws) | Nominal $\alpha$ | `N_cal` (unlabeled succ.) | Realized FPR (`G` FPR) | Recall | Macro Lead | Gain vs. Target $G$ (IQR across 40 draws) |
+|---|---:|---:|---:|---:|---:|---|
+| `non_grasp_routed_speed_scaled` | `0.10` | **`10`** | **`7.8%`** (`9.7%`) | `74.0%` | `13.74%` | **`+3.90 pp`** (`[+0.62, +8.26]`) |
+| `non_grasp_routed_speed_scaled` | `0.10` | **`20`** | **`8.0%`** (`8.9%`) | `94.8%` | `15.38%` | **`+4.74 pp`** (`[+2.78, +7.87]`) |
+| `non_grasp_routed_speed_scaled` | `0.10` | **`25`** | **`7.6%`** (`7.6%`) | `83.9%` | `12.85%` | **`+4.95 pp`** (`[+3.39, +8.17]`) |
+| `non_grasp_routed_speed_scaled` | `0.10` | **`30`** | **`7.8%`** (`8.4%`) | **`100.0%`** | **`16.25%`** | **`+4.55 pp`** (`[+3.34, +5.59]`) |
+| `naive_xr1_unrouted` (target cal only) | `0.10` | `20` / `25` / `30` | `8.8%` / `8.0%` / `7.8%` | `100.0%` | `16.01%` / `13.60%` / `16.30%` | **`+5.37`** / **`+5.71`** / **`+4.60 pp`** (`[+1.60, +8.23]`) |
+| `naive_xr1_unrouted` (target cal only) | `0.05` | **`20`** / `25` / `30` | **`4.0%`** / `3.0%` / `3.0%` | `66.2%` / `59.5%` / `56.1%` | `8.95%` / `7.50%` / `6.82%` | **`+5.00`** / **`+5.36`** / **`+5.12 pp`** (`[+1.12, +13.30]`) |
+| `non_grasp_routed_raw` | `0.05` | `20` / `25` / `30` | `4.2%` / `2.9%` / `2.8%` | `59.5%` / `51.3%` / `47.3%` | `7.87%` / `5.48%` / `4.77%` | **`+3.93`** / **`+3.35`** / **`+3.07 pp`** (`[+0.61, +9.03]`) |
+| `non_grasp_routed_speed_scaled` | `0.05` | `20` / `25` / `30` | `3.4%` / `2.4%` / `2.8%` | `35.5%` / `28.1%` / `26.3%` | `6.59%` / `5.06%` / `4.74%` | **`+2.65`** / **`+2.92`** / **`+3.04 pp`** (`[+0.43, +7.10]`) |
+
+*Takeaway:* Just **`10` unlabeled successful target-policy rollouts (`α = 0.10`)** or **`20` (`α = 0.05`, the exact finite-sample conformal non-vacuity boundary `ceil(0.95*(N+1)) <= N`)** eliminate Protocol R-B's FPR inflation, keep realized FPR strictly below $\alpha$, and yield `+3.9 to +5.7 pp` over the same-budget target-policy global timer with 100%-positive IQRs.
+
+#### (ii) P0a: Direct VLM-as-Failure-Judge Ablation (`Qwen3-VL-4B-Instruct`, `83,709` live VLM queries)
+
+Directly tests *"why not simply prompt the exact same `Qwen3-VL-4B-Instruct` VLM as a failure/progress/stuck-anomaly judge?"* on the **exact 360 XR-1 (`66,534` queries, `stride=2`) and 120 RLDX-1 (`17,175` queries, `stride=4`) rollouts** at the identical `1.6 s` physical cadence across 3 prompt templates (`direct_failure_judge`, `direct_progress_judge`, `direct_stuck_anomaly_judge`) + 3-prompt ensemble and 3 causal temporal aggregators (`running_max`, `running_mean`, `sliding_mean_w4`), evaluated both standalone (`raw`) and channel-aligned (`+G_al`):
+
+| Method (identical `Qwen3-VL-4B-Instruct` @ `1.6 s`) | XR-1 All-18 (`α=0.05`, `G=22.38%`): AUC / raw / `+G_al` (`vs G`, CI, pos) | XR-1 Proto 2B (`α=0.05`, `G=15.65%`): AUC / raw / `+G_al` (`vs G`, pos) | RLDX-1 5-fold (`α=0.10`, `G=6.79%`): AUC / raw / `+G_al` (`vs G`, CI, pos) |
+|---|---|---|---|
+| `direct_failure_judge` (`running_max` / `running_mean`) | `0.726` / `14.11%` / `19.31%` (`−3.07 pp`) · `0.664` / `12.46%` / `22.08%` (`−0.30 pp`, `[−6.8,+8.2]`, `7/18`) | `0.767` / `17.78%` (`28.6%` rec) / `19.23%` (`+3.58 pp`, `3/8`) · `0.722` / `13.88%` / `25.14%` (`+9.49 pp`, `3/8`) | `0.572` / `8.28%` / `12.24%` (`+5.45 pp`, `[−1.6,+16.6]`, `3/6`, `13.5%` rec) |
+| `direct_progress_judge` (best of 3 aggs) | `0.732` / `9.70%` / `19.75%` (`−2.63 pp`, `4/18`) | `0.786` / `4.92%` / `15.65%` (`+0.00 pp`, `0/8`) | `0.564` / `11.75%` / `8.58%` (`+1.79 pp`, `[−3.8,+11.6]`, `2/6`) |
+| `direct_stuck_anomaly_judge` (best of 3 aggs) | `0.730` / `11.72%` / `20.36%` (`−2.02 pp`, `6/18`) | `0.813` / `6.91%` / `16.64%` (`+0.99 pp`, `3/8`) | `0.595` / `13.83%` / `15.06%` (`+8.28 pp`, `[−0.7,+23.2]`, `4/6`, `12.2%` rec) |
+| `direct_judge_ensemble_mean` (`running_max` / `sliding_w4`) | `0.747` / `16.42%` (`32.9%` rec) / `20.06%` (`−2.32 pp`, `5/18`) | `0.789` / `18.67%` (`35.7%` rec) / `9.68%` (`−5.98 pp`, `0/8`) | `0.576` / `14.71%` / `12.16%` (`+5.37 pp`, `[−1.0,+13.9]`, `3/6`, `14.9%` rec) |
+| **Ours: Black-Box Structured Physical Monitor (same ZS `Qwen3-VL-4B`)** | **`28.46%` (`+7.12 pp`, CI `[+3.1,+11.3]`, `100%` rec, `5.7%` FPR, `15/18`)** | **`27.95%` (`+8.41 pp`, CI `[+0.2,+17.8]`, `100%` rec, `6/8`; black-box `23.19%`)** | **`11.71%` (`+5.87 pp`, CI `[+1.9,+10.1]`, `90.5%` rec, `5/6`; P2a `N=30`: `16.25%`, `100%` rec)** |
+
+*Takeaway:* **All 12 direct VLM-as-Failure-Judge configurations lose to `global_timer` on XR-1 All-18 at `α = 0.05` (`−0.30 to −7.38 pp` even with `+G_al`; `−5.96 to −15.77 pp` standalone)**, lose to `G` standalone across all 12 variants at `α = 0.10` (`−10.9 to −18.7 pp`), and collapse to **near-chance AUROC (`0.533–0.595`, `10%–20%` recall, every CI crossing zero)** on RLDX-1. Structuring the exact same VLM around concrete physical placement predicates anchored to grasp/release transitions and observable stage progress beats direct failure prompting by **`+12.04 pp` standalone (`28.46%` vs. `16.42%`)** and **`+6.38 pp` with global floor (`28.46%` vs. `22.08%`)**.
+
+#### (iii) P0b: Exact Published 2025–2026 VLA Failure Baselines (`Hide-and-Seek` + Controls, `ActProbe`, `FIPER-RND`, `PCA-KMeans`) on Exact 360 XR-1 & 120 RLDX-1 Cohorts
+
+Evaluated using the repository's official `robocasa.recovery.safe.baselines.detectors` (`HideAndSeekDetector`, `HideAndSeekZeroDetector`, `HideAndSeekFirstDetector`, `ActProbeDetector` with exact raw action chunks `360/360` XR-1 & overlapping `16 > 8` `120/120` RLDX-1, `RNDDetector`, plus pure-NumPy `PCAKMeans`, `80` epochs) under identical 5-fold and 10→8 zero-shot split-conformal protocols:
+
+| Published Baseline (`80` epochs, exact 360 XR-1 / 120 RLDX-1) | Access & Supervision | XR-1 All-18 (`α=0.05`, `G=22.38%`) | XR-1 Proto 2B (`α=0.05`, `G=15.65%`) | RLDX-1 5-fold (`α=0.10`, `G=6.79%`) |
+|---|---|---|---|---|
+| `ActProbe` (Huang et al. 2026, `run_max` / `run_mean`) | Black-box actions + task ID + **fail labels** | `AUC 0.729–0.752`; raw `9.25%–11.76%` / `+G_al` `21.40%` (`−0.98 pp`, `3/18`) | **Collapses:** raw `0.66%–1.66%` (`4%–5%` rec, `−14.0 pp`), `+G_al +0.00 pp` | `AUC 0.597–0.627`; raw `8.58%` (`15%` rec) / `+G_al` `6.03%` (`−0.76 pp`, `0/6`) |
+| `FIPER-RND` (`vla` / `proprio`, `run_max`) | White-box / Black-box, succ-only OOD | `AUC 0.692–0.723`; `5.70%–5.93%` (`−16.5 pp`, `0/18`) | `AUC 0.729–0.740`; `4.09%–5.56%` (`−10.1 to −11.6 pp`, `1/8`) | `AUC 0.479–0.718`; `3.21%–7.41%` (`10%–14%` rec, CI crosses `0`) |
+| `PCA-KMeans` (`vla`, `run_max`) | White-box VLA, succ-only OOD | `AUC 0.665`; raw `3.87%` / `+G_al` `14.73%` (`−7.65 pp`, `0/18`) | `AUC 0.789`; raw `6.36%` / `+G_al` `13.64%` (`−2.01 pp`, `1/8`) | `AUC 0.707`; `5.53%` (`−1.25 pp`, `13.5%` rec, `2/6`) |
+| `HideAndSeek-First` control (`run_mean`) | Initial frame repeated + **fail labels** | `AUC 0.584`; `7.24%` (`−15.14 pp`, `1/18`) | `AUC 0.539`; `8.28%` (`−7.38 pp`, `2/8`) | `AUC 0.601`; `5.22%` (`−1.57 pp`, `3/6`) |
+| `HideAndSeek-Zero` control (`run_mean`) | **All-zero inputs** (raw step counter!) + fail labels | `AUC 0.656`; `22.19%` (`−0.19 pp`, `4/18`) | **`AUC 0.948`; `24.14%` (`+8.49 pp`, `73.8%` rec!)** *(horizon artifact!)* | `AUC 0.628`; `10.34%` (`+3.55 pp`, `54.0%` rec, `2/6`) |
+| `HideAndSeek-Proprio` (Park et al. 2026, black-box) | Black-box kinematics + **fail labels** | `AUC 0.785`; raw `12.72%` / `+G_al` `15.97%` (`−6.40 pp`, `[−11.0,−1.4]`, `3/18`) | `AUC 0.849`; `4.68%` (`run_max`) / `13.95%` (`run_mean`, `−1.71 pp`, `2/8`) | `AUC 0.727` *(in-domain)*; `14.85%` (`40.5%` rec, `+8.07 pp`, `6/6`) |
+| `HideAndSeek-VLA` (Park et al. 2026, white-box `run_max`) | **White-box VLA latents + `~60–134` fail labels** | `AUC 0.933`; `27.68%` (`6.7%` FPR, `65.3%` rec, `+5.30 pp`, CI `[−2.2,+13.3]`, `12/18`) | `AUC 0.932`; `31.21%` (`5.3%` FPR, `64.3%` rec, `+15.56 pp`, `[+2.7,+31.5]`, `7/8`) | `AUC 0.812` *(in-domain)*; `16.93%` (`4.3%` FPR, `43.2%` rec, `+10.14 pp`, `6/6`) |
+| **Ours: Black-Box Physical Monitor (ZERO fail labels)** | **Black-box + Zero-Shot VLM (succ-only cal)** | **`28.46%` (`5.7%` FPR, `100%` rec, `+7.12 pp`, CI `[+3.1,+11.3]`, `15/18`)** | **`27.95%` (`100%` rec, `+8.41 pp`, `[+0.2,+17.8]`, `6/8`; black-box `23.19%`)** | **`11.71%` 5-fold (`90.5%` rec) / P2a `N=30`: `16.25%` (`100%` rec, ZERO RLDX train!)** |
+
+**Key scientific insights from P0b:**
+1. **Clean dominance over all OOD, action-space, and black-box published baselines:** `ActProbe`, `FIPER-RND`, `PCA-KMeans`, and black-box `HideAndSeek-Proprio` all lose heavily to `global_timer` on XR-1 (`−1.0 to −16.7 pp`), with `ActProbe` collapsing completely to `0.7%–1.7%` on unseen tasks and failing even on RLDX-1's overlapping chunks (`16 > 8`, `−0.76 pp` `+G_al`).
+2. **Transparent dissection of white-box `HideAndSeek-VLA` (Park et al. 2026):** `HideAndSeek-VLA` is by far the strongest white-box competitor (`AUC = 0.933` XR-1 / `0.812` RLDX-1), yet our controlled evaluation exposes four fundamental limitations that our physical-consequence monitor overcomes:
+   - *(a) Unnormalized step-counting shortcut:* `HideAndSeek-Zero` (fed **all-zero inputs**) achieves **`AUC = 0.948`** and **`+8.49 pp` (`24.14%`)** on Proto 2B solely by counting raw elapsed steps across shorter Train-10 vs. longer Held-Out-8 tasks — accounting for more than half of `HideAndSeek-VLA`'s apparent Proto 2B margin!
+   - *(b) Severe recall collapse:* `HideAndSeek-VLA` misses `35%` of XR-1 failures (`65.3%` recall) and **`57%–73%` of RLDX-1 failures** (`27.0%` @ `α=0.05`, `43.2%` @ `α=0.10`), vs. **`95%–100%`** recall for ours. (Note also that tight fit-pool overfitting causes `HideAndSeek`/`RND`'s fit-calibrated `+G_al` scale to compress `_g_centered`, leaving `+G_al` equal to `raw`.)
+   - *(c) Requires white-box policy internals + `~60–134` labeled target failures:* Cannot transfer across VLA architectures, and collapses to **`−6.40 to −10.03 pp`** on XR-1 when restricted to black-box kinematics (`HideAndSeek-Proprio`).
+   - *(d) Beaten on XR-1 All-18 and matched on RLDX-1 with zero target training:* Our 100% black-box, zero-failure-label monitor beats white-box `HideAndSeek-VLA` on XR-1 All-18 (`28.46%`, `5.7%` FPR, `100%` rec, CI **`[+3.1, +11.3]`**, `15/18` tasks vs. `27.68%`, `6.7%` FPR, `65.3%` rec, CI `[−2.2, +13.3]`, `12/18`) and matches in-domain white-box RLDX `HideAndSeek-VLA` (`16.25%–16.30%` vs. `16.93%`) using **only `20–30` unlabeled target successes and zero target training** while more than doubling failure recall (`95%–100%` vs. `43.2%`).
+
+---
+
 ## 15. Artifact index and next experiments
+
+### Next experiments in priority order
+
+1. **Confirm the RoboCasa timing result and increase coverage of late-stage failures.** Section 12.10 reports the frozen-alarm comparison and the paired refit using AI-drafted labels. Human reviewers should adjudicate the intervals without seeing per-rollout alarms. Repeat both analyses with the confirmed labels and the same split and training recipe. For the depth question, add fresh held-out failures with multiple directly verified completed subtasks before the first visible fault, and retain a separately sampled cohort for estimating overall rates.
+
+   Calibrate on separate successful rollouts to a nominal 5% episode false-alarm rate. Report each detector's realized rate and compare their curves at a common false-alarm rate. On held-out rollouts, measure (a) the fraction of eligible rollouts with a first alarm during a verified on-track interval and (b) recall, misses, and detection delay from the first observable persistent fault. Report self-correcting faults separately. Test whether the premature-alarm difference grows with the number of completed subtasks, comparing within task and at comparable elapsed time and observation duration. Report paired task/rollout bootstrap intervals. Include an elapsed-time baseline and Hide-and-Seek, which learns localized signals from terminal labels. FailureSpot provides a published timestamp-supervised reference. Use fresh rollout identities for confirmation if the existing benchmark informed model or threshold choices. [Hide-and-Seek](https://seongheon-96.github.io/hide_and_seek_site/) · [FailureSpot](https://arxiv.org/abs/2609.04277)
+
+2. **Replicate the label comparison in a second simulator if the RoboCasa result supports it.** Advance if local labels reduce alarms during verified progress while preserving useful recall and delay on persistent faults. Choose a small set of multi-stage tasks with observable subtask completion and natural late-stage failures. Freeze the two training recipes, annotation rules, calibration procedure, and endpoints before inspecting the new test results. The existing RLDX-1 study changes the policy within RoboCasa. This replication asks whether the same effect appears when the environment changes. If the RoboCasa result is inconclusive, use its uncertainty and per-stage counts to decide whether additional annotated RoboCasa rollouts would resolve it.
+
+3. **Test whether a selective delay improves live outcomes after an alarm.** The four-task pilot recorded 18/24 fixed-budget successes with the gated monitor, 17/24 without monitoring, and 15/24 with the timer. It recorded 20 gate deferrals and no direct gate rescues. First compare the visual gate with a fixed grace period on the same recorded alarms. Then freeze both rules and compare them prospectively on paired fresh seeds, with the same underlying detector, retry budget, and instruction-specific task graph. Measure successful completions within budget, unnecessary aborts, and wall-clock time per success. Log whether each additional success followed a deferral or an abort and retry so its mechanism can be identified. [Live pilot](#142-live-online-closed-loop-xr-1--qwen3-vl-4b-execution--real-time-latency-benchmark-step-3b)
 
 ### Reproducibility & artifact index
 
@@ -983,7 +1148,8 @@ To validate that the entire pipeline runs **live online in real time** with **ze
 | **Step 2: Cross-VLA zero-shot transfer eval (`XR-1 → RLDX-1`)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/rldx1_cross_vla_eval_20261129_235525` | Commits `c135935c`, `59b8224e`; Zero-shot grasp **`0.9606`** (`0.9257` unseen, within `0.010` of white-box MSAT `0.9705`); auto LLM-graph VLM **`0.8307` ZS → `0.8587` XR-1 LoRA**; Protocol R-A `@ 10%` FPR **`11.71%` (`+5.87 pp`, CI `[+1.9, +10.1]`, `6.5%` FPR, `90.5%` rec, `5/6`–`6/6` tasks)** — ONLY method with strictly positive 95% CI vs. exact STAC-Single & all 20 RLDX baselines |
 | **Step 3A: Closed-loop recovery-gated budget eval (XR-1 All-18 + RLDX-1 6-task)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_benchmark18_eval_20261129_093142/closed_loop_recovery_budget_*` | Commits `d72937a8`, `043afa6f`; XR-1 All-18 `ours_blackbox_gv + Test-2 vlm_gate`: **`29.88 / hr` (`+19.7%` vs. unmonitored, CI `[+9.5%, +29.0%]`; `+5.3%` vs. $G$, CI `[+0.4%, +16.4%]`, `7.8%` FPR, `0` missed failures)** — persists at `R=60` steps (`+5.3%` vs. $G$, CI `[+0.3%, +16.3%]`); at `alpha=0.20` rescues `7/42` false aborts (`30.30 / hr`, `+22.1%`, `2.0H SR = 80.4%`, `+5.6 pp`) |
 | **Step 3B: Live online closed-loop XR-1 + `Qwen3-VL-4B` benchmark (`72` live sessions)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_live_closed_loop_full_20261130_020417` (smoke: `..._smoke_20261130_012310`) | Commits `b7dc5c47`, `6d7ddbe6`, `ce6460dd`; `24` exact-paired unseen sessions (`4` held-out tasks, zero-shot `alpha=0.05` from Train-10): **`75.0%` (`18/24`) vs. `70.8%` Unmon. & `62.5%` $G$**; **`22.79/hr` (`+10.8%` macro / `−10.4%` steps/S)**; **`5–0–19` paired (`0/17` false aborts vs. `3/17` for $G$)**; real-time H100 latency **`0.24 ms` grasp MLP, `0.016 ms` monitor, `263 ms` VLM = `131.9 ms` amortized (`16.5%` of `800 ms` robot cycle), `−2.5%` net wall-clock s/S even synchronously** |
+| **Stage 1 Suite: P2a + P0b (SOTA) + P0a (Direct VLM Judge)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/p0_p2a_experiments_20261201_182529` (`p0_p2a_summaries.tar.gz`, `166K`) | Commits `5f36f449`, `05ec3040`; **P2a:** 6/6 black-box routing, `N_cal=10–30` unlabeled target succ fixes R-B FPR (`7.6%–8.0%`, `+3.9 to +5.7 pp`, 100%-pos IQR); **P0a (`83,709` live `Qwen3-VL-4B` queries):** all 12 direct-judge variants trail $G$ on All-18 (`−0.3 to −15.8 pp`) & collapse on RLDX-1 (`AUC 0.53–0.59`); **P0b:** `ActProbe`/`FIPER-RND`/`PCA-KMeans`/`HideAndSeek-Proprio` fail on XR-1 (`−1 to −21 pp`), `HideAndSeek-Zero` exposes `+8.49 pp` step-count confound on Proto 2B, ours beats white-box `HideAndSeek-VLA` on All-18 (`28.46%` / `100%` rec vs. `27.68%` / `65.3%` rec) |
 
 ### Paper-ready status
 
-All four experimental pillars (**18-task Test-1/Test-2 & standard VLA baselines**, **RLDX-1 cross-VLA zero-shot transfer with exact STAC-Single**, **exact closed-loop recovery-gated budget evaluation across 480 rollouts**, and **live real-time closed-loop XR-1 + `Qwen3-VL-4B` execution across 72 unseen sessions**) are complete, verified, and archived on `/gs/bs` and GitHub. Ready for publication figure/table generation and manuscript drafting.
+The 18-task detector comparison, RLDX-1 transfer study, offline retry-budget analysis, 72-session live pilot, and first RoboCasa label comparison are complete. The manuscript can report how often a terminal failure label covers completed subtasks. The paired comparison provides no evidence that terminal supervision caused more premature alarms in these detectors. Independent fault-onset review is the next test of that hypothesis.

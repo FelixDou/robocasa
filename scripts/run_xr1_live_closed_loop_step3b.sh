@@ -64,6 +64,21 @@ ALPHA="${ALPHA:-0.05}"
 SEED_BASE="${SEED_BASE:-3900007}"
 VLM_STRIDE="${VLM_STRIDE:-2}"
 GATE_DELTA="${GATE_DELTA:-0.5}"
+RESET_OVERHEAD_STEPS="${RESET_OVERHEAD_STEPS:-0}"
+FIXED_GRACE_STEPS="${FIXED_GRACE_STEPS:-48}"
+REPROMPT_MAX_STEPS="${REPROMPT_MAX_STEPS:-480}"
+SESSION_START="${SESSION_START:-0}"
+SESSION_END="${SESSION_END:-$NUM_SESSIONS}"
+
+if [[ -n "${LIVE_ARMS:-}" ]]; then
+  read -r -a ARMS <<< "$LIVE_ARMS"
+else
+  ARMS=(
+    unmonitored
+    global_timer
+    ours_blackbox_gated
+  )
+fi
 
 export HF_HOME="$STORAGE/hf_home"
 export WANDB_MODE=disabled WANDB_DISABLED=true WANDB_ENABLED=0 NO_ALBUMENTATIONS_UPDATE=1
@@ -96,15 +111,16 @@ TAG="${OUT_ROOT##*/}"
 MASTER_LOG="$LOGDIR/${TAG}_master.log"
 exec > >(tee -a "$MASTER_LOG") 2>&1
 
-echo "=== Step 3B: Live Online Closed-Loop XR-1 + Qwen3-VL Benchmark ($MODE) ==="
+echo "=== Live Online Closed-Loop XR-1 + Qwen3-VL Benchmark ($MODE) ==="
 echo "Run root:  $OUT_ROOT"
 echo "Code:      $(git rev-parse --short HEAD) ($REPO)"
 echo "Tasks:     ${#TASKS[@]} (${TASKS[*]})"
+echo "Arms:      ${#ARMS[@]} (${ARMS[*]})"
 echo "GPUs:      ${GPUS[*]:0:$NUM_SHARDS} (shards=$NUM_SHARDS)"
-echo "Sessions:  $NUM_SESSIONS/task, budget=${BUDGET_MULT}H, alpha=$ALPHA, vlm_stride=$VLM_STRIDE, gate_delta=$GATE_DELTA"
+echo "Sessions:  [$SESSION_START,$SESSION_END)/$NUM_SESSIONS per task, budget=${BUDGET_MULT}H, R=${RESET_OVERHEAD_STEPS}st, alpha=$ALPHA, vlm_stride=$VLM_STRIDE, gate_delta=$GATE_DELTA, fixed_grace=$FIXED_GRACE_STEPS, reprompt_max=$REPROMPT_MAX_STEPS"
 
 echo "=== Preflight online monitor unit tests ==="
-env PYTHONPATH="$CLIENT_PYTHONPATH" "$CLIENT" -m unittest discover -s "$REPO/tests" -p "test_long_horizon_online_monitor.py" -v
+env PYTHONPATH="$CLIENT_PYTHONPATH" "$CLIENT" "$REPO/tests/test_long_horizon_online_monitor.py" -v
 
 BUNDLE_DIR="$OUT_ROOT/online_bundle"
 if [[ ! -f "$BUNDLE_DIR/online_monitor_config.json" ]]; then
@@ -183,13 +199,19 @@ for ((s = 0; s < NUM_SHARDS; s++)); do
       --mode run-live \
       --bundle-dir "$BUNDLE_DIR" \
       --tasks "${shard_tasks[@]}" \
+      --arms "${ARMS[@]}" \
       --num-sessions "$NUM_SESSIONS" \
+      --session-start "$SESSION_START" \
+      --session-end "$SESSION_END" \
       --budget-mult "$BUDGET_MULT" \
+      --reset-overhead-steps "$RESET_OVERHEAD_STEPS" \
       --seed-base "$SEED_BASE" \
       --host 127.0.0.1 \
       --port "$port" \
       --vlm-stride "$VLM_STRIDE" \
       --gate-delta "$GATE_DELTA" \
+      --fixed-grace-steps "$FIXED_GRACE_STEPS" \
+      --reprompt-max-steps "$REPROMPT_MAX_STEPS" \
       --qwen-model-dir "$QWEN_DIR" \
       --xr1-model-dir "$MODEL" \
       --output-dir "$OUT_ROOT"

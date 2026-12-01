@@ -251,6 +251,19 @@ def fit_deployable_online_bundle(
         maxima = [float(np.max(t1b._aligned_channel_scores(ep, params)[arm])) for ep in cal_pool]
         cutoffs[arm] = pilot6._conformal_threshold(maxima, alpha=alpha)
 
+    # Also fit a pure ZERO-VLM grasp-stage-only clock on the exact same fit/cal split
+    # so live ablation studies can run ``grasp_stage_only`` with zero VLM overhead.
+    train_grasp_only_eps = xvla._build_monitor_episodes(
+        train_eps, loto_grasp, v_idx, pt, bt,
+        stage_mode="grasp_only", phys_mode="hard_binary", vlm_variant="raw",
+    )
+    go_by_rid = {e.rollout_id: e for e in train_grasp_only_eps}
+    cal_pool_go = [go_by_rid[e.rollout_id] for e in cal_pool]
+    fit_pool_go = [go_by_rid[e.rollout_id] for e in fit_pool]
+    params_go = t1b._fit_aligned_universal_params(fit_pool_go, alpha=alpha, loss_ref=16, use_task_stage=False)
+    go_maxima = [float(np.max(t1b._aligned_channel_scores(ep, params_go)["stage_clock"])) for ep in cal_pool_go]
+    cutoffs["grasp_stage_only"] = pilot6._conformal_threshold(go_maxima, alpha=alpha)
+
     weights_np = {
         "feat_mean": mean.reshape(-1),
         "feat_std": std.reshape(-1),
@@ -279,6 +292,11 @@ def fit_deployable_online_bundle(
             "loss_ref": float(params["loss_ref"]),
             "stg_offset": float(params["stg_offset"]),
             "phys_offset": float(params["phys_offset"]),
+        },
+        "grasp_only_conformal_params": {
+            "global_frac_q": float(params_go["global_frac_q"]),
+            "stage_frac_q": {k: float(v) for k, v in params_go["stage_frac_q"].items()},
+            "stg_offset": float(params_go["stg_offset"]),
         },
         "cutoffs": {k: (float(v) if v is not None else None) for k, v in cutoffs.items()},
     }
@@ -320,6 +338,12 @@ class OnlineDecision:
     grasp_mlp_ms: float
     vlm_ms: float
     monitor_logic_ms: float
+    score_grasp_stage_only: float = -math.inf
+    should_abort_grasp_stage_only: bool = False
+    should_abort_fixed_grace: bool = False
+    fixed_grace_deferred: bool = False
+    alarm_target_id: str | None = None
+    latched_targets: tuple[str, ...] = ()
 
 
 class OnlinePhysicalRecoveryMonitor:
@@ -338,10 +362,12 @@ class OnlinePhysicalRecoveryMonitor:
         gate_lookback_decisions: int = 4,
         gate_delta: float = 0.5,
         max_defer_steps: int = 96,
+        fixed_grace_steps: int = 48,
     ):
         self.grasp_mlp = grasp_mlp
         self.config = config
         self.params = config["conformal_params"]
+        self.grasp_only_params = config.get("grasp_only_conformal_params") or {}
         self.cutoffs = config["cutoffs"]
         self.stage_mode = str(config.get("stage_mode", "grasp_and_vlm"))
         self.replan_steps = int(replan_steps)
@@ -354,6 +380,7 @@ class OnlinePhysicalRecoveryMonitor:
         self.gate_lookback = max(1, int(gate_lookback_decisions))
         self.gate_delta = float(gate_delta)
         self.max_defer_steps = int(max_defer_steps)
+        self.fixed_grace_steps = max(0, int(fixed_grace_steps))
         self.horizon = 1200
         self.target_ids: list[str] = []
         self.target_prompts: list[str] = []
@@ -386,6 +413,11 @@ class OnlinePhysicalRecoveryMonitor:
         self._prev_n_placed = 0
         self._stage_entries: dict[str, int] = {}
 
+        # Pure zero-VLM grasp-only stage clock state
+        self._g_only_consec = 0
+        self._g_only_grasped = False
+        self._g_only_entries: dict[str, int] = {}
+
         # Sustained grasp release -> missed-effect streaming tracker
         self._prev_step = 0
         self._cur_grasp_start: int | None = None
@@ -398,8 +430,27 @@ class OnlinePhysicalRecoveryMonitor:
         self._hold_true_steps: dict[str, int] = {}
         self._hold_loss_start: dict[str, int | None] = {}
 
-        # Test-2 defer state
+        # Test-2 defer state & blind fixed-grace state
         self._defer_start_step: int | None = None
+
+    def notify_in_place_recovery_verified(self, env_step: int, target_id: str) -> None:
+        """Reset transient alarm/stage timers cleanly after an in-place subgoal verifies."""
+        t_step = int(env_step)
+        if target_id in self._latched_stage_t:
+            self._latched_stage_t[target_id] = True
+            self._hold_latched[target_id] = True
+            self._hold_loss_start[target_id] = None
+        self._prev_n_placed = sum(self._latched_stage_t.values())
+        self._grasped_in_phase = False
+        self._consec_g = 0
+        self._cur_grasp_start = None
+        self._grasp_start_unsat = []
+        self._active_release_end = None
+        self._active_release_unsat = []
+        self._defer_start_step = None
+        # Anchor next phase entry cleanly at recovery completion step
+        next_sid = f"gv_p{self._prev_n_placed}_g0" if self.stage_mode == "grasp_and_vlm" else "g_stage_0"
+        self._stage_entries[next_sid] = t_step
 
     def start_episode(
         self,
@@ -583,6 +634,17 @@ class OnlinePhysicalRecoveryMonitor:
                     else:
                         self._hold_loss_start[tid] = None
 
+        # 3c-bis. Pure zero-VLM grasp-only stage clock (always updated; zero VLM dependency)
+        if any_grasp:
+            self._g_only_consec += 1
+            if self._g_only_consec >= self.min_grasp_decisions:
+                self._g_only_grasped = True
+        else:
+            self._g_only_consec = 0
+        g_only_sid = f"g_stage_{int(self._g_only_grasped)}"
+        if g_only_sid not in self._g_only_entries:
+            self._g_only_entries[g_only_sid] = t_step
+
         # 3d. Channel-aligned conformal monitor score
         h = float(self.horizon)
         g_raw = t_step / h
@@ -598,27 +660,54 @@ class OnlinePhysicalRecoveryMonitor:
         phys = max(miss_term, loss_term) - self.params["phys_offset"]
         full_physical = max(g_c, stg_ex, phys)
 
+        # Pure zero-VLM grasp_stage_only score
+        go_p = self.grasp_only_params
+        go_g_q = float(go_p.get("global_frac_q", self.params["global_frac_q"]))
+        go_g_c = g_raw - go_g_q + 1.0 / h
+        go_sq_map = go_p.get("stage_frac_q") or {}
+        go_sq = go_sq_map.get(g_only_sid)
+        if go_sq is None:
+            fallback_key = "gv_p0_g1" if self._g_only_grasped else "gv_p0_g0"
+            go_sq = self.params["stage_frac_q"].get(g_only_sid, self.params["stage_frac_q"].get(fallback_key))
+        go_offset = float(go_p.get("stg_offset", self.params["stg_offset"]))
+        go_stg_ex = (
+            float(t_step - self._g_only_entries[g_only_sid]) / h - float(go_sq) + 1.0 / h - go_offset
+            if go_sq is not None
+            else -math.inf
+        )
+        score_grasp_stage_only = max(go_g_c, go_stg_ex)
+
         tau_g = self.cutoffs.get("global_timer")
         tau_full = self.cutoffs.get("full_physical")
+        tau_go = self.cutoffs.get("grasp_stage_only", self.cutoffs.get("stage_clock"))
         abort_global = bool(tau_g is not None and g_raw > tau_g)
         abort_ungated = bool(tau_full is not None and full_physical > tau_full)
+        abort_grasp_stage_only = bool(tau_go is not None and score_grasp_stage_only > tau_go)
 
-        # 3e. Strictly causal Test-2 VLM recovery-progress gate
+        # 3e. Strictly causal Test-2 VLM recovery-progress gate + blind fixed-grace control
         abort_gated = False
         gate_deferred = False
+        abort_fixed_grace = False
+        fixed_grace_deferred = False
         gate_delta_vlm: float | None = None
         if not abort_ungated:
             self._defer_start_step = None
         else:
             if self._defer_start_step is None:
                 self._defer_start_step = t_step
+            elapsed_defer = t_step - self._defer_start_step
+            if elapsed_defer < self.fixed_grace_steps:
+                fixed_grace_deferred = True
+                abort_fixed_grace = False
+            else:
+                abort_fixed_grace = True
+
             if self.target_ids and self.max_defer_steps > 0:
                 j = max(0, d_idx - self.gate_lookback)
                 gate_delta_vlm = max(
                     self._vlm_logit_history[tid][d_idx] - self._vlm_logit_history[tid][j]
                     for tid in self.target_ids
                 )
-                elapsed_defer = t_step - self._defer_start_step
                 if gate_delta_vlm > self.gate_delta and elapsed_defer < self.max_defer_steps:
                     gate_deferred = True
                     abort_gated = False
@@ -626,6 +715,24 @@ class OnlinePhysicalRecoveryMonitor:
                     abort_gated = True
             else:
                 abort_gated = True
+
+        # 3f. Identify the exact unverified physical subgoal target (for P3 in-place recovery)
+        alarm_target_id: str | None = None
+        for tid in self.target_ids:
+            if self._hold_loss_start.get(tid) is not None:
+                alarm_target_id = tid
+                break
+        if alarm_target_id is None and self._active_release_unsat:
+            for tid in self._active_release_unsat:
+                if not target_bool.get(tid, False):
+                    alarm_target_id = tid
+                    break
+        if alarm_target_id is None:
+            for tid in self.target_ids:
+                if not target_bool.get(tid, False):
+                    alarm_target_id = tid
+                    break
+        latched_targets = tuple(tid for tid in self.target_ids if self._latched_stage_t.get(tid, False))
 
         monitor_logic_ms = (time.perf_counter() - t0_m) * 1000.0
         self._prev_step = t_step
@@ -652,4 +759,10 @@ class OnlinePhysicalRecoveryMonitor:
             grasp_mlp_ms=grasp_mlp_ms,
             vlm_ms=vlm_ms,
             monitor_logic_ms=monitor_logic_ms,
+            score_grasp_stage_only=score_grasp_stage_only,
+            should_abort_grasp_stage_only=abort_grasp_stage_only,
+            should_abort_fixed_grace=abort_fixed_grace,
+            fixed_grace_deferred=fixed_grace_deferred,
+            alarm_target_id=alarm_target_id,
+            latched_targets=latched_targets,
         )

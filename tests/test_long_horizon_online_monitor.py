@@ -246,6 +246,253 @@ class TestOnlinePhysicalRecoveryMonitor(unittest.TestCase):
         self.assertGreaterEqual(res_o["num_aborts"], 1)
         self.assertIsNotNone(res_o["timings"]["vlm_query"])
 
+    def test_question_to_subgoal_instruction_conversions(self):
+        from scripts.xr1_lead_time.generate_llm_task_graphs import (
+            parse_llm_task_graph_response,
+            question_to_subgoal_instruction,
+        )
+
+        self.assertEqual(
+            question_to_subgoal_instruction(
+                {
+                    "id": "jam_jar_on_board",
+                    "question": "Is the jam jar currently resting on the cutting board and not held in the robot gripper?",
+                }
+            ),
+            "Place the jam jar on the cutting board.",
+        )
+        self.assertEqual(
+            question_to_subgoal_instruction(
+                {
+                    "id": "bowl_in_microwave",
+                    "question": "Is the bowl inside the microwave and not held in the robot gripper?",
+                }
+            ),
+            "Place the bowl inside the microwave.",
+        )
+        self.assertEqual(
+            question_to_subgoal_instruction(
+                {
+                    "id": "kettle_on_stove",
+                    "question": "Is the kettle on the stove?",
+                    "subgoal": "Move the kettle onto the stove burner",
+                }
+            ),
+            "Move the kettle onto the stove burner.",
+        )
+        parsed = parse_llm_task_graph_response(
+            '[{"id": "jam_jar_on_board", "question": "Is the jam jar resting on the cutting board and not held in the robot gripper?"}]',
+            "place croissant and jam jar on the cutting board",
+        )
+        self.assertEqual(len(parsed), 1)
+        self.assertEqual(parsed[0]["subgoal"], "Place the jam jar on the cutting board.")
+
+    def test_grasp_stage_only_fixed_grace_and_reset_overhead(self):
+        from scripts.xr1_lead_time.run_live_closed_loop_xr1 import run_live_session_arm
+
+        class FakeEnv:
+            def __init__(self):
+                self.seed_val = 0
+                self.t = 0
+
+            def _obs(self):
+                o = _make_obs(self.t)
+                o["annotation.human.task_description"] = "place kettle on stove"
+                o["video.robot0_agentview_left"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                o["video.robot0_agentview_right"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                o["video.robot0_eye_in_hand"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                return o
+
+            def reset(self, seed=None):
+                self.seed_val = int(seed or 0)
+                self.t = 0
+                return self._obs(), {}
+
+            def step(self, action):
+                self.t += 1
+                succ = (self.seed_val == 2 and self.t >= 16)
+                return self._obs(), float(succ), succ, False, {"success": succ}
+
+        class FakePolicy:
+            def __init__(self):
+                self.step_i = 0
+                self.sampling_seed_base = 0
+
+            def reset(self):
+                self.step_i = 0
+
+            @property
+            def at_inference_boundary(self):
+                return self.step_i % 16 == 0
+
+            def __call__(self, obs, instruction=None):
+                act = _make_action(self.step_i)
+                self.step_i += 1
+                return act
+
+        class FakeVLM:
+            def score_batch(self, items, batch_size=16):
+                n = len(items)
+                return np.full(n, -4.0), np.full(n, 2.0), np.full(n, -5.0)
+
+        cfg = _dummy_config(tau_global=0.80, tau_full=0.05)
+        cfg["grasp_only_conformal_params"] = {
+            "global_frac_q": 0.80,
+            "stage_frac_q": {"g_stage_0": 0.25, "g_stage_1": 0.40},
+            "stg_offset": 0.0,
+        }
+        cfg["cutoffs"]["grasp_stage_only"] = 0.05
+        mon = omon.OnlinePhysicalRecoveryMonitor(
+            _dummy_mlp(bias_logit=-5.0), cfg, replan_steps=16, vlm_stride=2, fixed_grace_steps=32,
+        )
+        qs = [{"id": "kettle_on_stove", "question": "Is the kettle on the stove?"}]
+
+        # 1. Zero-VLM grasp_stage_only must NEVER call VLM and must charge reset_overhead_steps!
+        res_gs = run_live_session_arm(
+            arm_name="grasp_stage_only", env=FakeEnv(), policy=FakePolicy(), monitor=mon, vlm_scorer=FakeVLM(),
+            target_questions=qs, horizon=100, budget_steps=120, attempt_seeds=[1, 2], reset_overhead_steps=20,
+        )
+        self.assertIsNone(res_gs["timings"]["vlm_query"])
+        self.assertTrue(res_gs["session_succeeded"])
+        self.assertEqual(res_gs["total_reset_steps"], 20)
+        self.assertEqual(res_gs["total_budget_steps"], res_gs["total_env_steps"] + 20)
+
+        # 2. Fixed grace defers strictly later than ungated!
+        res_ung = run_live_session_arm(
+            arm_name="ours_blackbox_ungated", env=FakeEnv(), policy=FakePolicy(), monitor=mon, vlm_scorer=FakeVLM(),
+            target_questions=qs, horizon=100, budget_steps=150, attempt_seeds=[1, 2], reset_overhead_steps=10,
+        )
+        res_fg = run_live_session_arm(
+            arm_name="ours_blackbox_fixed_grace", env=FakeEnv(), policy=FakePolicy(), monitor=mon, vlm_scorer=FakeVLM(),
+            target_questions=qs, horizon=100, budget_steps=150, attempt_seeds=[1, 2], reset_overhead_steps=10,
+        )
+        self.assertGreater(res_fg["attempts"][0]["abort_step"], res_ung["attempts"][0]["abort_step"])
+        self.assertGreater(res_fg["total_fixed_grace_defers"], 0)
+
+    def test_in_place_reprompt_rescue_and_fallback_and_summarize(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import json
+        from scripts.xr1_lead_time.run_live_closed_loop_xr1 import run_live_session_arm, summarize_live_run
+
+        class RepromptEnv:
+            def __init__(self, rescue_on_subgoal: bool):
+                self.rescue_on_subgoal = rescue_on_subgoal
+                self.seed_val = 0
+                self.t = 0
+                self.subgoal_steps = 0
+
+            def _obs(self):
+                o = _make_obs(self.t)
+                o["annotation.human.task_description"] = "place croissant and jam jar on the cutting board"
+                o["video.robot0_agentview_left"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                o["video.robot0_agentview_right"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                o["video.robot0_eye_in_hand"] = np.zeros((8, 8, 3), dtype=np.uint8)
+                return o
+
+            def reset(self, seed=None):
+                self.seed_val = int(seed or 0)
+                self.t = 0
+                self.subgoal_steps = 0
+                return self._obs(), {}
+
+            def step(self, action):
+                self.t += 1
+                if self.rescue_on_subgoal and action.get("_is_subgoal"):
+                    self.subgoal_steps += 1
+                succ = (self.rescue_on_subgoal and self.subgoal_steps >= 16) or (
+                    (not self.rescue_on_subgoal) and self.seed_val == 2 and self.t >= 16
+                )
+                return self._obs(), float(succ), succ, False, {"success": succ}
+
+        class RepromptPolicy:
+            def __init__(self):
+                self.step_i = 0
+                self.sampling_seed_base = 0
+                self.seen_instructions = []
+
+            def reset(self):
+                self.step_i = 0
+
+            @property
+            def at_inference_boundary(self):
+                return self.step_i % 16 == 0
+
+            def __call__(self, obs, instruction=None):
+                if self.step_i % 16 == 0:
+                    self.seen_instructions.append(instruction)
+                act = _make_action(self.step_i)
+                act["_is_subgoal"] = bool(instruction and instruction.startswith("Place the jam jar"))
+                self.step_i += 1
+                return act
+
+        class FakeVLM:
+            def score_batch(self, items, batch_size=16):
+                # q0 (croissant) verified Yes (+4 vs -2); q1 (jam jar) still No (-4 vs +2)
+                ly = np.array([4.0, -4.0][: len(items)])
+                ln = np.array([-2.0, 2.0][: len(items)])
+                lu = np.full(len(items), -5.0)
+                return ly, ln, lu
+
+        cfg = _dummy_config(tau_global=0.90, tau_full=0.05)
+        cfg["conformal_params"]["stage_frac_q"] = {"gv_p0_g0": 0.20, "gv_p1_g0": 0.20, "gv_p1_g1": 0.20}
+        mon = omon.OnlinePhysicalRecoveryMonitor(_dummy_mlp(bias_logit=-5.0), cfg, replan_steps=16, vlm_stride=1)
+        qs = [
+            {"id": "croissant_on_board", "question": "Is the croissant resting on the cutting board and not held in the robot gripper?"},
+            {"id": "jam_jar_on_board", "question": "Is the jam jar currently resting on the cutting board and not held in the robot gripper?"},
+        ]
+
+        # Scenario A: in-place subgoal re-prompt rescues attempt 1 without resetting the kitchen!
+        pol_a = RepromptPolicy()
+        res_a = run_live_session_arm(
+            arm_name="ours_blackbox_in_place_reprompt", env=RepromptEnv(rescue_on_subgoal=True),
+            policy=pol_a, monitor=mon, vlm_scorer=FakeVLM(), target_questions=qs,
+            horizon=160, budget_steps=200, attempt_seeds=[1, 2], reset_overhead_steps=20, reprompt_max_steps=48,
+        )
+        self.assertTrue(res_a["session_succeeded"])
+        self.assertEqual(res_a["num_attempts"], 1)
+        self.assertEqual(res_a["num_aborts"], 0)
+        self.assertEqual(res_a["in_place_reprompt_rescues"], 1)
+        self.assertEqual(res_a["attempts"][0]["reprompt_events"][0]["target_id"], "jam_jar_on_board")
+        self.assertEqual(res_a["attempts"][0]["reprompt_events"][0]["outcome"], "task_succeeded_during_reprompt")
+        self.assertIn("Place the jam jar on the cutting board.", pol_a.seen_instructions)
+
+        # Scenario B: stuck subgoal expires after reprompt_max_steps -> clean fallback to abort-and-retry -> Attempt 2 succeeds!
+        res_b = run_live_session_arm(
+            arm_name="ours_blackbox_in_place_reprompt", env=RepromptEnv(rescue_on_subgoal=False),
+            policy=RepromptPolicy(), monitor=mon, vlm_scorer=FakeVLM(), target_questions=qs,
+            horizon=160, budget_steps=240, attempt_seeds=[1, 2], reset_overhead_steps=20, reprompt_max_steps=32,
+        )
+        self.assertTrue(res_b["session_succeeded"])
+        self.assertEqual(res_b["num_attempts"], 2)
+        self.assertEqual(res_b["num_aborts"], 1)
+        self.assertEqual(res_b["attempts"][0]["reprompt_events"][0]["outcome"], "fallback_abort")
+
+        # Scenario C: multi-arm summarize_live_run works cleanly on arbitrary arm subsets!
+        res_u = run_live_session_arm(
+            arm_name="unmonitored", env=RepromptEnv(rescue_on_subgoal=True),
+            policy=RepromptPolicy(), monitor=None, vlm_scorer=FakeVLM(), target_questions=qs,
+            horizon=160, budget_steps=200, attempt_seeds=[1, 2], reset_overhead_steps=20,
+        )
+        with TemporaryDirectory() as td:
+            out_dir = Path(td)
+            (out_dir / "sessions").mkdir()
+            rec = {
+                "task": "BreadSelection",
+                "session_idx": 0,
+                "horizon": 160,
+                "budget_steps": 200,
+                "budget_mult": 1.25,
+                "reset_overhead_steps": 20,
+                "llm_graph_gen_ms": 500.0,
+                "arms": {"unmonitored": res_u, "ours_blackbox_in_place_reprompt": res_a},
+            }
+            (out_dir / "sessions" / "BreadSelection__s00.json").write_text(json.dumps(rec))
+            summ = summarize_live_run(out_dir)
+            self.assertEqual(summ["schema_version"], 2)
+            self.assertIn("ours_blackbox_in_place_reprompt__vs__unmonitored", summ["paired_contrasts"])
+            self.assertEqual(summ["paired_contrasts"]["ours_blackbox_in_place_reprompt__vs__unmonitored"]["wins"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
