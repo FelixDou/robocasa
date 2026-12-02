@@ -17,6 +17,8 @@ Usage:
     python -m scripts.xr1_lead_time.generate_paper_figures_tables \\
         --data-dir reports/paper_physical_monitor/data \\
         --out-dir reports/paper_physical_monitor
+    cd reports/paper_physical_monitor
+    pdflatex -halt-on-error figures_and_tables.tex
 """
 
 from __future__ import annotations
@@ -32,6 +34,8 @@ matplotlib.use("Agg")
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
+
+from .generate_paper_stages1to4_assets import generate_stage1to4_assets
 
 
 # Okabe-Ito / Tol colorblind-safe publication palette
@@ -119,22 +123,22 @@ def _fmt_signed_pp(v_frac: float, bold: bool = False) -> str:
     val = 100.0 * float(v_frac)
     sign = "+" if val >= 0 else "-"
     core = f"${sign}{abs(val):.2f}$"
-    return f"\\textbf{{{core}}}" if bold else core
+    return f"{{\\boldmath{core}}}" if bold else core
 
 
 def _fmt_signed_pct(v_frac: float, bold: bool = False) -> str:
     val = 100.0 * float(v_frac)
     sign = "+" if val >= 0 else "-"
     core = f"${sign}{abs(val):.1f}\\%$"
-    return f"\\textbf{{{core}}}" if bold else core
+    return f"{{\\boldmath{core}}}" if bold else core
 
 
 def _fmt_ci_pp(ci: list[float], bold: bool = False) -> str:
     lo, hi = 100.0 * float(ci[0]), 100.0 * float(ci[1])
-    s_lo = "+" if lo >= 0 else "-"
-    s_hi = "+" if hi >= 0 else "-"
-    core = f"$[{s_lo}{abs(lo):.1f},\\, {s_hi}{abs(hi):.1f}]$"
-    return f"\\textbf{{{core}}}" if bold else core
+    # Retain a small bound's sign when one decimal would display it as zero.
+    bounds = [f"{v:+.3g}" if 0 < abs(v) < 0.05 else f"{v:+.1f}" for v in (lo, hi)]
+    core = f"$[{bounds[0]},\\, {bounds[1]}]$"
+    return f"{{\\boldmath{core}}}" if bold else core
 
 
 def _fmt_ci_pct(ci: list[float], bold: bool = False) -> str:
@@ -142,7 +146,7 @@ def _fmt_ci_pct(ci: list[float], bold: bool = False) -> str:
     s_lo = "+" if lo >= 0 else "-"
     s_hi = "+" if hi >= 0 else "-"
     core = f"$[{s_lo}{abs(lo):.1f},\\, {s_hi}{abs(hi):.1f}]\\%$"
-    return f"\\textbf{{{core}}}" if bold else core
+    return f"{{\\boldmath{core}}}" if bold else core
 
 
 def _pick_first_key(d: dict[str, Any], candidates: tuple[str, ...]) -> tuple[str, Any] | tuple[None, None]:
@@ -289,19 +293,33 @@ def build_fig1_xr1_lead_baselines(
         "ours": "D",
     }
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.4), gridspec_kw={"wspace": 0.48})
+    fig, axes = plt.subplots(1, 2, figsize=(15.4, 5.5), gridspec_kw={"wspace": 0.51})
 
-    def _plot_forest(ax: plt.Axes, rows: list[dict], title: str, xlim: tuple[float, float], oracle_x: float | None = None):
+    def _plot_forest(
+        ax: plt.Axes,
+        rows: list[dict],
+        title: str,
+        data_xlim: tuple[float, float],
+        xticks: list[int],
+        oracle_x: float | None = None,
+    ):
         y = np.arange(len(rows))
-        ax.axvline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1, label="Global Timer ($G$)")
+        # Extend right edge inside axes for a dedicated non-overlapping metric column!
+        span = data_xlim[1] - data_xlim[0]
+        full_xlim = (data_xlim[0], data_xlim[1] + 0.56 * span)
+        sep_x = data_xlim[1] + 0.02 * span
+        txt_x = data_xlim[1] + 0.05 * span
+
+        ax.axvline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1)
+        ax.axvline(sep_x, color="#CBD5E0", linestyle="-", linewidth=0.8, zorder=1)
         if oracle_x is not None:
-            ax.axvline(oracle_x, color=C_ORACLE, linestyle=":", linewidth=1.5, zorder=1, label=f"Sim. Oracle (+{oracle_x:.2f} pp)")
+            ax.axvline(oracle_x, color=C_ORACLE, linestyle=":", linewidth=1.5, zorder=1)
             ax.text(
-                oracle_x + 0.3,
+                oracle_x + 0.4,
                 0.25,
                 f"Oracle\n(+{oracle_x:.1f} pp)",
                 color=C_ORACLE,
-                fontsize=7.6,
+                fontsize=7.5,
                 fontweight="bold",
                 va="bottom",
             )
@@ -310,7 +328,7 @@ def build_fig1_xr1_lead_baselines(
             col = cat_colors[r["cat"]]
             mk = cat_markers[r["cat"]]
             is_ours = r["cat"] in ("ours", "ours_alt")
-            sig = r["ci_lo"] > 0.0
+            sig = r["ci_lo"] > 0
             if is_ours:
                 ax.axhspan(idx - 0.42, idx + 0.42, color="#EBF4FF" if r["cat"] == "ours" else "#E6FFFA", zorder=0, alpha=0.85)
             lw = 2.1 if is_ours else 1.35
@@ -326,34 +344,56 @@ def build_fig1_xr1_lead_baselines(
                 markeredgewidth=1.4,
                 zorder=3,
             )
-            # Crisp right-aligned badge outside CI
-            ann = f"{r['gain_pp']:+5.1f} pp  (rec {r['rec_pct']:.0f}%, FPR {r['fpr_pct']:.1f}%)"
+            ann = f"{r['gain_pp']:+5.1f} pp  ({r['rec_pct']:.0f}% / {r['fpr_pct']:.1f}%)"
             ax.text(
-                xlim[1] + 0.4,
+                txt_x,
                 idx,
                 ann,
                 va="center",
                 ha="left",
-                fontsize=7.5,
+                fontsize=7.4,
                 fontweight="bold" if sig else "normal",
                 color=col if sig else "#333333",
             )
-        ax.set_yticks(y)
-        ax.set_yticklabels(
-            [r["label"] for r in rows],
-            fontsize=8.3,
+        # Subtle header for the right-hand stats column
+        ax.text(
+            txt_x,
+            len(rows) - 0.12,
+            "$\\Delta$ vs $G$  (Rec / FPR)",
+            va="bottom",
+            ha="left",
+            fontsize=7.3,
+            fontweight="bold",
+            color="#4A5568",
         )
+        ax.set_yticks(y)
+        ax.set_yticklabels([r["label"] for r in rows], fontsize=8.2)
         for tick_lbl, r in zip(ax.get_yticklabels(), rows):
             if r["cat"] in ("ours", "ours_alt"):
                 tick_lbl.set_fontweight("bold")
                 tick_lbl.set_color(cat_colors[r["cat"]])
-        ax.set_xlim(xlim)
-        ax.set_ylim(-0.65, len(rows) - 0.35)
-        ax.set_xlabel("Paired Warning Lead Gain vs. Global Timer $G$ (pp, 95% Bootstrap CI)")
-        ax.set_title(title, pad=8)
+        ax.set_xlim(full_xlim)
+        ax.set_xticks(xticks)
+        ax.set_ylim(-0.65, len(rows) + 0.25)
+        ax.set_xlabel("Paired lead gain vs. same-split timer $G$ (pp, 95% CI)")
+        ax.set_title(title, pad=10)
 
-    _plot_forest(axes[0], rows_a, "(a) All 18 XR-1 Tasks (360 Rollouts, 5-Fold @ 5% FPR)", (-17.5, 21.0), oracle_x=ora_gain)
-    _plot_forest(axes[1], rows_b, "(b) True Zero-Shot Transfer: 10-Train → 8 Unseen Tasks (Zero Held-Out Data)", (-19.0, 21.5), oracle_x=None)
+    _plot_forest(
+        axes[0],
+        rows_a,
+        "(a) XR-1: 18 tasks, 360 rollouts (5-fold, 5% nominal FPR)",
+        (-17.0, 20.5),
+        [-15, -10, -5, 0, 5, 10, 15, 20],
+        oracle_x=ora_gain,
+    )
+    _plot_forest(
+        axes[1],
+        rows_b,
+        "(b) True Zero-Shot Transfer: 10-Train → 8 Unseen Tasks",
+        (-18.0, 20.5),
+        [-15, -10, -5, 0, 5, 10, 15, 20],
+        oracle_x=None,
+    )
 
     legend_handles = [
         mpatches.Patch(color=C_OURS, label="Ours (100% Black-Box)"),
@@ -366,11 +406,11 @@ def build_fig1_xr1_lead_baselines(
     fig.legend(
         handles=legend_handles,
         loc="lower center",
-        bbox_to_anchor=(0.5, -0.05),
+        bbox_to_anchor=(0.52, -0.02),
         ncol=3,
         fontsize=8.2,
     )
-    fig.subplots_adjust(left=0.19, right=0.84, bottom=0.17, top=0.90)
+    fig.subplots_adjust(left=0.17, right=0.985, bottom=0.17, top=0.90)
     return _save_fig(fig, fig_dir, "fig1_xr1_lead_baselines")
 
 
@@ -391,13 +431,13 @@ def build_fig2_perception_and_cross_vla_grasp(
     g_prop = float(t1p["grasp_transfer_10to8"]["heldout_pooled_auroc"])
     g_dit = float(t1d["grasp_transfer_10to8"]["heldout_pooled_auroc"])
     b_place = t1p.get("baseline_placement_transfer_10to8", {})
-    p_sig = float(b_place.get("siglip_3cam", {}).get("heldout_universal_any_placement_auroc", 0.5))
-    p_prop = float(b_place.get("proprio_actions", {}).get("heldout_universal_any_placement_auroc", 0.5))
-    p_dit = float(b_place.get("xr1_dit", {}).get("heldout_universal_any_placement_auroc", 0.5))
+    p_sig = b_place["siglip_3cam"]["heldout_universal_any_placement_auroc"]
+    p_prop = b_place["proprio_actions"]["heldout_universal_any_placement_auroc"]
+    p_dit = b_place["xr1_dit"]["heldout_universal_any_placement_auroc"]
     v_diag = t1p.get("vlm_destination_diagnostics_heldout8", {})
-    p_vlm_zs = float(v_diag.get("zeroshot_hand", {}).get("universal_any_placement_auroc", 0.73))
-    p_vlm_lora = float(v_diag.get("lora10_hand", {}).get("universal_any_placement_auroc", 0.78))
-    p_vlm_lora_macro = float(v_diag.get("lora10_hand", {}).get("macro_raw_auroc", 0.805))
+    p_vlm_zs = v_diag["zeroshot_hand"]["universal_any_placement_auroc"]
+    p_vlm_lora = v_diag["lora10_hand"]["universal_any_placement_auroc"]
+    p_vlm_lora_macro = v_diag["lora10_hand"]["macro_raw_auroc"]
 
     labels_a = [
         "SigLIP\n3-Cam",
@@ -415,23 +455,28 @@ def build_fig2_perception_and_cross_vla_grasp(
     ax.grid(axis="y", zorder=0)
     for i in range(len(labels_a)):
         if not np.isnan(grasp_vals[i]):
-            b1 = ax.bar(x[i] - w / 2, grasp_vals[i], w, color=C_OURS, edgecolor="#1A365D", linewidth=0.7, zorder=2, label="Universal Grasp AUROC" if i == 1 else None)
+            ax.bar(x[i] - w / 2, grasp_vals[i], w, color=C_OURS, edgecolor="#1A365D", linewidth=0.7, zorder=2, label="Universal Grasp AUROC" if i == 1 else None)
             ax.text(x[i] - w / 2, grasp_vals[i] + 0.014, f"{grasp_vals[i]:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=C_OURS)
-            b2 = ax.bar(x[i] + w / 2, place_vals[i], w, color=C_WHITEBOX, edgecolor="#7B2D00", linewidth=0.7, zorder=2, label="Universal Placement AUROC" if i == 1 else None)
+            ax.bar(x[i] + w / 2, place_vals[i], w, color=C_WHITEBOX, edgecolor="#7B2D00", linewidth=0.7, zorder=2, label="Universal Placement AUROC" if i == 1 else None)
             ax.text(x[i] + w / 2, place_vals[i] + 0.014, f"{place_vals[i]:.3f}", ha="center", va="bottom", fontsize=7.8, color="#7B2D00")
         else:
             col = C_OOD if i == 0 else C_OURS_ALT
             ec = "#4A5568" if i == 0 else "#004D4D"
             ax.bar(x[i], place_vals[i], w * 1.15, color=col, edgecolor=ec, linewidth=0.7, zorder=2, label="VLM Placement AUROC" if i == 3 else None)
-            ax.text(x[i], place_vals[i] + 0.014, f"{place_vals[i]:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold" if i >= 3 else "normal", color=ec)
-    # Mark macro per-target LoRA AUROC as diamond
-    ax.scatter([4], [p_vlm_lora_macro], marker="D", s=46, color="#FFD700", edgecolor="#004D4D", linewidth=1.1, zorder=4, label=f"LoRA Macro Target ({p_vlm_lora_macro:.3f})")
+            if i == 4:
+                ax.text(x[i], place_vals[i] - 0.025, f"{place_vals[i]:.3f}", ha="center", va="top", fontsize=7.8, fontweight="bold", color="white")
+            else:
+                ax.text(x[i], place_vals[i] + 0.014, f"{place_vals[i]:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold" if i >= 3 else "normal", color=ec)
+    # Mark macro per-target LoRA AUROC cleanly above bar
+    ax.scatter([4], [p_vlm_lora_macro], marker="D", s=48, color="#FFD700", edgecolor="#004D4D", linewidth=1.1, zorder=4, label=f"LoRA Macro Target ({p_vlm_lora_macro:.3f})")
+    ax.text(4, p_vlm_lora_macro + 0.020, f"{p_vlm_lora_macro:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#004D4D")
     ax.set_xticks(x)
     ax.set_xticklabels(labels_a, fontsize=8.2)
-    ax.set_ylim(0.38, 1.07)
+    ax.set_ylim(0.38, 1.18)
+    ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylabel("Zero-Shot Unseen-Task AUROC")
     ax.set_title("(a) Perception Dissociation (XR-1: 10-Train → 8 Unseen)", pad=8)
-    ax.legend(loc="upper left", fontsize=7.4, ncol=1)
+    ax.legend(loc="upper center", fontsize=7.3, ncol=2, columnspacing=1.0)
 
     # --- Panel B: Zero-Shot Cross-VLA Grasp Transfer (XR-1 Train-10 -> RLDX-1) ---
     ax2 = axes[1]
@@ -450,8 +495,8 @@ def build_fig2_perception_and_cross_vla_grasp(
             short = {
                 "PreSoakPan": "PreSoak\nPan\n(Seen)",
                 "LoadDishwasher": "Load\nDishw.\n(Seen)",
-                "ScrubCuttingBoard": "Scrub\nBoard*\n(Unseen)",
-                "StackBowlsCabinet": "Stack\nBowls*\n(Unseen)",
+                "ScrubCuttingBoard": "Scrub\nBoard\n(Unseen)",
+                "StackBowlsCabinet": "Stack\nBowls\n(Unseen)",
             }[tname]
             bars_lbl.append(short)
             bars_val.append(float(by_t[tname]["auroc"]))
@@ -477,16 +522,18 @@ def build_fig2_perception_and_cross_vla_grasp(
 
     for i, (val, col, ht) in enumerate(zip(bars_val, bars_col, bars_hatch)):
         ax2.bar(xb[i], val, 0.58, color=col, edgecolor="#1A202C", linewidth=0.75, hatch=ht, zorder=2)
-        ax2.text(xb[i], val + 0.013, f"{val:.3f}", ha="center", va="bottom", fontsize=7.9, fontweight="bold" if i > 0 else "normal", color="#1A202C")
+        ax2.text(xb[i], val - 0.024, f"{val:.3f}", ha="center", va="top", fontsize=7.9, fontweight="bold", color="white",
+                 bbox={"facecolor": col, "edgecolor": "none", "pad": 0.5}, zorder=4)
 
     ax2.set_xticks(xb)
     ax2.set_xticklabels(bars_lbl, fontsize=7.8)
-    ax2.set_ylim(0.38, 1.09)
+    ax2.set_ylim(0.38, 1.16)
+    ax2.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax2.set_ylabel("Zero-Shot Cross-VLA Grasp AUROC")
     ax2.set_title("(b) Cross-VLA Zero-Shot Grasp Transfer (XR-1 → RLDX-1)", pad=8)
-    ax2.legend(loc="lower right", fontsize=7.4)
+    ax2.legend(loc="upper center", fontsize=7.3, ncol=1)
 
-    fig.subplots_adjust(left=0.07, right=0.98, bottom=0.16, top=0.90)
+    fig.subplots_adjust(left=0.07, right=0.98, bottom=0.17, top=0.90)
     return _save_fig(fig, fig_dir, "fig2_perception_and_cross_vla_grasp")
 
 
@@ -531,7 +578,7 @@ def build_fig3_rldx1_cross_vla_and_stac(
     _add_base(inb, "knn_cosine_rldx_msat_k5__running_max", "In-Domain RLDX k-NN MSAT (WB)", "in_wb")
     _add_base(inb, "stac_single_exact__running_max", "Exact STAC-Single (16>8, max)", "stac")
     _add_base(inb, "stac_single_exact__running_mean", "Exact STAC-Single (16>8, mean)", "stac")
-    _add_base(inb, "stac_single_exact__cumulative_sum", "Exact STAC-Single (16>8, cumsum*)", "stac")
+    _add_base(inb, "stac_single_exact__cumulative_sum", "Exact STAC-Single (16>8, cumsum)", "stac")
 
     for key, label, cat in (
         ("xr1_blackbox__grasp_stage_only_no_vlm", "Ours ZS: Grasp Stage Only (no VLM)", "ours_alt"),
@@ -572,17 +619,18 @@ def build_fig3_rldx1_cross_vla_and_stac(
         "ours": "D",
     }
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0], "wspace": 0.34})
+    fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.35), gridspec_kw={"width_ratios": [1.52, 1.0], "wspace": 0.24})
 
-    # Panel A: Forest Plot
+    # Panel A: Forest Plot with dedicated in-axes metric column (zero bleed into Panel B)
     ax = axes[0]
     y = np.arange(len(rows))
     ax.axvline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1)
+    ax.axvline(18.5, color="#CBD5E0", linestyle="-", linewidth=0.8, zorder=1)
     ax.grid(axis="x", zorder=0)
     for idx, r in enumerate(rows):
         col = cat_col[r["cat"]]
         mk = cat_mk[r["cat"]]
-        sig = r["ci_lo"] > 0.0
+        sig = r["ci_lo"] > 0
         is_ours = r["cat"] in ("ours", "ours_alt")
         if is_ours:
             ax.axhspan(idx - 0.42, idx + 0.42, color="#EBF4FF" if r["cat"] == "ours" else "#E6FFFA", zorder=0, alpha=0.85)
@@ -599,104 +647,99 @@ def build_fig3_rldx1_cross_vla_and_stac(
         )
         star = " ★" if sig else ""
         ax.text(
-            18.5,
+            19.8,
             idx,
-            f"{r['gain_pp']:+5.1f} pp (rec {r['rec_pct']:.0f}%){star}",
+            f"{r['gain_pp']:+5.1f} pp ({r['rec_pct']:.0f}% / {r['fpr_pct']:.1f}%){star}",
             va="center",
             ha="left",
-            fontsize=7.4,
+            fontsize=7.3,
             fontweight="bold" if sig else "normal",
             color=col if sig else "#333333",
         )
+    ax.text(
+        19.8,
+        len(rows) - 0.12,
+        "$\\Delta$ vs $G$ (Rec / FPR)",
+        va="bottom",
+        ha="left",
+        fontsize=7.3,
+        fontweight="bold",
+        color="#4A5568",
+    )
     ax.set_yticks(y)
     ax.set_yticklabels([r["label"] for r in rows], fontsize=8.0)
     for tl, r in zip(ax.get_yticklabels(), rows):
         if r["cat"] in ("ours", "ours_alt"):
             tl.set_fontweight("bold")
             tl.set_color(cat_col[r["cat"]])
-    ax.set_xlim(-28.5, 18.0)
-    ax.set_ylim(-0.65, len(rows) - 0.35)
-    ax.set_xlabel("Paired Warning Lead Gain vs. Global Timer $G$ (pp, 95% CI)")
-    ax.set_title("(a) RLDX-1 Cross-VLA Warning Lead (120 Rollouts @ 10% FPR)", pad=8)
+    ax.set_xlim(-28.5, 43.0)
+    ax.set_xticks([-25, -20, -15, -10, -5, 0, 5, 10, 15])
+    ax.set_ylim(-0.65, len(rows) + 0.25)
+    ax.set_xlabel("Paired lead gain vs. same-split timer $G$ (pp, 95% CI; ★ = lower bound > 0)")
+    ax.set_title("(a) RLDX-1 warning lead (120 rollouts, 10% nominal FPR)", pad=10)
 
-    # Panel B: Failure Recall vs. Macro Lead Scatter
+    # Panel B: Failure Recall vs. Same-Split Paired Gain vs G (apples-to-apples!)
     ax2 = axes[1]
     ax2.grid(True, zorder=0)
-    g_lead = 100.0 * float(next(iter(ra.values()))["arms"]["global_timer"]["macro_lead_frac"])
-    ax2.axhline(g_lead, color=C_GLOBAL, linestyle="--", linewidth=1.0, zorder=1, label=f"Global Timer $G$ ({g_lead:.1f}%)")
+    ax2.axhline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1, label="Global Timer $G$ (0.0 pp)")
 
+    # The forest plot identifies all variants. Label representative scatter points
+    # directly and keep the two negative transferred baselines in the plotted range.
     label_offsets = {
-        "Ours ZS: Auto LLM-Graph (XR-1 LoRA)": (-4, 8),
-        "Ours ZS: Grasp Stage Only (no VLM)": (-6, -15),
-        "Exact STAC-Single (16>8, mean)": (6, 4),
-        "Exact STAC-Single (16>8, cumsum*)": (-14, -14),
-        "In-Domain RLDX SafeMLP MSAT (WB)": (6, -12),
-        "In-Domain RLDX SafeLSTM MSAT (WB)": (6, 4),
-        "ZS XR-1→RLDX SafeMLP Proprio": (6, -4),
+        "Ours ZS: Auto LLM-Graph (XR-1 LoRA)": ("LLM graph + LoRA", -8, 27, "right"),
+        "Exact STAC-Single (16>8, cumsum)": ("STAC cumulative sum", -18, 7, "right"),
+        "In-Domain RLDX SafeMLP Proprio": ("SafeMLP proprio", -8, -13, "right"),
+        "ZS XR-1→RLDX Mahalanobis SigLIP": ("Mahalanobis SigLIP", 7, 5, "left"),
+        "ZS XR-1→RLDX Mahalanobis Proprio": ("Mahalanobis proprio", -7, -11, "right"),
     }
     for r in rows:
         col = cat_col[r["cat"]]
         mk = cat_mk[r["cat"]]
-        sig = r["ci_lo"] > 0.0
+        sig = r["ci_lo"] > 0
         if mk == "x":
-            ax2.scatter(
-                r["rec_pct"],
-                r["lead_pct"],
-                marker=mk,
-                s=55,
-                color=col,
-                linewidth=1.5,
-                zorder=3,
-            )
+            ax2.scatter(r["rec_pct"], r["gain_pp"], marker=mk, s=55, color=col, linewidth=1.5, zorder=3)
         else:
             ax2.scatter(
                 r["rec_pct"],
-                r["lead_pct"],
+                r["gain_pp"],
                 marker=mk,
-                s=85 if sig else 55,
+                s=92 if sig else 56,
                 facecolor=col if sig else "white",
                 edgecolor=col,
                 linewidth=1.5,
                 zorder=4 if sig else 3,
             )
         if r["label"] in label_offsets:
-            dx, dy = label_offsets[r["label"]]
-            short = (
-                r["label"]
-                .replace("Ours ZS: Auto LLM-Graph (XR-1 LoRA)", "Ours ZS (Auto LLM+LoRA)\n6.5% FPR, CI > 0")
-                .replace("Ours ZS: Grasp Stage Only (no VLM)", "Ours ZS (Grasp Only)")
-                .replace("Exact STAC-Single (16>8, mean)", "STAC-Single (mean)")
-                .replace("Exact STAC-Single (16>8, cumsum*)", "STAC-Single (cumsum*)")
-                .replace("In-Domain RLDX SafeMLP MSAT (WB)", "SafeMLP MSAT (in-dom)")
-                .replace("In-Domain RLDX SafeLSTM MSAT (WB)", "SafeLSTM MSAT (in-dom)")
-                .replace("ZS XR-1→RLDX SafeMLP Proprio", "ZS SafeMLP Proprio")
-            )
+            short, dx, dy, ha = label_offsets[r["label"]]
             ax2.annotate(
                 short,
-                (r["rec_pct"], r["lead_pct"]),
+                (r["rec_pct"], r["gain_pp"]),
                 xytext=(dx, dy),
                 textcoords="offset points",
-                fontsize=7.3,
+                ha=ha,
+                fontsize=7.2,
                 fontweight="bold" if sig else "normal",
                 color=col if sig else "#333333",
+                arrowprops={"arrowstyle": "-", "color": col, "lw": 0.7},
             )
 
-    ax2.set_xlim(0, 106)
-    ax2.set_ylim(0, 22.5)
+    ax2.set_xlim(0, 107)
+    ax2.margins(y=0.18)
     ax2.set_xlabel("Failure Warning Recall (%)")
-    ax2.set_ylabel("Macro Warning Lead (% of Horizon)")
-    ax2.set_title("(b) Recall vs. Warning Lead Tradeoff on RLDX-1", pad=8)
-    ax2.legend(loc="lower right", fontsize=7.6)
+    ax2.set_ylabel("Same-Split Paired Gain vs. Global Timer $G$ (pp)")
+    ax2.set_title("(b) Recall vs. Paired Gain Tradeoff on RLDX-1", pad=10)
+    ax2.legend(loc="lower center", fontsize=7.6)
 
     handles = [
-        mpatches.Patch(color=C_OURS, label="Ours Zero-Shot (ONLY 95% CI > 0 ★)"),
+        mpatches.Patch(color=C_OURS, label="Transferred LoRA monitor"),
+        mpatches.Patch(color=C_OURS_ALT, label="Grasp / base VLM monitors"),
         mpatches.Patch(color=C_AMBER, label="Exact Official STAC-Single (16 > 8)"),
         mpatches.Patch(color=C_WHITEBOX, label="In-Domain RLDX White-Box MSAT"),
         mpatches.Patch(color=C_BLACKBOX_B, label="In-Domain RLDX Black-Box"),
         mpatches.Patch(color=C_OOD, label="Zero-Shot Transferred Baselines"),
     ]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.05), ncol=3, fontsize=8.0)
-    fig.subplots_adjust(left=0.22, right=0.97, bottom=0.17, top=0.90)
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.52, -0.02), ncol=3, fontsize=8.0)
+    fig.subplots_adjust(left=0.21, right=0.985, bottom=0.17, top=0.90)
     return _save_fig(fig, fig_dir, "fig3_rldx1_cross_vla_and_stac")
 
 
@@ -717,12 +760,13 @@ def build_fig4_test2_self_correction_and_gate(
     uni = mp["univariate_wins"]
     clf = mp["paired_classifiers"]
     n_pairs = int(mp["n_valid_pairs"])
+    n_tasks = sum(counts["pairs"] > 0 for counts in t2["cohort_counts"]["by_task"].values())
 
     feat_specs = [
-        ("vlm_logit_delta", "VLM Logit $\\Delta$ (window)"),
-        ("vlm_logit_delta_onset", "VLM Logit $\\Delta$ (onset)"),
-        ("vlm_logit_last", "VLM Final Logit"),
         ("prop_state_drift_conf", "Proprio State Drift"),
+        ("vlm_logit_last", "VLM Final Logit"),
+        ("vlm_logit_delta_onset", "VLM Logit $\\Delta$ (onset)"),
+        ("vlm_logit_delta", "VLM Logit $\\Delta$ (window)"),
     ]
     y = np.arange(len(feat_specs))
     h = 0.34
@@ -744,12 +788,13 @@ def build_fig4_test2_self_correction_and_gate(
 
     ax.set_yticks(y)
     ax.set_yticklabels([lbl for _, lbl in feat_specs], fontsize=8.4)
-    ax.set_xlim(-10.8, 15.8)
+    ax.set_xlim(-10.8, 16.5)
+    ax.set_ylim(-0.65, 4.15)
     ax.set_xlabel("Mean Signal Value over Equal-Duration Mistake Window")
-    ax.set_title(f"(a) Test-2 Matched Pairs (n={n_pairs}, 8 Tasks, Pre-Restore)", pad=8)
-    ax.legend(loc="lower left", fontsize=7.6)
+    ax.set_title(f"(a) Test-2 Matched Pairs (n={n_pairs}, {n_tasks} Tasks, Pre-Restore)", pad=8)
+    ax.legend(loc="upper center", ncol=2, fontsize=7.5, columnspacing=1.0)
 
-    # Compact inset callout for unseen-task LOTO AUROC
+    # Compact inset callout placed in empty bottom-left whitespace (next to positive Proprio Drift bars!)
     vlm_loto = float(clf.get("visual_vlm_dynamics", {}).get("loto_auroc", 0.0))
     fused_loto = float(clf.get("fused_continuation", {}).get("loto_auroc", 0.0))
     clk_loto = float(clf.get("same_input_clock", {}).get("loto_auroc", 0.0))
@@ -760,14 +805,14 @@ def build_fig4_test2_self_correction_and_gate(
         f"• Clock Control:   {clk_loto:.3f}"
     )
     ax.text(
-        0.97,
-        0.05,
+        0.025,
+        0.04,
         box_txt,
         transform=ax.transAxes,
-        ha="right",
+        ha="left",
         va="bottom",
-        fontsize=7.5,
-        bbox={"boxstyle": "round,pad=0.4", "facecolor": "#F8FAFC", "edgecolor": C_OURS, "linewidth": 0.9},
+        fontsize=7.3,
+        bbox={"boxstyle": "round,pad=0.35", "facecolor": "#F8FAFC", "edgecolor": C_OURS, "linewidth": 0.9},
     )
 
     # --- Panel B: Step 3A Closed-Loop Realized FPR vs. Throughput (Test-1 + Test-2 Gate) ---
@@ -795,45 +840,36 @@ def build_fig4_test2_self_correction_and_gate(
         ("ours_blackbox_gv__vlm_gate_d0.5", "Ours Black-Box + Test-2 VLM Gate", C_OURS, "D", "-"),
         ("oracle_full__ungated", "Simulator Oracle (ceiling)", C_ORACLE, "*", ":"),
     ]
-    pts_map: dict[str, tuple[list[float], list[float]]] = {}
     for ckey, lbl, col, mk, ls in curves:
         xs, ys = _trace(ckey)
         if xs:
-            pts_map[ckey] = (xs, ys)
-            ax2.plot(xs, ys, color=col, linestyle=ls, marker=mk, markersize=6.2 if "vlm_gate" in ckey else 5.2, linewidth=2.2 if "vlm_gate" in ckey else 1.4, label=lbl, zorder=4 if "vlm_gate" in ckey else 3)
+            highlight = ckey == "ours_blackbox_gv__vlm_gate_d0.5"
+            ax2.plot(xs, ys, color=col, linestyle=ls, marker=mk,
+                     markersize=6.2 if highlight else 5.2, linewidth=2.2 if highlight else 1.4,
+                     label=lbl, zorder=4 if highlight else 3)
 
-    # Annotate Test-2 gate rescue arrows at alpha=0.10 (idx 1) and alpha=0.20 (idx 3)
-    if "ours_blackbox_gv__ungated" in pts_map and "ours_blackbox_gv__vlm_gate_d0.5" in pts_map:
-        ux, uy = pts_map["ours_blackbox_gv__ungated"]
-        gx, gy = pts_map["ours_blackbox_gv__vlm_gate_d0.5"]
-        for ak, note, offs in (("alpha_0.10", "Gate rescues 3/18 FA\n+5.3% vs G (CI > 0)", (-42, 16)), ("alpha_0.20", "Gate rescues 7/42 FA\n(0 missed failures!)", (-78, 12))):
-            if ak in alphas_avail:
-                idx = alphas_avail.index(ak)
-                if idx < len(ux) and idx < len(gx):
-                    ax2.annotate(
-                        "",
-                        xy=(gx[idx], gy[idx]),
-                        xytext=(ux[idx], uy[idx]),
-                        arrowprops={"arrowstyle": "->", "color": C_OURS, "lw": 1.6, "connectionstyle": "arc3,rad=0.22"},
-                        zorder=5,
-                    )
-                    ax2.annotate(
-                        note,
-                        xy=(gx[idx], gy[idx]),
-                        xytext=offs,
-                        textcoords="offset points",
-                        fontsize=7.3,
-                        fontweight="bold",
-                        color=C_OURS,
-                        arrowprops={"arrowstyle": "-", "color": C_OURS, "lw": 0.7, "alpha": 0.7},
-                        bbox={"boxstyle": "round,pad=0.25", "facecolor": "#EBF4FF", "edgecolor": C_OURS, "linewidth": 0.7},
-                    )
+    for ak, offset in (("alpha_0.10", (-62, 24)), ("alpha_0.20", (-52, 54))):
+        block = cl["by_alpha"].get(ak, {})
+        controllers = block.get("controllers", {})
+        gate = controllers.get("ours_blackbox_gv__vlm_gate_d0.5")
+        ungated = controllers.get("ours_blackbox_gv__ungated")
+        if gate is None or ungated is None:
+            continue
+        point = (100 * gate["realized_fpr"], gate["macro_throughput_per_hour"])
+        start = (100 * ungated["realized_fpr"], ungated["macro_throughput_per_hour"])
+        avoided = ungated["false_aborts"] - gate["false_aborts"]
+        note = f"α = {ak.split('_')[1]}\n{avoided}/{ungated['false_aborts']} false aborts avoided"
+        ax2.annotate("", xy=point, xytext=start,
+                     arrowprops={"arrowstyle": "->", "color": C_OURS, "lw": 1.4, "connectionstyle": "arc3,rad=0.22"})
+        ax2.annotate(note, xy=point, xytext=offset, textcoords="offset points", fontsize=7.3,
+                     color=C_OURS, arrowprops={"arrowstyle": "->", "color": C_OURS, "lw": 0.9},
+                     bbox={"boxstyle": "round,pad=0.25", "facecolor": "#EBF4FF", "edgecolor": C_OURS, "lw": 0.7})
 
     ax2.set_xlabel("Realized False-Abort Rate on Successes (%)")
     ax2.set_ylabel("Closed-Loop Throughput (Successes / Hour)")
-    ax2.set_title("(b) Closed-Loop Synergy: Test-1 + Test-2 VLM Recovery Gate", pad=8)
+    ax2.set_title("(b) Estimated throughput with the VLM recovery gate", pad=8)
     ax2.set_xlim(1.5, 24.0)
-    ax2.set_ylim(25.5, 32.8)
+    ax2.set_ylim(25.5, 33.6)
     ax2.legend(loc="lower right", fontsize=7.3)
 
     fig.subplots_adjust(left=0.14, right=0.98, bottom=0.14, top=0.90)
@@ -878,7 +914,7 @@ def build_fig5_closed_loop_budget_and_reset(
         sr_2h_ours = 100.0 * float(a10["ours_blackbox_gv__vlm_gate_d0.5"]["macro_budget_sr"]["2.0H"])
         sr_2h_nm = nm_sr[1]
         ax.annotate(
-            f"2.0H: {sr_2h_ours:.1f}%\n(+{sr_2h_ours - sr_2h_nm:.1f} pp)",
+            f"2.0H: {sr_2h_ours:.1f}%\n({sr_2h_ours - sr_2h_nm:+.1f} pp)",
             xy=(2.0, sr_2h_ours),
             xytext=(2.35, sr_2h_ours - 7.5),
             fontsize=7.8,
@@ -906,7 +942,7 @@ def build_fig5_closed_loop_budget_and_reset(
     p0 = xr0["by_alpha"]["alpha_0.10"]["paired_vs_no_monitor"]
     groups.append(
         (
-            "XR-1 All-18\n(R = 0 steps)",
+            "XR-1, gated monitor\n(R = 0 steps)",
             [
                 ("Global Timer", p0["global_timer"], C_GLOBAL),
                 ("SafeMLP DiT", p0["safe_mlp_dit__raw"], C_WHITEBOX),
@@ -919,7 +955,7 @@ def build_fig5_closed_loop_budget_and_reset(
         p60 = xr60["by_alpha"]["alpha_0.10"]["paired_vs_no_monitor"]
         groups.append(
             (
-                "XR-1 All-18\n(R = 60 = 3.0s reset)",
+                "XR-1, gated monitor\n(R = 60 steps / 3 s)",
                 [
                     ("Global Timer", p60["global_timer"], C_GLOBAL),
                     ("SafeMLP DiT", p60["safe_mlp_dit__raw"], C_WHITEBOX),
@@ -930,13 +966,13 @@ def build_fig5_closed_loop_budget_and_reset(
     # Group 3: RLDX-1 6-task (alpha=0.10, zero RLDX training)
     if rldx0 and "alpha_0.10" in rldx0["by_alpha"]:
         pr = rldx0["by_alpha"]["alpha_0.10"]["paired_vs_no_monitor"]
-        r_ours_key = "ours_xr1_zeroshot_llm_lora10__vlm_gate_d0.5"
+        r_ours_key = "ours_xr1_zeroshot_llm_lora10__ungated"
         if r_ours_key not in pr:
-            r_ours_key = "ours_xr1_zeroshot_llm_lora10__ungated"
+            r_ours_key = "ours_xr1_zeroshot_llm_lora10__vlm_gate_d0.5"
         r_safe_key = "safe_mlp_rldx_msat__raw"
         groups.append(
             (
-                "RLDX-1 6-Task\n(Zero-Shot XR-1→RLDX)",
+                "RLDX-1, transferred monitor\n(" + ("ungated" if r_ours_key.endswith("__ungated") else "gated") + ", R = 0 steps)",
                 [
                     ("Global Timer", pr["global_timer"], C_GLOBAL),
                     ("SafeMLP MSAT", pr[r_safe_key], C_WHITEBOX),
@@ -961,22 +997,24 @@ def build_fig5_closed_loop_budget_and_reset(
                 "Global Timer": "Global Timer ($G$)",
                 "SafeMLP DiT": "White-Box SafeMLP (DiT / MSAT)",
                 "SafeMLP MSAT": "White-Box SafeMLP (DiT / MSAT)",
-                "Ours + Gate": "Ours Black-Box (+ Test-2 Gate)",
-                "Ours ZS": "Ours Black-Box (+ Test-2 Gate)",
+                "Ours + Gate": "Physical monitor",
+                "Ours ZS": "Physical monitor",
             }[name]
             if canon not in seen_lbl:
                 leg_lbl = canon
                 seen_lbl.add(canon)
             ax2.bar(pos, val, bw * 0.92, color=col, edgecolor="#1A202C", linewidth=0.7, zorder=2, label=leg_lbl)
             ax2.errorbar(pos, val, yerr=[[err_lo], [err_hi]], fmt="none", ecolor="#1A202C", elinewidth=1.1, capsize=2.8, zorder=3)
-            y_txt = (hi + 1.2) if val >= 0 else (lo - 3.6)
-            ax2.text(pos, y_txt, f"{val:+.1f}%", ha="center", va="bottom", fontsize=7.4, fontweight="bold" if col == C_OURS else "normal", color=col)
+            if val >= 0:
+                ax2.text(pos, hi + 1.3, f"{val:+.1f}%", ha="center", va="bottom", fontsize=7.4, fontweight="bold" if col == C_OURS else "normal", color=col)
+            else:
+                ax2.text(pos, lo - 1.5, f"{val:+.1f}%", ha="center", va="top", fontsize=7.4, color=col)
 
     ax2.set_xticks(gx)
     ax2.set_xticklabels([g[0] for g in groups], fontsize=8.3)
     ax2.set_ylabel("Throughput Gain vs. Unmonitored (%, 95% CI)")
     ax2.set_title("(b) Reset-Overhead Robustness & Cross-VLA Closed-Loop Gain", pad=8)
-    ax2.set_ylim(-22, 48)
+    ax2.set_ylim(-26, 49)
     ax2.legend(loc="upper right", fontsize=7.4)
 
     fig.subplots_adjust(left=0.07, right=0.98, bottom=0.15, top=0.90)
@@ -986,6 +1024,19 @@ def build_fig5_closed_loop_budget_and_reset(
 # =============================================================================
 # FIGURE 6: Step 3B Live Online Closed-Loop XR-1 + Qwen3-VL & Real-Time Latency
 # =============================================================================
+def _false_abort(session: dict, arm_key: str) -> bool:
+    reference = session["arms"]["unmonitored"]
+    arm = session["arms"][arm_key]
+    if not reference["session_succeeded"] or not arm["num_aborts"]:
+        return False
+    if not arm["session_succeeded"]:
+        return True
+    reference_attempts = reference.get("attempts", [])
+    arm_attempts = arm.get("attempts", [])
+    return bool(reference_attempts and arm_attempts and reference_attempts[0].get("succeeded")
+                and arm_attempts[0].get("aborted"))
+
+
 def build_fig6_live_online_closed_loop_and_latency(
     data: dict[str, Any], fig_dir: Path
 ) -> list[str]:
@@ -995,7 +1046,7 @@ def build_fig6_live_online_closed_loop_and_latency(
     tasks = live["tasks"]
     lat = live["realtime_latency"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.45), gridspec_kw={"width_ratios": [1.15, 1.15, 1.05], "wspace": 0.30})
+    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.45), gridspec_kw={"width_ratios": [1.15, 1.15, 1.05], "wspace": 0.44})
 
     # --- Panel A: Per-Task & Overall Live Throughput + Session SR ---
     ax = axes[0]
@@ -1025,30 +1076,32 @@ def build_fig6_live_online_closed_loop_and_latency(
         pos = x + (ai - 1) * bw
         ax.bar(pos, vals, bw * 0.92, color=col, edgecolor="#1A202C", linewidth=0.7, label=albl, zorder=2)
         for px, pv, sr_s in zip(pos, vals, srs):
-            ax.text(px, pv + 0.9, sr_s, ha="center", va="bottom", fontsize=6.9, fontweight="bold" if akey == "ours_blackbox_gated" else "normal", color="#1A202C")
+            ax.text(px, pv + 0.9, sr_s, ha="center", va="bottom", rotation=90, fontsize=7.0, fontweight="bold" if akey == "ours_blackbox_gated" else "normal", color="#1A202C")
 
     ax.axvline(len(tasks) - 0.5, color="#A0AEC0", linestyle=":", linewidth=1.0)
     ax.set_xticks(x)
     ax.set_xticklabels(x_lbls, fontsize=8.0)
-    ax.set_ylim(0, 64)
+    ax.margins(y=0.22)
     ax.set_ylabel("Live Throughput (Successes / Hour)")
-    ax.set_title("(a) Live Online Closed-Loop (24 Paired Unseen Sessions)", pad=8)
+    ax.set_title(f"(a) Live throughput ({live['num_sessions_total']} paired sessions)", pad=8)
     ax.legend(loc="upper right", fontsize=7.4)
 
     # --- Panel B: Exact Paired Session-Level Step Savings ---
     ax2 = axes[1]
-    ax2.axhline(0.0, color="#444444", linestyle="-", linewidth=0.9, zorder=1)
     ax2.grid(axis="y", zorder=0)
 
     if sessions:
+        ax2.axhline(0.0, color="#444444", linewidth=0.9, zorder=1)
         # Order sessions by task then session index
-        ordered = sorted(sessions, key=lambda r: (r["task"], r["session_idx"]))
-        sx = np.arange(len(ordered))
+        ordered = sorted(sessions, key=lambda r: (tasks.index(r["task"]), r["session_idx"]))
+        n_reference_success = sum(r["arms"]["unmonitored"]["session_succeeded"] for r in ordered)
+        n_timer_fa = sum(_false_abort(r, "global_timer") for r in ordered)
+        n_ours_fa = sum(_false_abort(r, "ours_blackbox_gated") for r in ordered)
         # Compute paired delta = (unmon_steps - arm_steps) / budget_steps * 100
         # Mark rescues & false aborts!
         g_deltas, o_deltas = [], []
         o_wins = o_losses = o_ties = 0
-        for idx, rec in enumerate(ordered):
+        for rec in ordered:
             B = float(rec["budget_steps"])
             u = rec["arms"]["unmonitored"]
             g = rec["arms"]["global_timer"]
@@ -1071,20 +1124,32 @@ def build_fig6_live_online_closed_loop_and_latency(
             else:
                 o_ties += 1
 
-        # Draw global_timer false-kill markers (red x) and deltas
+        # Mark paired changes and false aborts using the same rule as Table 6.
         for idx, rec in enumerate(ordered):
-            u_s = rec["arms"]["unmonitored"]["session_succeeded"]
-            g_s = rec["arms"]["global_timer"]["session_succeeded"]
-            o_s = rec["arms"]["ours_blackbox_gated"]["session_succeeded"]
+            u_rec = rec["arms"]["unmonitored"]
+            o_rec = rec["arms"]["ours_blackbox_gated"]
+            u_s = u_rec["session_succeeded"]
+            o_s = o_rec["session_succeeded"]
+            g_is_fa = _false_abort(rec, "global_timer")
 
-            ax2.scatter(idx - 0.16, g_deltas[idx], marker="x" if (u_s and not g_s) else "s", s=34 if (u_s and not g_s) else 20, color=C_FAIL if (u_s and not g_s) else C_WHITEBOX, alpha=0.85, zorder=3, label=("$G$ false abort (3/17)" if (u_s and not g_s) else "$G$ step saving"))
+            ax2.scatter(
+                idx - 0.16,
+                g_deltas[idx],
+                marker="x" if g_is_fa else "s",
+                s=44 if g_is_fa else 20,
+                color=C_FAIL if g_is_fa else C_WHITEBOX,
+                linewidth=1.7 if g_is_fa else 0.9,
+                alpha=0.92,
+                zorder=4 if g_is_fa else 3,
+                label=(f"$G$ false abort ({n_timer_fa}/{n_reference_success})" if g_is_fa else "$G$ step saving"),
+            )
             if o_deltas[idx] != 0.0:
                 ax2.vlines(idx + 0.16, 0, o_deltas[idx], color=C_OURS, linewidth=2.0, zorder=3)
             ax2.scatter(
                 idx + 0.16,
                 o_deltas[idx],
                 marker="*" if (o_s and not u_s) else "D",
-                s=115 if (o_s and not u_s) else 28,
+                s=120 if (o_s and not u_s) else 28,
                 color=C_RESCUE if (o_s and not u_s) else C_OURS,
                 edgecolor="#1A202C" if (o_s and not u_s) else C_OURS,
                 linewidth=0.7,
@@ -1093,9 +1158,11 @@ def build_fig6_live_online_closed_loop_and_latency(
             )
             if o_s and not u_s:
                 ax2.annotate(
-                    "Live Rescue!\nWaffleReheat s03\n(Fail→Succ)",
+                    f"{rec['task']} s{rec['session_idx']:02d}\nFailure → success",
                     xy=(idx + 0.16, o_deltas[idx]),
-                    xytext=(idx - 7.8, o_deltas[idx] + 5.0),
+                    xytext=(-8, 13),
+                    textcoords="offset points",
+                    ha="right",
                     fontsize=7.2,
                     fontweight="bold",
                     color=C_RESCUE,
@@ -1104,18 +1171,22 @@ def build_fig6_live_online_closed_loop_and_latency(
                 )
 
         # Task dividers
-        for bi in (5.5, 11.5, 17.5):
-            ax2.axvline(bi, color="#CBD5E0", linestyle=":", linewidth=0.9)
-        task_centers = [2.5, 8.5, 14.5, 20.5]
-        ax2.set_xticks(task_centers)
-        ax2.set_xticklabels([short_map.get(t, t).replace("\n", " ") for t in tasks], fontsize=7.6)
-        ax2.set_ylim(-48, 36)
+        present_tasks = list(dict.fromkeys(rec["task"] for rec in ordered))
+        sizes = [sum(rec["task"] == task for rec in ordered) for task in present_tasks]
+        ends = np.cumsum(sizes) - 0.5
+        for edge in ends[:-1]:
+            ax2.axvline(edge, color="#CBD5E0", linestyle=":", linewidth=0.9)
+        ax2.set_xticks(ends - np.array(sizes) / 2)
+        ax2.set_xticklabels([short_map.get(t, t) for t in present_tasks], fontsize=7.6)
+        ax2.margins(y=0.23)
         ax2.text(
             0.03,
-            0.05,
-            f"Ours vs. Unmonitored:\n{o_wins}W – {o_losses}L – {o_ties}T (0/17 FA)",
+            0.96,
+            f"{o_wins} wins, {o_losses} losses, {o_ties} ties\n{n_ours_fa}/{n_reference_success} false aborts",
             transform=ax2.transAxes,
-            fontsize=7.5,
+            ha="left",
+            va="top",
+            fontsize=7.4,
             fontweight="bold",
             color=C_OURS,
             bbox={"boxstyle": "round,pad=0.3", "facecolor": "#EBF4FF", "edgecolor": C_OURS, "lw": 0.8},
@@ -1127,6 +1198,8 @@ def build_fig6_live_online_closed_loop_and_latency(
             if ll not in dedup:
                 dedup[ll] = hh
         ax2.legend(dedup.values(), dedup.keys(), loc="lower right", fontsize=6.9)
+        ax2.set_ylabel("Steps saved vs. unmonitored (% of budget)")
+        ax2.set_title(f"(b) Paired step savings ({len(ordered)} sessions)", pad=8)
     else:
         # Fallback: show aggregate steps/success bar comparison when individual sessions aren't unpacked
         arm_k = ("unmonitored", "global_timer", "ours_blackbox_gated")
@@ -1135,9 +1208,7 @@ def build_fig6_live_online_closed_loop_and_latency(
         ax2.set_xticks([0, 1, 2])
         ax2.set_xticklabels(["Unmon.", "Global $G$", "Ours Live"])
         ax2.set_ylabel("Pooled Env Steps / Success")
-
-    ax2.set_ylabel("Paired Step Saving vs. Unmonitored (% of $B$)")
-    ax2.set_title("(b) Exact Paired Session Fidelity (19/19 Exact Ties)", pad=8)
+        ax2.set_title("(b) Pooled steps per success", pad=8)
 
     # --- Panel C: Real-Time H100 Control Cycle Latency Budget (800 ms chunk) ---
     ax3 = axes[2]
@@ -1151,13 +1222,16 @@ def build_fig6_live_online_closed_loop_and_latency(
     tot_sync = xr1_ms + vlm_amort + mlp_ms + log_ms
     headroom = max(0.0, 800.0 - tot_sync)
 
-    # Top bar: 800 ms cycle budget decomposition
+    # Top bar: 800 ms cycle budget decomposition with inline segment labels
     y_cyc = 3.2
-    ax3.barh(y_cyc, xr1_ms, height=0.55, color="#718096", edgecolor="#1A202C", lw=0.7, label=f"XR-1 Policy ({xr1_ms:.0f} ms)")
-    ax3.barh(y_cyc, vlm_amort, left=xr1_ms, height=0.55, color=C_OURS, edgecolor="#1A202C", lw=0.7, label=f"Qwen3-VL / 2 ({vlm_amort:.1f} ms)")
-    ax3.barh(y_cyc, mlp_ms + log_ms, left=xr1_ms + vlm_amort, height=0.55, color=C_AMBER, edgecolor="#1A202C", lw=0.7, label=f"MLP+Logic ({mlp_ms+log_ms:.2f} ms)")
-    ax3.barh(y_cyc, headroom, left=tot_sync, height=0.55, color="#E2E8F0", edgecolor="#A0AEC0", lw=0.7, hatch="..", label=f"Headroom ({headroom:.0f} ms)")
-    ax3.axvline(800.0, color=C_FAIL, linestyle="--", linewidth=1.2, zorder=4)
+    ax3.barh(y_cyc, xr1_ms, height=0.58, color="#718096", edgecolor="#1A202C", lw=0.7)
+    ax3.barh(y_cyc, vlm_amort, left=xr1_ms, height=0.58, color=C_OURS, edgecolor="#1A202C", lw=0.7)
+    ax3.barh(y_cyc, mlp_ms + log_ms, left=xr1_ms + vlm_amort, height=0.58, color=C_AMBER, edgecolor="#1A202C", lw=0.7)
+    ax3.barh(y_cyc, headroom, left=tot_sync, height=0.58, color="#EDF2F7", edgecolor="#A0AEC0", lw=0.7, hatch="..")
+    ax3.text(xr1_ms * 0.5, y_cyc, f"XR-1\n{xr1_ms:.0f} ms", ha="center", va="center", fontsize=7.1, fontweight="bold", color="white")
+    ax3.text(xr1_ms + vlm_amort * 0.5, y_cyc, f"VLM/2\n{vlm_amort:.0f} ms", ha="center", va="center", fontsize=6.9, fontweight="bold", color="white")
+    ax3.text(tot_sync + headroom * 0.5, y_cyc, f"Free\n{headroom:.0f} ms", ha="center", va="center", fontsize=7.0, fontweight="bold", color="#4A5568")
+    ax3.vlines(800.0, y_cyc - 0.39, y_cyc + 0.32, color=C_FAIL, linestyle="--", linewidth=1.2, zorder=4)
     ax3.text(800.0 - 8, y_cyc + 0.36, "800 ms Cycle\n(20 Hz × 16)", ha="right", va="bottom", fontsize=7.2, fontweight="bold", color=C_FAIL)
 
     # Lower horizontal bars: individual component mean & p95 latency
@@ -1179,25 +1253,14 @@ def build_fig6_live_online_closed_loop_and_latency(
     ax3.set_yticklabels([c[0] for c in comp_rows] + ["800 ms Cycle\n(Amortized)"], fontsize=7.9)
     ax3.set_xlim(0, 865)
     ax3.set_ylim(-0.45, 4.15)
-    ax3.set_xlabel("Live H100 Latency (ms; bar=mean, tick=p95)")
-    ax3.set_title("(c) Real-Time Latency (16.5% of Cycle Budget)", pad=8)
+    ax3.set_title("(c) Mean latency per 800 ms cycle", pad=8)
 
-    # Net wall-clock callout badge
+    # Measured end-to-end wall time, including synchronous monitor inference.
     u_ws = float(arms["unmonitored"]["total_wall_sec"]) / max(1, int(arms["unmonitored"]["session_successes"]))
     o_ws = float(arms["ours_blackbox_gated"]["total_wall_sec"]) / max(1, int(arms["ours_blackbox_gated"]["session_successes"]))
     pct_diff = 100.0 * (o_ws - u_ws) / u_ws
-    ax3.text(
-        0.98,
-        0.04,
-        f"Sync wall-clock / success:\nOurs {o_ws:.1f}s vs Unmon {u_ws:.1f}s ({pct_diff:+.1f}%)",
-        transform=ax3.transAxes,
-        ha="right",
-        va="bottom",
-        fontsize=7.2,
-        fontweight="bold",
-        color=C_OURS,
-        bbox={"boxstyle": "round,pad=0.28", "facecolor": "#EBF4FF", "edgecolor": C_OURS, "lw": 0.8},
-    )
+    ax3.set_xlabel(f"H100 latency (ms; bar = mean, tick = p95)\n"
+                   f"Wall time/success: {o_ws:.1f} s vs. {u_ws:.1f} s unmonitored ({pct_diff:+.1f}%)")
 
     fig.subplots_adjust(left=0.05, right=0.98, bottom=0.15, top=0.90)
     return _save_fig(fig, fig_dir, "fig6_live_online_closed_loop_and_latency")
@@ -1211,6 +1274,12 @@ def _write_table(tab_dir: Path, filename: str, content: str) -> str:
     out = tab_dir / filename
     out.write_text(content.strip() + "\n")
     return str(out)
+
+
+def _timer_cells(timer: dict) -> str:
+    return (f"{100*timer['macro_lead_frac']:.2f}\\% & "
+            f"{100*timer['realized_fpr']:.1f}\\% / {100*timer['failure_recall']:.0f}\\% & "
+            "$0.00$ & ---")
 
 
 def generate_table1_xr1(data: dict[str, Any], tab_dir: Path) -> str:
@@ -1248,21 +1317,22 @@ def generate_table1_xr1(data: dict[str, Any], tab_dir: Path) -> str:
         ld = f"\\textbf{{{100*a['macro_lead_frac']:.2f}\\%}}" if bold else f"{100*a['macro_lead_frac']:.2f}\\%"
         return (
             f"{ld} & {100*a['realized_fpr']:.1f}\\% / {100*a['failure_recall']:.0f}\\% & "
-            f"{_fmt_signed_pp(d['mean_gain_frac'], bold or sig)} & {_fmt_ci_pp(d['ci95_frac'], bold or sig)}"
+            f"{_fmt_signed_pp(d['mean_gain_frac'], sig)} & {_fmt_ci_pp(d['ci95_frac'], sig)}"
         )
 
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{\textbf{XR-1 18-Task Warning Lead (360 Rollouts, 5\% Nominal FPR).} Left: All-18-task 5-fold split-conformal evaluation. Right: Protocol 2B true zero-shot transfer (fit \& calibrated strictly on 10 Train tasks, \emph{zero} held-out data on 8 unseen tasks). All baselines are evaluated with channel-aligned global floor ($+G_{\text{al}}$) or standalone raw (shown where higher). Bold indicates strictly positive 95\% task-clustered bootstrap CI over Global Timer $G$.}",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\caption{\textbf{XR-1 warning lead at 5\% nominal false-positive rate (FPR).} Left, five-fold evaluation on 18 tasks (360 rollouts). Right, transfer from 10 training tasks to eight unseen tasks. Lead is a percentage of the task horizon. Each gain is paired against the timer $G$ for its evaluation split. Bold gains have a strictly positive lower 95\% task-bootstrap confidence bound.}",
         r"\label{tab:xr1_main_test1}",
-        r"\resizebox{\textwidth}{!}{%",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
         r"\begin{tabular}{llcccc|cccc}",
         r"\toprule",
         r" & & \multicolumn{4}{c|}{\textbf{All 18 Tasks (360 Rollouts, 5-Fold)}} & \multicolumn{4}{c}{\textbf{Proto 2B True Zero-Shot (10$\to$8 Unseen)}} \\",
         r"\textbf{Method} & \textbf{Access} & \textbf{Lead} & \textbf{FPR / Rec} & \textbf{$\Delta$ vs.\ $G$} & \textbf{95\% CI (pp)} & \textbf{Lead} & \textbf{FPR / Rec} & \textbf{$\Delta$ vs.\ $G$} & \textbf{95\% CI (pp)} \\",
         r"\midrule",
-        f"Global Timer ($G$) & Time only & {100*g1['macro_lead_frac']:.2f}\\% & {100*g1['realized_fpr']:.1f}\\% / {100*g1['failure_recall']:.0f}\\% & $0.00$ & --- & {100*g2b['macro_lead_frac']:.2f}\\% & {100*g2b['realized_fpr']:.1f}\\% / {100*g2b['failure_recall']:.0f}\\% & $0.00$ & --- \\\\",
+        f"Timer $G$ (VLA baselines) & Time only & {_timer_cells(g1)} & {_timer_cells(g2b)} \\\\",
         r"\midrule",
     ]
     vla_rows = [
@@ -1281,6 +1351,9 @@ def generate_table1_xr1(data: dict[str, Any], tab_dir: Path) -> str:
         lines.append(f"{lbl} & {acc} & {_vla_cells(p1, key, mode)} & {_vla_cells(p2b, key, mode)} \\\\")
 
     lines.append(r"\midrule")
+    monitor_g1 = a18_p["grasp_stage_only_all18_aligned"]["arms"]["global_timer"]
+    monitor_g2 = pb_p["univ_grasp_stage_only_no_vlm"]["arms"]["global_timer"]
+    lines.append(f"Timer $G$ (physical monitors) & Time only & {_timer_cells(monitor_g1)} & {_timer_cells(monitor_g2)} \\\\")
     # Ours rows
     k_bb_a18 = "zeroshot_hand__gv_raw_soft_verholds__all18_aligned"
     if k_bb_a18 not in a18_p:
@@ -1301,12 +1374,14 @@ def generate_table1_xr1(data: dict[str, Any], tab_dir: Path) -> str:
         f"{_ours_cells(pb_d['llm_graph_zs__grasp_raw_hard_verholds'], 'full_physical', bold=True)} \\\\"
     )
     lines.append(r"\midrule")
+    oracle_g = ora["oracle_hierarchy"]["arms"]["global_timer"]
+    lines.append(f"Timer $G$ (oracle split) & Time only & {_timer_cells(oracle_g)} & --- & --- & --- & --- \\\\")
     oa = ora["oracle_hierarchy"]["arms"]["full_physical"]
     od = ora["oracle_hierarchy"]["paired"]["full_physical_minus_global_timer"]
     lines.append(
         f"Simulator Oracle (privileged ceiling) & Full sim & "
         f"{100*oa['macro_lead_frac']:.2f}\\% & {100*oa['realized_fpr']:.1f}\\% / {100*oa['failure_recall']:.0f}\\% & "
-        f"{_fmt_signed_pp(od['mean_gain_frac'])} & {_fmt_ci_pp(od['ci95_frac'])} & --- & --- & --- & --- \\\\"
+        f"{_fmt_signed_pp(od['mean_gain_frac'], od['ci95_frac'][0] > 0)} & {_fmt_ci_pp(od['ci95_frac'], od['ci95_frac'][0] > 0)} & --- & --- & --- & --- \\\\"
     )
     lines += [
         r"\bottomrule",
@@ -1328,14 +1403,15 @@ def generate_table2_perception(data: dict[str, Any], tab_dir: Path) -> str:
     v_diag = t1p.get("vlm_destination_diagnostics_heldout8", {})
 
     lines = [
-        r"\begin{table}[t]",
+        r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{\textbf{Zero-Shot Perception Dissociation (XR-1 10$\to$8) \& Cross-VLA Transfer (XR-1$\to$RLDX-1).} Kinematics transfers grasp across both unseen tasks and unseen VLA architectures (within $0.010$ AUROC of white-box RLDX MSAT in-domain), whereas visual destination verification requires a semantic VLM.}",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\caption{\textbf{Grasp and placement perception on unseen tasks and across policies.} Part A evaluates transfer from ten XR-1 training tasks to eight held-out tasks. Part B evaluates grasp on RLDX-1. The in-domain RLDX-1 rows provide reference scores. AUROC measures ranking performance. F1 is reported where available.}",
         r"\label{tab:perception_transfer}",
-        r"\resizebox{\columnwidth}{!}{%",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
         r"\begin{tabular}{llcc}",
         r"\toprule",
-        r"\textbf{Setting \& Stream (Zero Target Labels)} & \textbf{Target Predicate} & \textbf{AUROC} & \textbf{F1} \\",
+        r"\textbf{Setting \& stream} & \textbf{Target Predicate} & \textbf{AUROC} & \textbf{F1} \\",
         r"\midrule",
         r"\multicolumn{4}{l}{\textit{Part A: XR-1 10-Train $\to$ 8 Unseen Tasks (Mechanistic Dissociation)}} \\",
         f"\\texttt{{proprio\\_actions}} MLP-128 (black-box) & Universal Grasp & \\textbf{{{t1p['grasp_transfer_10to8']['heldout_pooled_auroc']:.4f}}} & {t1p['grasp_transfer_10to8']['heldout_pooled_metrics']['f1']:.4f} \\\\",
@@ -1351,9 +1427,19 @@ def generate_table2_perception(data: dict[str, Any], tab_dir: Path) -> str:
     if pg.get("rldx_zeroshot_all_gt"):
         a = pg["rldx_zeroshot_all_gt"]
         lines.append(f"\\textbf{{148-D Policy-Invariant Kinematics (All 4 GT)}} & Universal Grasp & \\textbf{{{a['auroc']:.4f}}} & \\textbf{{{a['f1']:.4f}}} \\\\")
+    by_t = pg.get("by_task", {})
+    for tname, tag in (
+        ("PreSoakPan", "seen task"),
+        ("LoadDishwasher", "seen task"),
+        ("ScrubCuttingBoard", "unseen task + unseen policy"),
+        ("StackBowlsCabinet", "unseen task + unseen policy"),
+    ):
+        if tname in by_t:
+            bt = by_t[tname]
+            lines.append(f"\\quad \\texttt{{{tname}}} ({tag}) & Universal Grasp & {bt['auroc']:.4f} & {bt['f1']:.4f} \\\\")
     if pg.get("rldx_zeroshot_unseen_tasks_gt"):
         u = pg["rldx_zeroshot_unseen_tasks_gt"]
-        lines.append(f"\\quad Double Zero-Shot (Unseen Tasks + Unseen Policy) & Universal Grasp & \\textbf{{{u['auroc']:.4f}}} & {u['f1']:.4f} \\\\")
+        lines.append(f"\\quad \\textbf{{Double Zero-Shot Pooled (Unseen Tasks)}} & Universal Grasp & \\textbf{{{u['auroc']:.4f}}} & {u['f1']:.4f} \\\\")
     if pg.get("rldx_zeroshot_plus_wrist_gt"):
         w = pg["rldx_zeroshot_plus_wrist_gt"]
         lines.append(f"Ablation: 148-D + Wrist SigLIP (2,452-D) & Universal Grasp & {w['auroc']:.4f} & {w['f1']:.4f} \\\\")
@@ -1362,12 +1448,12 @@ def generate_table2_perception(data: dict[str, Any], tab_dir: Path) -> str:
         lines.append(f"Upper Bound: RLDX In-Domain Black-Box (5-fold) & Universal Grasp & {ub['rldx_indomain_proprio_inv']['auroc']:.4f} & --- \\\\")
     if "rldx_indomain_msat" in ub:
         lines.append(f"Upper Bound: RLDX In-Domain White-Box MSAT & Universal Grasp & {ub['rldx_indomain_msat']['auroc']:.4f} & --- \\\\")
-    if rvlm and rvlm.get("macro_zs_auroc") is not None:
+    if rvlm and rvlm.get("macro_zs_auroc") is not None and len(rvlm.get("predicates", [])) >= 5:
         lines.append(f"Auto LLM-Graph Qwen3-VL-4B (Base ZS) & Macro Dest. ({len(rvlm['predicates'])} preds) & {rvlm['macro_zs_auroc']:.4f} & --- \\\\")
         if rvlm.get("macro_lora_auroc") is not None:
             lines.append(f"Auto LLM-Graph Qwen3-VL-4B (XR-1 Train-10 LoRA) & Macro Dest. ({len(rvlm['predicates'])} preds) & \\textbf{{{rvlm['macro_lora_auroc']:.4f}}} & --- \\\\")
 
-    lines += [r"\bottomrule", r"\end{tabular}%", r"}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}%", r"}", r"\end{table*}"]
     return _write_table(tab_dir, "table2_perception_and_cross_vla.tex", "\n".join(lines))
 
 
@@ -1402,32 +1488,39 @@ def generate_table3_rldx1(data: dict[str, Any], tab_dir: Path) -> str:
     g05 = next(iter(r05["protocol_RA_rldx_5fold_aligned"].values()))["arms"]["global_timer"]
     g10 = next(iter(r10["protocol_RA_rldx_5fold_aligned"].values()))["arms"]["global_timer"]
 
+    zg05 = r05["xr1_to_rldx_zeroshot_vla_baselines"]["safe_mlp_proprio_inv__running_max"]["global_timer"]
+    zg10 = r10["xr1_to_rldx_zeroshot_vla_baselines"]["safe_mlp_proprio_inv__running_max"]["global_timer"]
+
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{\textbf{Step 2: Cross-VLA Zero-Shot Transfer on RLDX-1 (120 Rollouts, 6 Tasks, 4/6 Unseen).} Our XR-1-trained black-box monitor (ZERO RLDX training, 100\% automated LLM task graphs) is the \emph{only} method achieving a strictly positive 95\% CI over $G$ at 10\% nominal FPR (6.5\% realized FPR, 90.5\% recall), outperforming exact official overlapping STAC-Single ($16>8$) and in-domain white-box RLDX MSAT baselines.}",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\caption{\textbf{Warning lead on RLDX-1 (120 rollouts, six tasks, four unseen during XR-1 training).} Gains are percentage points of the task horizon relative to each group's paired timer $G$. The physical monitors transfer XR-1 weights and use five-fold RLDX-1 calibration. Bold gains indicate a positive lower 95\% confidence bound.}",
         r"\label{tab:rldx1_cross_vla}",
-        r"\resizebox{\textwidth}{!}{%",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
         r"\begin{tabular}{llcccc|cccc}",
         r"\toprule",
-        r" & & \multicolumn{4}{c|}{\textbf{@ 5\% Nominal FPR}} & \multicolumn{4}{c}{\textbf{@ 10\% Nominal FPR (Non-Vacuous)}} \\",
-        r"\textbf{Method on RLDX-1} & \textbf{RLDX Train?} & \textbf{Lead} & \textbf{FPR / Rec} & \textbf{$\Delta$ vs.\ $G$} & \textbf{95\% CI} & \textbf{Lead} & \textbf{FPR / Rec} & \textbf{$\Delta$ vs.\ $G$} & \textbf{95\% CI} \\",
+        r" & & \multicolumn{4}{c|}{\textbf{@ 5\% Nominal FPR}} & \multicolumn{4}{c}{\textbf{@ 10\% Nominal FPR}} \\",
+        r"\textbf{Method on RLDX-1} & \textbf{RLDX data use} & \textbf{Lead} & \textbf{FPR / Rec} & \textbf{$\Delta$ vs.\ $G$} & \textbf{95\% CI} & \textbf{Lead} & \textbf{FPR / Rec} & \textbf{$\Delta$ vs.\ $G$} & \textbf{95\% CI} \\",
         r"\midrule",
-        f"Global Timer ($G$) & Cal only & {100*g05['macro_lead_frac']:.2f}\\% & {100*g05['realized_fpr']:.1f}\\% / 100\\% & $0.00$ & --- & {100*g10['macro_lead_frac']:.2f}\\% & {100*g10['realized_fpr']:.1f}\\% / 100\\% & $0.00$ & --- \\\\",
+        f"Timer $G$ (in-domain baselines) & Cal only & {_timer_cells(r05['rldx_indomain_vla_baselines']['global_timer'])} & {_timer_cells(r10['rldx_indomain_vla_baselines']['global_timer'])} \\\\",
         r"\midrule",
         f"Exact STAC-Single ($16>8$, max, $+G_{{\\text{{al}}}}$) & Cal only & {_base_c(r05, 'rldx_indomain_vla_baselines', 'stac_single_exact__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'stac_single_exact__running_max')} \\\\",
         f"Exact STAC-Single ($16>8$, mean, $+G_{{\\text{{al}}}}$) & Cal only & {_base_c(r05, 'rldx_indomain_vla_baselines', 'stac_single_exact__running_mean')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'stac_single_exact__running_mean')} \\\\",
-        f"Exact STAC-Single ($16>8$, cumsum*, $+G_{{\\text{{al}}}}$) & Cal only & {_base_c(r05, 'rldx_indomain_vla_baselines', 'stac_single_exact__cumulative_sum')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'stac_single_exact__cumulative_sum')} \\\\",
+        f"Exact STAC-Single ($16>8$, cumsum, $+G_{{\\text{{al}}}}$) & Cal only & {_base_c(r05, 'rldx_indomain_vla_baselines', 'stac_single_exact__cumulative_sum')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'stac_single_exact__cumulative_sum')} \\\\",
         f"In-Domain SafeMLP MSAT (white-box) & In-domain & {_base_c(r05, 'rldx_indomain_vla_baselines', 'safe_mlp_rldx_msat__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'safe_mlp_rldx_msat__running_max')} \\\\",
         f"In-Domain SafeLSTM MSAT (white-box) & In-domain & {_base_c(r05, 'rldx_indomain_vla_baselines', 'safe_lstm_rldx_msat__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'safe_lstm_rldx_msat__running_max')} \\\\",
         f"In-Domain k-NN MSAT (white-box) & In-domain & {_base_c(r05, 'rldx_indomain_vla_baselines', 'knn_cosine_rldx_msat_k5__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'knn_cosine_rldx_msat_k5__running_max')} \\\\",
         f"In-Domain SafeMLP Proprio (black-box) & In-domain & {_base_c(r05, 'rldx_indomain_vla_baselines', 'safe_mlp_proprio_inv__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'safe_mlp_proprio_inv__running_max')} \\\\",
-        f"ZS XR-1$\\to$RLDX SafeMLP Proprio & ZERO & {_base_c(r05, 'xr1_to_rldx_zeroshot_vla_baselines', 'safe_mlp_proprio_inv__running_max')} & {_base_c(r10, 'xr1_to_rldx_zeroshot_vla_baselines', 'safe_mlp_proprio_inv__running_max')} \\\\",
-        f"ZS XR-1$\\to$RLDX Mahalanobis Proprio & ZERO & {_base_c(r05, 'xr1_to_rldx_zeroshot_vla_baselines', 'mahalanobis_proprio_inv__running_max')} & {_base_c(r10, 'xr1_to_rldx_zeroshot_vla_baselines', 'mahalanobis_proprio_inv__running_max')} \\\\",
         r"\midrule",
-        f"\\textbf{{Ours ZS: Grasp Stage Only (no VLM)}} & \\textbf{{ZERO}} & {_ours_c(r05, 'xr1_blackbox__grasp_stage_only_no_vlm')} & {_ours_c(r10, 'xr1_blackbox__grasp_stage_only_no_vlm', True)} \\\\",
-        f"\\textbf{{Ours ZS: Auto LLM-Graph (Base VLM)}} & \\textbf{{ZERO}} & {_ours_c(r05, 'xr1_blackbox__llm_zs__grasp_stage')} & {_ours_c(r10, 'xr1_blackbox__llm_zs__grasp_stage', True)} \\\\",
-        f"\\textbf{{Ours ZS: Auto LLM-Graph (XR-1 LoRA)}} & \\textbf{{ZERO}} & {_ours_c(r05, 'xr1_blackbox__llm_lora10__grasp_stage', True)} & {_ours_c(r10, 'xr1_blackbox__llm_lora10__grasp_stage', True)} \\\\",
+        f"Timer $G$ (transferred baselines) & None & {_timer_cells(zg05)} & {_timer_cells(zg10)} \\\\",
+        f"ZS XR-1$\\to$RLDX SafeMLP Proprio & None & {_base_c(r05, 'xr1_to_rldx_zeroshot_vla_baselines', 'safe_mlp_proprio_inv__running_max')} & {_base_c(r10, 'xr1_to_rldx_zeroshot_vla_baselines', 'safe_mlp_proprio_inv__running_max')} \\\\",
+        f"ZS XR-1$\\to$RLDX Mahalanobis Proprio & None & {_base_c(r05, 'xr1_to_rldx_zeroshot_vla_baselines', 'mahalanobis_proprio_inv__running_max')} & {_base_c(r10, 'xr1_to_rldx_zeroshot_vla_baselines', 'mahalanobis_proprio_inv__running_max')} \\\\",
+        r"\midrule",
+        f"Timer $G$ (physical monitors) & Cal only & {_timer_cells(g05)} & {_timer_cells(g10)} \\\\",
+        f"\\textbf{{Ours ZS: Grasp Stage Only (no VLM)}} & Cal only & {_ours_c(r05, 'xr1_blackbox__grasp_stage_only_no_vlm')} & {_ours_c(r10, 'xr1_blackbox__grasp_stage_only_no_vlm', True)} \\\\",
+        f"\\textbf{{Ours ZS: Auto LLM-Graph (Base VLM)}} & Cal only & {_ours_c(r05, 'xr1_blackbox__llm_zs__grasp_stage')} & {_ours_c(r10, 'xr1_blackbox__llm_zs__grasp_stage', True)} \\\\",
+        f"\\textbf{{Ours ZS: Auto LLM-Graph (XR-1 LoRA)}} & Cal only & {_ours_c(r05, 'xr1_blackbox__llm_lora10__grasp_stage', True)} & {_ours_c(r10, 'xr1_blackbox__llm_lora10__grasp_stage', True)} \\\\",
         r"\bottomrule",
         r"\end{tabular}%",
         r"}",
@@ -1443,11 +1536,12 @@ def generate_table4_test2(data: dict[str, Any], tab_dir: Path) -> str:
     n = int(pr["n_valid_pairs"])
 
     lines = [
-        r"\begin{table}[t]",
+        r"\begin{table*}[t]",
         r"\centering",
-        f"\\caption{{\\textbf{{Powered 18-Task Test-2 Equal-Duration Matched Pairs ($n={n}$, 8 Tasks).}} Comparing self-corrected successes (SC) against persistent failures (PF) over identical (task, relation, window $W$) mistakes. Continuous zero-shot VLM logit progress separates SC from PF with 11/11 accuracy ($p=0.0010$, unseen-task LOTO AUROC $0.893$).}}",
+        r"\setlength{\tabcolsep}{3pt}",
+        rf"\caption{{\textbf{{Equal-duration mistake windows in the {t2['num_tasks']}-task XR-1 benchmark.}} The pre-restore analysis contains {n} matched pairs. Signal rows give mean values for self-corrected successes (SC) and persistent failures (PF), followed by the number of pairs with a higher SC value and the sign-test $p$. Classifier rows give held-out pair wins and leave-one-task-out (LOTO) AUROC.}}",
         r"\label{tab:test2_matched_pairs}",
-        r"\resizebox{\columnwidth}{!}{%",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
         r"\begin{tabular}{lcc|cc}",
         r"\toprule",
         r" & \multicolumn{2}{c|}{\textbf{Pre-Restore Window}} & \multicolumn{2}{c}{\textbf{Pre-Regrasp Window}} \\",
@@ -1463,8 +1557,8 @@ def generate_table4_test2(data: dict[str, Any], tab_dir: Path) -> str:
     ):
         u1 = pr["univariate_wins"].get(fn)
         u2 = rg["univariate_wins"].get(fn)
-        c1 = f"${u1['mean_sc']:+.2f}$ vs.\\ ${u1['mean_pf']:+.2f}$ ({u1['self_corr_higher']}/{n}, $p={u1['sign_test_p']:.4f}$)" if u1 else "---"
-        c2 = f"${u2['mean_sc']:+.2f}$ vs.\\ ${u2['mean_pf']:+.2f}$ ({u2['self_corr_higher']}/{n}, $p={u2['sign_test_p']:.4f}$)" if u2 else "---"
+        c1 = f"${u1['mean_sc']:+.2f}$ vs.\\ ${u1['mean_pf']:+.2f}$ ({u1['self_corr_higher']}/{u1['n_pairs']}, $p={u1['sign_test_p']:.4f}$)" if u1 else "---"
+        c2 = f"${u2['mean_sc']:+.2f}$ vs.\\ ${u2['mean_pf']:+.2f}$ ({u2['self_corr_higher']}/{u2['n_pairs']}, $p={u2['sign_test_p']:.4f}$)" if u2 else "---"
         lines.append(f"{lbl} & {c1} & --- & {c2} & --- \\\\")
     lines.append(r"\midrule")
     for gn, lbl in (
@@ -1474,13 +1568,13 @@ def generate_table4_test2(data: dict[str, Any], tab_dir: Path) -> str:
     ):
         p1 = pr["paired_classifiers"].get(gn)
         p2 = rg["paired_classifiers"].get(gn)
-        c1 = f"{p1['loto_pair_wins']}/{n} ($p={p1['loto_sign_p']:.4f}$)" if p1 else "---"
+        c1 = f"{p1['loto_pair_wins']}/{p1['n_pairs']} ($p={p1['loto_sign_p']:.4f}$)" if p1 else "---"
         a1 = f"\\textbf{{{p1['loto_auroc']:.4f}}}" if (p1 and gn == "visual_vlm_dynamics") else (f"{p1['loto_auroc']:.4f}" if p1 else "---")
-        c2 = f"{p2['loto_pair_wins']}/{n} ($p={p2['loto_sign_p']:.4f}$)" if p2 else "---"
+        c2 = f"{p2['loto_pair_wins']}/{p2['n_pairs']} ($p={p2['loto_sign_p']:.4f}$)" if p2 else "---"
         a2 = f"{p2['loto_auroc']:.4f}" if p2 else "---"
         lines.append(f"{lbl} & {c1} & {a1} & {c2} & {a2} \\\\")
 
-    lines += [r"\bottomrule", r"\end{tabular}%", r"}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}%", r"}", r"\end{table*}"]
     return _write_table(tab_dir, "table4_test2_matched_pairs.tex", "\n".join(lines))
 
 
@@ -1510,9 +1604,10 @@ def generate_table5_closed_loop_step3a(data: dict[str, Any], tab_dir: Path) -> s
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{\textbf{Step 3A: Exact Closed-Loop Recovery-Gated Budget Evaluation (XR-1 All-18 \& RLDX-1 6-Task).} Renewal-reward throughput (succ/hr) and exact analytical DP $2.0H$ finite-budget success rate. At $\alpha=0.10$, adding our Test-2 VLM recovery gate makes our black-box monitor the \emph{only} controller statistically significantly beating Global Timer $G$ (both at $R=0$ and $R=60$ steps = $3.0$\,s reset overhead).}",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\caption{\textbf{Estimated throughput and finite-budget success on XR-1 and RLDX-1.} Throughput is measured in successes per hour under the renewal model. Success rate (SR) uses a budget of two task horizons. Relative throughput gains are averaged over paired tasks and are shown with 95\% intervals. $R$ denotes reset overhead in steps.}",
         r"\label{tab:closed_loop_step3a}",
-        r"\resizebox{\textwidth}{!}{%",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
         r"\begin{tabular}{lcccccc}",
         r"\toprule",
         r"\textbf{Controller} & $\alpha$ & \textbf{FPR} & \textbf{Succ / hr} & \textbf{$\Delta$ vs.\ Unmon.\ (95\% CI)} & \textbf{2.0H SR} & \textbf{$\Delta$ vs.\ $G$ (95\% CI)} \\",
@@ -1545,9 +1640,9 @@ def generate_table5_closed_loop_step3a(data: dict[str, Any], tab_dir: Path) -> s
         lines.append(_row(rldx0, "alpha_0.10", "global_timer", "RLDX-1 Global Timer ($G$)"))
         if "stac_single_exact_mean__raw" in rldx0["by_alpha"]["alpha_0.10"]["controllers"]:
             lines.append(_row(rldx0, "alpha_0.10", "stac_single_exact_mean__raw", "RLDX-1 Exact STAC-Single (mean)"))
-        rk = "ours_xr1_zeroshot_llm_lora10__vlm_gate_d0.5"
+        rk = "ours_xr1_zeroshot_llm_lora10__ungated"
         if rk not in rldx0["by_alpha"]["alpha_0.10"]["controllers"]:
-            rk = "ours_xr1_zeroshot_llm_lora10__ungated"
+            rk = "ours_xr1_zeroshot_llm_lora10__vlm_gate_d0.5"
         lines.append(_row(rldx0, "alpha_0.10", rk, "\\textbf{RLDX-1 Ours Zero-Shot (XR-1$\\to$RLDX)}", bold=True))
 
     lines += [r"\bottomrule", r"\end{tabular}%", r"}", r"\end{table*}"]
@@ -1560,28 +1655,14 @@ def generate_table6_live_step3b(data: dict[str, Any], tab_dir: Path) -> str:
     lat = live["realtime_latency"]
     sessions = data.get("live_sessions", [])
 
-    # Compute exact false aborts on unmonitored successes if session JSONs are available
-    fa_counts = {"unmonitored": 0, "global_timer": 0, "ours_blackbox_gated": 0}
-    n_unmon_succ = int(arms["unmonitored"]["session_successes"])
-    if sessions:
-        for r in sessions:
-            if r["arms"]["unmonitored"]["session_succeeded"]:
-                for ak in ("global_timer", "ours_blackbox_gated"):
-                    # Any abort fired during an attempt that succeeded under unmonitored
-                    if r["arms"][ak]["num_aborts"] > 0 and not r["arms"][ak]["session_succeeded"]:
-                        fa_counts[ak] += 1
-                    elif r["arms"][ak]["num_aborts"] > 0:
-                        # Check if attempt 0 was aborted when unmonitored succeeded on attempt 0
-                        u_atts = r["arms"]["unmonitored"].get("attempts", [])
-                        a_atts = r["arms"][ak].get("attempts", [])
-                        if u_atts and a_atts and u_atts[0].get("succeeded") and a_atts[0].get("aborted"):
-                            fa_counts[ak] += 1
+    n_unmon_succ = sum(r["arms"]["unmonitored"]["session_succeeded"] for r in sessions)
+    fa_counts = {arm: sum(_false_abort(r, arm) for r in sessions) for arm in arms}
 
     def _arm_row(ak: str, lbl: str, bold: bool = False) -> str:
         a = arms[ak]
         ws = float(a["total_wall_sec"]) / max(1, int(a["session_successes"]))
         fa_str = f"{fa_counts[ak]}/{n_unmon_succ}" if sessions else "---"
-        sr = f"{100*a['macro_session_sr']:.1f}\\% ({a['session_successes']}/{a['sessions']})"
+        sr = f"{100*a['pooled_session_sr']:.1f}\\% ({a['session_successes']}/{a['sessions']})"
         tp = f"{a['macro_throughput_per_hour']:.2f} / {a['pooled_throughput_per_hour']:.2f}"
         st = f"{a['pooled_steps_per_success']:,.1f}"
         wc = f"{ws:.1f}\\,s/S"
@@ -1592,18 +1673,19 @@ def generate_table6_live_step3b(data: dict[str, Any], tab_dir: Path) -> str:
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{\textbf{Step 3B: Live Online Closed-Loop Execution (24 Exact-Paired Unseen Sessions / 72 Arm Sessions) \& Real-Time H100 Latency.} Zero-shot $\alpha=0.05$ from Train-10 across 4 held-out unseen tasks ($B=2.0H$). Even running \texttt{Qwen3-VL-4B} synchronously, our black-box monitor reduces net wall-clock time per success while fitting cleanly inside the 800\,ms robot control cycle.}",
+        r"\setlength{\tabcolsep}{3pt}",
+        rf"\caption{{\textbf{{Live closed-loop XR-1 execution and H100 latency.}} Each of the {live['num_sessions_total']} paired sessions used the same starting conditions across three arms on {len(live['tasks'])} unseen tasks. The execution budget was two task horizons. Throughput uses environment steps at 20\,Hz. Wall time per success includes synchronous inference. The VLM cycle share averages one query over two 800\,ms chunks.}}",
         r"\label{tab:live_step3b}",
-        r"\resizebox{\textwidth}{!}{%",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
         r"\begin{tabular}{lccccc}",
         r"\toprule",
-        r"\textbf{Live Arm (4 Held-Out Unseen Tasks, $B=2.0H$)} & \textbf{Session SR} & \textbf{Macro / Pooled (S/hr)} & \textbf{Steps / Succ} & \textbf{False Aborts} & \textbf{Sync Wall-Clock} \\",
+        r"\textbf{Live arm ($B=2.0H$)} & \textbf{Session SR} & \textbf{Macro / Pooled (S/hr)} & \textbf{Steps / Succ} & \textbf{False Aborts} & \textbf{Sync Wall-Clock} \\",
         r"\midrule",
         _arm_row("unmonitored", "Unmonitored Frozen XR-1"),
         _arm_row("global_timer", "Global Timer ($G$, Train-10 $\\alpha=0.05$)"),
         _arm_row("ours_blackbox_gated", "\\textbf{Ours Live (148-D MLP + Auto LLM-Graph VLM + Gate)}", bold=True),
         r"\midrule",
-        r"\multicolumn{6}{l}{\textit{Live Real-Time Inference Latency on H100 (16-step / 800\,ms robot chunk, \texttt{vlm\_stride=2})}} \\",
+        r"\multicolumn{6}{l}{\textit{Live Real-Time Inference Latency on H100 (16-step / 800\,ms robot chunk, \textnormal{\texttt{vlm\_stride=2}})}} \\",
         r"\textbf{Live Component} & \textbf{Calls ($n$)} & \textbf{Mean (ms)} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{Cycle Share} \\",
         r"\midrule",
     ]
@@ -1630,6 +1712,52 @@ def generate_table6_live_step3b(data: dict[str, Any], tab_dir: Path) -> str:
 # =============================================================================
 # MASTER RUNNER
 # =============================================================================
+def _write_preview(
+    out_dir: Path,
+    figures: dict[str, list[str]],
+    tables: dict[str, str],
+    extra_titles: list[tuple[int, str]] | None = None,
+) -> Path:
+    """Make each archived figure and its corresponding table readable on one page."""
+    entries: list[tuple[int, str]] = [
+        (1, "XR-1 warning lead"),
+        (2, "Grasp and placement perception"),
+        (3, "Warning lead after transfer to RLDX-1"),
+        (4, "Self-correction and the recovery gate"),
+        (5, "Finite execution budgets and reset costs"),
+        (6, "Live execution and inference latency"),
+    ]
+    if extra_titles:
+        entries.extend(extra_titles)
+    pages = []
+    for number, title in entries:
+        figure = next(Path(files[0]) for key, files in figures.items() if key.startswith(f"fig{number}_"))
+        table = Path(tables[f"table{number}"])
+        pages.append("\n".join([
+            rf"{{\Large\sffamily\bfseries Figure {number}.\enspace {title}\par}}",
+            r"\medskip",
+            rf"\noindent\makebox[\linewidth]{{\includegraphics[width=\linewidth,height=.43\textheight,keepaspectratio]{{{figure.relative_to(out_dir).as_posix()}}}}}",
+            r"\par\bigskip",
+            rf"\input{{{table.relative_to(out_dir).as_posix()}}}",
+        ]))
+    preamble = r"""\documentclass[10pt]{article}
+\usepackage[paperwidth=12in,paperheight=10in,margin=.5in]{geometry}
+\usepackage{amsmath,booktabs,graphicx}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\belowcaptionskip}{6pt}
+% Place the manuscript floats directly below the matching plots in this preview.
+\makeatletter
+\renewenvironment{table}[1][]{\par\def\@captype{table}}{\par}
+\renewenvironment{table*}[1][]{\par\def\@captype{table}}{\par}
+\makeatother
+\begin{document}
+"""
+    path = out_dir / "figures_and_tables.tex"
+    path.write_text(preamble + "\n\\clearpage\n".join(pages) + "\n\\end{document}\n")
+    return path
+
+
 def generate_all(data_dir: Path, out_dir: Path) -> dict[str, Any]:
     _configure_style()
     data: dict[str, Any] = {
@@ -1673,12 +1801,17 @@ def generate_all(data_dir: Path, out_dir: Path) -> dict[str, Any]:
         "table6": generate_table6_live_step3b(data, tab_dir),
     }
 
+    s14_figs, s14_tabs, s14_meta = generate_stage1to4_assets(data, data_dir, fig_dir, tab_dir)
+    figures.update(s14_figs)
+    tables.update(s14_tabs)
+
     # Master convenience TeX include file
     master_tex = [
-        "% Auto-generated master include for all 6 camera-ready tables (requires booktabs & graphicx).",
+        f"% Auto-generated master include for all {len(tables)} camera-ready tables (requires amsmath, booktabs & graphicx).",
         *[f"\\input{{tables/{Path(p).name}}}" for p in tables.values()],
     ]
     master_path = _write_table(tab_dir, "all_tables_include.tex", "\n".join(master_tex))
+    preview = _write_preview(out_dir, figures, tables, extra_titles=s14_meta)
 
     manifest = {
         "schema_version": 1,
@@ -1688,6 +1821,7 @@ def generate_all(data_dir: Path, out_dir: Path) -> dict[str, Any]:
         "figures": figures,
         "tables": tables,
         "master_tex": master_path,
+        "preview_tex": str(preview),
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Generated {len(figures)} multi-panel vector figures (PDF/SVG/PNG) -> {fig_dir}")
@@ -1697,16 +1831,17 @@ def generate_all(data_dir: Path, out_dir: Path) -> dict[str, Any]:
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    report_dir = Path(__file__).resolve().parents[2] / "reports" / "paper_physical_monitor"
     parser.add_argument(
         "--data-dir",
         type=Path,
-        default=Path("reports/paper_physical_monitor/data"),
+        default=report_dir / "data",
         help="Directory containing unpacked paper_eval_jsons_bundle JSONs.",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=Path("reports/paper_physical_monitor"),
+        default=report_dir,
         help="Output directory for figures/ and tables/.",
     )
     args = parser.parse_args(argv)

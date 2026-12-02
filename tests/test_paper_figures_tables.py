@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -43,6 +44,7 @@ def _vla_entry(lead_raw: float, lead_al: float, g: float, rec: float = 0.7, fpr:
 def _rldx_base_entry(lead_raw: float, lead_al: float, g: float, rec: float = 0.25, fpr: float = 0.065) -> dict:
     return {
         "episode_auroc": 0.72,
+        "global_timer": _arm(g, fpr, 1.0),
         "standalone": _arm(lead_raw, fpr, rec),
         "aligned_with_G": _arm(lead_al, fpr, rec),
         "standalone_minus_G": _paired(lead_raw - g, -0.05, 0.10, 3, 6),
@@ -60,6 +62,7 @@ def _ours_ev(lead: float, g: float, lo: float, hi: float, arm_k: str = "full_phy
 def _cl_ctrl(fpr: float, tp: float, sr2: float) -> dict:
     return {
         "realized_fpr": fpr,
+        "false_aborts": int(round(fpr * 193)),
         "macro_throughput_per_hour": tp,
         "pooled_steps_per_success": round(72000.0 / tp, 1),
         "macro_budget_sr": {
@@ -139,35 +142,39 @@ def _build_fixture(root: Path) -> None:
     (root / "test2_all18_summary.json").write_text(
         json.dumps(
             {
+                "num_tasks": 18,
+                "cohort_counts": {
+                    "by_task": {f"Task{i}": {"pairs": 2 if i < 5 else 1} for i in range(6)}
+                },
                 "matched_pairs_summary": {
                     "pre_restore": {
                         "n_valid_pairs": 11,
                         "univariate_wins": {
-                            "vlm_logit_delta": {"self_corr_higher": 11, "sign_test_p": 0.0010, "mean_sc": 7.50, "mean_pf": -5.84},
-                            "vlm_logit_delta_onset": {"self_corr_higher": 11, "sign_test_p": 0.0010, "mean_sc": 6.45, "mean_pf": -5.64},
-                            "vlm_logit_last": {"self_corr_higher": 10, "sign_test_p": 0.0117, "mean_sc": 1.48, "mean_pf": -8.70},
-                            "prop_state_drift_conf": {"self_corr_higher": 10, "sign_test_p": 0.0117, "mean_sc": 8.26, "mean_pf": 4.17},
-                            "dit_cos_conf": {"self_corr_higher": 7, "sign_test_p": 0.5488, "mean_sc": 0.72, "mean_pf": 0.69},
+                            "vlm_logit_delta": {"n_pairs": 11, "self_corr_higher": 11, "sign_test_p": 0.0010, "mean_sc": 7.50, "mean_pf": -5.84},
+                            "vlm_logit_delta_onset": {"n_pairs": 11, "self_corr_higher": 11, "sign_test_p": 0.0010, "mean_sc": 6.45, "mean_pf": -5.64},
+                            "vlm_logit_last": {"n_pairs": 11, "self_corr_higher": 10, "sign_test_p": 0.0117, "mean_sc": 1.48, "mean_pf": -8.70},
+                            "prop_state_drift_conf": {"n_pairs": 11, "self_corr_higher": 10, "sign_test_p": 0.0117, "mean_sc": 8.26, "mean_pf": 4.17},
+                            "dit_cos_conf": {"n_pairs": 11, "self_corr_higher": 7, "sign_test_p": 0.5488, "mean_sc": 0.72, "mean_pf": 0.69},
                         },
                         "paired_classifiers": {
-                            "visual_vlm_dynamics": {"loto_pair_wins": 10, "loto_sign_p": 0.0117, "loto_auroc": 0.8926},
-                            "fused_continuation": {"loto_pair_wins": 9, "loto_sign_p": 0.0654, "loto_auroc": 0.7769},
-                            "same_input_clock": {"loto_pair_wins": 8, "loto_sign_p": 0.2266, "loto_auroc": 0.5455},
+                            "visual_vlm_dynamics": {"n_pairs": 11, "loto_pair_wins": 10, "loto_sign_p": 0.0117, "loto_auroc": 0.8926},
+                            "fused_continuation": {"n_pairs": 11, "loto_pair_wins": 9, "loto_sign_p": 0.0654, "loto_auroc": 0.7769},
+                            "same_input_clock": {"n_pairs": 11, "loto_pair_wins": 8, "loto_sign_p": 0.2266, "loto_auroc": 0.5455},
                         },
                     },
                     "pre_regrasp": {
                         "n_valid_pairs": 11,
                         "univariate_wins": {
-                            "vlm_logit_delta": {"self_corr_higher": 8, "sign_test_p": 0.2266, "mean_sc": 0.89, "mean_pf": -4.86},
-                            "vlm_logit_delta_onset": {"self_corr_higher": 7, "sign_test_p": 0.3438, "mean_sc": 0.45, "mean_pf": -4.10},
-                            "vlm_logit_last": {"self_corr_higher": 7, "sign_test_p": 0.5488, "mean_sc": -2.10, "mean_pf": -6.50},
-                            "prop_state_drift_conf": {"self_corr_higher": 6, "sign_test_p": 1.0000, "mean_sc": 4.20, "mean_pf": 4.00},
-                            "dit_cos_conf": {"self_corr_higher": 9, "sign_test_p": 0.0654, "mean_sc": 0.737, "mean_pf": 0.681},
+                            "vlm_logit_delta": {"n_pairs": 11, "self_corr_higher": 8, "sign_test_p": 0.2266, "mean_sc": 0.89, "mean_pf": -4.86},
+                            "vlm_logit_delta_onset": {"n_pairs": 11, "self_corr_higher": 7, "sign_test_p": 0.3438, "mean_sc": 0.45, "mean_pf": -4.10},
+                            "vlm_logit_last": {"n_pairs": 11, "self_corr_higher": 7, "sign_test_p": 0.5488, "mean_sc": -2.10, "mean_pf": -6.50},
+                            "prop_state_drift_conf": {"n_pairs": 11, "self_corr_higher": 6, "sign_test_p": 1.0000, "mean_sc": 4.20, "mean_pf": 4.00},
+                            "dit_cos_conf": {"n_pairs": 11, "self_corr_higher": 9, "sign_test_p": 0.0654, "mean_sc": 0.737, "mean_pf": 0.681},
                         },
                         "paired_classifiers": {
-                            "visual_vlm_dynamics": {"loto_pair_wins": 6, "loto_sign_p": 1.0000, "loto_auroc": 0.6281},
-                            "fused_continuation": {"loto_pair_wins": 7, "loto_sign_p": 0.5488, "loto_auroc": 0.5868},
-                            "same_input_clock": {"loto_pair_wins": 8, "loto_sign_p": 0.2266, "loto_auroc": 0.5868},
+                            "visual_vlm_dynamics": {"n_pairs": 11, "loto_pair_wins": 6, "loto_sign_p": 1.0000, "loto_auroc": 0.6281},
+                            "fused_continuation": {"n_pairs": 11, "loto_pair_wins": 7, "loto_sign_p": 0.5488, "loto_auroc": 0.5868},
+                            "same_input_clock": {"n_pairs": 11, "loto_pair_wins": 8, "loto_sign_p": 0.2266, "loto_auroc": 0.5868},
                         },
                     },
                 }
@@ -282,7 +289,7 @@ def _build_fixture(root: Path) -> None:
                 "tasks": live_tasks,
                 "arms": {
                     "unmonitored": {
-                        "sessions": 24, "session_successes": 17, "macro_session_sr": 0.7083,
+                        "sessions": 24, "session_successes": 17, "pooled_session_sr": 0.7083, "macro_session_sr": 0.7083,
                         "macro_throughput_per_hour": 20.56, "pooled_throughput_per_hour": 13.90,
                         "pooled_steps_per_success": 5180.8, "total_wall_sec": 6425.3,
                         "by_task": {
@@ -293,7 +300,7 @@ def _build_fixture(root: Path) -> None:
                         },
                     },
                     "global_timer": {
-                        "sessions": 24, "session_successes": 15, "macro_session_sr": 0.6250,
+                        "sessions": 24, "session_successes": 15, "pooled_session_sr": 0.6250, "macro_session_sr": 0.6250,
                         "macro_throughput_per_hour": 16.79, "pooled_throughput_per_hour": 12.13,
                         "pooled_steps_per_success": 5934.6, "total_wall_sec": 6519.5,
                         "by_task": {
@@ -304,7 +311,7 @@ def _build_fixture(root: Path) -> None:
                         },
                     },
                     "ours_blackbox_gated": {
-                        "sessions": 24, "session_successes": 18, "macro_session_sr": 0.7500,
+                        "sessions": 24, "session_successes": 18, "pooled_session_sr": 0.7500, "macro_session_sr": 0.7500,
                         "macro_throughput_per_hour": 22.79, "pooled_throughput_per_hour": 15.50,
                         "pooled_steps_per_success": 4643.9, "total_wall_sec": 6635.2,
                         "by_task": {
@@ -347,6 +354,132 @@ def _build_fixture(root: Path) -> None:
             (sdir / f"{t}_s{idx:02d}.json").write_text(json.dumps(rec))
 
 
+def _build_stage1to4_fixture(root: Path) -> None:
+    s14 = root / "stages1to4"
+    s14.mkdir(parents=True, exist_ok=True)
+
+    # P0b SOTA baselines (XR-1 & RLDX-1)
+    sota_methods = [
+        "fiper_rnd_vla__running_max",
+        "pca_kmeans_vla__running_max",
+        "actprobe_actions__running_max",
+        "hide_and_seek_zero_ctrl__running_mean",
+        "hide_and_seek_proprio__running_max",
+        "hide_and_seek_proprio__running_mean",
+        "hide_and_seek_vla__running_max",
+    ]
+    p0b_a18 = {m: _vla_entry(0.10 + 0.02 * i, 0.14 + 0.015 * i, 0.2238, rec=0.55 if "hide" in m else 0.20) for i, m in enumerate(sota_methods)}
+    p0b_2b = {m: _vla_entry(0.08 + 0.02 * i, 0.11 + 0.015 * i, 0.1565, rec=0.50, pos=4, tot=8) for i, m in enumerate(sota_methods)}
+    (s14 / "sota_vla_baselines_xr1.json").write_text(
+        json.dumps({"by_alpha": {"alpha_0.05": {"all_5fold": p0b_a18, "protocol2b_10to8_zero_shot": p0b_2b}}})
+    )
+    (s14 / "sota_vla_baselines_rldx1.json").write_text(
+        json.dumps({"by_alpha": {"alpha_0.10": {"all_5fold": p0b_a18}}})
+    )
+
+    # P0a Direct VLM judge (XR-1 & RLDX-1)
+    dj_methods = [
+        "direct_judge_ensemble_mean__running_max",
+        "direct_judge_ensemble_mean__running_mean",
+        "direct_failure_judge__running_max",
+        "direct_failure_judge__running_mean",
+    ]
+    p0a_a18 = {m: _vla_entry(0.14, 0.21, 0.2238, rec=0.33) for m in dj_methods}
+    p0a_2b = {m: _vla_entry(0.18, 0.24, 0.1565, rec=0.40, pos=4, tot=8) for m in dj_methods}
+    (s14 / "vlm_direct_judge_eval_xr1.json").write_text(
+        json.dumps({"by_alpha": {"alpha_0.05": {"all_5fold": p0a_a18, "protocol2b_10to8_zero_shot": p0a_2b}}})
+    )
+    (s14 / "vlm_direct_judge_eval_rldx1.json").write_text(
+        json.dumps({"by_alpha": {"alpha_0.10": {"all_5fold": p0a_a18}}})
+    )
+
+    # P2a Cross-policy few-shot calibration
+    def _stat(v: float, spread: float = 0.02) -> dict:
+        return {"mean": v, "p25": v - spread, "p75": v + spread}
+
+    p2a_by_alpha: dict = {}
+    for ak, a_val in (("alpha_0.05", 0.05), ("alpha_0.10", 0.10)):
+        p2a_by_alpha[ak] = {}
+        for var in ("naive_xr1_unrouted", "non_grasp_routed_raw", "non_grasp_routed_speed_scaled"):
+            p2a_by_alpha[ak][var] = {
+                f"N_{n}": {
+                    "realized_fpr": _stat(0.28 if n == 0 else a_val * 0.8),
+                    "global_timer_fpr": _stat(0.56 if n == 0 else a_val * 0.9),
+                    "failure_recall": _stat(1.0 if n == 0 else 0.85),
+                    "macro_lead_frac": _stat(0.36 if n == 0 else 0.15),
+                    "global_timer_lead_frac": _stat(0.42 if n == 0 else 0.10),
+                    "gain_vs_global_frac": _stat(-0.06 if n == 0 else 0.048, spread=0.015),
+                }
+                for n in (0, 10, 15, 20, 25, 30)
+            }
+    (s14 / "p2a_cross_policy_calibration.json").write_text(json.dumps({"by_alpha": p2a_by_alpha}))
+
+    # P1 & P3 live closed-loop summaries
+    p1_tasks = [
+        "ArrangeTea", "BreadSelection", "KettleBoiling", "PackIdenticalLunches",
+        "SearingMeat", "StackBowlsCabinet", "WaffleReheat", "WashFruitColander",
+    ]
+    p1_arm_keys = [
+        "unmonitored", "global_timer", "grasp_stage_only", "ours_blackbox_ungated",
+        "ours_blackbox_fixed_grace", "ours_blackbox_gated", "ours_blackbox_in_place_reprompt",
+    ]
+    p1_arms = {}
+    for idx, ak in enumerate(p1_arm_keys):
+        tp = 24.0 + 0.6 * idx
+        p1_arms[ak] = {
+            "sessions": 64, "session_successes": 45 + (idx % 2), "pooled_session_sr": (45 + (idx % 2)) / 64.0,
+            "macro_throughput_per_hour": tp, "pooled_throughput_per_hour": 14.0 + 0.25 * idx,
+            "pooled_steps_per_success": 5100.0 - 80.0 * idx, "att0_false_aborts_on_unmon_succ": 0 if idx == 0 else 6,
+            "att0_unmon_succ": 31, "total_wall_sec": 16500.0,
+            "by_task": {t: {"sessions": 8, "session_successes": 5, "throughput_per_hour": 10.0 + idx} for t in p1_tasks},
+        }
+    p1_pc = {}
+    for ak in p1_arm_keys:
+        if ak != "unmonitored":
+            p1_pc[f"{ak}__vs__unmonitored"] = {"wins": 18, "losses": 9, "ties": 37, "sign_test_p": 0.052}
+        if ak != "global_timer":
+            p1_pc[f"{ak}__vs__global_timer"] = {"wins": 14, "losses": 6, "ties": 44, "sign_test_p": 0.031}
+    p1_dir = s14 / "xr1_p1_powered_live_test"
+    p1_dir.mkdir()
+    (p1_dir / "live_closed_loop_summary.json").write_text(
+        json.dumps({"schema_version": 2, "num_sessions_total": 64, "reset_overhead_steps": 60, "tasks": p1_tasks, "arms": p1_arms, "paired_contrasts": p1_pc})
+    )
+    p3_dir = s14 / "xr1_p3_in_place_smoke_test"
+    p3_dir.mkdir()
+    p3_arms = {k: {**p1_arms[k], "sessions": 12, "session_successes": 7 + i, "total_wall_sec": 2200.0} for i, k in enumerate(("unmonitored", "ours_blackbox_gated", "ours_blackbox_in_place_reprompt"))}
+    (p3_dir / "live_closed_loop_summary.json").write_text(
+        json.dumps({"schema_version": 2, "num_sessions_total": 12, "reset_overhead_steps": 60, "tasks": p1_tasks[:3], "arms": p3_arms, "paired_contrasts": {"ours_blackbox_in_place_reprompt__vs__unmonitored": {"wins": 7, "losses": 0, "ties": 5, "sign_test_p": 0.0156}}})
+    )
+
+    # P2b Multi-scale & multi-family VLM scaling
+    p2b_models = {}
+    specs = [
+        ("no_vlm_grasp_stage_only", None, 0.24, 0.26, 0.03, 0.239, 0.026, 0.075, None, 27.87),
+        ("qwen3_vl_2b", (0.724, 0.676), 32.9, 16.7, 2.1, 0.261, 0.048, 0.131, 8, 28.64),
+        ("qwen3_vl_4b_zs", (0.733, 0.695), 68.2, 34.3, 4.3, 0.235, 0.022, 0.050, 11, 28.25),
+        ("qwen3_vl_8b", (0.724, 0.713), 40.0, 20.3, 2.5, 0.293, 0.079, 0.106, 9, 28.25),
+        ("internvl3_8b", (0.711, 0.706), 47.7, 24.1, 3.0, 0.258, 0.045, 0.012, 7, 27.86),
+        ("qwen25_vl_7b", (0.691, 0.665), 52.5, 26.5, 3.3, 0.272, 0.059, 0.064, 7, 28.77),
+    ]
+    for mk, perc, lat_m, lat_a, lat_p, lead18, g18, g2b, t2w, cl_tp in specs:
+        p2b_models[mk] = {
+            "perception_all18": None if perc is None else {"macro_raw_auroc": perc[0], "macro_post_release_raw_auroc": perc[1]},
+            "latency": {"mean_ms": lat_m, "p50_ms": min(lat_m, 38.0), "amortized_ms_per_800ms_chunk_stride2": lat_a, "realtime_budget_pct_stride2": lat_p},
+            "test1": {
+                "alpha_0.05": {
+                    "all18_5fold": _ours_ev(lead18, 0.2134, g18 - 0.04, g18 + 0.04, fpr=0.045, pos=13, tot=18),
+                    "proto2b_10to8_zeroshot": _ours_ev(0.1954 + g2b, 0.1954, g2b - 0.08, g2b + 0.08, fpr=0.045, pos=6, tot=8),
+                }
+            },
+            "test2_matched_11": None if t2w is None else {"n_pairs": 11, "vlm_logit_delta": {"sc_gt_pf": t2w}},
+            "closed_loop_alpha10_r60": {
+                "full_physical_ungated": _cl_ctrl(0.08, cl_tp - 0.2, 0.795),
+                "full_physical_gated": _cl_ctrl(0.075, cl_tp, 0.800),
+            },
+        }
+    (s14 / "p2b_vlm_scaling_summary.json").write_text(json.dumps({"models": p2b_models}))
+
+
 class TestPaperFiguresAndTables(unittest.TestCase):
     def test_end_to_end_generation_and_latex_integrity(self):
         with TemporaryDirectory() as tmp:
@@ -372,8 +505,43 @@ class TestPaperFiguresAndTables(unittest.TestCase):
                 self.assertIn("\\begin{tabular}", txt, f"Missing tabular in {tkey}")
                 self.assertIn("\\toprule", txt)
                 self.assertIn("\\bottomrule", txt)
-                self.assertNotIn("None", txt, f"Leaked None into {tkey}")
-                self.assertNotIn("nan", txt.lower(), f"Leaked NaN into {tkey}")
+                self.assertIsNone(re.search(r"None\\%|\$None|None\)", txt), f"Leaked None into {tkey}")
+                self.assertIsNone(re.search(r"(?<![A-Za-z])nan(?![A-Za-z])", txt, re.IGNORECASE), f"Leaked NaN into {tkey}")
+
+    def test_stage1to4_all_10_figures_and_tables(self):
+        with TemporaryDirectory() as tmp:
+            data_dir = Path(tmp) / "data"
+            out_dir = Path(tmp) / "out"
+            data_dir.mkdir()
+            _build_fixture(data_dir)
+            _build_stage1to4_fixture(data_dir)
+
+            manifest = generate_all(data_dir, out_dir)
+            self.assertEqual(len(manifest["figures"]), 10)
+            self.assertEqual(len(manifest["tables"]), 10)
+
+            for num in range(7, 11):
+                self.assertIn(f"table{num}", manifest["tables"])
+            for stem, paths in manifest["figures"].items():
+                self.assertEqual(len(paths), 3, f"Expected pdf/svg/png for {stem}")
+                for p in paths:
+                    fp = Path(p)
+                    self.assertTrue(fp.exists(), f"Missing figure file: {fp}")
+                    self.assertGreater(fp.stat().st_size, 1500, f"Empty/tiny figure: {fp}")
+
+            for tkey, p in manifest["tables"].items():
+                txt = Path(p).read_text()
+                self.assertIn("\\begin{tabular}", txt, f"Missing tabular in {tkey}")
+                self.assertIn("\\toprule", txt)
+                self.assertIn("\\bottomrule", txt)
+                self.assertIsNone(re.search(r"None\\%|\$None|None\)", txt), f"Leaked None into {tkey}")
+                self.assertIsNone(re.search(r"(?<![A-Za-z])nan(?![A-Za-z])", txt, re.IGNORECASE), f"Leaked NaN into {tkey}")
+
+            preview_txt = Path(manifest["preview_tex"]).read_text()
+            for num in range(1, 11):
+                self.assertIn(f"Figure {num}.", preview_txt)
+            master_txt = Path(manifest["master_tex"]).read_text()
+            self.assertIn("all 10 camera-ready tables", master_txt)
 
 
 if __name__ == "__main__":

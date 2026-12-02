@@ -200,12 +200,12 @@ if (zs_dir / "vlm_destination_index.json").exists() and (lo_dir / "vlm_destinati
     lo_idx, lo_arr = _load_vlm(lo_dir)
     # Match LLM predicate names to GT simulator predicates by canonical pairs
     pairs = [
-        ("LoadDishwasher", "cup_in_dishwasher", "cup_on_rack"),
-        ("LoadDishwasher", "bowl_in_dishwasher", "bowl_on_rack"),
+        ("LoadDishwasher", "cup_on_rack", "cup_in_dishwasher"),
+        ("LoadDishwasher", "bowl_on_rack", "bowl_in_dishwasher"),
         ("PreSoakPan", "pan_in_sink", "pan_in_sink"),
         ("PreSoakPan", "sponge_in_sink", "sponge_in_sink"),
-        ("StackBowlsCabinet", "stacked_bowls", "bowls_stacked"),
-        ("WashLettuce", "lettuce_in_sink", "lettuce_in_sink"),
+        ("StackBowlsCabinet", "bowls_stacked", "stacked_bowls"),
+        ("WashLettuce", "lettuce_under_water", "lettuce_in_sink"),
         ("ScrubCuttingBoard", "sponge_on_cutting_board", "sponge_on_board"),
     ]
     rows = []
