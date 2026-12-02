@@ -255,20 +255,24 @@ def extract_one_vlm_model(
         local_files_only=True,
         trust_remote_code=trust_remote_code,
     )
-    lat = scorer.benchmark_single_query_latency(n_warmup=5, n_trials=40)
-    lat_payload = {
-        "tag": tag,
-        "model_dir": str(model_dir),
-        "model_class": type(scorer.model).__name__,
-        "latency": lat,
-    }
-    (model_out / "latency_benchmark.json").write_text(json.dumps(lat_payload, indent=2) + "\n")
-    print(
-        f"[P2b Latency] {tag:22s} ({type(scorer.model).__name__}) | "
-        f"mean={lat['mean_ms']:.2f} ms (p50={lat['p50_ms']:.2f}, p95={lat['p95_ms']:.2f}) | "
-        f"amortized/800ms={lat['amortized_ms_per_800ms_chunk_stride2']:.2f} ms ({lat['realtime_budget_pct_stride2']:.1f}%)",
-        flush=True,
-    )
+    lat_path = model_out / "latency_benchmark.json"
+    if latency_only or not lat_path.is_file():
+        lat = scorer.benchmark_single_query_latency(n_warmup=5, n_trials=40)
+        lat_payload = {
+            "tag": tag,
+            "model_dir": str(model_dir),
+            "model_class": type(scorer.model).__name__,
+            "latency": lat,
+        }
+        lat_path.write_text(json.dumps(lat_payload, indent=2) + "\n")
+        print(
+            f"[P2b Latency] {tag:22s} ({type(scorer.model).__name__}) | "
+            f"mean={lat['mean_ms']:.2f} ms (p50={lat['p50_ms']:.2f}, p95={lat['p95_ms']:.2f}) | "
+            f"amortized/800ms={lat['amortized_ms_per_800ms_chunk_stride2']:.2f} ms ({lat['realtime_budget_pct_stride2']:.1f}%)",
+            flush=True,
+        )
+    else:
+        lat_payload = json.loads(lat_path.read_text())
 
     if not latency_only:
         extract_vlm_scores(

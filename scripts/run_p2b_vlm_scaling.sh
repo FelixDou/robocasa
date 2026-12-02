@@ -44,6 +44,11 @@ XR1_BENCH12="${BENCH12_RUN_DIR:-$(ls -1dt "$SAFE_ROOT"/xr1_recovery_bench12new_f
 
 export HF_HOME="$STORAGE/hf_home"
 export WANDB_MODE=disabled WANDB_DISABLED=true WANDB_ENABLED=0 NO_ALBUMENTATIONS_UPDATE=1
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
+export MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-4}"
+export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-4}"
+export TOKENIZERS_PARALLELISM=false
 export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
 
 # Un-gated Apache-2.0/MIT multi-scale & multi-family VLM suite (all stored strictly on /gs/bs!)
@@ -118,13 +123,21 @@ if [[ ! -f "$OUT_DIR/qwen3_vl_4b_zs/latency_benchmark.json" ]]; then
     --output-dir "$OUT_DIR"
 fi
 
-# 2. Discover downloaded candidate VLMs and shard extraction across available GPUs
+# 2. Discover downloaded candidate VLMs & benchmark uncontended single-query latency sequentially
 READY_TAGS=()
 for pair in "${MODEL_PAIRS[@]}"; do
   tag="${pair%%=*}"
   dest="$CKPT_ROOT/$tag"
   if [[ -f "$dest/config.json" ]]; then
     READY_TAGS+=("$tag")
+    if [[ "${FORCE_LATENCY:-0}" == "1" || ! -f "$OUT_DIR/$tag/latency_benchmark.json" ]]; then
+      echo "=== [Latency] Benchmarking $tag sequentially on GPU ${GPUS[0]} ==="
+      CUDA_VISIBLE_DEVICES="${GPUS[0]}" "$PY" -u -m scripts.xr1_lead_time.eval_vlm_scaling_p2b \
+        --mode latency-only \
+        --tag "$tag" \
+        --model-dir "$dest" \
+        --output-dir "$OUT_DIR" || echo "  [WARN] Latency preflight failed for $tag; skipping"
+    fi
   else
     echo "  [skip] $tag not downloaded at $dest (run with --download-only first)"
   fi

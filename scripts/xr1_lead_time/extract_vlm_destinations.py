@@ -541,6 +541,14 @@ class Qwen3VLTernaryScorer:
         import torch
         from transformers import AutoProcessor
 
+        # Avoid OpenMP/PyTorch/OpenCV CPU thread thrashing when multiple GPU shards run concurrently.
+        try:
+            cv2.setNumThreads(2)
+        except Exception:
+            pass
+        if torch.get_num_threads() > 4:
+            torch.set_num_threads(4)
+
         try:
             from transformers import AutoModelForImageTextToText as ModelCls
         except ImportError:
