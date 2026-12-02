@@ -1,0 +1,35 @@
+Subject: RSS 2027 Stage 1 draft v9
+
+Dear Shinoda sensei,
+
+Thank you for your comments on v8. I attach draft v9 (RSS2027_Stage1_draft_v9.pdf) and its LaTeX source. I made only
+the terminology and consistency fixes you suggested; the structure, numbers and layout are unchanged.
+
+1. "Published alarm rule". It now replaces "original alarm rule" in the abstract, the Results heading and the
+   conclusion, and "original rule" in the contributions. For consistency, the general statements of the comparison
+   (introduction, Sec. III and the research question) also say "published alarm rule" instead of "own alarm rule",
+   and the Sec. IV-A heading is "Published alarm rules".
+
+2. Conclusion. It now reads: "Under its published alarm rule and published 30/70 calibration-split protocol,
+   Hide-and-Seek warns earlier than an elapsed-time timer on unseen tasks of both VLAs from about 6-7% FPR (median of
+   20 random assignments)."
+
+3. Descriptive status. The abstract now says "In a descriptive fairness check against a timer matched
+   retrospectively ..." and "the same alarm rule on a descriptive control retrained on repeated first-inference
+   features". The conclusion says "In descriptive checks, retrospective matching at the same false-alarm budget agrees
+   in all 20 assignments, also against P on seen tasks, and a first-step control indicates that it uses information
+   acquired during execution." Sec. III and the Results keep "descriptive fairness check, not a formal test" and
+   "A descriptive control".
+
+4. Hierarchy of evidence. No change: the lead-FPR curves come first, then retrospective matching and the
+   first-inference control; fusion stays secondary. No methodological detail was added.
+
+5. Final consistency check. Figure and table references point to the right floats; FPRs are given in percent; E is
+   described as using elapsed time only and G as given the task limit. I fixed one ambiguity in Sec. VI-B: "E catches
+   only half (bACC 0.72)", where the number was given without "bACC" and could be read as the share of failures caught.
+
+The paper is still five pages of content plus one page of references. Because the abstract changed, I will update it
+on OpenReview as well.
+
+Best regards,
+Felix

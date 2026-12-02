@@ -1,0 +1,27 @@
+% Related Work for RSS 2027 Stage 1 (v11): concise prior-art contrast, without repeating the
+% four-family overview from Sec. I, while retaining key positioning details from v10_temp.
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Prior runtime monitors.} Beyond SAFE~\cite{gu2025safe} and
+Hide-and-Seek~\cite{park2026hideseek}, policy-internal works expand contrast sets
+(SAFECAST~\cite{rajaprakash2026safecast}), localize timestamps
+(FailureSpot~\cite{ma2026failurespot}), or analyze pre-action
+predictability~\cite{soddy2026memoryvla}. In action space, STAC~\cite{agia2024sentinel} and
+VLA-FAIL~\cite{seligmann2026vlafail} compare overlapping action chunks, while
+ActProbe~\cite{huang2026actprobe} adds chunk magnitude and beats internal baselines on RoboCasa.
+Success-only monitors (FAIL-Detect~\cite{xu2025faildetect}, FIPER~\cite{romer2025fiper}) learn from successful rollouts alone. Closest on RoboCasa365, CheckVLA~\cite{liu2026checkvla} verifies action
+chunks with a world model and beats periodic replanning at matched calls (36.1\% vs.~27.6\%
+success); we compare warning lead instead. Most prior work evaluates monitors with ROC-AUC or
+balanced accuracy (bACC) without a timer baseline.
+
+\textbf{Duration cues and timeliness.} FIPER notes that accumulated scores flag failures largely
+because failed rollouts run longer, and proposes timestep-wise accuracy (TWA)~\cite{romer2025fiper}
+to credit earlier detections (also reported in~\cite{park2026hideseek}). When failures time out,
+balanced TWA equals $(\bar\ell + 1 - \mathrm{FPR})/2$ with our lead $\bar\ell$
+(Sec.~\ref{sec:setting}), so at equal FPR both rank monitors alike. ActProbe inputs the normalized timestep~\cite{huang2026actprobe}, yet neither paper reports an elapsed-time detector.
+RESCUE~\cite{ahmedt2026rescue} notes all LIBERO failures are timeouts (chunk count alone: ROC-AUC~1.0) and that a fixed-step stopping rule costs less than a progress monitor. Under
+success-terminated execution, duration is a shortcut~\cite{geirhos2020shortcut} only offline:
+online, it is legitimate evidence available to the robot, as in RL with time
+limits~\cite{pardo2018timelimits}. We add a detector-agnostic lead-FPR test against timers across unseen tasks and policies with trajectory controls, casting monitoring as early
+time-series classification~\cite{xing2012early}.

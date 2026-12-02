@@ -1,0 +1,84 @@
+Subject: RSS 2027 Stage 1 draft v11
+
+Dear Shinoda sensei,
+
+Thank you very much for the detailed revision directions v11. I attach draft v11 (RSS2027_Stage1_draft_v11.pdf),
+numbered to match them, and its LaTeX source. The paper is now organized around one question: does a runtime monitor
+warn earlier than a timer at a comparable false-alarm rate? I added no new results; every number is the same as in
+v9. The paper is still five pages of content plus one page of references.
+
+1. Overall direction. The introduction now goes from the stopping decision to the four monitor families, then to the
+   common pipeline (score s_t, threshold zeta_t, alarm time T), elapsed time as a cue, and the research question.
+   SAFE and Hide-and-Seek appear only as examples of policy-internal monitors.
+
+2. Abstract and Introduction. Both were rewritten in the order of your memo, using your reference drafts. To keep the
+   introduction on page 1, the contributions are two bullets: the detector-agnostic test with its ablations, and the
+   Stage-1 results. The Stage-2 extension (STAC, CheckVLA, recoverability) is stated in the sentence before them.
+
+3. Fig. 1. It is redrawn as a one-rollout example from the actual trace (XR-1, unseen task DeliverStraw). The top
+   panel shows Hide-and-Seek's score s_t and its threshold zeta_t, with the Hide-and-Seek alarm (51.2 s), the timer E
+   alarm (101.6 s) and the timeout H_k (128.0 s) marked. Three frames sit below, linked by arrows, and "50.4 s earlier"
+   is kept. It differs from the reference layout in two ways:
+   - the times are those of the real rollout;
+   - the timer alarm is marked on the time axis, not on the score curve, because the timer does not use s_t.
+   The aggregate lead-FPR plot is now Fig. 2, and it includes the 20-split range of Hide-and-Seek's band from the old
+   Fig. 1A. Its dots, for the timers and for the monitors, are the frozen operating points calibrated for a 5% target.
+   The caption says that a 5% target does not imply a 5% realized test FPR, and the legend now separates
+   detectors (color) from alarm rules (line style).
+
+4. Monitor families and scope. The introduction names the four families with examples. Sec. VI-A ("Stage-1 vs.
+   Stage-2 scope") states which monitors are evaluated in Stage 1 (SAFE-MLP, SAFE-LSTM, Hide-and-Seek, four OOD
+   detectors, and FIPER on its released rollouts) and which are left to Stage 2 (STAC and CheckVLA). It also says why
+   STAC and ActProbe are not in Stage 1. For space, this is text rather than your table.
+
+5. Scores and calibration. Sec. IV is now split into (A) constructing failure scores and (B) converting scores into
+   alarms.
+   - SAFE learns a failure score directly from the policy features.
+   - Hide-and-Seek learns where failure evidence appears, from rollout labels, with peak-margin and onset losses.
+   - The conformal band is explained in words before the equations.
+   - The text separates the generic parts (calibrating on separate successes, a trajectory-level maximum deviation,
+     a high quantile for the width) from the method-specific ones: the 30/70 split, the padding of short successes,
+     and how sigma_t is estimated. The last one includes the outlier exclusion: sigma_t is the largest deviation among
+     reference successes after the top alpha share is excluded.
+   One note on the memo: the outlier exclusion is also in SAFE's released code (our port keeps it). The paper
+   therefore treats it as a design choice of both methods, not of Hide-and-Seek alone.
+
+6. Problem Setup. A monitor may now use whatever runtime signals its method requires (policy features, actions,
+   observations or an external model). The text states that a recorded failure means only that the success checker
+   did not trigger before H_k, not that success had become impossible. The introduction says this too.
+
+7. Operating points. A new paragraph in Sec. III separates three things: the calibration target FPR, the realized test
+   FPR of the frozen rule, and the lead-FPR curves, which are the primary evidence. Sec. VI-B gives the realized FPRs at
+   the 5% target:
+   - Hide-and-Seek's band: 8.0% and 10.4%;
+   - frozen E: 5.0% and 7.5%;
+   - frozen G: 2.4% and 6.5%.
+   Retrospective matching is called a descriptive check and comes after the curves.
+
+8. Related Work and hypotheses. Related Work no longer repeats the taxonomy. It keeps the prior-art details and how
+   earlier evaluations differ from ours. Sec. V is now "Research Question and Secondary Hypotheses": the primary
+   question comes first, then H1-H4 as secondary questions (fusion, trajectory evidence, second policy,
+   recoverability).
+
+9. Stage 2 and Conclusion. E1 now applies the same timer-relative lead-FPR test to action-based monitors such as STAC
+   and to world-model monitors such as CheckVLA. E2 is the recoverability test (H4). The conclusion opens with the
+   decision to continue, retry, recover or stop. It says that under their published alarm rules, none of the Stage-1
+   monitors clearly beats G on unseen tasks. I added "under their published alarm rules" because in Fig. 2 the
+   constant-threshold Hide-and-Seek curve lies above G on unseen tasks: on XR-1 from about 6% FPR, and on RLDX-1 at
+   every FPR shown. Only the published band stays below G. Sec. VI-B now says so, and the Fig. 2 caption now says
+   that solid lines are this constant threshold and dotted lines the own band.
+
+10. Unchanged. Tables I-IV keep the same numbers. The input ablations are presented as sanity checks that
+    indicate trajectory-specific information, and retrospective matching as a descriptive check.
+
+v11 also includes a few small fixes I made after v9, which you have not seen yet:
+- the recovery pilot in the introduction is described more precisely;
+- Sec. VI-C explains why the fused ensembles on unseen tasks run below the 5% target (1.1% and 1.3% FPR);
+- the recoverability experiment now specifies policy restarts with new seeds, and will report restart success after
+  false alarms and by task type.
+
+The co-authors are reviewing v9 until Wednesday 2 Dec; I will then merge their comments into v11. Because the abstract
+changed, I will update it on OpenReview as well.
+
+Best regards,
+Felix

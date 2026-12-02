@@ -1,0 +1,120 @@
+% Fig. 1 (v15): single failed rollout explainer (XR-1 unseen DeliverStraw, rollout 74717434c269675fe5e00a6f,
+% representative 30/70 split 6): H_k = 160 inferences = 128.0 s (0.8 s/inference),
+% Hide-and-Seek alarm T_HS = 64 = 51.2 s (lead 0.60, unseen XR-1 test FPR 7.8% median over 20 splits),
+% elapsed-time timer alarm T_timer = 127 = 101.6 s (lead 0.21, unseen XR-1 test FPR 5.0%), 50.4 s earlier.
+%
+% Plots real (t_sec, s_t, zeta_t) from data/deliverstraw_trace.dat.
+\documentclass{article}
+\usepackage[paperwidth=88mm,paperheight=53.4mm,margin=0pt]{geometry}
+\usepackage{amsmath}
+\pagestyle{empty}\setlength{\parindent}{0pt}\setlength{\topskip}{0pt}\setlength{\maxdepth}{0pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{graphicx,pgfplots}
+\pgfplotsset{compat=1.18}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{17252D}
+\definecolor{subtle}{HTML}{47545B}
+\definecolor{axisgray}{HTML}{758087}
+\definecolor{gridgray}{HTML}{E0E5E8}
+\definecolor{hs}{HTML}{184C97}
+\definecolor{hsfill}{HTML}{EAF1FB}
+\definecolor{timerE}{HTML}{B45316}
+\definecolor{timerEfill}{HTML}{FBF0E8}
+\definecolor{gapcol}{HTML}{6A2C91}
+\definecolor{gapfill}{HTML}{F4ECF9}
+\definecolor{limcol}{HTML}{2E6F40}
+\newcommand{\bodyfont}{\fontsize{7.0}{8.0}\selectfont}
+\newcommand{\smfont}{\fontsize{6.4}{7.3}\selectfont}
+\newcommand{\labfont}{\fontsize{6.8}{7.8}\selectfont\bfseries}
+\newcommand{\calloutfont}{\fontsize{6.3}{7.1}\selectfont}
+\newcommand{\subcalloutfont}{\fontsize{5.8}{6.6}\selectfont}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={text=ink,inner sep=0pt,outer sep=0pt}]
+\path[use as bounding box] (0,0) rectangle (88,53.4);
+
+% ---------------------------------------------------------------- Top panel: real score s_t vs conformal band zeta_t
+\begin{axis}[
+  name=traceax,
+  at={(11.5mm,21.8mm)}, anchor=south west,
+  scale only axis, width=74.5mm, height=21.2mm,
+  xmin=0, xmax=132, ymin=-0.95, ymax=1.35,
+  xtick={0,25,50,75,100,128},
+  xticklabels={0,25,50,75,100,128},
+  ytick={-0.5,0,0.5,1.0},
+  yticklabels={$-0.5$,$0$,$0.5$,$1.0$},
+  axis lines*=left,
+  axis line style={axisgray, line width=.4pt},
+  tick align=outside, major tick length=1.3pt,
+  tick style={axisgray, line width=.4pt},
+  ymajorgrids, grid style={gridgray, line width=.28pt},
+  tick label style={font=\smfont, text=subtle, inner sep=1pt},
+  xlabel={Time $t$ (s)},
+  xlabel style={font=\bodyfont, text=ink, yshift=-1.5pt},
+  ylabel={Failure score $s_t$},
+  ylabel style={font=\bodyfont, text=ink, yshift=2.5pt},
+  % Legend above the plot, left of the H&S callout, so it does not cover the curves (inside, it hid the band at t < 40 s)
+  legend style={at={(0,1)}, anchor=south west, yshift=0.27mm, font=\smfont, draw=axisgray!55,
+    fill=white, fill opacity=0.92, text opacity=1, rounded corners=1.2pt, inner sep=1.2pt, row sep=0.0pt,
+    nodes={inner sep=0.4pt, text depth=0.3ex}, legend image code/.code={\draw[mark repeat=2,mark phase=2,#1] plot coordinates {(0cm,0cm) (0.3cm,0cm) (0.6cm,0cm)};},
+    /tikz/every even column/.append style={column sep=2pt}},
+  legend cell align=left,
+  legend image post style={xscale=0.70},
+  clip=false,
+]
+  % Shaded 50.4 s lead advantage between H&S alarm and elapsed-time timer alarm
+  \draw[fill=gapfill, draw=none, opacity=0.70] (axis cs:51.2,-0.95) rectangle (axis cs:101.6,1.35);
+  % Vertical alarm and horizon markers
+  \draw[hs, line width=0.8pt] (axis cs:51.2,-0.95) -- (axis cs:51.2,1.35);
+  \draw[timerE, line width=0.9pt, dash pattern=on 2.2pt off 1.3pt] (axis cs:101.6,-0.95) -- (axis cs:101.6,1.35);
+  \draw[limcol, line width=0.8pt, densely dotted] (axis cs:128.0,-0.95) -- (axis cs:128.0,1.35);
+  % Real experimental curves from data/deliverstraw_trace.dat
+  \addplot[hs, line width=1.15pt, line join=round] table[x=t_sec, y=s_t] {data/deliverstraw_trace.dat};
+  \addlegendentry{$s_t$ (H\&S)}
+  \addplot[subtle, line width=0.85pt, dash pattern=on 2.0pt off 1.1pt, line join=round] table[x=t_sec, y=zeta_t] {data/deliverstraw_trace.dat};
+  \addlegendentry{$\zeta_t$ (band)}
+  % Highlight first crossing s_t >= zeta_t at t = 51.2 s (s_t = 0.526, zeta_t = 0.412)
+  \node[circle, draw=white, line width=0.45pt, fill=hs, inner sep=1.0pt] at (axis cs:51.2,0.525533) {};
+  % Top callouts showing alarm time and unseen XR-1 test FPR (at nominal 5% target)
+  \node[anchor=south, draw=hs, fill=hsfill, rounded corners=1.4pt, inner sep=1.5pt, font=\calloutfont, align=center]
+    at (axis cs:51.2,1.38) {\textbf{\color{hs}H\&S}\\$T_{\text{H\&S}}=51.2\,\text{s}$\\{\subcalloutfont\color{subtle}test FPR: \textbf{\color{hs}7.8\%}}};
+  \node[anchor=south, draw=timerE, fill=timerEfill, rounded corners=1.4pt, inner sep=1.5pt, font=\calloutfont, align=center]
+    at (axis cs:101.6,1.38) {\textbf{\color{timerE}Elapsed-time timer}\\$T_{\text{timer}}=101.6\,\text{s}$\\{\subcalloutfont\color{subtle}test FPR: \textbf{\color{timerE}5.0\%}}};
+  \node[anchor=south, font=\smfont\bfseries, text=limcol] at (axis cs:128.0,1.41) {$H_k$};
+  % Warning lead l = (H_k - T)/H_k of each alarm:
+  % Unbroken orange double-headed arrow for timer lead, with label cleanly above (s_t >= 0.81 for t >= 101.6)
+  \draw[timerE, line width=0.85pt, {Stealth[length=1.2mm]}-{Stealth[length=1.2mm]}]
+    (axis cs:102.2,-0.25) -- (axis cs:127.4,-0.25);
+  \node[anchor=south, fill=white, fill opacity=0.96, text opacity=1, rounded corners=1.0pt,
+    inner xsep=1.2pt, inner ysep=0.5pt, font=\calloutfont, text=timerE]
+    at (axis cs:114.8,-0.11) {$\ell_{\text{timer}}=0.21$};
+  % Lead-time advantage arrow (t in [51.2, 101.6])
+  \draw[gapcol, line width=0.95pt, {Stealth[length=1.4mm]}-{Stealth[length=1.4mm]}]
+    (axis cs:51.8,-0.49) -- (axis cs:101.0,-0.49);
+  \node[draw=gapcol, fill=gapfill, rounded corners=1.4pt, inner xsep=2.2pt, inner ysep=1.0pt,
+    font=\calloutfont\bfseries, text=gapcol] at (axis cs:76.4,-0.49) {50.4\,s earlier};
+  % Blue double-headed arrow for H&S lead (t in [51.2, 128.0])
+  \draw[hs, line width=0.85pt, {Stealth[length=1.2mm]}-{Stealth[length=1.2mm]}]
+    (axis cs:51.8,-0.78) -- (axis cs:127.4,-0.78);
+  \node[fill=white, rounded corners=1.2pt, inner xsep=1.4pt, inner ysep=0.6pt, font=\calloutfont, text=hs]
+    at (axis cs:76.4,-0.78) {$\ell_{\text{H\&S}}=0.60$};
+  \coordinate (pHS) at (axis cs:51.2,-0.95);
+  \coordinate (pTE) at (axis cs:101.6,-0.95);
+  \coordinate (pHK) at (axis cs:128.0,-0.95);
+\end{axis}
+
+% ---------------------------------------------------------------- Bottom strip: 3 real DeliverStraw frames + clean arrows below ticks
+\foreach \x/\name/\col/\tlab/\pt in {
+  1.2/band/hs/{H\&S alarm, 51.2\,s}/pHS,
+  30.6/timer/timerE/{Timer alarm, 101.6\,s}/pTE,
+  60.0/limit/limcol/{Timeout $H_k$, 128.0\,s}/pHK}{
+  \node[anchor=south west, inner sep=0pt] (img-\name) at (\x,3.2)
+    {\includegraphics[width=26.6mm,trim=0 46 0 70,clip]{frames/\name.png}};
+  \draw[\col, line width=0.8pt, rounded corners=0.8pt] (img-\name.south west) rectangle (img-\name.north east);
+    \node[anchor=north, font=\labfont, text=\col] at ([yshift=-0.8mm]img-\name.south) {\tlab};
+  \fill[\col] (\pt) circle (0.65mm);
+  \draw[\col, line width=0.65pt, -{Stealth[length=1.25mm]}] ([yshift=-3.4mm]\pt) -- (img-\name.north);
+}
+\end{tikzpicture}
+\end{document}

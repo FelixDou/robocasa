@@ -1,0 +1,39 @@
+Subject: RSS 2027 Stage 1 draft v7
+
+Dear Shinoda sensei,
+
+Thank you for the final directions. I attach draft v7 (RSS2027_Stage1_draft_v7.pdf) and its LaTeX source. I made
+the three revisions and four small clarifications, listed after them. No result changed.
+
+1. Timer P (Sec. III). The definition now reads: "rho_k is the 95th percentile of task k's training success
+   durations as a fraction of H_k." This is what the code computes: the 95th percentile of L/H_k over the task's
+   training successes, on both policies.
+
+2. Lead-FPR curves over the 20 splits (Fig. 1). The caption now says how the splits are combined and what the
+   shading shows: "each of 20 random 30/70 calibration splits gives a curve (three-model mean), linearly
+   interpolated on a common FPR grid; line and shading: median and range over the splits (not a confidence
+   interval), where at least 15 reach that FPR." The test rollouts are the same in every split, so the range
+   reflects only the calibration split. Fig. 2's caption now says that its own-band medians are "aligned as in
+   Fig. 1".
+
+3. Abstract. The first sentence now says "a benchmark-aware timer given the task's time limit", so it is not read
+   as the elapsed-time timer E, which the abstract later describes as not using the task limit.
+
+Four small clarifications:
+- Table I's caption gives the realized test FPRs (2.4% to 8.0%). On unseen tasks, Hide-and-Seek's constant
+  threshold leads its own band at fewer false alarms (6.1% against 8.0% FPR).
+- Stage 2, E1 states how its single frozen split was chosen: the first of the two splits nearest the median gain.
+- E1 also records continuation success within the remaining time H_k - T, besides the fresh horizon H_k, at no
+  extra cost in rollouts.
+- Sec. VI-A now refers to "E2 in Sec. VII" instead of an undefined "E2".
+
+To keep page 1 the same length, I shortened a few phrases there without changing their meaning (for example,
+"at an FPR of 0.047" became "(4.7% FPR)"). To keep the other pages unchanged, I also removed one figure pointer
+and two parentheses in the Limitations. The paper is still five pages of content plus one page of references.
+
+Following your note, I kept the current Hide-and-Seek settings and did not retrain it before the deadline.
+
+I would be grateful for any last comments before the 4 December deadline.
+
+Best regards,
+Felix

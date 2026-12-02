@@ -1,0 +1,5 @@
+Thank you for the question, Liu sensei!
+G catches all failures, but late: at the 5% target it alarms at about 88% of the time limit (mean lead 0.12, vs. 0.23 for P on XR-1's seen tasks), so there is still room for earlier warning.
+- Seen tasks: I fuse with P because it is the stronger timer (G stays 0.04 below P even at matched false alarms), so it is the stricter test.
+- Unseen tasks: P is not available, and Shinoda sensei asked me not to use G there because it is told H_k, unlike the monitors. So I fuse with E and report G alone (Table I, Fig. 2).
+I did try fusion with G on unseen XR-1 tasks in October (older fusion rule, not in the paper): Hide-and-Seek + G gained 0.13 at the same target, but only 0.05 (CI touching zero) against G matched to the same false alarms, and SAFE + G gained nothing beyond noise. I can rerun it with the current protocol for Stage 2 if useful.

@@ -1,0 +1,51 @@
+Subject: RSS 2027 Stage 1 draft v14 (your comments)
+
+Dear Sato sensei,
+
+Thank you very much for your comments and kind words. I attach draft v14 (RSS2027_Stage1_draft_v14.pdf) and its
+LaTeX source. It builds on v13, which revised the Problem Setup after Hoshino sensei's comments. The results are
+unchanged, and the paper is still five pages of content plus one page of references.
+
+1. Introduction, paragraph 2. It now follows your version: "Runtime monitors exploit four families of signals:
+   policy-internal features (SAFE, Hide-and-Seek), action chunks, deviations from successful trajectories
+   (out-of-distribution, OOD), and world-model predictions (CheckVLA). Despite differing signals, many runtime
+   monitors share a common pipeline: ..." I kept one example per family and the OOD abbreviation, because the
+   rest of the paper uses them.
+
+2. Last paragraph of Sec. I. It is longer: "Stage 1 covers policy-internal and OOD monitors; Stage 2 adds
+   action-based (STAC) and world-model (CheckVLA) monitors and a recoverability test." The first contribution now
+   reads "warning lead over a timer across realized FPRs, for monitors alone or fused, with input ablations
+   isolating trajectory signal."
+
+3. Fig. 1, timer E. The figure says "Elapsed-time timer" and "Timer alarm", and the caption says "elapsed-time
+   timer E", so E is defined where it first appears.
+
+4. Fig. 1, warning lead. Arrows from each alarm to H_k show the lead: 0.60 for Hide-and-Seek and 0.21 for the
+   timer. The caption reads "Arrows show the warning lead l = (H_k - T)/H_k."
+
+5. Fig. 1, not only lead. Each callout now also gives the test FPR of that alarm rule ("test FPR: 7.8%" for
+   Hide-and-Seek, "test FPR: 5.0%" for the timer), and the caption adds: "Yet this band false-alarms on 7.8% of
+   unseen XR-1 test successes (20-split median) vs. 5.0% for E; Fig. 2 compares at equal realized FPR." I used
+   FPR rather than balanced accuracy because the paper compares monitors and timers at equal realized FPR.
+
+6. Fig. 2, alarm rules. The legend now names each curve with its rule: Hide-and-Seek (ct), Hide-and-Seek (ob),
+   SAFE-MLP (ct), and so on. The caption defines ct (constant-threshold rule, also used in fusion) and ob (own
+   band, the published rule).
+
+7. Fig. 2, titles. The panels are titled "XR-1 (seen tasks)", "XR-1 (unseen tasks)", "RLDX-1 (seen tasks)" and
+   "RLDX-1 (unseen tasks)". I used the saved row to make the panels slightly taller.
+
+8. Balanced accuracy. Sec. VI-A, where Table I is introduced, now explains it: "Table I also reports bACC, high
+   when failures are flagged before H_k and successes spared, though late alarms inflate it." The conclusion then
+   says why the timers are strong: "on XR-1's seen tasks, P and G reach bACC 0.95 and 0.99, flagging failures
+   before timeout while sparing successful runs, so a monitor must add earlier warning."
+
+9. Conclusion. It no longer repeats the numbers given in the abstract and in Sec. VI (P catching 95% of failures,
+   G all 380, and the matched-check details). I used the freed space for the balanced-accuracy sentence in item 8,
+   so its length is unchanged and page 5 stays full.
+
+To keep the introduction on page 1, Fig. 1 is slightly more compact: each snapshot has one label line. Its
+legend now sits above the plot, so it no longer covers the band.
+
+Best regards,
+Felix

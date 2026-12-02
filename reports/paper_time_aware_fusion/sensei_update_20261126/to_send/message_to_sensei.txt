@@ -1,0 +1,34 @@
+Subject: RSS 2027 Stage 1 draft v8
+
+Dear Shinoda sensei,
+
+Thank you for your comments on v7. I attach draft v8 (RSS2027_Stage1_draft_v8.pdf) and its LaTeX source. Following
+your note, I made only small wording changes; the structure, numbers and layout are unchanged.
+
+1. Lead-FPR curves as the primary evidence. Already the case: the abstract, Sec. VI-B and the conclusion start from
+   the curves, and the matched-timer result follows as supporting evidence. No change.
+
+2. Retrospective matching as secondary and descriptive. Sec. III now reads: "Matching is a descriptive fairness
+   check, not a formal test: the timer is set on test successes after the fact. A robot would deploy the frozen
+   timer, calibrated at the target." The Results heading still calls it "Retrospective matching".
+
+3. First-observation control. Sec. VI-B now reads: "A descriptive control, retrained on repeated first-inference
+   features, sees only the initial scene and elapsed time." It keeps "chosen on test data, favoring the control" and
+   the conclusion "trajectory-specific information, not the cause of failure". There is no hypothesis test on it.
+
+4. E and G. E is described everywhere as the elapsed-time timer that does not use the task limit, and remains the
+   main unseen-task comparison. G is now "a stronger, benchmark-aware reference" in Sec. III, "a benchmark-aware
+   timer" in the abstract and "told H_k" in the results.
+
+5. Consistency. I checked the abstract, Fig. 1, Fig. 2, Table II, Sec. VI-B, the contributions and the conclusion:
+   they give the same numbers (from about 6-7% FPR; realized 7.8% and 10.5%; gains 0.064 and 0.101) and the same
+   description of the 20 random 30/70 calibration splits. Fig. 1's caption says the range is not a confidence
+   interval, and Fig. 2 and Table II now refer to it ("as in Fig. 1"). Sec. IV-A keeps that Hide-and-Seek is
+   reimplemented from its paper, as its code is not yet released, with a port of SAFE's released routine.
+
+6. No new methodological complexity. Nothing was added.
+
+The paper is still five pages of content plus one page of references. The abstract did not change.
+
+Best regards,
+Felix

@@ -3371,16 +3371,540 @@ methodological complexity"). Snapshot: `draft_v7.tex` with `figures/figure1/floa
    $H_k$." Checked in the code: `quantile_timer.rho` takes numpy's linear 0.95-quantile of $L/H_k$ over the task's
    training successes (RLDX-1 through `rldx_test_table`, same function).
 2. **Fig. 1 caption:** "each of 20 random 30/70 calibration splits gives a curve (three-model mean), linearly
-   interpolated on a common FPR grid; line and shading: median and range where at least 15 reach that FPR. The range
-   shows sensitivity to the split, not a confidence interval." This is what `unseen_lead_figure.published_curve`
+   interpolated on a common FPR grid; line and shading: median and range over the splits (not a confidence interval),
+   where at least 15 reach that FPR." This is what `unseen_lead_figure.published_curve`
    and R27d's `median_curve` (Fig. 2) do: 301 points over 0-15% test FPR, each split's curve interpolated only within
    its own FPR range. The test rollouts are the same in every split. Fig. 2's caption adds "aligned as in Fig. 1"
-   (`analysis/lead_fpr_figure.py`, regenerated). Table II's caption adds "(not a CI)" after "Median [range] over 20
-   random 30/70 calibration splits".
+   (`analysis/lead_fpr_figure.py`, regenerated). At the author's request the not-a-CI note is folded into the line
+   (no separate sentence), and Table II's caption stays as in v6.
 3. **Abstract:** "a benchmark-aware timer given the task's time limit" (G), so it is not read as E.
 
-Page 1 kept its v6 length: the caption grew by about one line and the abstract by one, offset by "4.7% FPR" (was "an
-FPR of 0.047"), "every failure is a timeout" (was "a failure is by construction a timeout"), "with less time left"
-(dropped "at the later state"), and in the caption "E uses ..." (was "Timer E uses ...") and "An illustrative failure"
+Page 1 kept its v6 length: the caption grew by about one line and the abstract by one, offset by "flags all failures
+(4.7% FPR)" (was "at an FPR of 0.047"), "with less time left" (dropped "at the later state"), and in the caption "E uses ..." (was "Timer E uses ...") and "An illustrative failure"
 (was "One illustrative failed rollout"). 6 pages, every column starts and ends as in v6, contribution 2 ends on page 1,
 page 5 full, references on page 6, no overfull boxes.
+
+OpenReview submission number 245: the author line now reads "Paper-ID 245" (was "XXXX"), as the template asks.
+
+FPR format check (author's request): every reported FPR in text, tables and captions is a percentage ("7.8%",
+"1.1%"); Sec. IV-B keeps the target parameter as "$\alpha = 0.05$" (author's decision).
+
+Sec. VI-A, Data (author's request): "both are i.i.d.\ and untouched by any choice," now reads "both are i.i.d.,". Layout
+unchanged.
+
+## Draft v7 (b) (2026-11-26): four clarifications from an outside review
+
+The author kept four of thirteen comments; the others were declined or left for later (see the session notes).
+1. **Table I caption:** "Test FPR 2.4–8.0% (unseen Hide-and-Seek 6.1%, own band 8.0%)." From R26 (constant
+   thresholds, timers) and R27e (own bands, median over the 20 splits): the constant threshold leads its own band on
+   unseen tasks (0.251 vs 0.197) at fewer false alarms. Range over all Table I rows: G 2.4% to the Hide-and-Seek band 8.0%.
+2. **Sec. VI-A:** "(E2 applies the test to STAC)" now reads "(E2 in Sec. VII applies the test to STAC)".
+3. **E1 split rule:** "(frozen: the first of two splits nearest the median gain)". With 20 splits the median is the
+   mean of the two middle gains (RLDX-1: 0.1015 for split 2 and 0.1000 for split 3, both 0.0007 from it); R27b's
+   `example` takes the first (`r27b_split_controls.py`: "closest to the median (ties: the first)").
+4. **E1 outcome:** continuations estimate success "within a fresh horizon of $H_k$ and within the remaining time
+   $H_k - T$, as more time could itself raise success" (no extra rollouts).
+
+Layout kept: "as in Fig. 1" after the G medians (Sec. VI-B, a pointer added in v6-o to fill space) is dropped, and
+Limitations lose "(Sec. III)" and "(a drop, a collision)" (author's choice over dropping item 4). 6 pages, every column
+starts and ends as in v6, no overfull boxes; page 4's left column carries about 2.5 pt of extra glue (one new underfull
+vbox warning, not visible).
+
+## Draft v8 (2026-11-26): Shinoda sensei's directions on v7
+
+From `RSS2027_final_revision_directions_v7.docx` ("small and focused"; no structural change). Snapshot: `draft_v8.tex` with
+`figures/figure1/float_v8.tex` (`figure1_v8.pdf`), `sections/related_work_v8.tex`, `figures/lead_fpr_v8.tex`,
+`refs_v8.bib`. To send: `../sensei_update_20261126/to_send/`.
+- Points 1 and 6 (lead-FPR first; no new machinery): already so; nothing changed.
+- Point 2 (matching secondary and descriptive): Sec. III now reads "…the smallest with at most as many); $\Delta\bar\ell$
+  is the gain in mean lead over it. Matching is a descriptive fairness check, not a formal test: the timer is set on
+  test successes after the fact. A robot would deploy the frozen timer, calibrated at the target." Split into
+  sentences at the author's request, so the check is not read as describing $\Delta\bar\ell$; "A~robot" keeps the
+  one-letter word off a line end.
+- Point 3 (first-observation control): "A descriptive control, retrained on repeated first-inference features, sees
+  only the initial scene and elapsed time" (was "A control retrained … keeps the initial scene and elapsed time, not
+  later features"); "chosen on test data, favoring the control" and "trajectory-specific information, not the cause of
+  failure" kept.
+- Point 4 (E vs G): G is "a stronger, benchmark-aware reference" (was "a benchmark-aware comparison").
+- Point 5 (consistency): Table II's caption now ends "Median [range] over 20 random 30/70 calibration splits, as in
+  Fig. 1" (author's choice over repeating "not a CI"). Checked in the PDF: the abstract, Fig. 1, Fig. 2, Table II,
+  Sec. VI-B, the contributions and the conclusion give the same numbers (6–7% FPR, 7.8% and 10.5%, 0.064 and 0.101) and
+  split wording; the reimplementation sentence and "a port of SAFE's released routine" are in Sec. IV-A.
+Layout identical to v7 (6 pages, same column starts and ends, no overfull boxes). Abstract unchanged, so the OpenReview
+abstract needs no update.
+
+## Draft v9 (2026-11-27): Shinoda sensei's directions on v8
+
+From `RSS2027_final_revision_directions_v8.docx` (terminology and consistency only; no structural change). Snapshot:
+`draft_v9.tex` with `figures/figure1/float_v9.tex` (`figure1_v9.pdf`), `sections/related_work_v9.tex`,
+`figures/lead_fpr_v9.tex`, `refs_v9.bib`. To send: `../sensei_update_20261127/to_send/`.
+- Point 1 ("published alarm rule"): replaces "original alarm rule" in the abstract, the Sec. VI-B heading and the
+  conclusion, "original rule" in contribution 2, and "own alarm rule" in the intro ("whether a monitor's published
+  alarm rule warns earlier"), Sec. III Comparisons and the research question. Sec. IV-A's heading is now "Published
+  alarm rules. SAFE and Hide-and-Seek use the same rule (own band)" (was "Original alarm rules. … publish the same
+  rule"). "Own band" stays the name of that rule in the tables and Fig. 2.
+- Point 2 (conclusion): "Under its published alarm rule and published 30/70 calibration-split protocol, Hide-and-Seek
+  warns earlier … from about 6–7% FPR (median of 20 random assignments)" (was "Under its original alarm rule and
+  published split … (median of 20 splits)").
+- Point 3 (descriptive status): abstract "In a descriptive fairness check against a timer matched retrospectively …"
+  (was "Against a timer matched …") and "the same alarm rule on a descriptive control retrained on repeated
+  first-inference features" (was "on a monitor retrained …"); conclusion "In descriptive checks, retrospective matching
+  … agrees in all 20 assignments, …, and a first-step control indicates …" (was "Retrospective matching … agrees in
+  all 20 splits, …, and a first-observation control indicates …"; "first-step" is the tables' name).
+- Point 4: no change.
+- Point 5 (consistency pass): figure/table references resolve to the right floats; FPRs are in % (only α = 0.05 is a
+  fraction, kept); E is elapsed time only and G is told the limit everywhere. One fix: Sec. VI-B "E catches only half
+  (bACC 0.72)" (was "(0.72)", which could be read as recall; Table I: E bACC 0.724, about 50% recall at 5.3% FPR).
+Layout: `\looseness=-1` on contribution 2, Sec. III Comparisons and Stage 2 E1 (no text change) keeps every column
+start and end of v8; 6 pages, no overfull boxes, same underfull warnings as v8. The abstract changed, so the
+OpenReview abstract field must be updated.
+
+## Draft v10_temp (2026-11-28): fixes from a pre-review, not yet seen by Shinoda sensei
+
+Candidate only: `draft_v10_temp.tex` / `draft_v10_temp.pdf` (built from `draft_v9.tex` with the v9 inputs, except
+`sections/related_work_v10_temp.tex`). `main.tex` is still v9, the version sent to the co-authors; merge into it only
+after sensei and the co-authors agree.
+- Notes flag: `\notesfalse` (was `\notestrue`). No draft note is used in the text, so the PDF does not change.
+- Intro pilot: "on five RoboCasa365 tasks" (was "on five of our own tasks"; the pilot's tasks are RoboCasa365
+  composite tasks such as ArrangeTea and GarnishPancake, docs/recoverability_ladder_v2_pilot_20261017.md) and
+  "9% from a later alarm on stage progress" (was "a later stage-progress alarm"; it fired on overdue (34 of 40) or
+  regressed (6) stage progress).
+- Sec. VI-C, unseen tasks (the pre-review's Fig. 2 vs. Table III question): "Hide-and-Seek's fused ensembles run at
+  1.1% and 1.3% FPR, against 6.1% and 5.3% for its single models alone (Fig. 2)" (was "Hide-and-Seek's fused XR-1
+  ensemble runs at 1.1% FPR"). 1.1% and 1.3%: Table III; 6.1% and 5.3%: Fig. 2's unseen 5%-target dots (R18).
+  Sensei's "the constant-threshold fusion test does not support H1 on unseen tasks" is kept.
+- E1, what a continuation is: "From each alarm state, 20 policy restarts with new seeds will estimate the success
+  probability r within a fresh horizon H_k and the remaining H_k − T, as more time can raise success" (was "20
+  continuations will estimate … within a fresh horizon of H_k and within the remaining time H_k − T, as more time could
+  itself raise success"). A restart with a new seed is the pilot's resample operator; confirm E1 will use it.
+- E1, cost of false alarms and task-horizon confound: "We will also report restart success where both warned and
+  after false alarms, by task type, with rollout and task counts" (was "continuation success where both warned, with
+  rollout and task counts").
+- No "held out" / "held-out" (author's request): "on every unseen task of a fold" (Sec. III), "a conformal band
+  fitted on calibration successes" (Sec. IV-A), "on unseen tasks with other durations" (Sec. IV-B), "Each task is
+  excluded once (4 folds)" (Sec. VI-A), "unseen-task folds" (Table III note), "all tasks unseen as in Stage 1" (E1),
+  "across unseen tasks and policies" (Sec. II).
+- Cut to make room (from a pasted trim plan): the Limitations' "On unseen tasks, H_k scores lead but is unused by the
+  monitor and E." (Sec. III says it: "On unseen tasks, neither the monitor nor E uses H_k to warn").
+Layout: identical to v9 (6 pages, every column start and end the same, page 5 full, contribution 2 on page 1, no
+overfull boxes, the same 6 underfull warnings). Considered and not used, as they freed no full line or changed meaning:
+the pasted trims of E1's opening ("200 new held-out RLDX-1 failures" drops the unseen-task protocol), of the
+conclusion ("before timeout", "scoring terminal alarms as misses"), and the single fused XR-1 seeds (11 to 25 false
+alarms, mean Δℓ̄ 0.042), which needed a second line. E2 left as is (author's decision 2026-11-28). Not in v10_temp:
+Table I's bold, and a sentence on constant-threshold Hide-and-Seek alone beating E on unseen tasks. The abstract is
+unchanged, so OpenReview needs no update.
+
+## Draft v11 (2026-11-29): Shinoda sensei's major clarity revision (candidate, not yet sent)
+
+Sensei's memo: `~/Downloads/RSS2027_major_revision_directions_v11_with_Fig1.docx` (10 points plus a reference abstract,
+introduction and Fig. 1 layout). The author's candidate is `draft_v11.tex` / `draft_v11.pdf`, with
+`sections/related_work_v11.tex`, `figures/figure1/float_v11.tex` + `figure1_v11.tex` and `figures/lead_fpr_v11.tex`.
+It builds on v10_temp. `main.tex` is still v9, the version the co-authors are reading (comments due Wed 2 Dec).
+- **Structure.** The introduction runs: stopping decision → four monitor families → s_t/zeta_t pipeline → Fig. 1 →
+  elapsed time → research question → Stage 1/2 scope. There are two contributions. Sec. III gains "Operating points
+  and comparisons" and a generalized monitor input. Sec. IV is split into (A) scores and (B) alarms, with generic
+  versus method-specific conformal parts. Sec. V becomes "Research Question and Secondary Hypotheses". Stage 2 is
+  E1 = STAC/CheckVLA and E2 = recoverability (H4). The conclusion opens with continue/retry/recover/stop.
+- **Fig. 1** is the v9 Fig. 1B rollout redrawn: same rollout and frames, XR-1 DeliverStraw 74717434c269675fe5e00a6f,
+  fold 3, split 6. Its trace comes from `figures/figure1/export_deliverstraw_trace.py` on TSUBAME and asserts the
+  band alarm at inference 64 (51.2 s) and H_k = 160 (128.0 s). The E alarm at 127 (101.6 s) and the 50.4 s gap are
+  as in v9.
+- **Fig. 2.** The data are unchanged from v9, except for the added 20-split range shading on unseen tasks, which equals
+  v9 Fig. 1A's `data/*_range.dat` (within 5e-5). The caption now explains target versus realized FPR.
+- **Numbers.** v11 has no number that is not in v9. The new Sec. VI-B sentence (band 8.0%/10.4%, E 5.0%/7.5%,
+  G 2.4%/6.5%) reads Fig. 2's dots.
+- **Layout.** Every column start and end is the same as v9. 6 pages, 0 overfull boxes, contribution 2 on page 1,
+  page 5 full.
+- **Review findings (2026-11-29), applied the same day (see "Fixes applied" below):**
+  - The conclusion's "none of the Stage-1 monitors alone clearly beats limit-aware timer G on unseen tasks" needs
+    "under their published alarm rules". In Fig. 2, constant-threshold Hide-and-Seek lies above G on unseen tasks:
+    on RLDX-1 at every FPR from 2% (+0.09 at 7%, +0.09 at 10%), and on XR-1 from about 5.5% (+0.04 at 7%, +0.06 at
+    10%). The own band never does.
+  - Sensei's outlier exclusion is not named. Our port of SAFE's released routine (`robocasa/recovery/safe/conformal.py`,
+    `tfunc`) estimates sigma_t as the largest |s - mu| among reference successes after dropping the top-alpha share by
+    maximum deviation. So the exclusion belongs to SAFE's code too, not to Hide-and-Seek alone.
+  - "held-out successes" appears twice in Sec. IV-B, against the author's no-"held-out" rule.
+  - "confirm" (abstract, VI-B, VI-C, conclusion) is stronger than sensei's earlier "indicates".
+  - "constant-threshold fusion does not support H1" dropped "test" from sensei's phrase.
+  - "transfer conservatively" holds only for the fused ensembles; own bands over-alarm (7.8%/10.5%).
+- **Message and abstract.** `../sensei_update_20261129/to_send/message_to_sensei.txt` describes v11 as it stands.
+  `../sensei_update_20261129/openreview_abstract_v11.txt` holds the new abstract for OpenReview. Both were updated
+  after the fixes. `to_send/` also holds `RSS2027_Stage1_draft_v11.pdf` and `RSS2027_Stage1_draft_v11_latex.zip`
+  (main.tex with standard input names, as for v9). The zip compiles to the same text and column layout as
+  draft_v11.pdf. Refresh both if the two open decisions change v11.
+- **Fixes applied (2026-11-29, author approved). Exact new wording:**
+  - Conclusion: "and under their published alarm rules none of the Stage-1 monitors clearly beats limit-aware
+    timer G on unseen tasks" (was "and none of the Stage-1 monitors alone clearly beats …"). Check: constant-threshold
+    Hide-and-Seek is above G on RLDX-1 at every FPR from 0.5% and on XR-1 from 5.5%; the own band is never above G.
+  - Sec. IV-B: "and how σ_t is estimated (largest deviation among reference successes, top α share excluded) are
+    method-specific design choices" (was "how σ_t is modulated"). Matches `_functional_modulation(kind="tfunc")`.
+  - Sec. IV-B, no "held-out": "so calibration successes set an upper threshold" (was "so held-out successes
+    calibrate …") and "calibrating on separate successes" (was "calibrating on held-out successes").
+  - confirm → indicate:
+    - abstract: "input ablations indicate execution-time evidence";
+    - Sec. VI-B: "This indicates trajectory-specific execution-time signal";
+    - Sec. VI-C: "indicating that seen-task fusion gains require";
+    - conclusion: "first-step ablations indicating execution-time signal".
+  - Sec. VI-C: "the constant-threshold fusion test does not support H1 on unseen tasks" (sensei's phrase, restored)
+    and "Thresholds from training tasks miss the target:" (was "transfer conservatively:").
+  - Intro: "every monitor can be cast as one pipeline" (was "follows one pipeline"), and "a Hide-and-Seek LSTM fed
+    zeros matched one fed XR-1 features (ROC-AUC 0.888 vs. 0.878)" (was "a zero-input Hide-and-Seek LSTM matched its
+    ROC-AUC on XR-1 features (0.888 vs. 0.878)").
+  - Not applied: E2 "200 new RLDX-1 failures on unseen tasks". It and the variants "unseen-task" and "10 per unseen
+    task" each add a line on the full page 5, and `\looseness` on E1 does not absorb it. E2 keeps "200 new unseen
+    RLDX-1 failures (10/task)".
+  - Layout: `\looseness=-1` on the conformal-band paragraph (no text change). Every column start and end is again as
+    in v9; 6 pages, 0 overfull boxes, 2 underfull boxes (the same as before the fixes). Built with TinyTeX pdflatex
+    (`~/Library/TinyTeX/bin/universal-darwin`; it is not on the default PATH).
+  - Still open (author's decision): which policy E1 uses for STAC ("its released rollouts" is ambiguous), and whether
+    to restore sensei's v9 conclusion sentence ("Under its published alarm rule and published 30/70
+    calibration-split protocol, …").
+- **E2 swap re-checked (2026-11-29, author's request).** The exact swap "200 new RLDX-1 failures on unseen tasks
+  (10/task)" makes E2 17 lines instead of 16. The Limitations then spill to page 6 and the references to page 7.
+  E2 already has `\looseness=-1`, and its last line ("after false alarms, … task counts.") fills 99.5% of the column,
+  so it has no slack. A tested variant that keeps v9's layout exactly is "200 new RLDX-1 failures on unseen tasks
+  with saved states", which drops "(10/task)" (E2 still says the tasks number 20). Not applied without the author's
+  approval.
+- **E2 swap applied (2026-11-29, author approved):** "We will therefore test recovery on 200 new RLDX-1 failures
+  on unseen tasks with saved states" (was "200 new unseen RLDX-1 failures (10/task) with saved states"). Every column
+  start and end is still as in v9: 6 pages, 0 overfull boxes, 2 underfull boxes. The to_send PDF and LaTeX zip were
+  refreshed; the zip compiles to the same text and layout.
+- **E1 STAC wording (2026-11-29, author's text):** "action-space monitors such as STAC (on RLDX-1, which predicts
+  16-step chunks, or STAC's released rollouts)" (was "(on an overlapping-chunk policy or its released rollouts)").
+  Checks: the RLDX-1-FT-RC365 model card on Hugging Face says "Outputs: Action chunks of length 16", and the client
+  executes 8 actions per chunk, so consecutive chunks overlap. STAC's code repo (github.com/agiachris/sentinel)
+  releases its evaluation datasets for download. E1 keeps 7 lines; every column start and end is still as in v9.
+  The to_send PDF and LaTeX zip were refreshed.
+- **Decided (author, 2026-11-29):** sensei's v9 conclusion sentence is not restored; v11's conclusion stays as is.
+  Nothing from the review is still open.
+- **Sent as v10 (2026-11-29, author's request).** Sensei has received v2–v9 in sequence, and v10_temp was never sent,
+  so this candidate goes out as v10. The working files keep the v11 names (`draft_v11.tex` and its `_v11` inputs).
+  In `../sensei_update_20261129/`:
+  - `to_send/RSS2027_Stage1_draft_v10.pdf` (byte copy of draft_v11.pdf);
+  - `to_send/RSS2027_Stage1_draft_v10_latex.zip` (top folder `rss2027_stage1_v10`; comments say v10, and the
+    related-work comment no longer mentions v10_temp; it compiles to the same text and layout);
+  - `to_send/message_to_sensei.txt` ("draft v10" throughout);
+  - `openreview_abstract_v10.txt`.
+  The v11-named files in to_send were removed.
+- **Renamed back to v11 (2026-11-29, author's request),** to match sensei's "revision directions v11". In
+  `../sensei_update_20261129/`:
+  - `to_send/RSS2027_Stage1_draft_v11.pdf` (byte copy of draft_v11.pdf);
+  - `to_send/RSS2027_Stage1_draft_v11_latex.zip` (top folder `rss2027_stage1_v11`; comments say v11, and the
+    related-work comment still omits v10_temp; it compiles to the same text and layout);
+  - `openreview_abstract_v11.txt`.
+  The message says "draft v11", and its first paragraph now reads "Thank you very much for the detailed revision
+  directions v11. I attach draft v11 (RSS2027_Stage1_draft_v11.pdf), numbered to match them, and its LaTeX source."
+  This explains why the number jumps from v9. The v10-named files were removed.
+- **English proofreading pass applied (2026-11-29, author: "Apply all").** Every column still starts and ends at the
+  same paragraph boundary as in v9; 6 pages, 0 overfull boxes, 2 underfull boxes. The final wording follows. Where it
+  differs from the proposal, the proposal cost a line on a full column.
+  - **Abstract:**
+    - "predicts the outcome", "published alarm rule", "(median of 20 random calibration splits)", "on its released
+      rollouts", "and the initial scene", "adds about 5 s of warning", "and to recoverability";
+    - `\looseness=-1`.
+  - **Intro:**
+    - "Existing monitors fall into four families:" (proposed: "… by the runtime signals they use:");
+    - "success-reference/out-of-distribution (OOD)";
+    - "so that successful executions rarely cross it";
+    - "Fig. 1 shows this decision on one failed rollout. Hide-and-Seek alarms when s_t first crosses ζ_t; an
+      elapsed-time timer, which ignores observations and actions, alarms 50.4 s later, before the time limit H_k."
+      The exact times stay in the caption only;
+    - "the success check did not trigger … not that success became impossible";
+    - "SAFE controls for duration via offline truncation";
+    - "\mbox{XR-1}" (no line break inside the name);
+    - "Needing only alarm times, outcomes, and H_k, the test applies to all four families (Stage 1:
+      policy-internal/OOD; Stage 2: STAC, CheckVLA, recovery):" (proposed version with "We contribute:" did not
+      fit);
+    - contribution 2: "Stage-1 results on two VLAs and FIPER: … Hide-and-Seek's published alarm rule beats
+      elapsed-time timer E … SAFE has no clear gain, timer G (given H_k) is hard to beat, …";
+    - FPR is defined in Sec. III ("the false-positive rate (FPR) is the share of successes with any alarm"), not in
+      the intro, which keeps "at 4.7% FPR".
+  - **Sec. II:**
+    - "learn from successful rollouts alone";
+    - "ActProbe inputs the normalized timestep, yet neither paper reports …";
+    - "(chunk count alone: ROC-AUC 1.0)".
+  - **Sec. III:**
+    - "(length L = H_k) means only that the success check did not trigger";
+    - "The first alarm";
+    - "the per-task timer P";
+    - "the elapsed-time timer E alarms after a single inference count κ shared by all unseen tasks of a fold";
+    - "neither the monitor nor E";
+    - "terminal alarms";
+    - "The global timer G";
+    - "published alarm rule";
+    - "so that misses are covered".
+  - **Sec. IV-B:**
+    - "published alarm rule (own band)";
+    - "so that a high quantile";
+    - σ_t "(largest reference deviation, top α share excluded)";
+    - "and run it on" not applied (kept "over").
+  - **Sec. VI:**
+    - "is used to design the timers", "as the comparator", "beyond 7% FPR";
+    - "by a median of" (×2);
+    - "This indicates a trajectory-specific signal acquired during execution";
+    - "SAFE-MLP tracks E: its summed score …";
+    - "(positive in ≤17/20 splits;";
+    - "Hide-and-Seek gains more (0.057) but noisily" (proposed: "but its CI includes zero");
+    - "(0.020–0.141; composite: −0.021 to 0.026)";
+    - "0.4 s on composite tasks";
+    - `\looseness=-1` on the XR-1 H1/H2 paragraph.
+  - **Sec. VII:**
+    - "action-based monitors";
+    - E2: "resetting at Hide-and-Seek + P's vs. P's alarm changed success" (proposed: "resetting the policy at …
+      rather than at P's");
+    - "The primary outcome" and "(misses and terminal alarms count as 0)" not applied.
+  - **Conclusion:**
+    - "published alarm rule";
+    - "with input ablations, and terminal alarms scored as misses" (a comma instead of the proposed rewording);
+    - "indicating execution-time signal" kept (mass-noun use), not "a signal acquired during execution".
+  - **Captions:**
+    - Fig. 1: "Snapshots: both alarms and the timeout.";
+    - Table III: "over the matched timer".
+  - **Message to sensei:** "means only that the success checker did not trigger" (point 6), "Tables I-IV keep the
+    same numbers" (point 10), and "The co-authors are reviewing v9 until Wednesday 2 Dec; I will then merge their
+    comments into v11."
+  - **Files:** the OpenReview abstract file was regenerated from the source. `to_send/` PDF and zip were refreshed;
+    the zip compiles to the same text and layout as the PDF.
+- **Contribution 2 (2026-11-29, author):** "and fusion helps on atomic tasks" (was "aids atomic tasks"). It fits on
+  the same last line, and the layout is unchanged. The to_send PDF and zip were refreshed.
+- **"time-only timer" → "timer" (2026-11-29, author approved).** The phrase is redundant, and P and G use task
+  information besides time. Changed in the abstract, contribution 1, Sec. II, the Sec. III heading ("Timers."), the
+  research question (sensei's wording; only the redundant qualifier dropped), the Sec. VI-A scope and the conclusion,
+  plus the message to sensei and the OpenReview abstract. "Elapsed-time timer E" and "timer G (given H_k)" keep
+  their qualifiers. The layout is unchanged; the to_send PDF and zip were refreshed.
+- **Constant threshold vs own band explained (2026-11-29, author approved).**
+  - Fig. 2 caption: "Solid: our constant threshold (fusion rule); dotted: own band (published rule), median of
+    20 random 30/70 splits where ≥15 reach that FPR;". To keep the caption at 4 lines, "(mean of three single-model
+    seeds)" and "(timer dots: frozen timers of Tables I and III; …)" were also shortened.
+  - Sec. VI-B, end of the first paragraph: "With our constant threshold (the fusion rule), Hide-and-Seek even exceeds
+    G (XR-1: from about 6% FPR); the primary test keeps the published rule, not one we chose."
+  - Check (Fig. 2 data): on unseen tasks the constant threshold beats Hide-and-Seek's band at every overlapping FPR
+    (+0.06 to +0.18). For SAFE-LSTM it wins on XR-1 but is mixed on RLDX-1; for SAFE-MLP the curves are
+    indistinguishable. So the sentence names Hide-and-Seek only, not "all three classifiers" as first proposed.
+    Hide-and-Seek's constant threshold is above G on XR-1 from about 5.5–6% and on RLDX-1 at every FPR.
+  - Cut to make room (author approved): Sec. VI-A "Table I ranks methods at a 5% calibration target; Fig. 2 compares
+    them at equal realized FPR." and ", with terminal alarms at H_k counted as misses" (Sec. III states both).
+  - Layout: every column starts and ends at the same paragraph boundary as v9; 6 pages, 0 overfull boxes,
+    2 underfull boxes.
+  - Message point 9: "from about 6% FPR" (was 5.5%), plus a sentence on the new VI-B text and caption. The to_send
+    PDF and zip were refreshed.
+  - Not done (open): the abstract's "A limit-aware timer remains hard to beat" and contribution 2's "timer G … is hard
+    to beat" are not scoped to the published rules. Table I's constant-threshold rows are still unlabelled.
+- **"Hard to beat" scoped (2026-11-29, author approved).**
+  - Abstract: "A limit-aware timer remains hard to beat for the published rules, yet input ablations …".
+  - Contribution 2: "… Hide-and-Seek's published alarm rule beats elapsed-time timer E from 6–7% FPR (20-split median) but not
+    timer G (given H_k), SAFE has no clear gain, and fusion helps on atomic tasks." This replaces ", SAFE has no
+    clear gain, timer G (given H_k) is hard to beat,"; it is shorter, and it is accurate because the own band stays
+    below G through 15% FPR on both policies.
+  - Page 1 keeps its column ends, and the layout is unchanged elsewhere.
+  - The OpenReview abstract file, the to_send PDF and the zip were refreshed.
+- **VI-B clause removed (2026-11-29, author).** The sentence now reads "With our constant threshold (the fusion rule),
+  Hide-and-Seek even exceeds G (XR-1: from about 6% FPR)." ("; the primary test keeps the published rule, not one
+  we chose" removed). The paragraph still ends on the last line of p3R, and the layout is unchanged. Message point 9
+  no longer mentions the clause. The to_send PDF and zip were refreshed.
+- **Fig. 2 legend relabelled (2026-11-29, author's request).** The pgfplots legend (one table whose columns mixed
+  detector colors with line styles) is replaced by two centred lines drawn with inline TikZ samples:
+  - "Detector (color): Hide-and-Seek, SAFE-MLP, SAFE-LSTM, Mahalanobis, Timer P / E, Timer G";
+  - "Alarm rule (line): Constant threshold, Own band", then "Marks: 5% target, 5% realized FPR, 20-split range".
+  The style samples are neutral gray (black!45), so they no longer look like SAFE-MLP's curve. The curves are
+  unchanged. 3 pt of space above and below the legend, plus 1 pt between its lines, keep the figure's height (caption
+  at y≈204 as before), so no column moved; 6 pages, 0 overfull boxes, 2 underfull boxes. Message point 3 mentions the
+  new legend. The to_send PDF and zip were refreshed.
+
+## Draft v12 (2026-11-29): sensei's final consistency directions on v11 (candidate, not yet sent)
+
+Sensei's memo: `~/Downloads/RSS2027_v11_revision_directions_final.docx` (items 1–9 plus a checklist; items 2–7
+required, 8 optional). The author's candidate is `draft_v12.tex` / `draft_v12.pdf`, with `sections/related_work_v12.tex`,
+`figures/figure1/float_v12.tex` (still `figure1_v11.pdf`) and `figures/lead_fpr_v12.tex` (keeps the two-line legend).
+- **Checklist:** every item is addressed in the text:
+  - Fig. 1 "nominal 5%";
+  - "many runtime monitors share a common pipeline";
+  - "split-conformal construction" vs design choices;
+  - CheckVLA in the future tense;
+  - Fig. 2 "sweep … up to 30%; … shows realized test FPR up to 15%";
+  - "constant-threshold rule also used in fusion … alone";
+  - ActProbe deferred on structural grounds;
+  - abstract and conclusion "cannot keep attempting a task … when success has not yet been achieved".
+- **Layout:** 6 pages, 0 overfull boxes, 2 underfull boxes. The column ends follow v11 (p3R now ends "alone even
+  exceeds G (XR-1: from ∼6% FPR)."), and page 5 is full.
+- **Review findings (2026-11-29), not applied:**
+  - Sec. II's last sentence lost its verb: "… with trajectory controls, as early time-series classification [28]."
+    It needs v11's "casting monitoring as".
+  - The conclusion is ambiguous again: "with input ablations and terminal alarms scored as misses" (v11 had a comma
+    after "ablations").
+  - Fig. 2 caption: "full 20-split range for unseen Hide-and-Seek's band" has the wrong word order, and "nominal
+    target ≠ realized test FPR" uses a symbol where words are needed.
+  - Stage-1 scope: "overlapping action chunks unavailable on XR-1 … therefore deferred to Stage 2" leaves RLDX-1
+    unexplained. RLDX-1 is in Stage 1, and its client stores each full 16-step predicted chunk ("actions", horizon ×
+    action_dim, `robocasa/recovery/rldx_zmq_policy.py`), so its chunks overlap. E1 already plans STAC on RLDX-1.
+  - Small regressions from v11's proofreading, made to fit sensei's longer first sentence:
+    - abstract: "predicts outcome", "(20-split median)" (splits of what?), "adds ∼5 s" (of what?);
+    - intro: "so successful runs", "at first crossing";
+    - conclusion: "Under its published rule" (elsewhere "published alarm rule") and "from 6–7%" (abstract: "about").
+- **Message and abstract:** `../sensei_update_20261129_v12/to_send/message_to_sensei.txt` describes v12 as it stands.
+  `../sensei_update_20261129_v12/openreview_abstract_v12.txt` holds the new abstract for OpenReview. The PDF and the
+  LaTeX zip go into `to_send/` once the author settles the fixes.
+- **Fixes applied to v12 (2026-11-29, author approved; exact wording):**
+  - Sec. II: "… with trajectory controls, casting monitoring as early time-series classification [28]."
+  - Conclusion: "with input ablations, and terminal alarms scored as misses".
+  - Fig. 2 caption:
+    - "Dots: frozen operating points calibrated at a nominal 5% target, which need not give 5% realized FPR (timer
+      dots: Tables I and III)." This replaces "nominal target ≠ realized test FPR";
+    - "shading: full 20-split range of Hide-and-Seek's band on unseen tasks";
+    - "Timer G (given H_k): unseen tasks only." (shortened to keep the caption at 4 lines).
+  - Sec. VI-A scope: "… require discrete tokens or overlapping action chunks, which XR-1 lacks (a magnitude-only
+    ActProbe variant never alarms on unseen tasks); Stage 2 tests action-based monitors on RLDX-1, whose 16-step
+    chunks overlap, together with world-model monitors (CheckVLA; E1, Sec. VII)."
+  - Small regressions restored:
+    - abstract: "predicts the outcome", "(median of 20 random calibration splits)", "adds about 5 s of warning";
+    - intro: "at the first crossing T", "so that successful runs";
+    - conclusion: "Under its published alarm rule", "from about 6–7% realized FPR".
+  - Layout: `\looseness=-1` on the intro's "Existing monitors" paragraph absorbs the abstract's extra line. Every
+    column start and end is identical to the original v12; 6 pages, 0 overfull boxes, 2 underfull boxes.
+  - to_send (`../sensei_update_20261129_v12/to_send/`): `RSS2027_Stage1_draft_v12.pdf` and
+    `RSS2027_Stage1_draft_v12_latex.zip` (top folder `rss2027_stage1_v12`; compiles to the same text and layout).
+    The message's item 7 quotes the new scope sentence and explains the RLDX-1 mention, and item 2 quotes "at the
+    first crossing". The OpenReview abstract was regenerated.
+- **Sec. IV-A heading (2026-11-29, author):** "Input ablations." (was "Input ablations (sanity checks)."). Sec. VI-B's
+  "Sanity check: trajectory-specific signal." is kept. The paragraph keeps its 6 lines and the layout is unchanged.
+  The to_send PDF and zip were refreshed.
+- **Sec. VI-B heading (2026-11-29, author):** "Trajectory-specific signal." (was "Sanity check: trajectory-specific
+  signal."). "Sanity" no longer appears in v12. The paragraph keeps its 8 lines and the layout is unchanged. The
+  to_send PDF and zip were refreshed.
+
+## Draft v13 (2026-11-29): Hoshino sensei's comments on v12 (Problem Setup), candidate, not yet sent
+
+Hoshino sensei asked for a more abstract, fully defined Problem Setup (motivation first, general monitor, notation
+at first use, implementation details moved to Method/Experiments) and sent a suggested Sec. III
+(`~/Downloads/problem-setting.tex`). The author's v13 (`draft_v13.tex`, same inputs as v12: `float_v12`,
+`related_work_v12`, `lead_fpr_v12`, `refs_v9`) rewrites Sec. III in that form: tasks/rollouts (k, t, H_k, i, k_i,
+L_i, y_i), runtime information z and monitor g with alarm time T_i, time-based baselines through b(k), and FPR /
+warning lead / mean lead. The moved items now live in Sec. IV-B (rho_k and delta, timer calibration, fusion rule,
+operating points, lead-FPR curves, matching), Sec. V (H1-H4) and Sec. VI-A "Policies, tasks, and clock" (20 Hz,
+16 or 8 control steps per inference, H_k from N_k). Results and abstract are unchanged (OpenReview needs no update).
+
+Review fixes applied on top of the author's v13 (layout identical to the author's v13: 6 pages, 0 overfull, every
+column starts and ends on the same line; page 3 onward identical to v12):
+- Lead: `\ell_i = (H_{k_i} - \min(T_i, H_{k_i}))/H_{k_i}` (was `(H-T_i)/H * I[T_i < H]`, which is inf*0 for a miss).
+- "Any monitor is a map $g$ with $\hat y = g(\dots) \in \{0,1\}$ (1: alarm), yielding ..." (was "A detector-agnostic
+  monitor maps (z, t, k_i) to ..."; the test, not the monitor, is detector-agnostic).
+- Sec. III opens "We test whether runtime information warns of failure earlier than elapsed time alone. A VLA
+  policy runs tasks indexed by $k$, issuing action chunks at ..." (Hoshino points 1-2); "(0: success; 1: failure,
+  so $L_i = H_{k_i}$)"; "a limit of".
+- Method intro: "Following the pipeline of Sec. I, Sec. IV-A maps runtime information $z$ to scalar scores ..."
+- "set like timers alone at the split-conformal quantile" (restores v12's statement that timers alone use it too).
+- "so whether a rollout alarms depends only on its peak standardized score" (was "any alarm ... trajectory's peak").
+- H4: "acting on Hide-and-Seek's own-band alarms recovers more failures than E's."
+- VI-A: "On unseen tasks (4 folds; comparator E), each task is held out from fitting ..." (was "..., vs. E.");
+  "Stage 1 tests policy-internal (...) and four OOD monitors vs. timers ..., plus FIPER on its released rollouts"
+  (was "four OOD, and timer baselines"); "Learned detectors use three seeds"; "Tables II-IV use three-seed
+  ensembles (running max (2) in Tables III-IV; mean normalized raw score in Table II)" (was a dangling "by task
+  type in Table IV").
+- Four inline formulas wrapped in braces so they do not break at a relation sign.
+- Not restored (costs a line): v12's note that E, like the monitors, does not use H_k.
+
+Package: `../sensei_update_20261129_v13/to_send/` with `RSS2027_Stage1_draft_v13.pdf`,
+`RSS2027_Stage1_draft_v13_latex.zip` (top folder `rss2027_stage1_v13`; test-compiled to the same text and layout)
+and `message_to_hoshino_sensei.txt`.
+
+## Draft v14 (2026-12-01): Sato sensei's comments on v13, candidate, not yet sent
+
+Files: `draft_v14.tex` with `figures/figure1/float_v14.tex` (`figure1_v14.pdf` from `figure1_v14.tex`),
+`figures/lead_fpr_v14.tex`, `sections/related_work_v12.tex`, `refs_v9`. Package:
+`../sensei_update_20261201_v14/to_send/` (PDF, LaTeX zip with top folder `rss2027_stage1_v14`, test-compiled to the
+same text and layout, and `message_to_sato_sensei.txt`). Layout: 6 pages, 0 overfull, page 5 full; pages 2-6 start
+and end every column on the same line as v13; page 1 now breaks after "...and LIBERO [14]." (sentence end).
+
+Changes (exact wording):
+- Intro paragraph 2 (Sato): "Runtime monitors exploit four families of signals: policy-internal features (SAFE,
+  Hide-and-Seek), action chunks [..], deviations from successful trajectories (out-of-distribution, OOD [..]), and
+  world-model predictions (CheckVLA [..])." replaces the four-family sentence; the rest of the paragraph is unchanged.
+  "action chunks" (not "actions") avoids a loose line. `\hyphenation` now includes CheckVLA. Its last sentence
+  ended with "(Sec. IV)." alone on a line; it now reads "In SAFE and Hide-and-Seek's published alarm rule (own
+  band), zeta_t is a time-dependent upper conformal band ..." (was "In SAFE and Hide-and-Seek, zeta_t is ..."), which
+  links zeta_t to the terms used in contribution 2 and Fig. 2 and fills the line (same 11 lines). Cutting the line
+  instead would pull one more line into page 1's left column and start the right column mid-sentence.
+- Last paragraph of Sec. I (Sato): "... the test applies to all four families: Stage 1 covers policy-internal and OOD
+  monitors; Stage 2 adds action-based (STAC) and world-model (CheckVLA) monitors and a recoverability test. We
+  contribute:"; bullet 1: "warning lead over a timer across realized FPRs, for monitors alone or fused, with input
+  ablations isolating trajectory signal."
+- Fig. 1 graphic (final: `figures/figure1/figure1_v15.tex`, the author's v15 of 2026-12-01 with the legend moved
+  above the plot): callouts "H&S / T_H&S = 51.2 s / test FPR: 7.8%" and "Elapsed-time timer / T_timer = 101.6 s /
+  test FPR: 5.0%", lead labels l_H&S = 0.60 and l_timer = 0.21, plot 21.2 mm tall, figure 88 x 53.4 mm. The caption
+  now writes T_timer to match. History of the v14 graphic below. Callout "Elapsed-time timer"; snapshot labels "H&S alarm, 51.2 s", "Timer alarm, 101.6 s",
+  "Timeout H_k, 128.0 s" (one line each); lead arrows to H_k labelled l_H&S = 0.60 (76.8/128) and l_E = 0.21
+  (26.4/128) under the "50.4 s earlier" arrow; frames trimmed (36/58 -> 46/70 bp), figure 59.5 -> 53.4 mm tall
+  (needed to keep Sec. I on page 1; the plot stays 24 mm tall). Review fixes: the l_E label now sits just above its arrow
+  (the white label had hidden all but the arrowheads); the legend moved from inside the plot (where it covered the
+  band curve at t < 40 s) to above it, left of the H&S callout, with tighter rows. FPRs were briefly added to the
+  callouts and then removed: they are test-set medians, while the callout times belong to this one rollout, so
+  they stay in the caption only. The plot was 21 mm tall in an intermediate build; it went back to 24 mm when the
+  caption lost a line (below).
+- Fig. 1 caption: "than elapsed-time timer E"; added "Arrows show the warning lead l = (H_k - T)/H_k. Yet this band
+  false-alarms on 7.8% of unseen XR-1 test successes (20-split median) vs. 5.0% for E; Fig. 2 compares at equal
+  realized FPR."; removed "Snapshots: alarms and timeout." and, since the legend shows the line styles, "(solid)"
+  and "(dashed)", so the caption no longer ends with "FPR." alone on a line. Fig. 1 plots the three-seed ensemble band (see
+  `figures/figure1/export_deliverstraw_trace.py`), so 7.8% is the ensemble-band median from Sec. VI-B, and 5.0% is
+  frozen E on XR-1 unseen tasks.
+- Fig. 2: panel titles "XR-1 (seen tasks)" etc. replace the XR-1 / RLDX-1 group headers; panels 4.12 -> 4.35 cm so the
+  figure keeps its height (within 0.1 pt); legend row 1 = constant-threshold curves "Hide-and-Seek (ct)", "SAFE-MLP
+  (ct)", "SAFE-LSTM (ct)", "Mahalanobis (ct)", Timer P/E, Timer G; row 2 = "Hide-and-Seek (ob)", "SAFE-MLP (ob)",
+  "SAFE-LSTM (ob)" and the marks; caption "ct: constant-threshold rule (also used in fusion); ob: own band
+  (published rule), ...".
+- bACC (Sato): placed in the conclusion, not Sec. VI-B as first proposed: any line added on page 4 makes the next
+  columns start mid-sentence, and the conclusion cut frees space only on page 5. Text: "on XR-1's seen tasks, P
+  and G reach bACC 0.95 and 0.99, flagging failures before timeout while sparing successful runs, so a monitor must
+  add earlier warning." (Table I: 0.946 and 0.988.) Review fix: Sec. VI-A "Metrics and uncertainty", where Table I
+  is introduced, now also glosses it: "Table I also reports bACC (inflated by duration)." -> "Table I also reports
+  bACC, high when failures are flagged before H_k and successes spared, though late alarms inflate it." The paragraph
+  gains one line on page 3 (right column); TeX absorbs it in that column's vertical glue (space above "B. Monitors
+  alone" 21.5 -> 16.7 pt), so every column still starts and ends where it did.
+- Conclusion shortened (Sato): removed "on XR-1's seen test set, P catches 95% of failures before timeout and G all
+  380. Against it,", "and 30/70 split" and "backed by descriptive matched checks (20/20 splits; also vs. P on seen
+  tasks)"; "and first-step ablations indicating execution-time signal" -> "and first-step ablations indicate
+  execution-time signal". Net with the bACC sentence: same number of lines, so page 5 stays full.
+
+## 2026-12-01: reply to Liu sensei (fusion with timer G), no draft change
+
+Liu sensei asked how much lead SAFE or Hide-and-Seek adds when fused with G, and why fusion uses only P and E.
+Reply: `../sensei_update_20261201_v14/to_send/message_to_liu_sensei.txt`. Sources for its numbers:
+- Table I (XR-1, 5% target): G lead 0.123 seen / 0.126 unseen, P 0.225; G catches all failures at ~88% of H_k.
+- R20 (`claude/r20-timer-g`, run `r20_timer_g_20261117_174756`): G vs P on seen tasks at matched false alarms
+  -0.044 on XR-1 (P at G's 8 FP) and -0.102 on RLDX-1.
+- October exploratory unseen-task fusion with G (earlier threshold-path fusion rule, not in the paper):
+  `rss2027_stage2/evidence/xr1_cross_task_20261027_212141/cross_task_lead.json` and
+  `xr1_cross_task_safe_20261028_193716/cross_task_safe.json`. Hide-and-Seek + G +0.127 [0.073, 0.184] at the same
+  target (G frozen at 2.4% FPR), +0.051 [-0.002, 0.104] against G matched to 18 FP (G lead 0.203); SAFE + G +0.017
+  [-0.022, 0.060] (best of 20 noise draws 0.019), -0.079 [-0.119, -0.034] against G matched to 19 FP (lead 0.221).
+- The message offers to rerun fusion with G under the current protocol for Stage 2; nothing has been run.
+- Shortened to a chat message (author's request). It states that Shinoda sensei asked not to use G on unseen tasks
+  because G is told H_k (author's account; the draft v3 directions record the switch to E).
+
+## 2026-12-02: final RSS guidelines review (style and citations), two bibliography fixes
+
+**Passed:**
+- Format: template class and preamble unchanged; letter size; 6 pages (5 content + 1 references); no page numbers;
+  29 Type-1 embedded fonts; 0 overfull boxes.
+- Anonymity: header "Paper-ID 245", empty PDF author, no identifying text or paths.
+- Citations: numeric `plainnat`; all 29 cited keys resolve; BibTeX 0 warnings. Every entry was verified in the
+  2026-11-04 and 2026-11-19 audits, and `refs_v9.bib` matched `refs_v8.bib` until today. Author lists are
+  consistent: up to 4 authors are printed in full, 5 or more use "and others" (et al.).
+- Style: figures and tables referenced in order; Fig./Table/Sec. used consistently; US spelling; no doubled words
+  or contractions; "e.g.," and "i.e.," always followed by a comma.
+
+**Applied (`refs_v9.bib`, author's choice):**
+- Hide-and-Seek [21]: title `{Hide-and-Seek} in Trajectories` so plainnat keeps the capital S
+  (it printed "Hide-and-seek").
+- Sun et al. [26], ICML 2022: added `series = {PMLR}, volume = {162}, pages = {20827--20840}`, as the other ICML
+  entries [9] and [20] have. Checked on proceedings.mlr.press/v162/sun22d.html. The entry still takes 4 lines.
+- Every column still starts and ends where it did; page 6's right column still ends at y = 692.8.
+- The zip's `refs.bib` and `main.bbl` were regenerated. The zip compiles to the same text as `draft_v14.pdf`, with
+  the same file list. The `to_send` PDF and zip were replaced.
+- `refs_v9.bib` is also used by drafts v9–v13; rebuilding them would pick up these two fixes.
+
+**Not applied (author's choice):**
+- ROC-AUC and CI are never spelled out. "Area under the ROC curve" was cut after v5 and "confidence intervals
+  (CIs)" after v7.
+- One sentence starts with "Fig. 1 shows" (strict IEEE style writes "Figure" at the start of a sentence).
+- RoboCasa [19] is the only RSS reference with a DOI.
+- Hide-and-Seek [21] (NeurIPS 2026) and VLA-FAIL [24] (CoRL 2026) still say "In press".

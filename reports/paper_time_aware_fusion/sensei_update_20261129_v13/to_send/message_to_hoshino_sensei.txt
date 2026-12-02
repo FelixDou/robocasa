@@ -1,0 +1,50 @@
+Subject: RSS 2027 Stage 1 draft v13 (Problem Setup revised)
+
+Dear Hoshino sensei,
+
+Thank you very much for your comments on v12 and for the suggested Problem Setup. I attach draft v13
+(RSS2027_Stage1_draft_v13.pdf) and its LaTeX source. Sec. III now follows your formulation. I condensed it
+so that the paper stays at five pages of content plus one page of references. The results are unchanged.
+
+Your four points:
+
+1. Motivation and logical flow. Sec. III opens with the question: "We test whether runtime information warns
+   of failure earlier than elapsed time alone." It then goes from tasks and rollouts to monitors and alarm
+   times, then to time-based baselines and the metrics. It ends by explaining why monitors and timers are
+   compared at a comparable realized FPR: lowering an alarm threshold raises both the mean lead and the FPR.
+
+2. Abstract viewpoint first. A monitor is now any map g with y^_t^(i) = g(z_{1:t}^(i), t, k_i) in {0, 1},
+   where z_t^(i) is the runtime information (e.g., policy hidden states, actions, observations, or
+   world-model outputs). SAFE and Hide-and-Seek no longer appear in Sec. III; they are introduced in
+   Sec. IV.
+
+3. Notation. Each symbol is defined where it first appears: k, t, H_k, i, k_i, L_i, y_i, z_t^(i), g, T_i,
+   b(k), N_succ, N_false, N_fail, l_i and the mean lead.
+
+4. General setting. The implementation details are moved out of Sec. III. The items you listed are kept in
+   these places:
+   - 20 Hz control rate and inference intervals (XR-1: 16 control steps, 0.8 s; RLDX-1: 8 steps, 0.4 s),
+     and how H_k follows from each task's limit: Sec. VI-A, "Policies, tasks, and clock".
+   - rho_k and delta for timer P, and the calibration of delta, kappa and c for the three timers: Sec. IV-B,
+     "Timers, fusion, and split-conformal calibration".
+   - the fusion rule: the same paragraph.
+   - the 5% calibration target and the difference between target and realized test FPR, the lead-FPR
+     curves, and retrospective matching: Sec. IV-B, "Operating points and comparisons".
+   - the conditions for H1-H4: Sec. V, with their setups in Sec. VI and Sec. VII.
+
+Three differences from your draft:
+
+- The research questions keep their own section (Sec. V, "Research Question and Secondary Hypotheses"),
+  following the structure Shinoda sensei asked for in v11. The primary question there takes your form:
+  does a monitor under its published alarm rule achieve mean lead (monitor) > mean lead (timer) at a
+  comparable realized false-alarm rate?
+- l_i is written on one line as l_i = (H_{k_i} - min(T_i, H_{k_i})) / H_{k_i}. This is equivalent to your
+  two-case definition: it is 0 for a missed failure (T_i = infinity) and for an alarm at the time limit.
+- To save space, "Information available at runtime" and "Failure monitoring and alarm time" are one
+  paragraph, and the three timers are defined in one sentence through b(k).
+
+The consistency fixes from Shinoda sensei's directions on v11 are kept. I will merge any further comments
+from the co-authors (due Wednesday 2 Dec) into v13.
+
+Best regards,
+Felix

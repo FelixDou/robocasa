@@ -1,0 +1,138 @@
+Subject: RSS 2027 Stage 1 draft v6
+
+Dear Shinoda sensei,
+
+Thank you for the final revision directions. I attach draft v6 (RSS2027_Stage1_draft_v6.pdf) and its
+LaTeX source. Five points changed the paper's claims or plan, so I put them first.
+
+A. The headline gain is smaller. While checking your second point, I reran Hide-and-Seek's band with
+its published 30/70 calibration split, over 20 random splits per policy. Our earlier fixed 50/50 split
+turned out to be a favorable draw: it beats 20 of 20 (XR-1) and 18 of 20 (RLDX-1) random 50/50 splits.
+The paper now leads with the published split. Gain over the matched elapsed-time timer E, as a fraction
+of the time limit, on unseen tasks:
+
+                             Fixed 50/50 (v5)   Random 50/50, median [range]   Published 30/70, median [range]
+   XR-1, gain over E         0.147              0.094 [0.027, 0.142]           0.064 [0.023, 0.098]
+   RLDX-1, gain over E       0.143              0.106 [0.043, 0.155]           0.101 [0.053, 0.148]
+   XR-1, full - first step   0.273              0.213 [0.135, 0.272]           0.178 [0.129, 0.222]
+   RLDX-1, full - first step 0.146              0.095 [0.035, 0.157]           0.091 [0.035, 0.157]
+
+The direction is robust: both differences are positive in all 80 random splits. The size is about 6%
+to 10% of the time limit, not 14%.
+
+B. I narrowed your suggested central claim. "Across realized false-positive rates" does not hold on
+our data. On XR-1 the median curve is below E under about 6% FPR. On RLDX-1 fewer than 15 of the 20
+splits reach below about 7% FPR, so the curve starts there. The median also stays below timer G (told the
+time limit) through 15% FPR on both policies. The paper therefore says that, in the median of 20 splits,
+Hide-and-Seek warns earlier than E from about 6% FPR on XR-1 and 7% on RLDX-1. Split by split the claim
+is weaker: the criterion I fixed before the run (curve above E at every FPR above 7% in at least 18 of
+20 splits) is not met, with 13 of 20 on XR-1 and 17 of 20 on RLDX-1. Sec. VI-B reports these per-split counts. For the
+first-observation control, the paper says that features acquired during execution carry additional
+predictive information, without a causal claim.
+
+C. The alarm rule is Hide-and-Seek's, but the model is our reimplementation. Their repository contains
+only a README ("Code coming soon"), so we implemented it from the paper. The band follows their
+equations, and we use a port of SAFE's released routine for it. Our training settings differ from the
+values they report, which they tune per policy and do not give for XR-1 or RLDX-1:
+   - 128-dimensional PCA (none described), LSTM size 128 (theirs 256)
+   - peak margin 0.2 (theirs 1.0), onset weight 1.0 (theirs 0.005 to 0.1), no warm-up
+   - AdamW lr 1e-3, weight decay 1e-4 (theirs 5e-4, 0.1); batch 32, unbalanced (theirs 64, balanced);
+     200 epochs (theirs 300)
+The paper states that this is a reimplementation with our settings (Sec. IV-A and Limitations).
+
+D. Stage 2's recovery experiment (E1) now tests the primary comparison. H4 and E1 used to compare
+Hide-and-Seek + P with P on seen RLDX-1 tasks, which no longer matches the paper's main result. They now
+compare recovery from Hide-and-Seek's own-band alarm (frozen at the 30/70 split closest to the median gain) with
+recovery from E's alarm, at matched false alarms, on unseen RLDX-1 tasks. On Stage 1's representative split
+(split ID 2), Hide-and-Seek warned before the limit on 135 of 400 failures and E on 120, but both on only 43,
+in four of 20 tasks. The primary outcome is therefore the fraction of all sampled failures recovered by acting
+on each method's warning, with a missed or terminal alarm counting as zero; continuation success where both
+warned is reported with its rollout and task counts. The design numbers are unchanged (200 failures, 20
+continuations per alarm state, a fresh time limit for each continuation); the secondary point-of-no-return
+outcome was dropped to fit the page limit.
+
+E. All own bands now use the same 30/70 splits. SAFE's paper states no calibration split, so I reran
+SAFE-MLP's and SAFE-LSTM's bands on the same 20 random 30/70 splits as Hide-and-Seek. On those splits I
+also compared Hide-and-Seek with G (told the time limit) on unseen tasks and with P on seen tasks, which
+the paper had reported only for the fixed 50/50 split. Gain over the matched timer, median [range] over
+20 splits, with the number of splits where it is positive:
+
+                                     XR-1                          RLDX-1
+   SAFE-MLP vs E (unseen)            -0.004 [-0.016, 0.011]   6    -0.001 [-0.009, 0.008]   7
+   SAFE-LSTM vs E (unseen)           -0.028 [-0.054, 0.005]   2     0.024 [-0.023, 0.050]  17
+   Hide-and-Seek vs G (unseen)       -0.035 [-0.082, 0.021]   3    -0.043 [-0.119, 0.019]   5
+   Hide-and-Seek vs P (seen)          0.054 [0.032, 0.072]   20     0.067 [0.040, 0.095]   20
+
+SAFE's bands still show no clear gain, and SAFE-LSTM (both policies) and SAFE-MLP (RLDX-1) warn later
+than P on seen tasks in all 20 splits. One claim changed: Hide-and-Seek's band alone warns earlier than P
+on seen tasks in all 20 splits on both policies (with the fixed 50/50 split, its bootstrap CI included
+zero). The conclusion therefore no longer says that no monitor alone beats a timer told the limit; it
+says so only for G on unseen tasks, where G is ahead in 17 and 15 of 20 splits. These ranges vary only
+the calibration split; the test rollouts are the same in every split. Fig. 2's own-band curves and
+Table I's own-band rows now also use the same 20 splits (medians; Fig. 2 drawn as in Fig. 1), so the paper
+no longer uses the fixed 50/50 split. In Table I, Hide-and-Seek's own band now has the second-best lead,
+just below the same model at a constant threshold (seen tasks: 0.241 against 0.246; it was 0.303).
+Sec. VI-B's description of Fig. 2 still holds on the new curves: on seen tasks the SAFE bands stay at or
+below P and Hide-and-Seek's rises above it, and on unseen tasks SAFE-MLP stays within 0.02 of E. The
+random 50/50 results of point A are not in the paper.
+
+Your five directions:
+
+1. Lead-FPR comparison first: the abstract, Sec. VI-B and the conclusion now start from the curves.
+   The matched gains follow as a labeled, descriptive fairness check.
+
+2. Hide-and-Seek's alarm rule: Sec. IV-A presents it as the published rule and SAFE's code only as its
+   implementation. The two share the same modulation, last-score padding and empirical (1 - alpha)
+   quantile. Because that quantile has no finite-sample correction, 5% is only a target for own bands,
+   and the conformal guarantee now applies to the timers alone (Sec. IV-B).
+
+3. Hierarchy: primary is the monitor alone against the time-only timer by lead-FPR. Secondary is
+   fusion (H1 to H3 are now "Secondary fusion hypotheses"). Constant-threshold fusion and conformal
+   calibration are supporting detail.
+
+4. Trajectory-specific result: the first-observation control comes right after the main result, with
+   medians of 0.178 (XR-1) and 0.091 (RLDX-1) within the same false-alarm budget.
+
+5. Final message: the conclusion follows your order. Elapsed time is a strong and necessary baseline,
+   many gains shrink against it, Hide-and-Seek under its original rule keeps trajectory-specific early
+   warning on unseen tasks, and fusion gives smaller secondary gains, mostly on atomic tasks.
+
+Other changes:
+- Table I now counts an alarm at a failure's final inference as a miss, since it leaves no time to
+  react. Balanced accuracy changes for P (0.972 to 0.946) and E (0.974 to 0.724 on seen tasks, 0.975 to
+  0.725 on unseen tasks). G stays at 0.988. Timer E is no longer close to G on this metric.
+- Fig. 1 is new and now shows the primary comparison: lead against FPR on unseen tasks, with one failed
+  XR-1 rollout of DeliverStraw, chosen for illustration, where Hide-and-Seek warns 50.4 s before E. It
+  replaces the earlier toaster example.
+- Matched comparisons now say "the same false-alarm budget" instead of "equal false alarms": the timer may
+  use at most the monitor's false alarms. It uses exactly as many in 10 of 20 XR-1 and 11 of 20 RLDX-1
+  splits, and the gain is positive in each of those.
+- The pilot sentence on page 1 is corrected. The 9% was measured at a later stage-progress alarm (an
+  overdue stage in 34 of 40 failures, a regression in 6), with less time left, not always after the stage
+  had run longer than in 90% of successes.
+- After a final internal review, several method descriptions were corrected: the own bands average the
+  normalized per-inference scores, not the running maximum of Eq. 1; in "Fused with E" the band and E
+  each get half the false-alarm budget; the first-step control's target is chosen on test data, which
+  favors the control; E's cutoff is calibrated per fold; and the 0.888 ROC-AUC example comes from an
+  earlier XR-1 cohort with per-task score normalization.
+- The abstract now summarizes fusion as about 5 s of extra warning on seen atomic tasks, instead of
+  "a few percent" (RLDX-1's pooled gain is 11.1%).
+- Related work now acknowledges that CheckVLA beats periodic replanning at a matched number of policy
+  calls on RoboCasa365, and notes that FIPER's balanced TWA equals (lead + 1 - FPR)/2 when failures run
+  to the limit, so at equal FPR it ranks monitors as our lead does.
+- The formatting now follows the RSS template exactly, as the call for papers asks: the plainnat
+  bibliography style, the template's spacing around figures and inside tables, and 8 pt table text. To stay within
+  5 + 1 pages I shortened repeated text and dropped one secondary number, the single-model operating
+  point on unseen tasks.
+- Table II now reports every own band as the median [range] over the same 20 random 30/70 splits
+  (point E). The abstract no longer repeats the reimplementation note, the split or the first-observation
+  medians; the body gives them.
+- The paper is still five pages of content plus one page of references.
+
+One decision for you: would you like me to retrain Hide-and-Seek with settings closer to its paper before the 4 December deadline? It could change the numbers in point A in either direction. If you
+prefer not to, the paper keeps the current results and states the differences as above.
+
+I would be grateful for your comments before the deadline.
+
+Best regards,
+Felix

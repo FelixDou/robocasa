@@ -1,0 +1,14 @@
+% Fig. 1 (v15): single-rollout explanation on XR-1 unseen DeliverStraw with warning-lead arrows
+% and unseen-task realized test FPR shown directly in the callout headers.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure1/figure1_v15.pdf}
+\caption{Failed rollout of an unseen task (\emph{DeliverStraw}, XR-1, ${H_k = 128.0\,\text{s}}$).
+Hide-and-Seek's score $s_t$ (solid) crosses its conformal band $\zeta_t$ (dashed) at
+$T_{\text{H\&S}} = 51.2\,\text{s}$, \textbf{50.4\,s earlier} than an elapsed-time timer
+(${T_{\text{timer}} = 101.6\,\text{s}}$), both calibrated at a nominal 5\% FPR target. Arrows show
+warning lead ${\ell = (H_k - T)/H_k}$. On unseen \mbox{XR-1} test successes, however, this band
+realizes 7.8\% FPR (20-split median) vs.\ 5.0\% for the timer; Fig.~\ref{fig:leadfpr} compares at
+equal realized FPR.}
+\label{fig:example}
+\end{figure}

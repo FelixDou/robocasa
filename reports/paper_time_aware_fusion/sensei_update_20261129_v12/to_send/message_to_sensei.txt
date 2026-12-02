@@ -1,0 +1,45 @@
+Subject: RSS 2027 Stage 1 draft v12
+
+Dear Shinoda sensei,
+
+Thank you for the revision directions on v11. I attach draft v12 (RSS2027_Stage1_draft_v12.pdf) and its LaTeX
+source. I kept the structure, the numbers and the layout of v11 and made the consistency fixes you listed:
+
+1. Fig. 1 caption: "both calibrated at a nominal 5% FPR target".
+
+2. Introduction: "many runtime monitors share a common pipeline: at inference t, they produce a scalar score s_t,
+   converted into an alarm at the first crossing T by a threshold or calibration rule zeta_t." The general claim
+   rests on the evaluation itself: the test needs only alarm times, outcomes and H_k.
+
+3. Conformal bands (Sec. IV-B, now "Conformal bands: conformal logic vs. design choices"):
+   - "SAFE and Hide-and-Seek's published alarm rule (own band) uses a split-conformal construction for
+     trajectory-level false alarms: each calibration trajectory is summarized by its max normalized deviation ...".
+   - The 30/70 split, the padding of short successes, the estimation of sigma_t and the exclusion of the top-alpha
+     share are described as method-specific design choices rather than requirements of conformal prediction.
+
+4. Related Work: "Stage 2 will evaluate CheckVLA using our timer-relative warning-lead criterion."
+
+5. Fig. 2 caption: "Curves sweep nominal calibration targets up to 30%; the figure shows realized test FPR up to
+   15%." The nominal target, the realized test FPR and the lead-FPR curve are kept apart in Sec. III as well. The
+   captions of Tables I and III now say "nominal 5% calibration target".
+
+6. Constant threshold:
+   - Sec. VI-B: "With the constant-threshold rule also used in fusion, Hide-and-Seek alone even exceeds G".
+   - Fig. 2 caption: "Solid: constant-threshold rule (also used in fusion)".
+
+7. ActProbe (Sec. VI-A): "Token-uncertainty and full action-based monitors (STAC, ActProbe) require discrete tokens
+   or overlapping action chunks, which XR-1 lacks (a magnitude-only ActProbe variant never alarms on unseen tasks);
+   Stage 2 tests action-based monitors on RLDX-1, whose 16-step chunks overlap, together with world-model monitors
+   (CheckVLA)." I name RLDX-1 because its predicted chunks do overlap; otherwise a reviewer could ask why action-based
+   monitors are not tested on it in Stage 1.
+
+8. Abstract: "a robot cannot keep attempting a task indefinitely when success has not yet been achieved". The
+   conclusion opens the same way.
+
+9. The main message, the structure and Stage 2 are unchanged.
+
+The paper is still five pages of content plus one page of references. The co-authors' comments on v9 are due on
+Wednesday 2 Dec, and I will merge them into v12. Because the abstract changed, I will update it on OpenReview as well.
+
+Best regards,
+Felix

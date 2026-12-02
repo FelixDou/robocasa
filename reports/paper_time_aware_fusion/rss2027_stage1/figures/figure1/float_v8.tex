@@ -1,0 +1,17 @@
+% Fig. 1: figures/figure1/figure1.tex (built to figure1.pdf). Its data match R18 (timers) and R27b (Hide-and-Seek's 30/70
+% splits); analysis/unseen_lead_figure.py holds the curve computation.
+% Draft v7 (final directions on v6, point 2): unseen_lead_figure.published_curve (= r27d.median_curve for Fig. 2):
+% each split's three-model mean curve, np.interp in test FPR on 301 points over 0-15% within its own FPR range;
+% median, min and max over the splits wherever at least 15 of 20 reach that FPR. Test rollouts are the same in
+% every split, so the range reflects the calibration split only.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure1/figure1_v8.pdf}
+\caption{Early warning on unseen tasks. (A)~Mean lead: share of the time limit left at the first alarm, over failed
+rollouts (misses count as zero). Hide-and-Seek, published alarm rule: each of 20 random 30/70 calibration splits gives a
+curve (three-model mean), linearly interpolated on a common FPR grid; line and shading: median and range over
+the splits (not a confidence interval), where at least 15 reach that FPR. Dots: 5\%
+calibration target. E uses elapsed time alone; G also receives the limit. (B)~An illustrative failure at that target: Hide-and-Seek warned 50.4\,s before E.}
+\label{fig:unseen}
+% (template float spacing: no negative \vspace)
+\end{figure}
