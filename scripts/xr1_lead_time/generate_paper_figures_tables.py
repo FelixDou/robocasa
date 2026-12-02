@@ -1003,7 +1003,7 @@ def build_fig5_closed_loop_budget_and_reset(
     ax.set_xlabel("Fixed Wall-Clock Execution Budget $B$ (Multiple of Horizon $H$)")
     ax.set_ylabel("Exact Finite-Budget Success Rate $P(\\mathrm{Success} \\leq B)$ (%)")
     ax.set_title("(a) Exact Analytical Finite-Budget Success Rate (XR-1 All-18, $\\alpha=0.10$)", pad=8)
-    ax.legend(loc="lower right", fontsize=7.6)
+    ax.legend(loc="lower right", fontsize=6.9)
 
     # --- Panel B: Relative Throughput Gain vs. Unmonitored (R=0 vs R=60 & RLDX-1) ---
     ax2 = axes[1]
@@ -1098,8 +1098,8 @@ def build_fig5_closed_loop_budget_and_reset(
     ax2.set_xticklabels([g[0] for g in groups], fontsize=8.3)
     ax2.set_ylabel("Throughput Gain vs. Unmonitored (%, 95% CI)")
     ax2.set_title("(b) Reset-Overhead Robustness & Cross-VLA Closed-Loop Gain", pad=8)
-    ax2.set_ylim(-26, 49)
-    ax2.legend(loc="upper right", fontsize=7.4)
+    ax2.set_ylim(-26, 62 if max_items > 3 else 49)
+    ax2.legend(loc="upper center", ncol=2 if max_items > 3 else 1, fontsize=7.0 if max_items > 3 else 7.4)
 
     fig.subplots_adjust(left=0.07, right=0.98, bottom=0.15, top=0.90)
     return _save_fig(fig, fig_dir, "fig5_closed_loop_budget_and_reset")
@@ -1905,6 +1905,7 @@ def _write_preview(
     concept_specs = [
         ("fig0a_eyecatch_motionstream", "Hero Figure 1 (Version A: MotionStream Layout + SCALE Property Strip)"),
         ("fig0b_eyecatch_hideandseek", "Hero Figure 1 (Version B: Hide-and-Seek Filmstrip Adaptation)"),
+        ("fig0c_eyecatch_original", "Hero Figure 1 (Version C: Original 3-Column Editorial + Live Signal Dashboard)"),
         ("fig_motivation_terminal_label_flaw", "Problem Motivation: Why Episode-Level y=0 Labeling Fails in Long-Horizon Tasks"),
         ("fig_method_overview", "Method Overview: Four-Stage Black-Box Physical-Progress Monitoring Loop"),
         ("fig_method_detailed", "Method Detailed: Mathematical Pipeline and Soft-First Recovery FSM"),

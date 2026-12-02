@@ -553,7 +553,7 @@ class TestPaperFiguresAndTables(unittest.TestCase):
             _build_stage1to4_fixture(data_dir)
 
             gen = generate_all_concept_and_method_figures(data_dir, out_dir)
-            self.assertEqual(len(gen), 5)
+            self.assertEqual(len(gen), 6)
             for stem, paths in gen.items():
                 self.assertEqual(len(paths), 3, f"Expected pdf/svg/png for {stem}")
                 for p in paths:

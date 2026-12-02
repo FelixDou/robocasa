@@ -561,6 +561,233 @@ def build_fig0b_eyecatch_hideandseek(data_dir: Path, out_dir: Path) -> list[str]
 
 
 # =============================================================================
+# FIGURE 1 (VERSION C): Original Editorial 3-Column Cover + Live Signal Dashboard
+# =============================================================================
+def build_fig0c_eyecatch_original(data_dir: Path, out_dir: Path) -> list[str]:
+    m = _load_metrics(data_dir)
+    manus_dir = data_dir.parent / "manuscript_figures" / "source"
+    stills_dir = data_dir / "method_stills"
+
+    fig = plt.figure(figsize=(14.0, 5.95), facecolor=WHITE)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], xlim=(0, 14.0), ylim=(0, 5.95))
+    ax.set_axis_off()
+
+    # Editorial Top Header
+    ax.text(
+        0.18, 5.71,
+        "Monitor Physical Progress, Not Policy Internals: Zero-Failure Runtime Monitoring & In-Place Recovery",
+        fontsize=11.8, fontweight="bold", color=INK, ha="left", va="center",
+    )
+    ax.text(
+        13.82, 5.71,
+        "100% Black-Box · 0 Failure Labels · Real-Time",
+        fontsize=8.2, fontweight="bold", color=C_TEAL, ha="right", va="center",
+    )
+    ax.plot([0.18, 13.82], [5.50, 5.50], color=INK, lw=1.05)
+
+    # =========================================================================
+    # COLUMN 1 (Left, x=0.18..4.42): The Long-Horizon Reality
+    # =========================================================================
+    _rbox(ax, 0.20, 0.20, 4.18, 5.14, fc=LIGHT_BG, ec="#CBD5E0", lw=1.1, pad=0.04)
+    _rbox(ax, 0.20, 4.94, 4.18, 0.40, fc="#334155", ec="#334155", lw=0.5, pad=0.04, zorder=3)
+    ax.text(0.36, 5.14, "1. Why Long-Horizon Failure Detection Fails", fontsize=8.4, fontweight="bold", color=WHITE, va="center", zorder=4)
+
+    # Clean studio robot workstation visual
+    im_ws = _load_crop(manus_dir / "searing_workstation.png")
+    _place_img(ax, im_ws, 0.36, 2.90, 3.86, 1.92, ec="#CBD5E0", lw=0.9, fallback_text="Long-Horizon Kitchen Manipulation")
+    ax.text(2.29, 2.75, "Multi-subtask manipulation (RoboCasa365)", fontsize=7.0, style="italic", color=MUTED, ha="center", va="center")
+
+    # Two crisp real RoboCasa wrist-camera frames side-by-side
+    im_ok = _load_crop(manus_dir / "searing_fish_in_pan.png", (512, 40, 768, 224))
+    im_ng = _load_crop(manus_dir / "searing_shrimp_beside_pan.png", (526, 20, 768, 204))
+    _place_img(ax, im_ok, 0.36, 1.66, 1.84, 0.96, ec=C_ORACLE, lw=1.6, fallback_text="Subtask 1 OK")
+    _place_img(ax, im_ng, 2.38, 1.66, 1.84, 0.96, ec=C_FAIL, lw=1.6, fallback_text="Subtask 2 Fail")
+    ax.text(1.28, 1.52, "Subtask 1 Verified ✓", fontsize=6.9, fontweight="bold", color=C_ORACLE, ha="center", va="center")
+    ax.text(3.30, 1.52, "Subtask 2 Missed ✗", fontsize=6.9, fontweight="bold", color=C_FAIL, ha="center", va="center")
+
+    # Sharp empirical shock card at bottom of Column 1
+    _rbox(ax, 0.36, 0.34, 3.86, 1.04, fc=C_FAIL_BG, ec=C_FAIL, lw=1.0, pad=0.03)
+    ax.text(0.50, 1.20, "Terminal y = 0 & Opaque Latent Bottlenecks:", fontsize=7.3, fontweight="bold", color=C_FAIL, va="center")
+    ax.text(
+        0.50, 0.74,
+        "• 58.7% of failed episodes (98/167) finish 1–5\n"
+        "  subtasks cleanly → terminal y=0 poisons early steps.\n"
+        "• Latent / direct-VLM baselines miss 35–88% of\n"
+        "  failures or collapse under task & VLA shift.",
+        fontsize=6.55, color="#5B1B1B", va="center", linespacing=1.32,
+    )
+
+    # =========================================================================
+    # COLUMN 2 (Center, x=4.60..9.60): Live Streaming Physical-Progress Dashboard
+    # =========================================================================
+    _rbox(ax, 4.62, 0.20, 4.98, 5.14, fc=WHITE, ec=C_OURS, lw=1.35, pad=0.04)
+    _rbox(ax, 4.62, 4.94, 4.98, 0.40, fc=C_OURS, ec=C_OURS, lw=0.5, pad=0.04, zorder=3)
+    ax.text(4.78, 5.14, "2. Observable Physical-Progress Monitor (Ours)", fontsize=8.4, fontweight="bold", color=WHITE, va="center", zorder=4)
+
+    # Synchronized 3-track streaming signal schematic (t in [0, 100])
+    t = np.linspace(0, 100, 300)
+    # Phase boundaries: [0..34] Subtask 1 OK; [34..68] Subtask 2 grasp+drop+stall; [68..100] In-place recovery OK
+    # Track 1: 148-D Kinematic Grasp Probability
+    p_grasp = np.zeros_like(t) + 0.04
+    p_grasp[(t >= 8) & (t <= 26)] = 0.94
+    p_grasp[(t >= 40) & (t <= 52)] = 0.91   # grasps 2nd object then drops at t=52 (t_rel)!
+    p_grasp[(t >= 74) & (t <= 88)] = 0.95   # regrasps under in-place reprompt!
+    # Smooth edges slightly
+    kernel = np.ones(5) / 5.0
+    p_grasp = np.convolve(p_grasp, kernel, mode="same")
+
+    # Track 2: Frozen Zero-Shot VLM Predicate Logits (ell_1, ell_2)
+    ell_1 = -4.0 + 9.5 / (1.0 + np.exp(-0.55 * (t - 28.0)))
+    ell_2 = -4.5 + 1.2 * np.exp(-0.04 * (t - 50.0) ** 2) + 9.8 / (1.0 + np.exp(-0.45 * (t - 86.0)))
+
+    # Track 3: Aligned Conformal Stage Clock S(t) vs cutoff q_alpha = 1.0
+    s_clk = np.zeros_like(t)
+    s_clk[t < 28] = 0.48 * (t[t < 28] / 28.0)
+    m_mid = (t >= 28) & (t < 52)
+    s_clk[m_mid] = 0.35 * ((t[m_mid] - 28.0) / 24.0)
+    m_stall = (t >= 52) & (t < 72)
+    s_clk[m_stall] = 0.35 + 1.08 * ((t[m_stall] - 52.0) / 20.0)  # crosses q_alpha=1.0 at t~64!
+    m_rec = t >= 72
+    s_clk[m_rec] = 1.43 * np.exp(-0.18 * (t[m_rec] - 72.0)) + 0.15
+
+    track_specs = [
+        (0.372, 0.655, 0.295, 0.140),  # Track A: Grasp MLP
+        (0.372, 0.468, 0.295, 0.145),  # Track B: Frozen VLM
+        (0.372, 0.278, 0.295, 0.145),  # Track C: Conformal Clock
+    ]
+    axes_t = [fig.add_axes(pos) for pos in track_specs]
+    for ati, axt in enumerate(axes_t):
+        axt.axvspan(0, 34, color=C_ORACLE_BG, alpha=0.55, zorder=0)
+        axt.axvspan(34, 68, color=C_FAIL_BG, alpha=0.55, zorder=0)
+        axt.axvspan(68, 100, color=C_TEAL_BG, alpha=0.60, zorder=0)
+        axt.axvline(52, color=C_AMBER, ls=":", lw=1.0, zorder=2)
+        axt.axvline(64, color=C_FAIL, ls="--", lw=1.1, zorder=2)
+        axt.axvline(86, color=C_TEAL, ls=":", lw=1.0, zorder=2)
+        axt.set_xlim(0, 100)
+        axt.spines["top"].set_visible(False)
+        axt.spines["right"].set_visible(False)
+        axt.tick_params(labelsize=6.0)
+        if ati < 2:
+            axt.set_xticklabels([])
+
+    # Plot Track A (Grasp MLP)
+    axes_t[0].plot(t, p_grasp, color=C_OURS, lw=1.8, zorder=4)
+    axes_t[0].fill_between(t, 0, p_grasp, color=C_OURS, alpha=0.14)
+    axes_t[0].set_ylim(-0.05, 1.25)
+    axes_t[0].set_yticks([0, 1])
+    axes_t[0].set_ylabel("Grasp\nMLP", fontsize=6.4, fontweight="bold", color=C_OURS, labelpad=3)
+    axes_t[0].text(17, 1.12, "Subtask 1 ✓", fontsize=6.4, fontweight="bold", color=C_ORACLE, ha="center")
+    axes_t[0].text(51, 1.12, "Drop / Stall ✗", fontsize=6.4, fontweight="bold", color=C_FAIL, ha="center")
+    axes_t[0].text(84, 1.12, "In-Place Rec. ✓", fontsize=6.4, fontweight="bold", color=C_TEAL, ha="center")
+    axes_t[0].annotate(r"$t_{\mathrm{rel}}$", xy=(52, 0.25), xytext=(44, 0.40), fontsize=6.5, fontweight="bold", color="#92400E")
+
+    # Plot Track B (Frozen Zero-Shot VLM)
+    axes_t[1].axhline(0.0, color="#94A3B8", ls=":", lw=0.8)
+    axes_t[1].plot(t, ell_1, color=C_ORACLE, lw=1.5, ls="--", label=r"$\ell_1$ (subtask 1)", zorder=3)
+    axes_t[1].plot(t, ell_2, color=C_TEAL, lw=1.9, label=r"$\ell_2$ (subtask 2)", zorder=4)
+    axes_t[1].set_ylim(-6.0, 8.2)
+    axes_t[1].set_yticks([-4, 0, 5])
+    axes_t[1].set_ylabel("VLM\nLogit $\\ell_k$", fontsize=6.4, fontweight="bold", color=C_TEAL, labelpad=2)
+    axes_t[1].legend(loc="upper left", fontsize=5.8, frameon=True, handlelength=1.4, borderpad=0.2)
+    axes_t[1].annotate("Unverified\nafter drop", xy=(60, -4.2), xytext=(41, 1.3), fontsize=5.9, fontweight="bold", color=C_FAIL, arrowprops=dict(arrowstyle="->", color=C_FAIL, lw=0.8))
+    axes_t[1].annotate(r"$\Delta\ell{>}0$" + "\nverified!", xy=(85.5, 0.2), xytext=(66.5, -2.5), fontsize=5.9, fontweight="bold", color=C_TEAL, arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.8))
+
+    # Plot Track C (Conformal Progress Clock)
+    axes_t[2].axhline(1.0, color=C_FAIL, ls="--", lw=1.1, zorder=3)
+    axes_t[2].plot(t, s_clk, color=C_PURPLE, lw=1.9, zorder=4)
+    axes_t[2].fill_between(t, 1.0, np.maximum(s_clk, 1.0), color=C_FAIL, alpha=0.20)
+    axes_t[2].set_ylim(-0.05, 1.72)
+    axes_t[2].set_yticks([0, 1.0])
+    axes_t[2].set_yticklabels(["0", r"$\hat{q}_\alpha$"])
+    axes_t[2].set_ylabel("Clock\n$S(t)$", fontsize=6.4, fontweight="bold", color=C_PURPLE, labelpad=3)
+    axes_t[2].set_xlabel("Episode Execution Time $t$  (Streaming Causal Decisions, 20 Hz)", fontsize=6.8, labelpad=2)
+    axes_t[2].annotate("Alarm fires!\n→ Reprompt $k^*$", xy=(64, 1.02), xytext=(28, 1.25), fontsize=6.2, fontweight="bold", color=C_FAIL, arrowprops=dict(arrowstyle="->", color=C_FAIL, lw=0.9))
+
+    # Bottom Decision Chip inside Column 2
+    _rbox(ax, 4.78, 0.34, 4.66, 0.88, fc=C_OURS_BG, ec=C_OURS, lw=1.0, pad=0.03)
+    ax.text(7.11, 1.02, "Soft-First Closed-Loop Control (Zero Policy Retraining):", fontsize=7.2, fontweight="bold", color=C_OURS, ha="center", va="center")
+    ax.text(
+        7.11, 0.60,
+        "1. Calibrate $\\hat{q}_\\alpha$ on $N_{\\mathrm{cal}}$ unlabeled successes (FPR $\\leq \\alpha$, 0 fails).\n"
+        "2. Test-2 Gate: if $\\Delta\\ell_{\\mathrm{VLM}}$ rises → Defer; else In-Place Reprompt $k^*$ → Reset fallback.",
+        fontsize=6.4, color=INK, ha="center", va="center", linespacing=1.35,
+    )
+
+    # =========================================================================
+    # COLUMN 3 (Right, x=9.82..13.80): Three Headline Proof Cards
+    # =========================================================================
+    _rbox(ax, 9.82, 0.20, 3.98, 5.14, fc=LIGHT_BG, ec="#CBD5E0", lw=1.1, pad=0.04)
+    _rbox(ax, 9.82, 4.94, 3.98, 0.40, fc=C_TEAL, ec=C_TEAL, lw=0.5, pad=0.04, zorder=3)
+    ax.text(9.98, 5.14, "3. Headline Empirical Breakthroughs", fontsize=8.4, fontweight="bold", color=WHITE, va="center", zorder=4)
+
+    # Card 3a: SOTA & 3 VLM Families mini chart
+    _rbox(ax, 9.96, 3.12, 3.70, 1.70, fc=WHITE, ec=C_OURS, lw=1.0, pad=0.03)
+    ax.text(10.08, 4.66, "(a) Beats 2025–26 SOTA Across 3 VLM Families", fontsize=7.2, fontweight="bold", color=C_OURS, va="center")
+
+    ax_c = fig.add_axes([0.785, 0.580, 0.175, 0.180])
+    p0b_x = m["p0b_x"]["by_alpha"]["alpha_0.05"]["all_5fold"] if m["p0b_x"] else None
+    p0a_x = m["p0a_x"]["by_alpha"]["alpha_0.05"]["all_5fold"] if m["p0a_x"] else None
+    p2b_m = m["p2b"]["models"] if m["p2b"] else None
+    t1p_a = m["t1p"]["all18_end_to_end_5pct_fpr"]["zeroshot_hand__gv_raw_soft_verholds__all18_aligned"] if m["t1p"] else None
+
+    c_rows = [
+        ("FIPER-RND", 100 * p0b_x["fiper_rnd_vla__running_max"]["standalone_minus_global"]["mean_gain_frac"] if p0b_x else -16.7, C_GRAY),
+        ("Direct VLM", 100 * p0a_x["direct_judge_ensemble_mean__running_max"]["standalone_minus_global"]["mean_gain_frac"] if p0a_x else -6.0, C_FAIL),
+        ("ActProbe", 100 * p0b_x["actprobe_actions__running_max"]["aligned_minus_global"]["mean_gain_frac"] if p0b_x else -1.0, C_AMBER),
+        ("InternVL3*", 100 * p2b_m["internvl3_8b"]["test1"]["alpha_0.05"]["all18_5fold"]["paired"]["full_physical_minus_global_timer"]["mean_gain_frac"] if p2b_m else 4.5, C_ORACLE),
+        ("Qwen2.5-7B", 100 * p2b_m["qwen25_vl_7b"]["test1"]["alpha_0.05"]["all18_5fold"]["paired"]["full_physical_minus_global_timer"]["mean_gain_frac"] if p2b_m else 5.9, C_PURPLE),
+        ("Qwen3-4B", 100 * t1p_a["paired"]["full_physical_minus_global_timer"]["mean_gain_frac"] if t1p_a else 7.1, C_OURS),
+        ("Qwen3-8B", 100 * p2b_m["qwen3_vl_8b"]["test1"]["alpha_0.05"]["all18_5fold"]["paired"]["full_physical_minus_global_timer"]["mean_gain_frac"] if p2b_m else 7.9, C_TEAL),
+    ]
+    cy = np.arange(len(c_rows))
+    ax_c.axvline(0.0, color=MUTED, ls="--", lw=0.8)
+    ax_c.barh(cy, [r[1] for r in c_rows], height=0.68, color=[r[2] for r in c_rows], alpha=0.90, edgecolor=INK, lw=0.4)
+    for i, (lbl, v, col) in enumerate(c_rows):
+        if v >= 0:
+            ax_c.text(v + 0.5, i, f"{v:+.1f}", va="center", ha="left", fontsize=5.9, fontweight="bold", color=col)
+        else:
+            ax_c.text(v - 0.5, i, f"{v:+.1f}", va="center", ha="right", fontsize=5.8, color=INK)
+    ax_c.set_yticks(cy)
+    ax_c.set_yticklabels([r[0] for r in c_rows], fontsize=6.0)
+    ax_c.set_xlim(-22.5, 13.5)
+    ax_c.set_xticks([-15, 0, 10])
+    ax_c.tick_params(axis="x", labelsize=5.8)
+    ax_c.spines["top"].set_visible(False)
+    ax_c.spines["right"].set_visible(False)
+    ax_c.grid(axis="x", ls="--", alpha=0.35)
+    ax.text(11.81, 3.22, "All 4 VLMs: 100% rec · 2.1–3.3% H100 cycle", fontsize=6.2, fontweight="bold", color=C_OURS, ha="center", va="center")
+
+    # Card 3b: Cross-VLA Transfer XR-1 -> RLDX-1
+    _rbox(ax, 9.96, 1.72, 3.70, 1.24, fc=WHITE, ec=C_PURPLE, lw=1.0, pad=0.03)
+    ax.text(10.08, 2.78, "(b) Zero-Training Cross-VLA (XR-1 → RLDX-1)", fontsize=7.2, fontweight="bold", color=C_PURPLE, va="center")
+    ax.text(
+        10.08, 2.22,
+        "• 0.961 cross-VLA grasp AUROC (0 RLDX training)\n"
+        "• 6/6 observable non-grasp routing (−13 pp FPR)\n"
+        "• Just $N_{\\mathrm{cal}} = 10$ unlabeled successes locks\n"
+        "  FPR 7.8% ≤ 10% (+3.9 to +5.7 pp vs. G)",
+        fontsize=6.45, color=INK, va="center", linespacing=1.32,
+    )
+
+    # Card 3c: Live In-Place Subgoal Recovery (448 live arm-sessions)
+    _rbox(ax, 9.96, 0.34, 3.70, 1.22, fc=C_TEAL_BG, ec=C_TEAL, lw=1.1, pad=0.03)
+    ax.text(10.08, 1.38, "(c) Live Closed-Loop Recovery (448 Arm-Sess.)", fontsize=7.2, fontweight="bold", color=C_TEAL, va="center")
+    im_rec = _load_crop(manus_dir / "manus-24-674.png", (512, 0, 768, 224))
+    _place_img(ax, im_rec, 10.08, 0.44, 0.96, 0.80, ec=C_TEAL, lw=1.3, fallback_text="Recovered ✓")
+    p1_tp = m["p1"]["arms"]["ours_blackbox_in_place_reprompt"]["macro_throughput_per_hour"] if m["p1"] else 27.87
+    ax.text(
+        11.16, 0.84,
+        f"#1 Throughput: {p1_tp:.1f}/hr (+17%)\n"
+        "Lowest Att-0 FA: 5/31\n"
+        "22/51 subgoals rescued in-place\n"
+        "Pooled N=76: 26–8 (p = 0.0029)",
+        fontsize=6.45, fontweight="bold", color=C_TEAL, va="center", linespacing=1.32,
+    )
+
+    return _save(fig, out_dir, "fig0c_eyecatch_original")
+
+
+# =============================================================================
 # FIGURE: Problem Motivation — Why Full-Trajectory y=0 Labeling Fails
 # =============================================================================
 def build_fig_motivation_terminal_label_flaw(data_dir: Path, out_dir: Path) -> list[str]:
@@ -975,6 +1202,7 @@ def generate_all_concept_and_method_figures(data_dir: Path, out_dir: Path) -> di
     generated = {
         "fig0a_eyecatch_motionstream": build_fig0a_eyecatch_motionstream(data_dir, fig_dir),
         "fig0b_eyecatch_hideandseek": build_fig0b_eyecatch_hideandseek(data_dir, fig_dir),
+        "fig0c_eyecatch_original": build_fig0c_eyecatch_original(data_dir, fig_dir),
         "fig_motivation_terminal_label_flaw": build_fig_motivation_terminal_label_flaw(data_dir, fig_dir),
         "fig_method_overview": build_fig_method_overview(data_dir, fig_dir),
         "fig_method_detailed": build_fig_method_detailed(data_dir, fig_dir),

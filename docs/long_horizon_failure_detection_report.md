@@ -1194,6 +1194,27 @@ To verify that our black-box physical-consequence monitor is **not tied to any s
 
 ---
 
+### 14.7 Unified Closed-Loop Renewal & Finite-Budget Evaluation of Stage-1 SOTA Baselines (`360` XR-1 + `120` RLDX-1, 2026-12-03)
+
+To ensure exact baseline parity across **Fig 1, Fig 3, Fig 5, and Fig 7** (and **Tables 1, 3, 5, 7**), we evaluated all Stage-1 published 2025–2026 VLA failure detectors (`FIPER-RND`, `PCA-KMeans`, `ActProbe`, `Hide-and-Seek` + `Zero` control) and `Direct VLM Judge` (`Qwen3-VL-4B`) under the identical exact renewal-reward and DP finite-budget solver (`scripts/xr1_lead_time/eval_closed_loop_sota_baselines.py`, `scripts/run_closed_loop_sota_baselines.sh`; output `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/p0_p2a_experiments_20261201_182529/closed_loop_sota_baselines.json`):
+
+| Controller (`α=0.10`, `R=0` unless noted) | XR-1 All-18 FPR / Rec | XR-1 TP (Δ Unmon., 95% CI) | XR-1 `2.0H` SR | XR-1 Δ vs. $G$ (95% CI) | RLDX-1 `α=0.10` TP (`2.0H` SR, Rec) |
+|---|---|---:|---:|---:|---:|
+| `Unmonitored` | `0.0%` / `0%` | `26.19/hr` (baseline) | `74.8%` | — | `19.60/hr` (`61.8%`, `0%`) |
+| `Global Timer (G)` | `9.8%` / `100%` | `28.94/hr` (`+15.3%`) | `80.4%` | baseline $G$ | `18.85/hr` (`57.5%`, `100%`) |
+| `FIPER-RND` (VLA OOD, raw) | `9.3%` / `23.9%` | `26.49/hr` (`−0.6%` `[−10.4,+8.9]`) | `74.9%` | `−11.2%` `[−20.9,+6.8]` | `19.25/hr` (`59.9%`, `13.5%`) |
+| `PCA-KMeans` (VLA OOD, `+G_al`) | `9.3%` / `100%` | `28.38/hr` (`+13.5%` `[+3.9,+21.8]`) | `80.0%` | `−0.7%` `[−6.8,+12.3]` | `20.11/hr` (`61.8%`, `13.5%` raw) |
+| `ActProbe` (Actions, raw / `+G_al`) | `8.8%` / `100%` | `26.61` raw / `28.94` (`+17.2%`) | `80.6%` | `+2.3%` `[−7.9,+17.0]` | `20.29` raw (`14.9%` rec) / `18.73` `+G` |
+| `Direct VLM Judge` (`4B`, ens raw) | `8.8%` / `41.3%` | `27.00/hr` (`+10.7%` `[−1.7,+27.4]`) | `77.5%` | `−2.6%` `[−14.2,+17.6]` | `19.79/hr` (`61.6%`, `13.5%`) |
+| `Hide-and-Seek Proprio` (BB `+G_al`) | `9.3%` / `67.1%` | `27.97/hr` (`+10.3%` `[−0.9,+21.3]`) | `77.7%` | `−2.4%` `[−13.1,+18.5]` | `19.66/hr` (`61.3%`, `21.6%` raw) |
+| `Hide-and-Seek-Zero` (all-zero ctrl) | `9.8%` / `100%` | `28.73` raw / `28.99` (`+18.5%`) | `80.7%` | `+3.0%` `[−6.0,+15.3]` | `19.02/hr` (`58.9%`, `54.0%`) |
+| `Hide-and-Seek VLA` (WB, ~134 fails) | `9.8%` / `86.2%` | `30.87/hr` (`+25.0%` `[+10.4,+40.2]`) | `81.4%` | `+9.6%` `[−2.1,+29.2]` | `21.39/hr` (`63.6%`, `43.2%`, in-domain) |
+| **`Ours Black-Box + Test-2 Gate`** | **`7.8%` / `100%`** | **`29.88/hr` (`+19.7%` `[+9.5,+29.0]`)** | **`80.3%`** | **`+5.3%` `[+0.4,+16.4]`** | **`20.10/hr` (`62.5%`, `90.5%`, 0-train)** |
+
+- **Key takeaway:** At `α = 0.10` (`R=0` and `R=60`), `FIPER-RND` (`−0.6%`), `PCA-KMeans` (`−0.7%` vs. $G$), `Direct VLM Judge` (`−2.6%` vs. $G$), and black-box `Hide-and-Seek Proprio` (`−2.4%` vs. $G$) all fail to beat the global timer. **Our 100% black-box, zero-failure monitor (`Ours + Test-2 Gate`) is the ONLY controller with a strictly positive 95% CI over $G$ at both `R=0` (`+5.3% [+0.4, +16.4]%`) and `R=60` (`+5.3% [+0.3, +16.3]%`) while holding lower realized FPR (`7.8%`) and `100%` recall**, closely matching white-box failure-supervised `Hide-and-Seek VLA` (`9.8%` FPR, CI vs. $G$ crossing zero `[−2.1, +29.2]%`) without touching policy weights or failure labels. At `α = 0.05` (`R=0`), our black-box Test-1 monitor reaches `29.01/hr` at `4.2%` FPR (`100%` rec) vs. `Hide-and-Seek VLA`'s `29.15/hr` at `6.7%` FPR (`65.3%` rec).
+
+---
+
 ## 15. Artifact index and next experiments
 
 ### Next experiments in priority order
