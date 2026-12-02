@@ -8,6 +8,7 @@ import re
 from tempfile import TemporaryDirectory
 import unittest
 
+from scripts.xr1_lead_time.generate_paper_concept_and_method_figures import generate_all_concept_and_method_figures
 from scripts.xr1_lead_time.generate_paper_figures_tables import generate_all
 
 
@@ -542,6 +543,23 @@ class TestPaperFiguresAndTables(unittest.TestCase):
                 self.assertIn(f"Figure {num}.", preview_txt)
             master_txt = Path(manifest["master_tex"]).read_text()
             self.assertIn("all 10 camera-ready tables", master_txt)
+
+    def test_concept_and_method_figures(self):
+        with TemporaryDirectory() as tmp:
+            data_dir = Path(tmp) / "data"
+            out_dir = Path(tmp) / "out"
+            data_dir.mkdir()
+            _build_fixture(data_dir)
+            _build_stage1to4_fixture(data_dir)
+
+            gen = generate_all_concept_and_method_figures(data_dir, out_dir)
+            self.assertEqual(len(gen), 5)
+            for stem, paths in gen.items():
+                self.assertEqual(len(paths), 3, f"Expected pdf/svg/png for {stem}")
+                for p in paths:
+                    fp = Path(p)
+                    self.assertTrue(fp.exists(), f"Missing concept figure: {fp}")
+                    self.assertGreater(fp.stat().st_size, 1500, f"Empty concept figure: {fp}")
 
 
 if __name__ == "__main__":

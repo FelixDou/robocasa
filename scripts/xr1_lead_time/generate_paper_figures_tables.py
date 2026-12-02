@@ -35,7 +35,7 @@ import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .generate_paper_stages1to4_assets import generate_stage1to4_assets
+from .generate_paper_stages1to4_assets import generate_stage1to4_assets, load_stage1to4_data
 
 
 # Okabe-Ito / Tol colorblind-safe publication palette
@@ -204,20 +204,36 @@ def build_fig1_xr1_lead_baselines(
             "pos": f"{diff['positive_tasks']}/{diff['total_failure_tasks']}",
         }
 
-    # Panel A rows (All-18, 360 rollouts)
+    # Panel A rows (All-18, 360 rollouts) — unified baseline suite when Stage-1 JSONs present
+    s14 = data.get("s14") or {}
+    p0b_x = (s14.get("p0b_xr1") or {}).get("by_alpha", {}).get("alpha_0.05", {})
+    p0a_x = (s14.get("p0a_xr1") or {}).get("by_alpha", {}).get("alpha_0.05", {})
+    p2b_s14 = (s14.get("p2b") or {}).get("models", {})
+    p0b_a18 = p0b_x.get("all_5fold", {})
+    p0a_a18 = p0a_x.get("all_5fold", {})
+    p0b_2b = p0b_x.get("protocol2b_10to8_zero_shot", {})
+    p0a_2b = p0a_x.get("protocol2b_10to8_zero_shot", {})
+
     rows_a: list[dict] = []
-    for k, lbl, cat, mode in (
-        ("knn_cosine_siglip3cam_k5__running_max", "k-NN SigLIP (+G)", "ood", "aligned_with_global"),
-        ("mahalanobis_proprio_pca32__running_max", "Mahalanobis Proprio (+G)", "ood", "aligned_with_global"),
-        ("action_chunk_dispersion__running_max", "Action Dispersion (+G)", "ood", "aligned_with_global"),
-        ("mahalanobis_dit_pca64__running_max", "Mahalanobis DiT (+G)", "ood", "aligned_with_global"),
-        ("stac_action_inconsistency__running_max", "Action Inconsistency (+G)", "ood", "aligned_with_global"),
-        ("safe_mlp_siglip3cam__running_max", "SafeMLP SigLIP (+G)", "bb_safe", "aligned_with_global"),
-        ("safe_mlp_proprio__running_max", "SafeMLP Proprio (+G)", "bb_safe", "aligned_with_global"),
-        ("safe_lstm_dit__running_max", "SafeLSTM DiT (raw, white-box)", "wb_safe", "standalone"),
-        ("safe_mlp_dit__running_max", "SafeMLP DiT (raw, white-box)", "wb_safe", "standalone"),
+    for src, k, lbl, cat, mode in (
+        (p0b_a18, "fiper_rnd_vla__running_max", "FIPER-RND (VLA OOD, raw)", "ood", "standalone"),
+        (p0b_a18, "pca_kmeans_vla__running_max", "PCA-KMeans (VLA OOD +G)", "ood", "aligned_with_global"),
+        (p1, "knn_cosine_siglip3cam_k5__running_max", "k-NN SigLIP (+G)", "ood", "aligned_with_global"),
+        (p1, "mahalanobis_proprio_pca32__running_max", "Mahalanobis Proprio (+G)", "ood", "aligned_with_global"),
+        (p1, "action_chunk_dispersion__running_max", "Action Dispersion (+G)", "ood", "aligned_with_global"),
+        (p1, "mahalanobis_dit_pca64__running_max", "Mahalanobis DiT (+G)", "ood", "aligned_with_global"),
+        (p1, "stac_action_inconsistency__running_max", "Action Inconsistency (+G)", "ood", "aligned_with_global"),
+        (p0b_a18, "actprobe_actions__running_max", "ActProbe (Actions +G)", "ood", "aligned_with_global"),
+        (p0a_a18, "direct_judge_ensemble_mean__running_max", "Direct VLM Judge (4B, raw)", "vlm_judge", "standalone"),
+        (p0a_a18, "direct_failure_judge__running_mean", "Direct VLM Judge (4B, +G)", "vlm_judge", "aligned_with_global"),
+        (p1, "safe_mlp_siglip3cam__running_max", "SafeMLP SigLIP (+G)", "bb_safe", "aligned_with_global"),
+        (p1, "safe_mlp_proprio__running_max", "SafeMLP Proprio (+G)", "bb_safe", "aligned_with_global"),
+        (p0b_a18, "hide_and_seek_proprio__running_max", "Hide-and-Seek Proprio (+G)", "bb_safe", "aligned_with_global"),
+        (p1, "safe_lstm_dit__running_max", "SafeLSTM DiT (raw, WB)", "wb_safe", "standalone"),
+        (p1, "safe_mlp_dit__running_max", "SafeMLP DiT (raw, WB)", "wb_safe", "standalone"),
+        (p0b_a18, "hide_and_seek_vla__running_max", "Hide-and-Seek VLA (raw, WB)", "wb_safe", "standalone"),
     ):
-        e = _entry_vla(p1, k, lbl, cat, mode)
+        e = _entry_vla(src, k, lbl, cat, mode)
         if e is not None:
             rows_a.append(e)
 
@@ -225,37 +241,47 @@ def build_fig1_xr1_lead_baselines(
     a18_d = t1d.get("all18_end_to_end_5pct_fpr", {})
     if "grasp_stage_only_all18_aligned" in a18_p:
         rows_a.append(
-            _entry_ours(a18_p["grasp_stage_only_all18_aligned"], "full_physical", "Ours: Grasp Stage Only (no VLM)", "ours_alt")
+            _entry_ours(a18_p["grasp_stage_only_all18_aligned"], "full_physical", "Ours: Grasp Stage Only (0-VLM)", "ours_alt")
         )
     if "zeroshot_hand__gv_raw_hard_verholds__all18_aligned" in a18_d:
         rows_a.append(
-            _entry_ours(a18_d["zeroshot_hand__gv_raw_hard_verholds__all18_aligned"], "full_physical", "Ours: DiT Grasp + ZS VLM", "ours_alt")
+            _entry_ours(a18_d["zeroshot_hand__gv_raw_hard_verholds__all18_aligned"], "full_physical", "Ours: DiT Grasp + Qwen3-4B ZS", "ours_alt")
         )
     if "zeroshot_hand__gv_raw_soft_verholds__all18_aligned" in a18_p:
         rows_a.append(
-            _entry_ours(a18_p["zeroshot_hand__gv_raw_soft_verholds__all18_aligned"], "full_physical", "Ours: Black-Box Proprio + ZS VLM", "ours")
+            _entry_ours(a18_p["zeroshot_hand__gv_raw_soft_verholds__all18_aligned"], "full_physical", "Ours: Black-Box + Qwen3-4B ZS", "ours")
         )
     elif "zeroshot_hand__gv_raw_hard_verholds__all18_aligned" in a18_p:
         rows_a.append(
-            _entry_ours(a18_p["zeroshot_hand__gv_raw_hard_verholds__all18_aligned"], "full_physical", "Ours: Black-Box Proprio + ZS VLM", "ours")
+            _entry_ours(a18_p["zeroshot_hand__gv_raw_hard_verholds__all18_aligned"], "full_physical", "Ours: Black-Box + Qwen3-4B ZS", "ours")
         )
+    if "qwen3_vl_8b" in p2b_s14:
+        m8_a18 = p2b_s14["qwen3_vl_8b"]["test1"]["alpha_0.05"]["all18_5fold"]
+        rows_a.append(_entry_ours(m8_a18, "full_physical", "Ours: Black-Box + Qwen3-8B ZS", "ours"))
 
     ora_gain = 100.0 * float(ora["oracle_hierarchy"]["paired"]["full_physical_minus_global_timer"]["mean_gain_frac"])
     ora_lead = 100.0 * float(ora["oracle_hierarchy"]["arms"]["full_physical"]["macro_lead_frac"])
 
     # Panel B rows (Protocol 2B: True Zero-Shot 10-Train -> 8-Held-Out, ZERO held-out data)
     rows_b: list[dict] = []
-    for k, lbl, cat, mode in (
-        ("knn_cosine_siglip3cam_k5__running_max", "k-NN SigLIP (+G)", "ood", "aligned_with_global"),
-        ("mahalanobis_proprio_pca32__running_max", "Mahalanobis Proprio (+G)", "ood", "aligned_with_global"),
-        ("action_chunk_dispersion__running_max", "Action Dispersion (+G)", "ood", "aligned_with_global"),
-        ("mahalanobis_dit_pca64__running_max", "Mahalanobis DiT (+G)", "ood", "aligned_with_global"),
-        ("safe_mlp_siglip3cam__running_max", "SafeMLP SigLIP (+G)", "bb_safe", "aligned_with_global"),
-        ("safe_mlp_proprio__running_max", "SafeMLP Proprio (+G)", "bb_safe", "aligned_with_global"),
-        ("safe_lstm_dit__running_max", "SafeLSTM DiT (raw, white-box)", "wb_safe", "standalone"),
-        ("safe_mlp_dit__running_max", "SafeMLP DiT (+G, white-box)", "wb_safe", "aligned_with_global"),
+    for src, k, lbl, cat, mode in (
+        (p0b_2b, "fiper_rnd_vla__running_max", "FIPER-RND (VLA OOD, raw)", "ood", "standalone"),
+        (p0b_2b, "pca_kmeans_vla__running_max", "PCA-KMeans (VLA OOD +G)", "ood", "aligned_with_global"),
+        (p2b, "knn_cosine_siglip3cam_k5__running_max", "k-NN SigLIP (+G)", "ood", "aligned_with_global"),
+        (p2b, "mahalanobis_proprio_pca32__running_max", "Mahalanobis Proprio (+G)", "ood", "aligned_with_global"),
+        (p2b, "action_chunk_dispersion__running_max", "Action Dispersion (+G)", "ood", "aligned_with_global"),
+        (p2b, "mahalanobis_dit_pca64__running_max", "Mahalanobis DiT (+G)", "ood", "aligned_with_global"),
+        (p0b_2b, "actprobe_actions__running_max", "ActProbe (Actions +G)", "ood", "aligned_with_global"),
+        (p0a_2b, "direct_judge_ensemble_mean__running_max", "Direct VLM Judge (4B, raw)", "vlm_judge", "standalone"),
+        (p0a_2b, "direct_failure_judge__running_mean", "Direct VLM Judge (4B, +G)", "vlm_judge", "aligned_with_global"),
+        (p2b, "safe_mlp_siglip3cam__running_max", "SafeMLP SigLIP (+G)", "bb_safe", "aligned_with_global"),
+        (p2b, "safe_mlp_proprio__running_max", "SafeMLP Proprio (+G)", "bb_safe", "aligned_with_global"),
+        (p0b_2b, "hide_and_seek_proprio__running_max", "Hide-and-Seek Proprio (+G)", "bb_safe", "aligned_with_global"),
+        (p2b, "safe_lstm_dit__running_max", "SafeLSTM DiT (raw, WB)", "wb_safe", "standalone"),
+        (p2b, "safe_mlp_dit__running_max", "SafeMLP DiT (+G, WB)", "wb_safe", "aligned_with_global"),
+        (p0b_2b, "hide_and_seek_vla__running_max", "Hide-and-Seek VLA (WB)*", "wb_safe", "standalone"),
     ):
-        e = _entry_vla(p2b, k, lbl, cat, mode)
+        e = _entry_vla(src, k, lbl, cat, mode)
         if e is not None:
             rows_b.append(e)
 
@@ -263,23 +289,23 @@ def build_fig1_xr1_lead_baselines(
     pb_d = t1d.get("protocol_b_aligned_zero_shot_transfer_10to8", {})
     if "univ_grasp_stage_only_no_vlm" in pb_p:
         rows_b.append(
-            _entry_ours(pb_p["univ_grasp_stage_only_no_vlm"], "stage_clock", "Ours: Black-Box Grasp Stage", "ours")
+            _entry_ours(pb_p["univ_grasp_stage_only_no_vlm"], "stage_clock", "Ours: Black-Box Grasp Stage", "ours_alt")
         )
     if "llm_graph_zs__grasp_raw_hard_verholds" in pb_p:
         rows_b.append(
-            _entry_ours(pb_p["llm_graph_zs__grasp_raw_hard_verholds"], "full_physical", "Ours: Black-Box + Auto LLM-Graph", "ours")
+            _entry_ours(pb_p["llm_graph_zs__grasp_raw_hard_verholds"], "full_physical", "Ours: Black-Box + Qwen3-4B ZS", "ours")
         )
+    if "qwen3_vl_8b" in p2b_s14:
+        m8_2b = p2b_s14["qwen3_vl_8b"]["test1"]["alpha_0.05"]["proto2b_10to8_zeroshot"]
+        rows_b.append(_entry_ours(m8_2b, "full_physical", "Ours: Black-Box + Qwen3-8B ZS", "ours"))
     if "llm_graph_zs__grasp_raw_hard_verholds" in pb_d:
         rows_b.append(
-            _entry_ours(pb_d["llm_graph_zs__grasp_raw_hard_verholds"], "full_physical", "Ours: DiT Grasp + Auto LLM-Graph", "ours_alt")
-        )
-    if "univ_grasp_stage_only_no_vlm" in pb_d:
-        rows_b.append(
-            _entry_ours(pb_d["univ_grasp_stage_only_no_vlm"], "stage_clock", "Ours: DiT Grasp Stage Only", "ours_alt")
+            _entry_ours(pb_d["llm_graph_zs__grasp_raw_hard_verholds"], "full_physical", "Ours: DiT Grasp + Qwen3-4B ZS", "ours_alt")
         )
 
     cat_colors = {
         "ood": C_OOD,
+        "vlm_judge": C_FAIL,
         "bb_safe": C_BLACKBOX_B,
         "wb_safe": C_WHITEBOX,
         "ours_alt": C_OURS_ALT,
@@ -287,13 +313,15 @@ def build_fig1_xr1_lead_baselines(
     }
     cat_markers = {
         "ood": "o",
+        "vlm_judge": "X",
         "bb_safe": "s",
         "wb_safe": "^",
         "ours_alt": "D",
         "ours": "D",
     }
 
-    fig, axes = plt.subplots(1, 2, figsize=(15.4, 5.5), gridspec_kw={"wspace": 0.51})
+    fig_h = 6.9 if p0b_a18 else 5.5
+    fig, axes = plt.subplots(1, 2, figsize=(15.8, fig_h), gridspec_kw={"wspace": 0.54})
 
     def _plot_forest(
         ax: plt.Axes,
@@ -382,32 +410,33 @@ def build_fig1_xr1_lead_baselines(
         axes[0],
         rows_a,
         "(a) XR-1: 18 tasks, 360 rollouts (5-fold, 5% nominal FPR)",
-        (-17.0, 20.5),
-        [-15, -10, -5, 0, 5, 10, 15, 20],
+        (-22.0, 20.0) if p0b_a18 else (-17.0, 20.5),
+        [-20, -15, -10, -5, 0, 5, 10, 15, 20] if p0b_a18 else [-15, -10, -5, 0, 5, 10, 15, 20],
         oracle_x=ora_gain,
     )
     _plot_forest(
         axes[1],
         rows_b,
         "(b) True Zero-Shot Transfer: 10-Train → 8 Unseen Tasks",
-        (-18.0, 20.5),
-        [-15, -10, -5, 0, 5, 10, 15, 20],
+        (-20.0, 33.5) if p0b_2b else (-18.0, 20.5),
+        [-15, -5, 0, 5, 15, 25, 30] if p0b_2b else [-15, -10, -5, 0, 5, 10, 15, 20],
         oracle_x=None,
     )
 
     legend_handles = [
         mpatches.Patch(color=C_OURS, label="Ours (100% Black-Box)"),
-        mpatches.Patch(color=C_OURS_ALT, label="Ours (DiT Grasp / No-VLM)"),
-        mpatches.Patch(color=C_WHITEBOX, label="White-Box SAFE (DiT)"),
-        mpatches.Patch(color=C_BLACKBOX_B, label="Black-Box SAFE"),
-        mpatches.Patch(color=C_OOD, label="Unsupervised OOD / Action"),
+        mpatches.Patch(color=C_OURS_ALT, label="Ours (DiT Grasp / 0-VLM)"),
+        mpatches.Patch(color=C_WHITEBOX, label="White-Box Fail-Sup. (SAFE / Hide&Seek)"),
+        mpatches.Patch(color=C_BLACKBOX_B, label="Black-Box Fail-Sup. (SAFE / Hide&Seek)"),
+        mpatches.Patch(color=C_FAIL, label="Direct VLM-as-Failure-Judge (4B)"),
+        mpatches.Patch(color=C_OOD, label="OOD / Action Probes (FIPER, PCA, ActProbe, STAC)"),
         plt.Line2D([0], [0], color=C_ORACLE, linestyle=":", linewidth=1.6, label=f"Privileged Sim. Oracle ({ora_lead:.1f}% lead)"),
     ]
     fig.legend(
         handles=legend_handles,
         loc="lower center",
-        bbox_to_anchor=(0.52, -0.02),
-        ncol=3,
+        bbox_to_anchor=(0.52, -0.03),
+        ncol=4,
         fontsize=8.2,
     )
     fig.subplots_adjust(left=0.17, right=0.985, bottom=0.17, top=0.90)
@@ -572,16 +601,47 @@ def build_fig3_rldx1_cross_vla_and_stac(
     _add_base(zsb, "mahalanobis_siglip3cam__running_max", "ZS XR-1→RLDX Mahalanobis SigLIP", "zs_base")
     _add_base(zsb, "mahalanobis_proprio_inv__running_max", "ZS XR-1→RLDX Mahalanobis Proprio", "zs_base")
     _add_base(zsb, "safe_mlp_proprio_inv__running_max", "ZS XR-1→RLDX SafeMLP Proprio", "zs_base")
+
+    # Unified Stage-1 published SOTA + Direct VLM Judge on exact 120 RLDX-1 rollouts
+    s14 = data.get("s14") or {}
+    p0b_r = (s14.get("p0b_rldx1") or {}).get("by_alpha", {}).get("alpha_0.10", {}).get("all_5fold", {})
+    p0a_r = (s14.get("p0a_rldx1") or {}).get("by_alpha", {}).get("alpha_0.10", {}).get("all_5fold", {})
+
+    def _add_s14(src: dict, key: str, label: str, cat: str, use_raw: bool = True):
+        if key not in src:
+            return
+        m = src[key]
+        arm = m["standalone"] if use_raw else m["aligned_with_global"]
+        diff = m["standalone_minus_global"] if use_raw else m["aligned_minus_global"]
+        rows.append(
+            {
+                "label": label,
+                "cat": cat,
+                "gain_pp": 100.0 * float(diff["mean_gain_frac"]),
+                "ci_lo": 100.0 * float(diff["ci95_frac"][0]),
+                "ci_hi": 100.0 * float(diff["ci95_frac"][1]),
+                "lead_pct": 100.0 * float(arm["macro_lead_frac"]),
+                "rec_pct": 100.0 * float(arm["failure_recall"]),
+                "fpr_pct": 100.0 * float(arm["realized_fpr"]),
+            }
+        )
+
+    _add_s14(p0b_r, "pca_kmeans_vla__running_max", "In-Domain PCA-KMeans (MSAT OOD)", "zs_base", use_raw=True)
+    _add_s14(p0b_r, "fiper_rnd_vla__running_max", "In-Domain FIPER-RND (MSAT OOD)", "zs_base", use_raw=True)
+    _add_s14(p0b_r, "actprobe_actions__running_max", "In-Domain ActProbe (Actions 16>8)", "stac", use_raw=True)
+    _add_s14(p0a_r, "direct_failure_judge__running_max", "Direct VLM Judge (Qwen3-4B, raw)", "vlm_judge", use_raw=True)
     _add_base(inb, "safe_mlp_proprio_inv__running_max", "In-Domain RLDX SafeMLP Proprio", "in_bb")
+    _add_s14(p0b_r, "hide_and_seek_proprio__running_mean", "In-Domain Hide-and-Seek Proprio (BB)", "in_bb", use_raw=True)
     _add_base(inb, "safe_mlp_rldx_msat__running_max", "In-Domain RLDX SafeMLP MSAT (WB)", "in_wb")
     _add_base(inb, "safe_lstm_rldx_msat__running_max", "In-Domain RLDX SafeLSTM MSAT (WB)", "in_wb")
     _add_base(inb, "knn_cosine_rldx_msat_k5__running_max", "In-Domain RLDX k-NN MSAT (WB)", "in_wb")
+    _add_s14(p0b_r, "hide_and_seek_vla__running_max", "In-Domain Hide-and-Seek VLA (WB)", "in_wb", use_raw=True)
     _add_base(inb, "stac_single_exact__running_max", "Exact STAC-Single (16>8, max)", "stac")
     _add_base(inb, "stac_single_exact__running_mean", "Exact STAC-Single (16>8, mean)", "stac")
     _add_base(inb, "stac_single_exact__cumulative_sum", "Exact STAC-Single (16>8, cumsum)", "stac")
 
     for key, label, cat in (
-        ("xr1_blackbox__grasp_stage_only_no_vlm", "Ours ZS: Grasp Stage Only (no VLM)", "ours_alt"),
+        ("xr1_blackbox__grasp_stage_only_no_vlm", "Ours ZS: Grasp Stage Only (0-VLM)", "ours_alt"),
         ("xr1_blackbox__llm_zs__grasp_stage", "Ours ZS: Auto LLM-Graph (Base VLM)", "ours_alt"),
         ("xr1_blackbox__llm_lora10__grasp_stage", "Ours ZS: Auto LLM-Graph (XR-1 LoRA)", "ours"),
     ):
@@ -604,6 +664,7 @@ def build_fig3_rldx1_cross_vla_and_stac(
 
     cat_col = {
         "zs_base": C_OOD,
+        "vlm_judge": C_FAIL,
         "in_bb": C_BLACKBOX_B,
         "in_wb": C_WHITEBOX,
         "stac": C_AMBER,
@@ -612,6 +673,7 @@ def build_fig3_rldx1_cross_vla_and_stac(
     }
     cat_mk = {
         "zs_base": "x",
+        "vlm_judge": "X",
         "in_bb": "s",
         "in_wb": "^",
         "stac": "P",
@@ -619,7 +681,8 @@ def build_fig3_rldx1_cross_vla_and_stac(
         "ours": "D",
     }
 
-    fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.35), gridspec_kw={"width_ratios": [1.52, 1.0], "wspace": 0.24})
+    fig_h3 = 6.7 if p0b_r else 5.35
+    fig, axes = plt.subplots(1, 2, figsize=(14.8, fig_h3), gridspec_kw={"width_ratios": [1.54, 1.0], "wspace": 0.24})
 
     # Panel A: Forest Plot with dedicated in-axes metric column (zero bleed into Panel B)
     ax = axes[0]
@@ -686,8 +749,10 @@ def build_fig3_rldx1_cross_vla_and_stac(
     # The forest plot identifies all variants. Label representative scatter points
     # directly and keep the two negative transferred baselines in the plotted range.
     label_offsets = {
-        "Ours ZS: Auto LLM-Graph (XR-1 LoRA)": ("LLM graph + LoRA", -8, 27, "right"),
-        "Exact STAC-Single (16>8, cumsum)": ("STAC cumulative sum", -18, 7, "right"),
+        "Ours ZS: Auto LLM-Graph (XR-1 LoRA)": ("Ours (LLM+LoRA)", -10, 28, "right"),
+        "Exact STAC-Single (16>8, cumsum)": ("STAC cumsum", -16, 12, "right"),
+        "In-Domain Hide-and-Seek VLA (WB)": ("Hide&Seek VLA", 7, 6, "left"),
+        "Direct VLM Judge (Qwen3-4B, raw)": ("Direct VLM Judge", 7, 10, "left"),
         "In-Domain RLDX SafeMLP Proprio": ("SafeMLP proprio", -8, -13, "right"),
         "ZS XR-1→RLDX Mahalanobis SigLIP": ("Mahalanobis SigLIP", 7, 5, "left"),
         "ZS XR-1→RLDX Mahalanobis Proprio": ("Mahalanobis proprio", -7, -11, "right"),
@@ -733,12 +798,13 @@ def build_fig3_rldx1_cross_vla_and_stac(
     handles = [
         mpatches.Patch(color=C_OURS, label="Transferred LoRA monitor"),
         mpatches.Patch(color=C_OURS_ALT, label="Grasp / base VLM monitors"),
-        mpatches.Patch(color=C_AMBER, label="Exact Official STAC-Single (16 > 8)"),
-        mpatches.Patch(color=C_WHITEBOX, label="In-Domain RLDX White-Box MSAT"),
+        mpatches.Patch(color=C_AMBER, label="Action Probes (STAC / ActProbe)"),
+        mpatches.Patch(color=C_WHITEBOX, label="In-Domain RLDX White-Box (SAFE / Hide&Seek)"),
         mpatches.Patch(color=C_BLACKBOX_B, label="In-Domain RLDX Black-Box"),
-        mpatches.Patch(color=C_OOD, label="Zero-Shot Transferred Baselines"),
+        mpatches.Patch(color=C_FAIL, label="Direct VLM Judge (4B)"),
+        mpatches.Patch(color=C_OOD, label="OOD / Transferred Baselines"),
     ]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.52, -0.02), ncol=3, fontsize=8.0)
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.52, -0.025), ncol=4, fontsize=7.6)
     fig.subplots_adjust(left=0.21, right=0.985, bottom=0.17, top=0.90)
     return _save_fig(fig, fig_dir, "fig3_rldx1_cross_vla_and_stac")
 
@@ -899,16 +965,23 @@ def build_fig5_closed_loop_budget_and_reset(
     ax.plot(bx, nm_sr, color="#666666", linestyle="--", marker="o", markersize=4.8, linewidth=1.4, label="Unmonitored Policy", zorder=2)
 
     a10 = xr0["by_alpha"]["alpha_0.10"]["controllers"]
+    cl_sota = data.get("closed_loop_sota") or {}
+    sota_xr0_a10 = (cl_sota.get("xr1_all18") or {}).get("reset_0steps", {}).get("by_alpha", {}).get("alpha_0.10", {})
+    sota_a10_c = sota_xr0_a10.get("controllers", {})
     specs_a = [
-        ("global_timer", "Global Timer ($G$)", C_GLOBAL, "s", "--"),
-        ("safe_mlp_dit__raw", "SafeMLP DiT (raw, WB)", C_WHITEBOX, "^", ":"),
-        ("ours_blackbox_gv__vlm_gate_d0.5", "Ours Black-Box + Test-2 Gate", C_OURS, "D", "-"),
-        ("oracle_full__vlm_gate_d1.0", "Sim. Oracle + Gate (ceiling)", C_ORACLE, "*", ":"),
+        ("global_timer", "Global Timer ($G$)", C_GLOBAL, "s", "--", a10),
+        ("fiper_rnd_vla__raw", "FIPER-RND (VLA OOD)", C_OOD, "v", ":", sota_a10_c),
+        ("direct_vlm_judge_ens__raw", "Direct VLM Judge (4B)", C_FAIL, "X", ":", sota_a10_c),
+        ("actprobe_actions__aligned", "ActProbe (+G)", C_AMBER, "P", "-.", sota_a10_c),
+        ("safe_mlp_dit__raw", "SafeMLP DiT (raw, WB)", C_WHITEBOX, "^", ":", a10),
+        ("hide_and_seek_vla__raw", "Hide-and-Seek VLA (WB)", C_BLACKBOX_B, "h", "-.", sota_a10_c),
+        ("ours_blackbox_gv__vlm_gate_d0.5", "Ours Black-Box + Test-2 Gate", C_OURS, "D", "-", a10),
+        ("oracle_full__vlm_gate_d1.0", "Sim. Oracle + Gate (ceiling)", C_ORACLE, "*", ":", a10),
     ]
-    for ckey, lbl, col, mk, ls in specs_a:
-        if ckey in a10:
-            ys = [100.0 * float(a10[ckey]["macro_budget_sr"][b]) for b in budgets]
-            ax.plot(bx, ys, color=col, linestyle=ls, marker=mk, markersize=6.2 if "ours" in ckey else 5.2, linewidth=2.3 if "ours" in ckey else 1.45, label=lbl, zorder=4 if "ours" in ckey else 3)
+    for ckey, lbl, col, mk, ls, src in specs_a:
+        if ckey in src:
+            ys = [100.0 * float(src[ckey]["macro_budget_sr"][b]) for b in budgets]
+            ax.plot(bx, ys, color=col, linestyle=ls, marker=mk, markersize=6.2 if "ours" in ckey else 5.0, linewidth=2.3 if "ours" in ckey else 1.4, label=lbl, zorder=4 if "ours" in ckey else 3)
 
     if "ours_blackbox_gv__vlm_gate_d0.5" in a10:
         sr_2h_ours = 100.0 * float(a10["ours_blackbox_gv__vlm_gate_d0.5"]["macro_budget_sr"]["2.0H"])
@@ -940,53 +1013,62 @@ def build_fig5_closed_loop_budget_and_reset(
     groups = []
     # Group 1: XR-1 R=0 (alpha=0.10)
     p0 = xr0["by_alpha"]["alpha_0.10"]["paired_vs_no_monitor"]
-    groups.append(
-        (
-            "XR-1, gated monitor\n(R = 0 steps)",
-            [
-                ("Global Timer", p0["global_timer"], C_GLOBAL),
-                ("SafeMLP DiT", p0["safe_mlp_dit__raw"], C_WHITEBOX),
-                ("Ours + Gate", p0["ours_blackbox_gv__vlm_gate_d0.5"], C_OURS),
-            ],
-        )
-    )
+    sota_p0 = sota_xr0_a10.get("paired_vs_no_monitor", {})
+    g1_items = [
+        ("Global Timer", p0["global_timer"], C_GLOBAL),
+        ("SafeMLP DiT", p0["safe_mlp_dit__raw"], C_WHITEBOX),
+    ]
+    if "direct_vlm_judge_ens__raw" in sota_p0:
+        g1_items.append(("Direct VLM Judge", sota_p0["direct_vlm_judge_ens__raw"], C_FAIL))
+    if "hide_and_seek_vla__raw" in sota_p0:
+        g1_items.append(("Hide&Seek VLA", sota_p0["hide_and_seek_vla__raw"], C_BLACKBOX_B))
+    g1_items.append(("Ours + Gate", p0["ours_blackbox_gv__vlm_gate_d0.5"], C_OURS))
+    groups.append(("XR-1, gated monitor\n(R = 0 steps)", g1_items))
+
     # Group 2: XR-1 R=60 (3.0s reset, alpha=0.10)
     if xr60 and "alpha_0.10" in xr60["by_alpha"]:
         p60 = xr60["by_alpha"]["alpha_0.10"]["paired_vs_no_monitor"]
-        groups.append(
-            (
-                "XR-1, gated monitor\n(R = 60 steps / 3 s)",
-                [
-                    ("Global Timer", p60["global_timer"], C_GLOBAL),
-                    ("SafeMLP DiT", p60["safe_mlp_dit__raw"], C_WHITEBOX),
-                    ("Ours + Gate", p60["ours_blackbox_gv__vlm_gate_d0.5"], C_OURS),
-                ],
-            )
-        )
+        sota_p60 = (cl_sota.get("xr1_all18") or {}).get("reset_60steps", {}).get("by_alpha", {}).get("alpha_0.10", {}).get("paired_vs_no_monitor", {})
+        g2_items = [
+            ("Global Timer", p60["global_timer"], C_GLOBAL),
+            ("SafeMLP DiT", p60["safe_mlp_dit__raw"], C_WHITEBOX),
+        ]
+        if "direct_vlm_judge_ens__raw" in sota_p60:
+            g2_items.append(("Direct VLM Judge", sota_p60["direct_vlm_judge_ens__raw"], C_FAIL))
+        if "hide_and_seek_vla__raw" in sota_p60:
+            g2_items.append(("Hide&Seek VLA", sota_p60["hide_and_seek_vla__raw"], C_BLACKBOX_B))
+        g2_items.append(("Ours + Gate", p60["ours_blackbox_gv__vlm_gate_d0.5"], C_OURS))
+        groups.append(("XR-1, gated monitor\n(R = 60 steps / 3 s)", g2_items))
+
     # Group 3: RLDX-1 6-task (alpha=0.10, zero RLDX training)
     if rldx0 and "alpha_0.10" in rldx0["by_alpha"]:
         pr = rldx0["by_alpha"]["alpha_0.10"]["paired_vs_no_monitor"]
+        sota_pr = (cl_sota.get("rldx1_6tasks") or {}).get("reset_0steps", {}).get("by_alpha", {}).get("alpha_0.10", {}).get("paired_vs_no_monitor", {})
         r_ours_key = "ours_xr1_zeroshot_llm_lora10__ungated"
         if r_ours_key not in pr:
             r_ours_key = "ours_xr1_zeroshot_llm_lora10__vlm_gate_d0.5"
         r_safe_key = "safe_mlp_rldx_msat__raw"
+        g3_items = [
+            ("Global Timer", pr["global_timer"], C_GLOBAL),
+            ("SafeMLP MSAT", pr[r_safe_key], C_WHITEBOX),
+        ]
+        if "direct_vlm_judge_ens__raw" in sota_pr:
+            g3_items.append(("Direct VLM Judge", sota_pr["direct_vlm_judge_ens__raw"], C_FAIL))
+        if "hide_and_seek_vla__raw" in sota_pr:
+            g3_items.append(("Hide&Seek VLA", sota_pr["hide_and_seek_vla__raw"], C_BLACKBOX_B))
+        g3_items.append(("Ours ZS", pr[r_ours_key], C_OURS))
         groups.append(
-            (
-                "RLDX-1, transferred monitor\n(" + ("ungated" if r_ours_key.endswith("__ungated") else "gated") + ", R = 0 steps)",
-                [
-                    ("Global Timer", pr["global_timer"], C_GLOBAL),
-                    ("SafeMLP MSAT", pr[r_safe_key], C_WHITEBOX),
-                    ("Ours ZS", pr[r_ours_key], C_OURS),
-                ],
-            )
+            ("RLDX-1, transferred monitor\n(" + ("ungated" if r_ours_key.endswith("__ungated") else "gated") + ", R = 0 steps)", g3_items)
         )
 
     gx = np.arange(len(groups))
-    bw = 0.24
+    max_items = max(len(g[1]) for g in groups)
+    bw = 0.78 / max_items
     seen_lbl = set()
     for gi, (g_lbl, items) in enumerate(groups):
+        n_it = len(items)
         for bi, (name, stat, col) in enumerate(items):
-            pos = gx[gi] + (bi - 1) * bw
+            pos = gx[gi] + (bi - (n_it - 1) / 2.0) * bw
             val = 100.0 * float(stat["macro_throughput_rel_gain"])
             lo = 100.0 * float(stat["macro_throughput_rel_ci95"][0])
             hi = 100.0 * float(stat["macro_throughput_rel_ci95"][1])
@@ -997,8 +1079,10 @@ def build_fig5_closed_loop_budget_and_reset(
                 "Global Timer": "Global Timer ($G$)",
                 "SafeMLP DiT": "White-Box SafeMLP (DiT / MSAT)",
                 "SafeMLP MSAT": "White-Box SafeMLP (DiT / MSAT)",
-                "Ours + Gate": "Physical monitor",
-                "Ours ZS": "Physical monitor",
+                "Direct VLM Judge": "Direct VLM Judge (Qwen3-4B)",
+                "Hide&Seek VLA": "White-Box Hide-and-Seek VLA",
+                "Ours + Gate": "Physical monitor (Ours)",
+                "Ours ZS": "Physical monitor (Ours)",
             }[name]
             if canon not in seen_lbl:
                 leg_lbl = canon
@@ -1350,6 +1434,28 @@ def generate_table1_xr1(data: dict[str, Any], tab_dir: Path) -> str:
     for lbl, acc, key, mode in vla_rows:
         lines.append(f"{lbl} & {acc} & {_vla_cells(p1, key, mode)} & {_vla_cells(p2b, key, mode)} \\\\")
 
+    # Unified Stage-1 published SOTA + Direct VLM Judge rows (when present)
+    s14 = data.get("s14") or {}
+    p0b_x = (s14.get("p0b_xr1") or {}).get("by_alpha", {}).get("alpha_0.05", {})
+    p0a_x = (s14.get("p0a_xr1") or {}).get("by_alpha", {}).get("alpha_0.05", {})
+    p2b_s14 = (s14.get("p2b") or {}).get("models", {})
+    if p0b_x.get("all_5fold") and p0b_x.get("protocol2b_10to8_zero_shot"):
+        s1_p1, s1_2b = p0b_x["all_5fold"], p0b_x["protocol2b_10to8_zero_shot"]
+        lines.append(r"\midrule")
+        for lbl, acc, key, mode in (
+            ("FIPER-RND (VLA OOD, raw)", "White-box", "fiper_rnd_vla__running_max", "standalone"),
+            ("PCA-KMeans (VLA OOD, $+G_{\\text{al}}$)", "White-box", "pca_kmeans_vla__running_max", "aligned_with_global"),
+            ("ActProbe (Actions, $+G_{\\text{al}}$)", "Black-box", "actprobe_actions__running_max", "aligned_with_global"),
+            ("Hide-and-Seek-Zero (step-count ctrl)", "All-zero", "hide_and_seek_zero_ctrl__running_mean", "standalone"),
+            ("Hide-and-Seek Proprio ($+G_{\\text{al}}$)", "Black-box", "hide_and_seek_proprio__running_max", "aligned_with_global"),
+            ("Hide-and-Seek VLA (raw)", "White-box", "hide_and_seek_vla__running_max", "standalone"),
+        ):
+            lines.append(f"{lbl} & {acc} & {_vla_cells(s1_p1, key, mode)} & {_vla_cells(s1_2b, key, mode)} \\\\")
+    if p0a_x.get("all_5fold") and p0a_x.get("protocol2b_10to8_zero_shot"):
+        d_p1, d_2b = p0a_x["all_5fold"], p0a_x["protocol2b_10to8_zero_shot"]
+        lines.append(f"Direct VLM Judge (Qwen3-4B, raw best) & Black-box & {_vla_cells(d_p1, 'direct_judge_ensemble_mean__running_max', 'standalone')} & {_vla_cells(d_2b, 'direct_judge_ensemble_mean__running_max', 'standalone')} \\\\")
+        lines.append(f"Direct VLM Judge (Qwen3-4B, $+G_{{\\text{{al}}}}$ best) & Black-box & {_vla_cells(d_p1, 'direct_failure_judge__running_mean', 'aligned_with_global')} & {_vla_cells(d_2b, 'direct_failure_judge__running_mean', 'aligned_with_global')} \\\\")
+
     lines.append(r"\midrule")
     monitor_g1 = a18_p["grasp_stage_only_all18_aligned"]["arms"]["global_timer"]
     monitor_g2 = pb_p["univ_grasp_stage_only_no_vlm"]["arms"]["global_timer"]
@@ -1364,12 +1470,20 @@ def generate_table1_xr1(data: dict[str, Any], tab_dir: Path) -> str:
         f"{_ours_cells(pb_p['univ_grasp_stage_only_no_vlm'], 'stage_clock')} \\\\"
     )
     lines.append(
-        f"\\textbf{{Ours: Black-Box Proprio + ZS VLM / Auto LLM}} & \\textbf{{Black-box}} & "
+        f"\\textbf{{Ours: Black-Box Proprio + Qwen3-4B ZS}} & \\textbf{{Black-box}} & "
         f"{_ours_cells(a18_p[k_bb_a18], 'full_physical', bold=True)} & "
         f"{_ours_cells(pb_p['llm_graph_zs__grasp_raw_hard_verholds'], 'full_physical')} \\\\"
     )
+    if "qwen3_vl_8b" in p2b_s14:
+        m8_a18 = p2b_s14["qwen3_vl_8b"]["test1"]["alpha_0.05"]["all18_5fold"]
+        m8_2b = p2b_s14["qwen3_vl_8b"]["test1"]["alpha_0.05"]["proto2b_10to8_zeroshot"]
+        lines.append(
+            f"\\textbf{{Ours: Black-Box Proprio + Qwen3-8B ZS}} & \\textbf{{Black-box}} & "
+            f"{_ours_cells(m8_a18, 'full_physical', bold=True)} & "
+            f"{_ours_cells(m8_2b, 'full_physical', bold=True)} \\\\"
+        )
     lines.append(
-        f"\\textbf{{Ours: DiT Grasp + ZS VLM / Auto LLM}} & DiT + VLM & "
+        f"\\textbf{{Ours: DiT Grasp + Qwen3-4B ZS}} & DiT + VLM & "
         f"{_ours_cells(a18_d['zeroshot_hand__gv_raw_hard_verholds__all18_aligned'], 'full_physical', bold=True)} & "
         f"{_ours_cells(pb_d['llm_graph_zs__grasp_raw_hard_verholds'], 'full_physical', bold=True)} \\\\"
     )
@@ -1512,6 +1626,39 @@ def generate_table3_rldx1(data: dict[str, Any], tab_dir: Path) -> str:
         f"In-Domain SafeLSTM MSAT (white-box) & In-domain & {_base_c(r05, 'rldx_indomain_vla_baselines', 'safe_lstm_rldx_msat__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'safe_lstm_rldx_msat__running_max')} \\\\",
         f"In-Domain k-NN MSAT (white-box) & In-domain & {_base_c(r05, 'rldx_indomain_vla_baselines', 'knn_cosine_rldx_msat_k5__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'knn_cosine_rldx_msat_k5__running_max')} \\\\",
         f"In-Domain SafeMLP Proprio (black-box) & In-domain & {_base_c(r05, 'rldx_indomain_vla_baselines', 'safe_mlp_proprio_inv__running_max')} & {_base_c(r10, 'rldx_indomain_vla_baselines', 'safe_mlp_proprio_inv__running_max')} \\\\",
+    ]
+    # Append unified Stage-1 SOTA + Direct VLM Judge rows on exact 120 RLDX-1 rollouts
+    s14 = data.get("s14") or {}
+    p0b_r = (s14.get("p0b_rldx1") or {}).get("by_alpha", {})
+    p0a_r = (s14.get("p0a_rldx1") or {}).get("by_alpha", {})
+
+    def _s14_c(by_a: dict, akey: str, key: str, mode: str = "standalone") -> str:
+        blk = by_a.get(akey, {}).get("all_5fold", {})
+        if key not in blk:
+            return "--- & --- & --- & ---"
+        m = blk[key]
+        a = m[mode]
+        p = m["standalone_minus_global" if mode == "standalone" else "aligned_minus_global"]
+        sig = float(p["ci95_frac"][0]) > 0
+        return (
+            f"{100*a['macro_lead_frac']:.2f}\\% & {100*a['realized_fpr']:.1f}\\% / {100*a['failure_recall']:.0f}\\% & "
+            f"{_fmt_signed_pp(p['mean_gain_frac'], sig)} & {_fmt_ci_pp(p['ci95_frac'], sig)}"
+        )
+
+    if p0b_r.get("alpha_0.10", {}).get("all_5fold"):
+        for lbl, duse, key, mode in (
+            ("In-Domain FIPER-RND (MSAT OOD)", "In-domain", "fiper_rnd_vla__running_max", "standalone"),
+            ("In-Domain PCA-KMeans (MSAT OOD)", "In-domain", "pca_kmeans_vla__running_max", "standalone"),
+            ("In-Domain ActProbe (Actions $16>8$)", "In-domain", "actprobe_actions__running_max", "standalone"),
+            ("In-Domain Hide-and-Seek-Zero (ctrl)", "In-domain", "hide_and_seek_zero_ctrl__running_mean", "standalone"),
+            ("In-Domain Hide-and-Seek Proprio (BB)", "In-domain", "hide_and_seek_proprio__running_mean", "standalone"),
+            ("In-Domain Hide-and-Seek VLA (WB)", "In-domain", "hide_and_seek_vla__running_max", "standalone"),
+        ):
+            lines.append(f"{lbl} & {duse} & {_s14_c(p0b_r, 'alpha_0.05', key, mode)} & {_s14_c(p0b_r, 'alpha_0.10', key, mode)} \\\\")
+    if p0a_r.get("alpha_0.10", {}).get("all_5fold"):
+        lines.append(f"Direct VLM Judge (Qwen3-4B, raw) & Cal only & {_s14_c(p0a_r, 'alpha_0.05', 'direct_failure_judge__running_max', 'standalone')} & {_s14_c(p0a_r, 'alpha_0.10', 'direct_failure_judge__running_max', 'standalone')} \\\\")
+
+    lines += [
         r"\midrule",
         f"Timer $G$ (transferred baselines) & None & {_timer_cells(zg05)} & {_timer_cells(zg10)} \\\\",
         f"ZS XR-1$\\to$RLDX SafeMLP Proprio & None & {_base_c(r05, 'xr1_to_rldx_zeroshot_vla_baselines', 'safe_mlp_proprio_inv__running_max')} & {_base_c(r10, 'xr1_to_rldx_zeroshot_vla_baselines', 'safe_mlp_proprio_inv__running_max')} \\\\",
@@ -1601,6 +1748,9 @@ def generate_table5_closed_loop_step3a(data: dict[str, Any], tab_dir: Path) -> s
         return f"{lbl} & ${a_num}$ & {100*m['realized_fpr']:.1f}\\% & {tp_s} & {vs_n} & {sr_s} & {vs_g} \\\\"
 
     nm = xr0["no_monitor"]
+    cl_sota = data.get("closed_loop_sota") or {}
+    sota_xr0 = cl_sota.get("xr1_all18", {}).get("reset_0steps")
+    sota_rldx0 = cl_sota.get("rldx1_6tasks", {}).get("reset_0steps")
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
@@ -1621,6 +1771,18 @@ def generate_table5_closed_loop_step3a(data: dict[str, Any], tab_dir: Path) -> s
         r"\midrule",
         _row(xr0, "alpha_0.10", "global_timer", "Global Timer ($G$)"),
         _row(xr0, "alpha_0.10", "safe_mlp_dit__raw", "SafeMLP DiT (raw, WB)"),
+    ]
+    if sota_xr0 and "alpha_0.10" in sota_xr0.get("by_alpha", {}):
+        for ck, lbl in (
+            ("fiper_rnd_vla__raw", "FIPER-RND (VLA OOD, raw)"),
+            ("pca_kmeans_vla__aligned", "PCA-KMeans (VLA OOD, $+G_{\\text{al}}$)"),
+            ("actprobe_actions__aligned", "ActProbe (Actions, $+G_{\\text{al}}$)"),
+            ("direct_vlm_judge_ens__raw", "Direct VLM Judge (Qwen3-4B, raw)"),
+            ("hide_and_seek_vla__raw", "Hide-and-Seek VLA (raw, WB)"),
+        ):
+            if ck in sota_xr0["by_alpha"]["alpha_0.10"]["controllers"]:
+                lines.append(_row(sota_xr0, "alpha_0.10", ck, lbl))
+    lines += [
         _row(xr0, "alpha_0.10", "ours_blackbox_gv__ungated", "Ours Black-Box (ungated)"),
         _row(xr0, "alpha_0.10", "ours_blackbox_gv__vlm_gate_d0.5", "\\textbf{Ours Black-Box + Test-2 VLM Gate ($d=0.5$)}", bold=True),
     ]
@@ -1638,6 +1800,15 @@ def generate_table5_closed_loop_step3a(data: dict[str, Any], tab_dir: Path) -> s
         lines.append(r"\midrule")
         lines.append(f"Unmonitored RLDX-1 Policy (6 tasks, $R=0$) & --- & 0.0\\% & {nm_r['macro_throughput_per_hour']:.2f} & baseline ({nm_r['pooled_steps_per_success']:.0f} st/S) & {100*nm_r['macro_budget_sr']['2.0H']:.1f}\\% & --- \\\\")
         lines.append(_row(rldx0, "alpha_0.10", "global_timer", "RLDX-1 Global Timer ($G$)"))
+        if sota_rldx0 and "alpha_0.10" in sota_rldx0.get("by_alpha", {}):
+            for ck, lbl in (
+                ("fiper_rnd_vla__raw", "RLDX-1 FIPER-RND (MSAT OOD)"),
+                ("actprobe_actions__raw", "RLDX-1 ActProbe (Actions $16>8$)"),
+                ("direct_vlm_judge_ens__raw", "RLDX-1 Direct VLM Judge (4B)"),
+                ("hide_and_seek_vla__raw", "RLDX-1 Hide-and-Seek VLA (WB)"),
+            ):
+                if ck in sota_rldx0["by_alpha"]["alpha_0.10"]["controllers"]:
+                    lines.append(_row(sota_rldx0, "alpha_0.10", ck, lbl))
         if "stac_single_exact_mean__raw" in rldx0["by_alpha"]["alpha_0.10"]["controllers"]:
             lines.append(_row(rldx0, "alpha_0.10", "stac_single_exact_mean__raw", "RLDX-1 Exact STAC-Single (mean)"))
         rk = "ours_xr1_zeroshot_llm_lora10__ungated"
@@ -1730,6 +1901,23 @@ def _write_preview(
     if extra_titles:
         entries.extend(extra_titles)
     pages = []
+    # Prepend optional conceptual/eye-catch/method figures if generated in out_dir/figures/
+    concept_specs = [
+        ("fig0a_eyecatch_motionstream", "Hero Figure 1 (Version A: MotionStream Layout + SCALE Property Strip)"),
+        ("fig0b_eyecatch_hideandseek", "Hero Figure 1 (Version B: Hide-and-Seek Filmstrip Adaptation)"),
+        ("fig_motivation_terminal_label_flaw", "Problem Motivation: Why Episode-Level y=0 Labeling Fails in Long-Horizon Tasks"),
+        ("fig_method_overview", "Method Overview: Four-Stage Black-Box Physical-Progress Monitoring Loop"),
+        ("fig_method_detailed", "Method Detailed: Mathematical Pipeline and Soft-First Recovery FSM"),
+    ]
+    for stem, ctitle in concept_specs:
+        pdf_p = out_dir / "figures" / f"{stem}.pdf"
+        if pdf_p.exists():
+            pages.append("\n".join([
+                rf"{{\Large\sffamily\bfseries {ctitle}\par}}",
+                r"\bigskip",
+                rf"\noindent\makebox[\linewidth]{{\includegraphics[width=\linewidth,height=.82\textheight,keepaspectratio]{{{pdf_p.relative_to(out_dir).as_posix()}}}}}",
+            ]))
+
     for number, title in entries:
         figure = next(Path(files[0]) for key, files in figures.items() if key.startswith(f"fig{number}_"))
         table = Path(tables[f"table{number}"])
@@ -1773,6 +1961,13 @@ def generate_all(data_dir: Path, out_dir: Path) -> dict[str, Any]:
         "rldx_vlm_auroc": _load_opt_json(data_dir / "rldx_vlm_predicate_auroc.json"),
         "completion_quantiles": _load_opt_json(data_dir / "completion_quantiles.json"),
     }
+    data["s14"] = load_stage1to4_data(data_dir)
+    cl_sota_matches = sorted((data_dir / "stages1to4").glob("**/closed_loop_sota_baselines.json")) if (data_dir / "stages1to4").is_dir() else []
+    data["closed_loop_sota"] = (
+        json.loads(cl_sota_matches[-1].read_text())
+        if cl_sota_matches
+        else _load_opt_json(data_dir / "closed_loop_sota_baselines.json")
+    )
     sess_dir = data_dir / "live_sessions"
     data["live_sessions"] = (
         [json.loads(p.read_text()) for p in sorted(sess_dir.glob("*.json"))]

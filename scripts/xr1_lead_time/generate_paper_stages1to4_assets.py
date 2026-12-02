@@ -131,13 +131,24 @@ def build_fig7_sota_and_direct_vlm_judge(
     ours_pr = ev_ours["paired"]["full_physical_minus_global_timer"]
     ours_rec = ev_ours["arms"]["full_physical"]["failure_recall"]
 
+    vla_p1 = (base_data.get("vla_baselines") or {}).get("protocol1_all18_5fold_5pct_fpr", {})
     rows = [
         ("FIPER-RND (VLA, OOD)", a18_sota["fiper_rnd_vla__running_max"]["standalone_minus_global"], a18_sota["fiper_rnd_vla__running_max"]["standalone"]["failure_recall"], C_OOD),
         ("PCA-KMeans (VLA, OOD +G)", a18_sota["pca_kmeans_vla__running_max"]["aligned_minus_global"], a18_sota["pca_kmeans_vla__running_max"]["aligned_with_global"]["failure_recall"], C_OOD),
         ("Hide-and-Seek (Proprio, BB +G)", a18_sota["hide_and_seek_proprio__running_max"]["aligned_minus_global"], a18_sota["hide_and_seek_proprio__running_max"]["aligned_with_global"]["failure_recall"], C_BLACKBOX_B),
         ("Direct VLM Judge (raw best)", a18_dj["direct_judge_ensemble_mean__running_max"]["standalone_minus_global"], a18_dj["direct_judge_ensemble_mean__running_max"]["standalone"]["failure_recall"], C_FAIL),
+    ]
+    if "safe_mlp_proprio__running_max" in vla_p1:
+        sp = vla_p1["safe_mlp_proprio__running_max"]
+        rows.append(("SafeMLP (Proprio, BB +G)", sp["aligned_minus_global"], sp["aligned_with_global"]["failure_recall"], C_BLACKBOX_B))
+    rows += [
         ("ActProbe (Actions +G)", a18_sota["actprobe_actions__running_max"]["aligned_minus_global"], a18_sota["actprobe_actions__running_max"]["aligned_with_global"]["failure_recall"], C_AMBER),
         ("Direct VLM Judge (+G best)", a18_dj["direct_failure_judge__running_mean"]["aligned_minus_global"], a18_dj["direct_failure_judge__running_mean"]["aligned_with_global"]["failure_recall"], C_FAIL),
+    ]
+    if "safe_mlp_dit__running_max" in vla_p1:
+        sd = vla_p1["safe_mlp_dit__running_max"]
+        rows.append(("SafeMLP (VLA DiT, WB)", sd["standalone_minus_global"], sd["standalone"]["failure_recall"], C_WHITEBOX))
+    rows += [
         ("Hide-and-Seek (VLA DiT, WB)", a18_sota["hide_and_seek_vla__running_max"]["standalone_minus_global"], a18_sota["hide_and_seek_vla__running_max"]["standalone"]["failure_recall"], C_WHITEBOX),
         ("Ours: Black-Box (Qwen3-4B ZS)", ours_pr, ours_rec, C_OURS),
     ]
@@ -178,7 +189,7 @@ def build_fig7_sota_and_direct_vlm_judge(
         if r[0].startswith("Ours:"):
             tick.set_fontweight("bold")
             tick.set_color(r[3])
-    ax1.set_xlim(-22.5, 25.5)
+    ax1.set_xlim(-22.5, 31.5)
     ax1.set_xlabel("Paired Failure Warning Lead Gain vs. Global Timer G (pp of horizon, 95% CI)")
     ax1.set_title("(A) XR-1 All-18 (360 Rollouts, 5% FPR): Published SOTA & Direct VLM Judge")
     ax1.grid(axis="x", alpha=0.45)
