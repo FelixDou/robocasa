@@ -3908,3 +3908,17 @@ Reply: `../sensei_update_20261201_v14/to_send/message_to_liu_sensei.txt`. Source
 - One sentence starts with "Fig. 1 shows" (strict IEEE style writes "Figure" at the start of a sentence).
 - RoboCasa [19] is the only RSS reference with a DOI.
 - Hide-and-Seek [21] (NeurIPS 2026) and VLA-FAIL [24] (CoRL 2026) still say "In press".
+
+**Follow-up (same day, author's choice): 5-author references listed in full.**
+- RSS sets no rule on author lists. IEEE's reference guide (V 3.28.2025, Sec. II) lists all authors up to six and
+  uses "et al." only beyond six. All other "et al." entries have 7 or more authors. The three 5-author entries had
+  been cut to "et al." on 2026-11-19 only to fit page 6.
+- `refs_v9.bib`: full author lists restored for ReDiffuser [9], SAFECAST [22] and Soddy et al. [25], as verified in
+  the 2026-11-19 audit (copied from `refs_v4.bib`).
+- To pay for the 3 extra lines, the three CoRL 2024 entries [1] Sentinel, [12] OpenVLA and [15] Sirius-Fleet now
+  use `booktitle = {Conference on Robot Learning (CoRL)}`, as VLA-FAIL [24] does. Volume 270 of PMLR and the page
+  ranges stay. The printed year is PMLR's 2025, so "2024" no longer appears; keeping "(CoRL 2024)" overflowed
+  by one line onto page 7.
+- Result: 6 pages, and pages 1-5 are unchanged (same text, same column starts and ends). Page 6 is now full in
+  both columns (right column ends at y = 725.6, was 713.7). BibTeX 0 warnings. The zip was regenerated and
+  test-compiled to the same text, and the `to_send` PDF and zip were replaced.
