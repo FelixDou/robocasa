@@ -522,23 +522,43 @@ def _decode_video_pil_views(
 
 
 class Qwen3VLTernaryScorer:
-    """Single-forward-pass batched Yes/No/Unknown logprob scorer for Qwen3-VL-Instruct."""
+    """Single-forward-pass batched Yes/No/Unknown logprob scorer for multi-image VLMs.
 
-    def __init__(self, model_dir: Path, device=None, max_pixels: int = 256 * 256):
+    Supports ``Qwen3-VL-{2B,4B,8B}-Instruct``, ``Qwen2.5-VL-*-Instruct``,
+    ``OpenGVLab/InternVL3-*-hf``, and ``HuggingFaceTB/SmolVLM2-*-Instruct`` via
+    ``AutoModelForImageTextToText`` + ``AutoProcessor``.
+    """
+
+    def __init__(
+        self,
+        model_dir: Path | str,
+        device=None,
+        max_pixels: int = 256 * 256,
+        *,
+        local_files_only: bool = True,
+        trust_remote_code: bool = False,
+    ):
         import torch
         from transformers import AutoProcessor
 
         try:
-            from transformers import Qwen3VLForConditionalGeneration as ModelCls
-        except ImportError:
             from transformers import AutoModelForImageTextToText as ModelCls
+        except ImportError:
+            try:
+                from transformers import Qwen3VLForConditionalGeneration as ModelCls
+            except ImportError:
+                from transformers import AutoModelForVision2Seq as ModelCls
 
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.dtype = torch.bfloat16 if self.device.type == "cuda" else torch.float32
         self.model_dir = Path(model_dir)
         t0 = time.time()
-        self.processor = AutoProcessor.from_pretrained(str(self.model_dir), local_files_only=True)
-        # Keep native 256x256 camera crops without unintended upscaling.
+        self.processor = AutoProcessor.from_pretrained(
+            str(self.model_dir),
+            local_files_only=local_files_only,
+            trust_remote_code=trust_remote_code,
+        )
+        # Keep native 256x256 camera crops without unintended upscaling or excessive tiling.
         if hasattr(self.processor, "image_processor"):
             ip = self.processor.image_processor
             cur_max = getattr(ip, "max_pixels", None)
@@ -547,11 +567,16 @@ class Qwen3VLTernaryScorer:
             cur_min = getattr(ip, "min_pixels", None)
             if isinstance(cur_min, int) and cur_min > max_pixels:
                 ip.min_pixels = max_pixels
+            if hasattr(ip, "do_image_splitting"):
+                ip.do_image_splitting = False
+            if hasattr(ip, "crop_to_patches"):
+                ip.crop_to_patches = False
             size_cfg = getattr(ip, "size", None)
             if isinstance(size_cfg, dict) and isinstance(size_cfg.get("longest_edge"), int):
-                size_cfg["longest_edge"] = min(size_cfg["longest_edge"], max_pixels)
-                if isinstance(size_cfg.get("shortest_edge"), int):
-                    size_cfg["shortest_edge"] = min(size_cfg["shortest_edge"], max_pixels)
+                if size_cfg["longest_edge"] > max_pixels:
+                    size_cfg["longest_edge"] = max_pixels
+                if isinstance(size_cfg.get("shortest_edge"), int) and size_cfg["shortest_edge"] > max_pixels:
+                    size_cfg["shortest_edge"] = max_pixels
         self.processor.tokenizer.padding_side = "left"
         if self.processor.tokenizer.pad_token_id is None:
             self.processor.tokenizer.pad_token = self.processor.tokenizer.eos_token
@@ -559,16 +584,22 @@ class Qwen3VLTernaryScorer:
         self.model = ModelCls.from_pretrained(
             str(self.model_dir),
             torch_dtype=self.dtype,
-            local_files_only=True,
+            local_files_only=local_files_only,
+            trust_remote_code=trust_remote_code,
         ).to(self.device).eval()
 
         tok = self.processor.tokenizer
         self.yes_ids = _collect_single_token_ids(tok, ("Yes", "yes", " Yes", " yes"))
         self.no_ids = _collect_single_token_ids(tok, ("No", "no", " No", " no"))
-        self.unk_ids = _collect_single_token_ids(tok, ("Unknown", "unknown", " Unknown", " unknown"))
+        try:
+            self.unk_ids = _collect_single_token_ids(tok, ("Unknown", "unknown", " Unknown", " unknown"))
+        except RuntimeError:
+            self.unk_ids = _collect_single_token_ids(tok, ("Un", "?", "N/A", "No"))
+            print(f"Warning: tokenizer lacked single-token 'Unknown'; using fallback unk_ids={self.unk_ids}")
         print(
-            f"Loaded {ModelCls.__name__} from {self.model_dir} on {self.device} ({self.dtype}) "
-            f"in {time.time() - t0:.1f}s | yes_ids={self.yes_ids} no_ids={self.no_ids} unk_ids={self.unk_ids}"
+            f"Loaded {type(self.model).__name__} from {self.model_dir} on {self.device} ({self.dtype}) "
+            f"in {time.time() - t0:.1f}s | yes_ids={self.yes_ids} no_ids={self.no_ids} unk_ids={self.unk_ids}",
+            flush=True,
         )
 
     def _build_messages(self, views: tuple[Image.Image, Image.Image, Image.Image], question: str) -> list[dict]:
@@ -601,17 +632,84 @@ class Qwen3VLTernaryScorer:
                 padding=True,
             )
         except Exception:
+            # Some processors (SmolVLM2 / InternVL3-hf) expect placeholder images in chat template
+            # followed by nested ``images=[[im1, im2, im3], ...]`` or flat ``images=[...]``.
+            text_msgs = [
+                [
+                    {"role": "system", "content": [{"type": "text", "text": SYSTEM_PROMPT}]},
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": "Left view:"},
+                            {"type": "image"},
+                            {"type": "text", "text": "Right view:"},
+                            {"type": "image"},
+                            {"type": "text", "text": "Wrist view:"},
+                            {"type": "image"},
+                            {"type": "text", "text": question},
+                        ],
+                    },
+                ]
+                for _, question in items
+            ]
             texts = [
                 self.processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-                for msgs in batch_msgs
+                for msgs in text_msgs
             ]
-            flat_images = [im for views, _ in items for im in views]
-            return self.processor(
-                text=texts,
-                images=flat_images,
-                padding=True,
-                return_tensors="pt",
-            )
+            nested_images = [list(views) for views, _ in items]
+            try:
+                return self.processor(
+                    text=texts,
+                    images=nested_images,
+                    padding=True,
+                    return_tensors="pt",
+                )
+            except Exception:
+                flat_images = [im for views, _ in items for im in views]
+                return self.processor(
+                    text=texts,
+                    images=flat_images,
+                    padding=True,
+                    return_tensors="pt",
+                )
+
+    def benchmark_single_query_latency(
+        self,
+        *,
+        n_warmup: int = 5,
+        n_trials: int = 40,
+    ) -> dict[str, float]:
+        """Measure real-time single-query latency (3 x 256x256 RGB views, batch_size=1)."""
+        import torch
+
+        rng = np.random.default_rng(0)
+        dummy_views = tuple(
+            Image.fromarray(rng.integers(0, 256, size=(256, 256, 3), dtype=np.uint8))
+            for _ in range(3)
+        )
+        prompt = f"Is the pan currently resting inside the sink and not held in the robot gripper?\n{ANSWER_INSTRUCTION}"
+        item = [(dummy_views, prompt)]
+        for _ in range(max(1, int(n_warmup))):
+            self.score_batch(item, batch_size=1)
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+        times_ms: list[float] = []
+        for _ in range(max(5, int(n_trials))):
+            t0 = time.perf_counter()
+            self.score_batch(item, batch_size=1)
+            if self.device.type == "cuda":
+                torch.cuda.synchronize(self.device)
+            times_ms.append((time.perf_counter() - t0) * 1000.0)
+        arr = np.asarray(times_ms, dtype=np.float64)
+        mean_ms = float(arr.mean())
+        return {
+            "n_trials": int(len(arr)),
+            "mean_ms": round(mean_ms, 3),
+            "p50_ms": round(float(np.percentile(arr, 50)), 3),
+            "p95_ms": round(float(np.percentile(arr, 95)), 3),
+            "amortized_ms_per_800ms_chunk_stride2": round(0.5 * mean_ms + 0.26, 3),
+            "realtime_budget_pct_stride2": round(100.0 * (0.5 * mean_ms + 0.26) / 800.0, 2),
+        }
 
     def score_batch(
         self,
@@ -638,14 +736,19 @@ class Qwen3VLTernaryScorer:
                     }
                     grid = inputs.get("image_grid_thw")
                     grid_info = grid[:3].tolist() if grid is not None else None
-                    print(f"Preflight tensor shapes: {shapes} | image_grid_thw[:3]={grid_info}")
-                inputs = {
-                    k: (v.to(self.device) if hasattr(v, "to") else v)
-                    for k, v in inputs.items()
-                }
-                outputs = self.model(**inputs, use_cache=False)
+                    print(f"Preflight tensor shapes: {shapes} | image_grid_thw[:3]={grid_info}", flush=True)
+                moved = {}
+                for k, v in inputs.items():
+                    if hasattr(v, "to"):
+                        if v.is_floating_point() and self.device.type == "cuda":
+                            moved[k] = v.to(device=self.device, dtype=self.dtype)
+                        else:
+                            moved[k] = v.to(self.device)
+                    else:
+                        moved[k] = v
+                outputs = self.model(**moved, use_cache=False)
                 logits = outputs.logits  # (B, T, V)
-                last_idx = _last_nonpad_token_indices(inputs["attention_mask"])
+                last_idx = _last_nonpad_token_indices(moved["attention_mask"])
                 last_logits = logits[
                     torch.arange(logits.shape[0], device=self.device), last_idx, :
                 ].float()
@@ -655,7 +758,7 @@ class Qwen3VLTernaryScorer:
                 yes_out.append(ly.cpu().numpy())
                 no_out.append(ln.cpu().numpy())
                 unk_out.append(lu.cpu().numpy())
-                del inputs, outputs, logits, last_logits
+                del inputs, moved, outputs, logits, last_logits
 
         return (
             np.concatenate(yes_out, axis=0).astype(np.float32),
