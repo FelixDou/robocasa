@@ -203,6 +203,56 @@ class Benchmark18ContractTests(unittest.TestCase):
         finally:
             ecp._on_fixture = orig_on_fixture
 
+    def test_kettle_boiling_burner_on_requires_same_burner_as_kettle(self):
+        class _FakeKettleStove:
+            def __init__(self, lit_burners: set[str]):
+                self._lit = set(lit_burners)
+                self.burner_sites = {
+                    "front_left": {"name": "s_fl"},
+                    "rear_right": {"name": "s_rr"},
+                }
+
+            def get_knobs_state(self, env):
+                return {"front_left": 1.0, "rear_right": 1.0}
+
+            def is_burner_on(self, env, burner_loc):
+                return burner_loc in self._lit
+
+        env = _DummyEnv("KettleBoiling")
+        env.obj_body_id = {"obj": 0}
+        site_pos = {
+            "s_fl": np.array([0.0, 0.0, 0.0]),
+            "s_rr": np.array([0.4, 0.4, 0.0]),
+        }
+        env.sim = types.SimpleNamespace(
+            data=types.SimpleNamespace(
+                body_xpos=[np.array([0.02, 0.0, 0.0])],  # kettle on front_left
+                get_site_xpos=lambda name: site_pos[name],
+            )
+        )
+        orig_on_fixture = ecp._on_fixture
+        try:
+            ecp._on_fixture = lambda e, obj, fix: True
+            # Wrong burner lit (rear_right) while kettle is on front_left -> burner_on must be False!
+            env.stove = _FakeKettleStove({"rear_right"})
+            p_wrong = ecp._kettle_boiling(env)
+            self.assertTrue(p_wrong["kettle_on_burner"]["value"])
+            self.assertFalse(p_wrong["burner_on"]["value"])
+
+            # Matching burner lit (front_left) -> both True!
+            env.stove = _FakeKettleStove({"front_left"})
+            p_right = ecp._kettle_boiling(env)
+            self.assertTrue(p_right["kettle_on_burner"]["value"])
+            self.assertTrue(p_right["burner_on"]["value"])
+
+            # Kettle NOT on stove even if front_left is lit -> both False!
+            ecp._on_fixture = lambda e, obj, fix: False
+            p_off_stove = ecp._kettle_boiling(env)
+            self.assertFalse(p_off_stove["kettle_on_burner"]["value"])
+            self.assertFalse(p_off_stove["burner_on"]["value"])
+        finally:
+            ecp._on_fixture = orig_on_fixture
+
 
 if __name__ == "__main__":
     unittest.main()

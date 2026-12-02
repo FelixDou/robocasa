@@ -2174,20 +2174,33 @@ def _stove_burner_on(env, stove, burner_name):
     return _safe(False, lambda: stove.is_burner_on(env=env, burner_loc=burner_name))
 
 
-def _stove_obj_on_burner(env, stove, obj_name, burner_name=None, threshold=0.15):
+def _stove_obj_burners(env, stove, obj_name, burner_name=None, threshold=0.15):
     obj_pos = _safe(None, lambda: _obj_xy(env, obj_name))
     if obj_pos is None or not _on_fixture(env, obj_name, stove):
-        return False
+        return []
 
-    for location, site in stove.burner_sites.items():
+    burner_sites = _safe({}, lambda: stove.burner_sites)
+    matched = []
+    for location, site in burner_sites.items():
         if burner_name is not None and location != burner_name:
             continue
         if site is None:
             continue
-        burner_pos = np.array(env.sim.data.get_site_xpos(site.get("name")))[:2]
-        if np.linalg.norm(burner_pos - obj_pos) < threshold:
-            return True
-    return False
+        burner_pos = _safe(
+            None,
+            lambda name=site.get("name"): np.array(env.sim.data.get_site_xpos(name))[:2],
+        )
+        if burner_pos is not None and np.linalg.norm(burner_pos - obj_pos) < threshold:
+            matched.append(location)
+    return matched
+
+
+def _stove_obj_on_burner(env, stove, obj_name, burner_name=None, threshold=0.15):
+    return bool(
+        _stove_obj_burners(
+            env, stove, obj_name, burner_name=burner_name, threshold=threshold
+        )
+    )
 
 
 def _toaster_any_slot_on(env):
@@ -2243,10 +2256,13 @@ def _get_toasted_bread(env):
 
 
 def _kettle_boiling(env):
-    kettle_on_burner = _stove_obj_on_burner(env, env.stove, "obj")
+    kettle_burners = _stove_obj_burners(env, env.stove, "obj")
+    kettle_on_burner = bool(kettle_burners)
+    knobs_state = _safe({}, lambda: env.stove.get_knobs_state(env=env))
     burner_on = any(
         _stove_burner_on(env, env.stove, location)
-        for location in env.stove.get_knobs_state(env=env).keys()
+        for location in kettle_burners
+        if location in knobs_state
     )
     return {
         "kettle_grasped": _p(_grasped(env, "obj"), stage="transient"),
