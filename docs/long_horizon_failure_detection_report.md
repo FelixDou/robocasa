@@ -1124,6 +1124,49 @@ To test whether semantic task-graph awareness enables **targeted in-place subgoa
 
 ---
 
+### 14.5 Stage 3 (P1): Powered 8-Unseen-Task × 7-Arm Live Closed-Loop Ablation (`336` live arm-sessions, `α = 0.10`, `R = 60`, 2026-12-01–02)
+
+To run a full, powered prospective live ablation across **all 8 unseen Held-Out tasks** (`SearingMeat`, `WaffleReheat`, `PackIdenticalLunches`, `WashFruitColander`, `KettleBoiling`, `BreadSelection`, `StackBowlsCabinet`, `ArrangeTea`), we executed **`48` exact-paired unseen sessions (`6`/task) × `7` arms = `336` live closed-loop arm-sessions** on fresh seeds (`4500007+`, `B = 2.0H`, `α = 0.10` zero-shot from Train-10 with `tau_G = 0.6800`, `tau_full = 0.1589`, explicit physical reset penalty **`R = 60` steps = `3.0 s`** charged on every reset, zero privileged state, zero white-box latents, 100% automated LLM task graphs + subgoals, plus the `379c9124` post-release 2-VLM-frame reprompt exit guard):
+
+- **Code:** commits `8d8e9d2c`, `26c718aa`, `379c9124` (`scripts/run_p1_powered_live_closed_loop.sh`, `scripts/xr1_lead_time/run_live_closed_loop_xr1.py`, `scripts/xr1_lead_time/online_monitor.py`).
+- **Cluster output:** `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_p1_powered_live_20261201_213454` (`48/48` paired sessions, `336` live arm-sessions, `0` errors across 2 horizon-balanced H100 GPUs).
+
+| Live Arm (`48` paired sessions, all `8` unseen tasks, `α=0.10`, `B=2.0H`, `R=60`) | Session SR | Macro / Pooled TP | Steps / Succ | Att-0 FA (`/24`) | Real Wall (s / Succ) | Paired vs. Unmonitored (`W–L–T`, sign `p`, `dTP` 95% CI) |
+|---|---:|---:|---:|---:|---:|---|
+| `unmonitored` (frozen XR-1) | `68.8%` (`33/48`) | `25.14` / `13.89` / hr | `5,183.6` | `0 / 24` | `378.2 s/S` | baseline |
+| `global_timer` ($G$, `tau=0.68`) | `70.8%` (`34/48`) | `27.27` / `15.11` / hr | `4,765.9` | `4 / 24` | `356.7 s/S` | `14–7–27` (`p=0.189`), `+13.8%` `[−10.1, +93.7]` |
+| `grasp_stage_only` (zero-VLM `0.24 ms`) | `70.8%` (`34/48`) | `26.44` / `15.07` / hr | `4,777.2` | `4 / 24` | `353.9 s/S` | `14–6–28` (`p=0.115`), `+11.7%` `[−8.5, +75.2]` *(vs. $G$: **`11–3–34`, `p=0.0574`**)* |
+| `ours_blackbox_ungated` (Test-1 only) | `68.8%` (`33/48`) | `25.07` / `15.00` / hr | `4,800.0` | `5 / 24` | `408.6 s/S` | `12–7–29` (`p=0.359`), `+15.1%` `[−10.6, +95.7]` |
+| `ours_blackbox_fixed_grace` (`48`-st blind grace) | `70.8%` (`34/48`) | `27.54` / `15.44` / hr | `4,662.1` | `4 / 24` | `395.9 s/S` | `13–6–29` (`p=0.167`), `+19.2%` `[−5.6, +97.5]` (`1` live save) |
+| `ours_blackbox_gated` (Test-1 + Test-2 VLM gate) | `68.8%` (`33/48`) | `27.66` / `14.51` / hr | `4,963.3` | `5 / 24` | `418.8 s/S` | `13–7–28` (`p=0.263`), `+10.8%` `[−9.7, +69.4]` (`1` live save) |
+| **`ours_blackbox_in_place_reprompt` (soft semantic recovery + fallback)** | **`75.0%` (`36/48`, `+6.2 pp`)** | **`29.43` / `17.24` / hr (`+24.1%` pooled)** | **`4,176.6` (`−19.4%`)** | **`3 / 24` (lowest)** | **`349.2 s/S` (`−7.7%`, fastest!)** | **`14–5–29` (`p=0.0636`), `dTP = +36.3%` `[+4.3%, +152.2%]` (ONLY CI > 0!)** |
+
+**Per-task live SR & throughput (`6` sessions/task across all 8 unseen Held-Out tasks):**
+
+| Unseen Held-Out Task | `unmonitored` | `global_timer` | `grasp_stage_only` | `ours_ungated` | `ours_fixed_grace` | `ours_gated` | **`ours_in_place_reprompt`** |
+|---|---|---|---|---|---|---|---|
+| `BreadSelection` | `3/6` (`11.8/hr`) | `1/6` (`3.1/hr`) | `1/6` (`3.1/hr`) | `1/6` (`3.1/hr`) | `2/6` (`6.5/hr`) | `2/6` (`6.5/hr`) | **`5/6` (`28.4/hr`, `rp=7, ver=7/7, resc=5, fb=0`)** |
+| `KettleBoiling` | `5/6` (`47.5/hr`) | `5/6` (`63.4/hr`) | `5/6` (`47.8/hr`) | `5/6` (`60.7/hr`) | `5/6` (`60.7/hr`) | `5/6` (`63.4/hr`) | `5/6` (`60.7/hr`, `rp=0`) |
+| `WaffleReheat` | `5/6` (`14.6/hr`) | `6/6` (`20.9/hr`) | `6/6` (`23.1/hr`) | `6/6` (`26.0/hr`) | `6/6` (`25.7/hr`) | `6/6` (`25.9/hr`) | **`6/6` (`23.2/hr`, `rp=4, fb=4`)** |
+| `SearingMeat` | `2/6` (`3.8/hr`) | `3/6` (`7.0/hr`) | `2/6` (`3.8/hr`) | `3/6` (`7.0/hr`) | `3/6` (`7.0/hr`) | `2/6` (`3.8/hr`) | **`3/6` (`7.0/hr`, `rp=5, ver=2, fb=3`)** |
+| `PackIdenticalLunches` | `3/6` (`5.6/hr`) | `3/6` (`5.9/hr`) | `3/6` (`6.0/hr`) | `3/6` (`5.4/hr`) | `3/6` (`5.4/hr`) | `3/6` (`5.4/hr`) | **`3/6` (`5.8/hr`, `rp=10, ver=2, resc=1, fb=8`)** |
+| `StackBowlsCabinet` | `6/6` (`80.2/hr`) | `6/6` (`80.2/hr`) | `6/6` (`80.2/hr`) | `6/6` (`61.6/hr`) | `6/6` (`80.2/hr`) | `6/6` (`80.2/hr`) | **`6/6` (`80.2/hr`, `rp=0`)** |
+| `WashFruitColander` | `4/6` (`11.6/hr`) | `5/6` (`15.1/hr`) | **`6/6` (`25.1/hr`)** | `5/6` (`18.4/hr`) | `5/6` (`16.5/hr`) | `5/6` (`17.9/hr`) | `4/6` (`12.1/hr`, `rp=5, ver=4, fb=1`) |
+| `ArrangeTea` | `5/6` (`26.1/hr`) | `5/6` (`22.6/hr`) | `5/6` (`22.6/hr`) | `4/6` (`18.3/hr`) | `4/6` (`18.2/hr`) | `4/6` (`18.2/hr`) | `4/6` (`18.0/hr`, `rp=4, ver=2, fb=2`) |
+
+**Key scientific & systems findings from the 336-session live ablation:**
+1. **Soft semantic recovery strictly dominates hard abort-and-retry at aggressive `α = 0.10`:**
+   - `ours_blackbox_in_place_reprompt` is the **sole arm out of all 6 monitors** to achieve a strictly positive 95% CI on macro throughput over unmonitored XR-1 (**`+36.3%`, CI `[+4.26%, +152.2%]`**), highest session SR (**`75.0%` = `36/48`**, `+6.2 pp` over `unmonitored` and `ours_blackbox_gated` [`CI [+0.0, +12.5]`]), highest pooled throughput (**`17.24/hr`, `+24.1%`**), fewest steps/success (**`4,176.6`, `−19.4%`**), lowest Attempt-0 false-abort rate (**`3/24`**), and **fastest real wall-clock seconds per success (`349.2 s/S`, `−7.7%` vs. `unmonitored` and beating even zero-VLM `global_timer` `356.7 s/S` and `grasp_stage_only` `353.9 s/S` synchronously!)**.
+   - **Mechanism (`rp = 35`, `35/35` triggered after prior latched subtask):** `17/35` (`48.6%`) subgoals verified in-place, `6` full-episode live rescues (`5` on `BreadSelection`, `1` on `PackIdenticalLunches`), and `18/35` clean bounded fallbacks to abort-and-retry. Crucially, on `BreadSelection`, hard abort-only monitors collapsed (`1/6` for `global_timer`/`grasp_stage_only`/`ungated`, `2/6` for `gated`) due to false aborts on slow successes (`s03`/`s04`), whereas **soft in-place subgoal re-prompting immunized those slow attempts against catastrophic resets** (`s03`: `U=1355`, `G/Ung/Gated=FAIL`, **`InPl=S@1347`**, reaching **`5/6 = 83.3%`, `28.4/hr`**!).
+   - Across both disjoint fresh-seed `α = 0.10, R = 60` live cohorts combined (`P3` `N=12` + `P1` `N=48` = `60` paired unseen sessions), `ours_blackbox_in_place_reprompt` raises SR from `40/60` (`66.7%`) → **`45/60` (`75.0%`, `+8.3 pp`)** with **`21–5–34` paired dominance (exact two-sided sign-test `p = 0.0025`)**.
+2. **Honest prospective test of selective Test-2 deferral vs. blind fixed grace (Section 15.3):**
+   - Brief alarm deferral genuinely rescues near-completion false aborts live (`BreadSelection s05 att1`: `alarm@1360 → succ@1403` in both `ours_blackbox_gated` and `ours_blackbox_fixed_grace`, where `ungated` aborted; lifting macro throughput from `25.07 → 27.54–27.66/hr`).
+   - However, prospectively at `α = 0.10` (`N = 48`), the selective `vlm_logit_delta` gate did **not** outperform the matched `48`-step blind fixed grace period (`ours_blackbox_gated` `33/48`, `27.66/hr` vs. `ours_blackbox_fixed_grace` `34/48`, `27.54/hr`; paired `8–5–35`, `p = 0.581`). Thus, while continuous VLM progress cleanly separates self-correction offline (`11/11`, `p = 0.0010`) and boosts offline throughput (`+5.3% vs G`), **in live closed-loop deployment the dominant payoff of online VLM perception is targeted in-place subgoal recovery rather than abort-only deferral**.
+3. **Zero-VLM lightweight floor (`grasp_stage_only`):** At `0.242 ms` inference (zero VLM calls), `grasp_stage_only` beats `global_timer` on **`11–3–34` paired sessions (`p = 0.0574`)**, hits `6/6` (`25.1/hr`) on `WashFruitColander`, and runs at `353.9 s/S` wall-clock — providing an ultra-fast compute-constrained option when no VLM is available.
+4. **H100 live latency (`10,123` decisions, `5,090` VLM queries):** `xr1_infer` `404.9 ms`, `grasp_mlp` **`0.242 ms`**, `monitor_logic` **`0.022 ms`**, `vlm_query` **`335.4 ms`** → **amortized `167.97 ms` per `800 ms` robot chunk (`21.00%` of real-time cycle)**.
+
+---
+
 ## 15. Artifact index and next experiments
 
 ### Next experiments in priority order
@@ -1170,6 +1213,7 @@ To test whether semantic task-graph awareness enables **targeted in-place subgoa
 | **Step 3B: Live online closed-loop XR-1 + `Qwen3-VL-4B` benchmark (`72` live sessions)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_live_closed_loop_full_20261130_020417` (smoke: `..._smoke_20261130_012310`) | Commits `b7dc5c47`, `6d7ddbe6`, `ce6460dd`; `24` exact-paired unseen sessions (`4` held-out tasks, zero-shot `alpha=0.05` from Train-10): **`75.0%` (`18/24`) vs. `70.8%` Unmon. & `62.5%` $G$**; **`22.79/hr` (`+10.8%` macro / `−10.4%` steps/S)**; **`5–0–19` paired (`0/17` false aborts vs. `3/17` for $G$)**; real-time H100 latency **`0.24 ms` grasp MLP, `0.016 ms` monitor, `263 ms` VLM = `131.9 ms` amortized (`16.5%` of `800 ms` robot cycle), `−2.5%` net wall-clock s/S even synchronously** |
 | **Stage 1 Suite: P2a + P0b (SOTA) + P0a (Direct VLM Judge)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/p0_p2a_experiments_20261201_182529` (`p0_p2a_summaries.tar.gz`, `166K`) | Commits `5f36f449`, `05ec3040`; **P2a:** 6/6 black-box routing, `N_cal=10–30` unlabeled target succ fixes R-B FPR (`7.6%–8.0%`, `+3.9 to +5.7 pp`, 100%-pos IQR); **P0a (`83,709` live `Qwen3-VL-4B` queries):** all 12 direct-judge variants trail $G$ on All-18 (`−0.3 to −15.8 pp`) & collapse on RLDX-1 (`AUC 0.53–0.59`); **P0b:** `ActProbe`/`FIPER-RND`/`PCA-KMeans`/`HideAndSeek-Proprio` fail on XR-1 (`−1 to −21 pp`), `HideAndSeek-Zero` exposes `+8.49 pp` step-count confound on Proto 2B, ours beats white-box `HideAndSeek-VLA` on All-18 (`28.46%` / `100%` rec vs. `27.68%` / `65.3%` rec) |
 | **Stage 2 (P3): Live In-Place Subgoal Recovery Smoke (`36` live arm-sessions)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_p3_in_place_smoke_20261201_193442` | Commit `8d8e9d2c`; `12` paired unseen sessions (`3` tasks, `α=0.10`, `B=2.0H`, `R=60` reset overhead): `unmonitored` `58.3%` (`7/12`, `16.9/hr`) → `ours_blackbox_gated` `66.7%` (`8/12`, `28.1/hr`, **`6–0–6`, `p=0.0312`**, `+60.6%` dTP CI `[+22.2%, +253.9%]`) → **`ours_blackbox_in_place_reprompt` `75.0%` (`9/12`, `29.4/hr`, `7–0–5`, `p=0.0156`, `−32.0%` real wall-clock s/S, `6/8 = 75%` subgoals verified in-place, `0/3` att-0 FA, `70.96 ms` = `8.87%` real-time overhead)** |
+| **Stage 3 (P1): Powered 8-Unseen-Task × 7-Arm Live Closed-Loop Ablation (`336` live arm-sessions)** | `/gs/bs/tga-shinoda/felid/robocasa_rollouts/safe/xr1_p1_powered_live_20261201_213454` | Commits `8d8e9d2c`–`379c9124`; `48` paired unseen sessions (`8` tasks, `α=0.10`, `B=2.0H`, `R=60`): **`ours_blackbox_in_place_reprompt`** leads every metric (**`75.0%` = `36/48`**, `+6.2 pp` vs. unmon. & gated; `29.43/hr` macro / **`17.24/hr` pooled = `+24.1%`**; **`+36.3%` macro dTP CI `[+4.3%, +152.2%]` — ONLY CI > 0**; lowest Att-0 FA `3/24`; fastest real wall-clock **`349.2 s/S`**; `BreadSelection` `5/6` vs `1/6` $G$; `17/35` subgoals verified in-place, `6` full rescues; pooled P3+P1 `60` sessions **`21–5–34`, `p=0.0025`**); zero-VLM `grasp_stage_only` beats $G$ `11–3–34` (`p=0.057`); prospective `vlm_gate` ties blind `48`-st `fixed_grace` (`p=0.58`) |
 
 ### Paper-ready status
 
