@@ -310,6 +310,36 @@ class TestLiberoBundleIntegration(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lcol.build_bundle([root], root / "bundle", with_siglip=False)
 
+    def test_evaluate_libero_predicates_handles_kitchen_monitor_dict_signature(self):
+        class _FakeKitchenSimEnv:
+            robots = [type("R", (), {"gripper": "g"})()]
+            objects_dict = {"moka_pot_1": "mp1"}
+
+            def _check_grasp(self, gripper, obj):
+                return obj == "mp1"
+
+            def _eval_predicate(self, atom):
+                return atom[0] == "turnon"
+
+            def _check_success(self, monitor_dict):
+                raise AssertionError("Should not invoke RoboCerebra custom _check_success(monitor_dict)")
+
+        fake_env = type("Env", (), {"env": _FakeKitchenSimEnv()})()
+        specs = lspec.extract_goal_specs(
+            [["turnon", "flat_stove_1"], ["on", "moka_pot_1", "flat_stove_1_cook_region"]]
+        )
+        vals = lcol._evaluate_libero_predicates(fake_env, specs)
+        self.assertTrue(vals["any_object_grasped"])
+        self.assertTrue(vals["moka_pot_1_grasped"])
+        self.assertTrue(vals[specs[0]["predicate_id"]])
+        self.assertFalse(vals[specs[1]["predicate_id"]])
+        self.assertFalse(vals["task_success"])
+
+        # All goals satisfied -> task_success True
+        fake_env.env._eval_predicate = lambda _atom: True
+        vals2 = lcol._evaluate_libero_predicates(fake_env, specs)
+        self.assertTrue(vals2["task_success"])
+
     def test_shell_launcher_syntax(self):
         script_path = Path(__file__).resolve().parents[1] / "scripts" / "run_libero10_collect.sh"
         res = subprocess.run(["bash", "-n", str(script_path)], capture_output=True, text=True)

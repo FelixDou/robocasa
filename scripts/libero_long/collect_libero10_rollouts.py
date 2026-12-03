@@ -551,7 +551,12 @@ def _evaluate_libero_predicates(
     for spec in goal_specs:
         vals[spec["predicate_id"]] = bool(sim_env._eval_predicate(spec["bddl_atom"]))
 
-    vals["task_success"] = bool(sim_env._check_success())
+    # Standard upstream LIBERO BDDLBaseDomain._check_success() is the conjunction of all
+    # goal_state atoms. Using _eval_predicate directly avoids RoboCerebra's customized
+    # _check_success(monitor_dict) signature on Kitchen/Study environments.
+    vals["task_success"] = bool(goal_specs) and all(
+        vals[spec["predicate_id"]] for spec in goal_specs
+    )
     return vals
 
 
@@ -667,6 +672,12 @@ def collect_rollouts(args: argparse.Namespace) -> None:
                 for init_idx in pending_inits:
                     rid = make_rollout_id(task_idx, init_idx, task_name, args.model_family)
                     t_ep = time.time()
+
+                    import torch
+
+                    torch.manual_seed(1000 * int(task_idx) + int(init_idx))
+                    if torch.cuda.is_available():
+                        torch.cuda.manual_seed_all(1000 * int(task_idx) + int(init_idx))
 
                     env.seed(0)
                     env.reset()
