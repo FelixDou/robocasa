@@ -2153,6 +2153,89 @@ choice open, the code fixes it as follows:
     measures that the transfer runs do not: the expert at the real alarm
     states, XR-1 finishing the task after it, the recorded successes, and
     per state where the expert fails.
+
+  *Offline analysis of `transfer_full_stance1` (3 December 2026, before the
+  next transfer run).*
+  - *Place after held picks.* 30 held picks reached a place phase (all
+    object-referenced): 13 completed (kettle 7/8, croissant 4/9, mug 2/6,
+    bread 0/1, jam 0/2, tool 0/4) and 17 failed (0 of 32 unheld picks
+    completed). Three distinct causes show in the logs and videos:
+    - *Stuck on frame 0* (12 of 17: all 4 tools, 4/5 croissant misses, 3/4
+      mug misses, jam 710021). `track` re-runs `move_to(targets[0])` on
+      every iteration whenever `i == 0` and position error exceeds 2 cm,
+      looping 4–12 times until the cap (including mug 710016 at 2.33 cm with
+      no obstacle contact). `targets[0]` asks the hand to move the object to
+      the demo's pick pose relative to this receptacle and to match the
+      demo's object orientation (up to 1.4 rad wrist twist; in the recording
+      of CuttingToolSelection seed 710008 the arm swings far left and twists
+      sideways into the counter instead of moving 15 cm to the board). In 6
+      of the 17 misses `place.align` was `goal_blocked` because the demo's
+      base pose in the receptacle's frame fell inside a fixture here; in
+      tool 710019 `place.align` pinned the base on the open drawer for 290
+      steps.
+    - *Stalled mid-path* (4 of 17: mug 710007 at 23/96, kettle 710009 at
+      16/121, croissant 710022 for 324 steps at 2.15 cm with no contact, jam
+      710024 for 463 steps at 90/283 because the front-grasped wrist cannot
+      copy a top-down source's rotations).
+    - *Dropped outside the receptacle* (1 of 17: bread 710007). In the
+      recording, `object_path` tracked all 137 frames cleanly and dropped
+      the loaf 10 cm beside the small square basket because the demo's
+      basket had a different size/offset. In ArrangeTea seed 710008 the
+      kettle also grazed the tray edge and fell onto the counter after
+      `kettle_on_tray` latched.
+  - *Cabinet grip `track` logs* (71 initially held cabinet slips out of 147
+    slips total): 34 were hand tracking stalls (`track` pos ≥ 3 cm or rot ≥
+    0.15 rad, 23 of them still touching the bar at the slip), and 37 were
+    bar escapes with the hand tracking closely (29 started shallow with
+    `|depth| > 6 mm`, 13 had fingers pried open by > 8 mm). Not addressed
+    in this amendment.
+
+  *Amendment (3 December 2026, before the next transfer run).* Scripted
+  object-receptacle place (`scripted_grasp=True`, transfer and Gate R;
+  self-replay and fixture-referenced places are unchanged).
+  - When a `PLACE` step targets an object receptacle (`reference[0] ==
+    "object"`), the gripper holds something, and `object_box` returns boxes
+    for both the held object and the receptacle, `try_scripted_place` runs
+    before the demo's base alignment and replaces `object_path`:
+    - *Target spot (`occupying_objects`, `scripted_place_spot`).* An empty
+      receptacle takes its centre. Objects resting on or inside the
+      receptacle (overlapping horizontally, bottom within `[recep_bottom -
+      3 mm, recep_top + 6 cm]`, excluding supporting containers below such
+      as the plate under the pancake and objects on upper shelves above) are
+      avoided: candidates on a 2 cm grid inside the receptacle and within
+      0.62 of its `horizontal_radius` (predicate threshold 0.70) maximise
+      clearance up to 4 cm, then proximity to the centre.
+    - *Clear the pick zone.* If upward ceiling rays from the hand or object
+      top hit within 0.15 m (0.18 m over the object), the hand pulls
+      horizontally toward the base in 5 cm steps (up to 0.20 m) until clear
+      of the shelf or counter lip. If the object's bottom is below
+      `recep_top + 0.12 m` (e.g. a tool in a drawer), the hand lifts
+      straight up first (capped 0.12 m below any ceiling). If the base needs
+      to drive and the object starts more than 0.10 m above `recep_top +
+      0.12 m` (e.g. a jar from an upper cabinet), the hand lowers to
+      `recep_top + 0.12 m` (stopping 4 cm above any downward ray hit) so it
+      travels below open wall-cabinet doors.
+    - *Place stance (`place_stance`).* Driving is skipped when the target
+      spot is already comfortably in front of the base (`x ≥ 0.28 m`,
+      `r ≤ 0.72 m`, `|y| ≤ 0.32 m`, angle ≤ 0.75 rad). Otherwise an extended
+      hand (> 0.55 m) tucks in to 0.45 m, and the base drives to
+      `navigation_goal(("object", receptacle))` (facing the fixture, slid to
+      the receptacle), falling back to a free-stance ring (`r ∈ {0.55, 0.65,
+      0.75}` m every 15°, base clearance ≥ `HARD_GAP`, preferring a clear
+      ray at carry height) if blocked or still out of reach.
+    - *Carry, lower, release, retreat (`scripted_place_poses`).* Keeping the
+      hand's current orientation (no demo wrist twist), the hand translates
+      live poses to put the object's bottom at `recep_top + 0.12 m` (capped
+      0.12 m under any ceiling over the receptacle, at least `+0.04 m`),
+      lowers to `recep_top + 0.02 m`, opens for 10 steps, and retreats
+      0.10 m along `-approach` (straight up for top-down grasps, straight
+      back for front grasps). Adds `PLACE_STEPS = 200` to the expert cap
+      (Gate R's frozen `0.5 H` budget is unchanged).
+  - Logged as `place: "scripted"` with `occupying`, `place_xy`,
+    `place_offset`, `retract`, `lift`, `place_stance`, `headroom`,
+    `above_error`, `place_error`, `place_contacts` and
+    `holding_before_release`. If either box is absent, `object_path` runs as
+    before.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,

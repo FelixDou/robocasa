@@ -2153,3 +2153,220 @@ class ScriptedGraspTest(unittest.TestCase):
         self.assertTrue(out["stage_completed"], out)
         self.assertEqual(out["phases"][0]["grasp"], "replay")
         self.assertEqual(out["phases"][0]["grasp_skipped"], {"too_wide": 0.12})
+
+
+class PlaceWorld(GraspWorld):
+    """GraspWorld with gravity drop on release and optional ceiling, ray_hit, obstacles, and nav goals."""
+
+    def __init__(self, boxes, *, ceiling=None, ray_hit=None, obstacles=None, **kw):
+        super().__init__(boxes, **kw)
+        self._ceiling = ceiling
+        self._ray_hit = ray_hit
+        self._obstacles = obstacles
+        self.eef_trace = []
+        self.mobile_trace = []
+
+    def step(self, a):
+        was_attached = self.attached
+        info = super().step(a)
+        if was_attached is not None and self.attached is None:
+            # Drop the released object straight onto the receptacle top if horizontally inside it.
+            name = was_attached[0]
+            obj_c = er.box_corners(*self.object_box(name))
+            obj_bot = float(obj_c[:, 2].min())
+            for rname in ("container", "board", "pancake"):
+                if rname not in self.boxes or rname == name:
+                    continue
+                rc, rtop, _, u, v, hx, hy, _, _ = er._horizontal_box(er.box_corners(*self.object_box(rname)))
+                rel = obj_c.mean(axis=0)[:2] - rc[:2]
+                if abs(float(rel @ u)) <= hx + 0.02 and abs(float(rel @ v)) <= hy + 0.02 and obj_bot >= rtop - 0.01:
+                    self.objects[name][2, 3] -= (obj_bot - rtop)
+                    break
+            predicates = self.predicate(self)
+            info = {"predicates": predicates, "task_success": bool(predicates.get("task_success"))}
+        self.eef_trace.append(self.eef[:3, 3].copy())
+        self.mobile_trace.append(tuple(float(v) for v in self.mobile))
+        return info
+
+    def ceiling(self, name, points, height):
+        return self._ceiling(name, points, height) if self._ceiling is not None else None
+
+    def ray_hit(self, name, points, direction, length):
+        return self._ray_hit(name, points, direction, length) if self._ray_hit is not None else None
+
+    def obstacles(self):
+        return list(self._obstacles) if self._obstacles is not None else []
+
+
+def on_box_receptacle(obj_name, recep_name, pred_name):
+    """Predicate matching RoboCasa's check_obj_in_receptacle: resting on top and within 0.7 * horizontal_radius."""
+    def pred(world):
+        if world.attached is not None and world.attached[0] == obj_name:
+            return {pred_name: False}
+        oc = er.box_corners(*world.object_box(obj_name))
+        rc = er.box_corners(*world.object_box(recep_name))
+        _, rtop, _, _, _, _, _, rr, _ = er._horizontal_box(rc)
+        obj_bot = float(oc[:, 2].min())
+        dist = float(np.linalg.norm(world.objects[obj_name][:2, 3] - world.objects[recep_name][:2, 3]))
+        return {pred_name: bool(abs(obj_bot - rtop) < 0.025 and dist < 0.7 * rr)}
+    return pred
+
+
+class ScriptedPlaceTest(unittest.TestCase):
+    def test_empty_receptacle_places_at_centre_and_occupied_picks_clear_spot(self):
+        tray = er.box_corners(world_pose(1.0, 2.0, 0.90), [0, 0, 0], [0.15, 0.10, 0.015])
+        mug = er.box_corners(world_pose(0.5, 2.0, 1.00), [0, 0, 0], [0.04, 0.04, 0.05])
+        xy, uv = er.scripted_place_spot(tray, [1.0, 2.0, 0.90], mug, [0.5, 2.0, 1.00], occupying=())
+        np.testing.assert_allclose(xy, [1.0, 2.0], atol=1e-9)
+        np.testing.assert_allclose(uv, [0.0, 0.0], atol=1e-9)
+
+        # Kettle occupies the tray's centre; mug chooses a clear spot along the long axis inside 0.62 * r.
+        kettle = er.box_corners(world_pose(1.0, 2.0, 0.99), [0, 0, 0], [0.06, 0.06, 0.075])
+        occ = er.occupying_objects(tray, [("obj2", kettle)])
+        self.assertEqual([o[0] for o in occ], ["obj2"])
+        xy2, _ = er.scripted_place_spot(tray, [1.0, 2.0, 0.90], mug, [0.5, 2.0, 1.00], occupying=occ)
+        rr = math.hypot(0.15, 0.10)
+        self.assertLessEqual(float(np.linalg.norm(xy2 - np.array([1.0, 2.0]))), er.PLACE_IN_RECEP_SHARE * rr + 1e-6)
+        self.assertGreater(float(np.linalg.norm(xy2 - np.array([1.0, 2.0]))), 0.08)
+
+    def test_plate_underneath_and_cabinet_object_above_are_not_occupying(self):
+        pancake = er.box_corners(world_pose(1.0, 2.0, 0.935), [0, 0, 0], [0.06, 0.06, 0.01])
+        plate = er.box_corners(world_pose(1.0, 2.0, 0.915), [0, 0, 0], [0.11, 0.11, 0.01])
+        upper_jam = er.box_corners(world_pose(1.0, 2.0, 1.44), [0, 0, 0], [0.035, 0.035, 0.05])
+        occ = er.occupying_objects(pancake, [("pancake_container", plate), ("jam", upper_jam)])
+        self.assertEqual(occ, [])
+
+    def test_front_grasp_retreats_horizontally_and_ceiling_caps_above_height(self):
+        R_front = er.rot_from_vec([0.0, math.pi / 2, 0.0])       # approach +z maps to +x (horizontal forward)
+        eef = er.pose([0.5, 0.0, 1.10], R_front)
+        jar = er.box_corners(world_pose(0.5, 0.0, 1.08), [0, 0, 0], [0.03, 0.03, 0.04])
+        poses = er.scripted_place_poses(eef, jar, recep_top=0.94, target_xy=[0.6, 0.1],
+                                        ceiling_z=1.18, approach=GRASP_AXES[0])
+        np.testing.assert_allclose(poses["above"][:3, :3], R_front, atol=1e-9)   # orientation preserved
+        np.testing.assert_allclose(poses["place"][:3, :3], R_front, atol=1e-9)
+        self.assertLessEqual(poses["above"][2, 3], 1.18 - er.PLACE_CEIL_MARGIN + 1e-6)
+        np.testing.assert_allclose(poses["retreat_dir"], [-1.0, 0.0, 0.0], atol=1e-6)   # backs off jar horizontally
+
+    def test_low_drawer_tool_lifts_above_counter_and_places_without_driving(self):
+        # Tool held down in a drawer (z=0.75) while the cutting board sits on the counter (z=0.94) in front.
+        # Demo has the board rotated 180 deg and far away so replay alignment would be wrong; scripted place ignores it.
+        demo = carried(demo_source(world_pose(0.55, 0.40, 0.9), world_pose(0.6, -0.4, 0.9, yaw=math.pi),
+                                   world_pose(0, 0, 0.3)))
+        boxes = {"obj": ([0, 0, 0], [0.015, 0.08, 0.015]),
+                 "container": ([0, 0, 0], [0.16, 0.11, 0.01]),
+                 "food": ([0, 0, 0], [0.035, 0.035, 0.03])}
+        world = PlaceWorld(boxes, mobile=(0.0, 0.0, 0.0), eef_rel=(0.50, 0.15, 0.47),
+                           objects={"obj": world_pose(0.50, 0.15, 0.75),
+                                    "container": world_pose(0.55, -0.15, 0.93),
+                                    "food": world_pose(0.55, -0.15, 0.97)},
+                           predicate=on_box_receptacle("obj", "container", "mug_on_tray"))
+        world.attached = ("obj", er.inverse(world.eef) @ world.objects["obj"])
+        world.gripper = 1.0
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=500, budget=1000,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 1, "kind": er.PLACE,
+                        "reference": ["object", "container"]}])
+        self.assertTrue(out["stage_completed"], out)
+        pl = out["phases"][0]
+        self.assertEqual(pl["place"], "scripted")
+        self.assertEqual(pl["occupying"], ["food"])
+        self.assertEqual(pl["place_stance"]["skipped"], "in_reach")
+        self.assertGreater(pl["lift"], 0.25)                    # lifted out of the drawer before moving sideways
+        self.assertEqual(out["navigation_steps"], 0)
+        # Placed clear of the food at the board's centre.
+        self.assertGreater(float(np.linalg.norm(world.objects["obj"][:2, 3] - world.objects["food"][:2, 3])), 0.06)
+
+    def test_under_shelf_object_retracts_horizontally_before_lowering_and_driving(self):
+        # Jam jar held horizontally inside a high cabinet (z=1.44, shelf at 1.54) 2.2 m away from the cutting board.
+        demo = carried(demo_source(world_pose(0.55, 0.05, 1.44), world_pose(0.6, -0.4, 0.93), world_pose(0, 0, 0.3)))
+        boxes = {"obj": ([0, 0, 0], [0.03, 0.03, 0.04]), "container": ([0, 0, 0], [0.16, 0.12, 0.01])}
+        R_front = er.rot_from_vec([0.0, math.pi / 2, 0.0])
+
+        def ceiling(name, points, height):
+            # Shelf overhangs x > 0.48 above z = 1.35.
+            for p in points:
+                if p[0] > 0.48 and 1.30 < p[2] < 1.54 and 1.54 - p[2] < height:
+                    return ("cab_shelf", 1.54 - p[2])
+            return None
+
+        world = PlaceWorld(boxes, ceiling=ceiling, mobile=(0.0, 0.0, 0.0), eef_rel=(0.56, 0.0, 1.14),
+                           objects={"obj": world_pose(0.56, 0.0, 1.44),
+                                    "container": world_pose(2.50, 0.0, 0.93)},
+                           goals={("object", "container"): (1.90, 0.0, 0.0)},
+                           predicate=on_box_receptacle("obj", "container", "mug_on_tray"))
+        world.eef[:3, :3] = R_front
+        world.attached = ("obj", er.inverse(world.eef) @ world.objects["obj"])
+        world.gripper = 1.0
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=500, budget=2000,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 1, "kind": er.PLACE,
+                        "reference": ["object", "container"]}])
+        self.assertTrue(out["stage_completed"], out)
+        pl = out["phases"][0]
+        self.assertEqual(pl["place"], "scripted")
+        self.assertGreater(pl["retract"]["distance"], 0.04)     # pulled out from under the shelf first
+        self.assertLess(pl["lift"], -0.25)                      # lowered from cabinet height before the 2 m drive
+        self.assertEqual(pl["place_stance"]["method"], "nav_goal")
+        self.assertGreater(out["navigation_steps"], 10)
+
+    def test_pre_drive_lower_stops_above_an_obstacle_under_the_held_object(self):
+        demo = carried(demo_source(world_pose(0.55, 0.05, 1.44), world_pose(0.6, -0.4, 0.93), world_pose(0, 0, 0.3)))
+        boxes = {"obj": ([0, 0, 0], [0.03, 0.03, 0.04]), "container": ([0, 0, 0], [0.16, 0.12, 0.01])}
+
+        def ray_hit(name, points, direction, length):
+            # Coffee maker top sits at z = 1.25 directly below the held object (at z = 1.40).
+            if direction[2] < -0.5 and points[0][2] - 1.25 < length:
+                return ("coffee_machine_main", points[0][2] - 1.25)
+            return None
+
+        world = PlaceWorld(boxes, ray_hit=ray_hit, mobile=(0.0, 0.0, 0.0), eef_rel=(0.45, 0.0, 1.14),
+                           objects={"obj": world_pose(0.45, 0.0, 1.44),
+                                    "container": world_pose(2.50, 0.0, 0.93)},
+                           goals={("object", "container"): (1.90, 0.0, 0.0)},
+                           predicate=on_box_receptacle("obj", "container", "mug_on_tray"))
+        world.attached = ("obj", er.inverse(world.eef) @ world.objects["obj"])
+        world.gripper = 1.0
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=500, budget=2000,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 1, "kind": er.PLACE,
+                        "reference": ["object", "container"]}])
+        self.assertTrue(out["stage_completed"], out)
+        self.assertAlmostEqual(out["phases"][0]["lift"], -0.11, places=2)   # 1.40 -> 1.29 (4 cm over coffee maker)
+
+    def test_blocked_nav_goal_falls_back_to_clear_ring_stance(self):
+        demo = carried(demo_source(world_pose(0.55, 0.05, 0.9), world_pose(0.6, -0.4, 0.9), world_pose(0, 0, 0.3)))
+        boxes = {"obj": ([0, 0, 0], [0.03, 0.03, 0.03]), "container": ([0, 0, 0], [0.15, 0.12, 0.01])}
+        # An obstacle blocks the nominal nav_goal at (1.90, 0.0); the ring finds a clear stance on the side.
+        blocker = np.array([[1.55, -0.35], [2.25, -0.35], [2.25, 0.35], [1.55, 0.35]])
+        world = PlaceWorld(boxes, obstacles=[("open_door", blocker)], mobile=(0.0, 0.0, 0.0),
+                           eef_rel=(0.45, 0.0, 0.78),
+                           objects={"obj": world_pose(0.45, 0.0, 1.08),
+                                    "container": world_pose(2.50, 0.0, 0.93)},
+                           goals={("object", "container"): (1.90, 0.0, 0.0)},
+                           predicate=on_box_receptacle("obj", "container", "mug_on_tray"))
+        world.attached = ("obj", er.inverse(world.eef) @ world.objects["obj"])
+        world.gripper = 1.0
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=500, budget=2000,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 1, "kind": er.PLACE,
+                        "reference": ["object", "container"]}])
+        self.assertTrue(out["stage_completed"], out)
+        pl = out["phases"][0]
+        self.assertEqual(pl["place"], "scripted")
+        self.assertEqual(pl["place_stance"]["method"], "ring")
+        self.assertEqual(pl["place_stance"]["nav_align"]["skipped"], "goal_blocked")
+
+    def test_self_replay_does_not_use_scripted_place(self):
+        demo = carried(demo_source(world_pose(0.55, 0.05, 0.9), world_pose(0.6, -0.4, 0.9), world_pose(0, 0, 0.3)))
+        boxes = {"obj": ([0, 0, 0], [0.03, 0.03, 0.03]), "container": ([0, 0, 0], [0.15, 0.12, 0.01])}
+        world = PlaceWorld(boxes, mobile=(0.0, 0.0, 0.0), eef_rel=(0.55, 0.05, 0.75),
+                           objects={"obj": world_pose(0.55, 0.05, 0.9), "container": world_pose(0.6, -0.4, 0.9)},
+                           predicate=mug_on_tray)
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=10 ** 5, budget=10 ** 5,
+                           align=False, scripted_grasp=False)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 0, "kind": er.PICK,
+                        "reference": ["object", "obj"]},
+                       {"phase": "track", "source": list(demo.key), "step": 1, "kind": er.PLACE,
+                        "reference": ["object", "container"]}])
+        self.assertTrue(out["stage_completed"], out)
+        self.assertNotEqual(out["phases"][1].get("place"), "scripted")
