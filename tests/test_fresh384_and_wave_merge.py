@@ -283,6 +283,23 @@ class Fresh384AndWaveMergeTests(unittest.TestCase):
             self.assertIsNotNone(summary["models"]["mock_vlm"]["proto2b_frozen_train10"])
             self.assertTrue((out_dir / "fresh384_confirmation_summary.json").is_file())
 
+            # Exercise SOTA summary printer with real ci95_frac schema
+            summary_with_sota = dict(summary)
+            summary_with_sota["sota_baselines"] = {
+                "proto2b_frozen_train10": {
+                    "alpha_0.05": {
+                        "test1_arms": {
+                            "global_timer": {"macro_lead_frac": 0.2, "realized_fpr": 0.05, "failure_recall": 1.0},
+                            "fiper_rnd_vla__aligned": {"macro_lead_frac": 0.19, "realized_fpr": 0.05, "failure_recall": 1.0},
+                        },
+                        "test1_vs_global_timer": {
+                            "fiper_rnd_vla__aligned": {"mean_gain_frac": -0.01, "ci95_frac": [-0.04, 0.02]},
+                        },
+                    }
+                }
+            }
+            f384._print_fresh384_summary(summary_with_sota, out_dir / "fresh384_confirmation_summary.json")
+
     def test_merge_live_waves_pooled_balanced_and_duplicate_seed_guard(self):
         with TemporaryDirectory() as td:
             root = Path(td)

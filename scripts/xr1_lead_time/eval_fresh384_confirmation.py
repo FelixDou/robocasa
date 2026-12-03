@@ -869,7 +869,11 @@ def _print_fresh384_summary(summary: dict[str, Any], out_path: Path) -> None:
         pb05 = sota_blk["proto2b_frozen_train10"]["alpha_0.05"]
         for cname, c in pb05["test1_arms"].items():
             dv = pb05["test1_vs_global_timer"].get(cname)
-            d_str = f"{100*dv['mean_gain_frac']:+6.2f}pp [{100*dv['ci95_low']:+5.1f},{100*dv['ci95_high']:+5.1f}]" if dv else "     (ref)"
+            if dv:
+                ci = dv.get("ci95_frac") or [0.0, 0.0]
+                d_str = f"{100*dv['mean_gain_frac']:+6.2f}pp [{100*ci[0]:+5.1f},{100*ci[1]:+5.1f}]"
+            else:
+                d_str = "     (ref)"
             print(
                 f"  {cname:32s} | lead={100*c['macro_lead_frac']:5.2f}% | FPR={100*c['realized_fpr']:5.1f}% "
                 f"| rec={100*c['failure_recall']:5.1f}% | vsG={d_str}"
