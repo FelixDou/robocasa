@@ -2370,3 +2370,98 @@ class ScriptedPlaceTest(unittest.TestCase):
                         "reference": ["object", "container"]}])
         self.assertTrue(out["stage_completed"], out)
         self.assertNotEqual(out["phases"][1].get("place"), "scripted")
+
+    def test_top_down_grasp_uses_larger_ceiling_margin_and_release_respects_ceiling(self):
+        eef_down = er.pose([0.5, 0.0, 1.10], R_DOWN)
+        kettle = er.box_corners(world_pose(0.5, 0.0, 1.00), [0, 0, 0], [0.06, 0.06, 0.08])
+        # Wall cabinet at z=1.38 over tray at 0.94: top-down margin is 0.25 -> eef capped at 1.13 (or min_above).
+        poses = er.scripted_place_poses(eef_down, kettle, recep_top=0.94, target_xy=[0.5, 0.0],
+                                        ceiling_z=1.38, approach=GRASP_AXES[0])
+        # eef_above_bottom = 1.10 - 0.92 = 0.18; min_above puts bottom at 0.97 -> eef at 1.15 (still well below 1.26).
+        self.assertAlmostEqual(poses["above"][2, 3], 1.15, places=3)
+        # Shorter object (eef_above_bottom = 0.08) gets capped at 1.38 - 0.25 = 1.13 -> wait: 0.94+0.07+0.08=1.09 < 1.13.
+        # Under a lower cabinet (1.30), top-down caps eef at 1.30 - 0.25 = 1.05 (bottom at 0.97 = min_above).
+        short = er.box_corners(world_pose(0.5, 0.0, 1.04), [0, 0, 0], [0.03, 0.03, 0.02])
+        poses2 = er.scripted_place_poses(eef_down, short, recep_top=0.94, target_xy=[0.5, 0.0],
+                                         ceiling_z=1.30, approach=GRASP_AXES[0])
+        self.assertLessEqual(poses2["above"][2, 3], 1.30 - er.PLACE_CEIL_MARGIN_DOWN + 1e-6)
+        self.assertLessEqual(poses2["retreat"][2, 3], 1.30 - er.PLACE_CEIL_MARGIN_DOWN + 1e-6)
+
+        # release() under a cabinet 0.26 m above eef lifts at most 1 cm instead of 10 cm into the cabinet.
+        boxes = {"obj": ([0, 0, 0], [0.03, 0.03, 0.03])}
+        world = PlaceWorld(boxes, ceiling=lambda n, pts, h: ("cab", 0.26), mobile=(0.0, 0.0, 0.0),
+                           eef_rel=(0.50, 0.0, 0.80), objects={"obj": world_pose(0.50, 0.0, 1.10)})
+        z0 = world.eef[2, 3]
+        run = er.ExpertRun(world, TRUE_GAINS, {}, None, cap=500, budget=500)
+        run.run([{"phase": "release"}])
+        self.assertLessEqual(max(p[2] for p in world.eef_trace) - z0, 0.02)
+
+    def test_long_tool_corner_under_counter_lip_retracts_before_lifting(self):
+        # Knife centre at x=0.45 is clear of counter overhang (x > 0.50), but its far blade end at x=0.55 is under it.
+        demo = carried(demo_source(world_pose(0.55, 0.05, 0.9), world_pose(0.6, -0.4, 0.9), world_pose(0, 0, 0.3)))
+        boxes = {"obj": ([0, 0, 0], [0.10, 0.015, 0.015]), "container": ([0, 0, 0], [0.16, 0.11, 0.01])}
+
+        def ceiling(name, points, height):
+            for p in points:
+                if p[0] > 0.50 and p[2] < 0.92 and 0.92 - p[2] < height:
+                    return ("counter_main", 0.92 - p[2])
+            return None
+
+        world = PlaceWorld(boxes, ceiling=ceiling, mobile=(0.0, 0.0, 0.0), eef_rel=(0.45, 0.0, 0.52),
+                           objects={"obj": world_pose(0.45, 0.0, 0.80), "container": world_pose(0.55, -0.15, 0.93)},
+                           predicate=on_box_receptacle("obj", "container", "mug_on_tray"))
+        world.attached = ("obj", er.inverse(world.eef) @ world.objects["obj"])
+        world.gripper = 1.0
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=500, budget=1000,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 1, "kind": er.PLACE,
+                        "reference": ["object", "container"]}])
+        self.assertTrue(out["stage_completed"], out)
+        pl = out["phases"][0]
+        self.assertGreaterEqual(pl["retract"]["distance"], 0.05)   # pulled blade tip out from under counter first
+        self.assertGreater(pl["lift"], 0.15)
+
+    def test_object_on_shelf_above_receptacle_takes_c_shaped_path_around_shelf(self):
+        # Bread held on an open shelf (z=1.40, shelf slab at z=1.38 for x > 0.45) directly over the basket (z=1.09).
+        demo = carried(demo_source(world_pose(0.55, 0.0, 1.40), world_pose(0.55, 0.0, 1.00), world_pose(0, 0, 0.3)))
+        boxes = {"obj": ([0, 0, 0], [0.04, 0.04, 0.03]), "container": ([0, 0, 0], [0.09, 0.09, 0.08])}
+
+        def ceiling(name, points, height):
+            for p in points:
+                if p[0] > 0.45 and p[2] < 1.38 and 1.38 - p[2] < height:
+                    return ("shelf_level0", 1.38 - p[2])
+            return None
+
+        def ray_hit(name, points, direction, length):
+            if direction[2] < -0.5:
+                for p in points:
+                    if p[0] > 0.45 and p[2] >= 1.37 and p[2] - 1.38 < length:
+                        return ("shelf_level0", max(0.0, p[2] - 1.38))
+            return None
+
+        world = PlaceWorld(boxes, ceiling=ceiling, ray_hit=ray_hit, mobile=(0.0, 0.0, 0.0),
+                           eef_rel=(0.55, 0.0, 1.12),
+                           objects={"obj": world_pose(0.55, 0.0, 1.42), "container": world_pose(0.55, 0.0, 1.00)},
+                           predicate=on_box_receptacle("obj", "container", "mug_on_tray"))
+        world.attached = ("obj", er.inverse(world.eef) @ world.objects["obj"])
+        world.gripper = 1.0
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=500, budget=1000,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 1, "kind": er.PLACE,
+                        "reference": ["object", "container"]}])
+        self.assertTrue(out["stage_completed"], out)
+        pl = out["phases"][0]
+        self.assertIn("shelf_clear", pl)
+        self.assertGreaterEqual(pl["shelf_clear"]["pulled"], 0.10)   # pulled past shelf edge (x <= 0.45)
+        # Never crossed the shelf plane (z = 1.38) while x > 0.46.
+        for p in world.eef_trace:
+            if 1.33 < p[2] < 1.40:
+                self.assertLessEqual(p[0], 0.48)
+
+    def test_occupying_detects_kettle_slightly_below_tray_bottom_but_excludes_plate_under_pancake(self):
+        tray = er.box_corners(world_pose(1.0, 2.0, 0.92), [0, 0, 0], [0.16, 0.11, 0.015])   # bottom 0.905, top 0.935
+        kettle = er.box_corners(world_pose(1.0, 2.0, 0.98), [0, 0, 0], [0.06, 0.06, 0.085]) # bottom 0.895 (10 mm below)
+        self.assertEqual([o[0] for o in er.occupying_objects(tray, [("obj2", kettle)])], ["obj2"])
+        pancake = er.box_corners(world_pose(1.0, 2.0, 0.935), [0, 0, 0], [0.06, 0.06, 0.01])
+        plate = er.box_corners(world_pose(1.0, 2.0, 0.915), [0, 0, 0], [0.11, 0.11, 0.01])
+        self.assertEqual(er.occupying_objects(pancake, [("pancake_container", plate)]), [])

@@ -111,16 +111,20 @@ PICK_STANCE_HAND = 0.09       # m: the hand's half breadth across the corridor t
 PICK_STANCE_FOREARM = 0.15    # m: a corridor ray this far over the pads stands for the forearm
 PICK_STANCE_SHORT = 0.15      # m: the corridor rays stop this short of the robot base
 PICK_STANCE_GAP = 0.05        # m: the base box keeps this far from anything at the stance
-PLACE_ABOVE = 0.12            # m: scripted place carries the object's bottom this far above the receptacle's top
-PLACE_MIN_ABOVE = 0.04        # m: ... at least this far above it when an overhead ceiling caps the carry height
+PLACE_ABOVE = 0.07            # m: scripted place carries the object's bottom this far above the receptacle's top
+PLACE_MIN_ABOVE = 0.03        # m: ... at least this far above it when an overhead ceiling caps the carry height
 PLACE_RELEASE_CLEAR = 0.02    # m: the object's bottom lowers to this far above the receptacle's top before release
 PLACE_RETREAT = 0.10          # m: after opening, the hand backs off this far along -approach (up, or back from front)
-PLACE_CEIL_MARGIN = 0.12      # m: hand clearance kept below an overhead cabinet when carrying over a receptacle
+PLACE_CEIL_MARGIN = 0.14      # m: hand clearance below an overhead cabinet for a horizontal (front) grasp ...
+PLACE_CEIL_MARGIN_DOWN = 0.25  # m: ... and for a top-down grasp (matches GRASP_CEILING; wrist/link7 sits above pads)
+PLACE_CEIL_PROBE_OFFSET = 0.15  # m: start receptacle ceiling rays this high above recep_top (above objects on it)
+PLACE_CEIL_SPREAD = 0.08      # m: horizontal offset of the 4 outer ceiling rays around the centre
 PLACE_RETRACT_CEIL = 0.15     # m: ceiling closer than this above eef (or +0.03 above object top) triggers pull-out
-PLACE_RETRACT_MAX = 0.20      # m: farthest horizontal pull-out toward the base to clear an overhead shelf
+PLACE_RETRACT_MAX = 0.25      # m: farthest horizontal pull-out toward the base to clear an overhead shelf/lip
 PLACE_RETRACT_STEP = 0.05     # m: increment when pulling out from under a shelf
-PLACE_TUCK_DIST = 0.45        # m: before driving to a distant receptacle, pull an extended hand in to this reach
-PLACE_TUCK_TRIGGER = 0.55     # m: ... when the hand starts farther than this horizontally from the base
+PLACE_TUCK_DIST = 0.55        # m: before driving to a distant receptacle, pull an over-extended hand in to this reach
+PLACE_TUCK_TRIGGER = 0.65     # m: ... when the hand starts farther than this horizontally from the base
+PLACE_TUCK_MAX = 0.12         # m: ... by at most this much (avoid pulling into the torso)
 PLACE_REACH_MIN_X = 0.28      # m: receptacle already comfortably in front of the base (skip driving)
 PLACE_REACH_MAX = 0.72        # m: ... within this horizontal distance of the base ...
 PLACE_REACH_MAX_Y = 0.32      # m: ... and this far to either side ...
@@ -1090,8 +1094,10 @@ def occupying_objects(recep_corners, other_boxes):
         rel = oc[:2] - rc[:2]
         if abs(float(rel @ u)) > hx + orad or abs(float(rel @ v)) > hy + orad:
             continue
-        if obot < rbot - 0.003 or obot > rtop + 0.06:
+        if obot < rbot - 0.025 or obot > rtop + 0.06:
             continue
+        if obot < rbot - 0.002 and orad >= 0.85 * rr:
+            continue   # larger supporting container underneath (e.g. plate under pancake)
         if not (otop > rtop + 0.005 or (rtop - rbot > 0.05 and orad < rr and otop > rbot + 0.01)):
             continue
         out.append((str(name), oc[:2], float(orad)))
@@ -1142,13 +1148,31 @@ def scripted_place_spot(recep_corners, recep_origin, obj_corners, obj_origin, oc
     return xy, (du, dv)
 
 
+def _place_ceil_margin(R, approach):
+    """Vertical clearance the wrist/arm needs above ``eef`` below an overhead cabinet."""
+    if approach is None:
+        return PLACE_CEIL_MARGIN_DOWN
+    a = np.asarray(approach, dtype=float)
+    na = float(np.linalg.norm(a))
+    if na <= 1e-9:
+        return PLACE_CEIL_MARGIN_DOWN
+    down = float(-(np.asarray(R, dtype=float) @ (a / na))[2])   # +1 when pointing straight down, 0 when horizontal
+    w = float(np.clip(down, 0.0, 1.0))
+    return PLACE_CEIL_MARGIN + w * (PLACE_CEIL_MARGIN_DOWN - PLACE_CEIL_MARGIN)
+
+
+def _ceiling_probe_ring(xy, z, spread=PLACE_CEIL_SPREAD):
+    x, y, z = float(xy[0]), float(xy[1]), float(z)
+    return [[x, y, z], [x + spread, y, z], [x - spread, y, z], [x, y + spread, z], [x, y - spread, z]]
+
+
 def scripted_place_poses(eef, obj_corners, recep_top, target_xy, *, ceiling_z=None, approach=None):
     """Above, lower-to-release, and post-release retreat poses keeping the hand's current orientation.
 
     Translates the held object's box centre to ``target_xy`` and its bottom to ``recep_top +
-    PLACE_ABOVE`` (capped under ``ceiling_z``) then ``recep_top + PLACE_RELEASE_CLEAR``. After
-    opening, retreats along ``-approach`` (straight up for a top-down grasp, straight back for a
-    front grasp) without going downward.
+    PLACE_ABOVE`` (capped under ``ceiling_z`` by the orientation-dependent wrist margin) then
+    ``recep_top + PLACE_RELEASE_CLEAR``. After opening, retreats along ``-approach`` (straight up
+    for a top-down grasp, straight back for a front grasp) without going downward.
     """
     eef = np.asarray(eef, dtype=float)
     R, p_eef = eef[:3, :3], eef[:3, 3]
@@ -1157,9 +1181,10 @@ def scripted_place_poses(eef, obj_corners, recep_top, target_xy, *, ceiling_z=No
     obj_bottom = float(obj_corners[:, 2].min())
     delta_xy = np.asarray(target_xy, dtype=float)[:2] - obj_center[:2]
     eef_above_bottom = float(p_eef[2] - obj_bottom)
+    ceil_margin = _place_ceil_margin(R, approach)
     above_bottom = float(recep_top) + PLACE_ABOVE
     if ceiling_z is not None:
-        max_above_bottom = float(ceiling_z) - PLACE_CEIL_MARGIN - eef_above_bottom
+        max_above_bottom = float(ceiling_z) - ceil_margin - eef_above_bottom
         above_bottom = max(float(recep_top) + PLACE_MIN_ABOVE, min(above_bottom, max_above_bottom))
     place_bottom = float(recep_top) + PLACE_RELEASE_CLEAR
     above_pos = np.array([p_eef[0] + delta_xy[0], p_eef[1] + delta_xy[1], above_bottom + eef_above_bottom])
@@ -1176,7 +1201,7 @@ def scripted_place_poses(eef, obj_corners, recep_top, target_xy, *, ceiling_z=No
         retreat_dir = np.array([0.0, 0.0, 1.0])
     retreat_pos = place_pos + PLACE_RETREAT * retreat_dir
     if ceiling_z is not None and retreat_dir[2] > 0.5:
-        retreat_pos[2] = min(retreat_pos[2], max(above_pos[2], float(ceiling_z) - PLACE_CEIL_MARGIN))
+        retreat_pos[2] = min(retreat_pos[2], max(place_pos[2], float(ceiling_z) - ceil_margin))
     return {"above": pose(above_pos, R), "place": pose(place_pos, R), "retreat": pose(retreat_pos, R),
             "above_z": round(float(above_pos[2]), 4), "place_z": round(float(place_pos[2]), 4),
             "retreat_dir": [round(float(v), 3) for v in retreat_dir]}
@@ -1670,10 +1695,23 @@ class ExpertRun:
     def release(self):
         self.hold_gripper(GRIPPER_OPEN, RELEASE_OPEN_STEPS)
         obs = self.world.observe()
-        up = obs["eef"].copy()
-        up[2, 3] += RELEASE_LIFT
-        self.move_to(up, GRIPPER_OPEN)
-        obs = self.world.observe()
+        dz = RELEASE_LIFT
+        ceiling_fn = getattr(self.world, "ceiling", None)
+        if ceiling_fn is not None:
+            axes_fn = getattr(self.world, "gripper_axes", None)
+            approach = axes_fn()[0] if axes_fn is not None else None
+            margin = _place_ceil_margin(obs["eef"][:3, :3], approach)
+            try:
+                hit = ceiling_fn("", _ceiling_probe_ring(obs["eef"][:2, 3], obs["eef"][2, 3]), GRASP_HEADROOM_PROBE)
+            except Exception:
+                hit = None
+            if hit is not None:
+                dz = min(dz, max(0.0, float(hit[1]) - margin))
+        if dz > 0.01:
+            up = obs["eef"].copy()
+            up[2, 3] += dz
+            self.move_to(up, GRIPPER_OPEN)
+            obs = self.world.observe()
         back = obs["eef"].copy()
         back[:3, 3] += toward_base(obs) * RELEASE_BACKOFF
         self.move_to(back, GRIPPER_OPEN)
@@ -2417,7 +2455,7 @@ class ExpertRun:
         reach = math.hypot(float(eef_rel[0, 3]), float(eef_rel[1, 3]))
         tucked = 0.0
         if reach > PLACE_TUCK_TRIGGER:
-            pull = reach - PLACE_TUCK_DIST
+            pull = min(PLACE_TUCK_MAX, reach - PLACE_TUCK_DIST)
             tuck = obs["eef"].copy()
             tuck[:3, 3] += toward_base(obs) * pull
             self.progress["_target"] = tuck
@@ -2516,8 +2554,11 @@ class ExpertRun:
         self.progress = {"phase": "track", "kind": PLACE, "frames": step.end - step.start,
                          "_start": start, **info}
 
-        # 1. If trapped under a shelf or counter overhang, pull horizontally back toward the base.
+        # 1. If trapped under a shelf or counter overhang (including long object corners like a
+        #    knife blade under a counter lip), pull horizontally back toward the base until clear.
         ceiling_fn = getattr(self.world, "ceiling", None)
+        axes_fn = getattr(self.world, "gripper_axes", None)
+        approach = axes_fn()[0] if axes_fn is not None else None
         if ceiling_fn is not None:
             retracted, last_hit = 0.0, None
             n_ret = int(round(PLACE_RETRACT_MAX / PLACE_RETRACT_STEP))
@@ -2528,9 +2569,11 @@ class ExpertRun:
                     break
                 oc = box_corners(*cur_box)
                 o_top = np.array([oc[:, 0].mean(), oc[:, 1].mean(), float(oc[:, 2].max())])
+                top_corners = oc[np.argsort(oc[:, 2])[-4:]]
+                obj_pts = [o_top] + [c for c in top_corners]
                 try:
                     hit_e = ceiling_fn(target, [obs["eef"][:3, 3]], PLACE_RETRACT_CEIL)
-                    hit_o = ceiling_fn(target, [o_top], PLACE_RETRACT_CEIL + 0.03)
+                    hit_o = ceiling_fn(target, obj_pts, PLACE_RETRACT_CEIL + 0.03)
                 except Exception:
                     hit_e = hit_o = None
                 hit = hit_e or hit_o
@@ -2550,7 +2593,8 @@ class ExpertRun:
                                    "distance": round(retracted, 4)}
                 self.progress["retract"] = info["retract"]
 
-        # 2. Lift clear of drawers/counters (or lower from a high cabinet before a long drive).
+        # 2. Lift clear of drawers/counters (capped below any overhead cabinet with the wrist margin),
+        #    or lower from a high cabinet before a long drive.
         obs = self.world.observe()
         cur_box = box_fn(target)
         if cur_box is not None:
@@ -2558,16 +2602,18 @@ class ExpertRun:
             obj_bottom = float(oc[:, 2].min())
             safe_bottom = recep_top + PLACE_ABOVE
             in_reach_now, _ = self._place_in_reach(obs, target_xy, recep_top, tight=True)
+            ceil_margin = _place_ceil_margin(obs["eef"][:3, :3], approach)
             dz = 0.0
             if obj_bottom < safe_bottom - 0.01:
                 dz = safe_bottom - obj_bottom
                 if ceiling_fn is not None:
                     try:
-                        hit = ceiling_fn(target, [obs["eef"][:3, 3]], GRASP_HEADROOM_PROBE)
+                        hit = ceiling_fn(target, _ceiling_probe_ring(obs["eef"][:2, 3], obs["eef"][2, 3]),
+                                         GRASP_HEADROOM_PROBE)
                     except Exception:
                         hit = None
                     if hit is not None:
-                        dz = min(dz, max(0.0, float(hit[1]) - PLACE_CEIL_MARGIN))
+                        dz = min(dz, max(0.0, float(hit[1]) - ceil_margin))
             elif self.align_base and not in_reach_now and obj_bottom > safe_bottom + 0.10:
                 # Carrying from an upper cabinet across the kitchen: lower below open wall-cabinet doors,
                 # stopping above anything directly underneath the held object.
@@ -2593,7 +2639,8 @@ class ExpertRun:
         info["place_stance"] = self.place_stance(receptacle, target_xy, recep_top)
         self.progress["place_stance"] = info["place_stance"]
 
-        # 4. Re-read live poses after lift/drive, transit above, lower, open, and retreat.
+        # 4. Re-read live poses after lift/drive, clear an overhanging shelf if starting above it,
+        #    then transit above, lower, open, and retreat.
         obs = self.world.observe()
         obj_box, recep_box = box_fn(target), box_fn(receptacle)
         if obj_box is not None and recep_box is not None:
@@ -2608,21 +2655,67 @@ class ExpertRun:
                         place_offset=[round(float(v), 4) for v in spot_uv], recep_top=round(recep_top, 4))
         ceiling_z, headroom = None, None
         if ceiling_fn is not None:
-            probe_z = recep_top + 0.02
+            probe_z = recep_top + PLACE_CEIL_PROBE_OFFSET
             try:
-                hit = ceiling_fn(receptacle, [[float(target_xy[0]), float(target_xy[1]), probe_z]], GRASP_HEADROOM_PROBE)
+                hit = ceiling_fn(receptacle, _ceiling_probe_ring(target_xy, probe_z), GRASP_HEADROOM_PROBE)
             except Exception:
                 hit = None
             if hit is not None:
                 ceiling_z = probe_z + float(hit[1])
-                headroom = {"body": hit[0], "clearance": round(float(hit[1]), 4)}
-        axes_fn = getattr(self.world, "gripper_axes", None)
-        approach = axes_fn()[0] if axes_fn is not None else None
+                headroom = {"body": hit[0], "clearance": round(float(ceiling_z - recep_top), 4)}
         poses = scripted_place_poses(obs["eef"], obj_corners, recep_top, target_xy,
                                      ceiling_z=ceiling_z, approach=approach)
         info.update(headroom=headroom, above_z=poses["above_z"], place_z=poses["place_z"],
                     retreat_dir=poses["retreat_dir"])
         self.progress.update(info)
+
+        # If the object starts above a shelf that hangs over the receptacle (e.g. bread or mug on an
+        # upper shelf directly over the basket or tray), pull horizontally out past the shelf edge
+        # and lower vertically first (C-shaped path) so the arm does not descend through the shelf.
+        cur_obj_bot = float(obj_corners[:, 2].min())
+        if ceiling_z is not None and cur_obj_bot > ceiling_z - 0.05 and poses["above"][2, 3] < obs["eef"][2, 3] - 0.05:
+            ray_fn = getattr(self.world, "ray_hit", None)
+            pulled = 0.0
+            n_out = int(round(PLACE_RETRACT_MAX / PLACE_RETRACT_STEP))
+            for _ in range(n_out):
+                obs = self.world.observe()
+                eef_rel = inverse(obs["base"]) @ obs["eef"]
+                if math.hypot(float(eef_rel[0, 3]), float(eef_rel[1, 3])) <= DOOR_REACH_MIN + PLACE_RETRACT_STEP:
+                    break
+                cur_box = box_fn(target)
+                oc = box_corners(*cur_box) if cur_box is not None else obj_corners
+                need_drop = max(0.05, float(obs["eef"][2, 3]) - poses["above"][2, 3])
+                if ray_fn is not None:
+                    pts = [np.array([oc[:, 0].mean(), oc[:, 1].mean(), float(oc[:, 2].min())]), obs["eef"][:3, 3]]
+                    try:
+                        below = ray_fn(target, pts, (0.0, 0.0, -1.0), need_drop)
+                    except Exception:
+                        below = None
+                    if below is None:
+                        break
+                elif pulled >= 0.18:
+                    break
+                back = obs["eef"].copy()
+                back[:3, 3] += toward_base(obs) * PLACE_RETRACT_STEP
+                self.progress["_target"] = back
+                self.move_to(back, GRIPPER_CLOSE)
+                pulled += PLACE_RETRACT_STEP
+            obs = self.world.observe()
+            drop = obs["eef"].copy()
+            drop[2, 3] = poses["above"][2, 3]
+            self.progress["_target"] = drop
+            self.move_to(drop, GRIPPER_CLOSE)
+            info["shelf_clear"] = {"pulled": round(pulled, 4), "drop_z": round(float(drop[2, 3]), 4)}
+            self.progress["shelf_clear"] = info["shelf_clear"]
+            # Recompute above/place/retreat from the live pose after clearing the shelf.
+            obs = self.world.observe()
+            obj_box = box_fn(target)
+            if obj_box is not None:
+                obj_corners = box_corners(*obj_box)
+                poses = scripted_place_poses(obs["eef"], obj_corners, recep_top, target_xy,
+                                             ceiling_z=ceiling_z, approach=approach)
+                info.update(above_z=poses["above_z"], place_z=poses["place_z"])
+                self.progress.update(above_z=poses["above_z"], place_z=poses["place_z"])
 
         self.progress["_target"] = poses["above"]
         self.move_to(poses["above"], GRIPPER_CLOSE)

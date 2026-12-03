@@ -2236,6 +2236,81 @@ choice open, the code fixes it as follows:
     `above_error`, `place_error`, `place_contacts` and
     `holding_before_release`. If either box is absent, `object_path` runs as
     before.
+
+  *Pretrain transfer, scripted place (`transfer_place1_pnp` and
+  `transfer_place1_abb`, commit d64ebad3, 3 December 2026).* 80 resets
+  across the four tasks with held picks (ArrangeTea, BreadSelection,
+  CuttingToolSelection on GPU 0; ArrangeBreadBasket on GPU 1; GarnishPancake
+  omitted as it had 0/15 held strawberry picks in `full_stance1`), 0 errors.
+  30 `place: "scripted"` attempts ran; 21/30 completed (up from 13/30 in
+  `full_stance1`), including the first transfer completions ever for
+  `jam_on_cutting_board` (3 ending in full `task_success`) and
+  `correct_tool_on_cutting_board`:
+
+  | Stage | `full_stance1` | `place1` (all) | `place1` (after held pick) |
+  |---|---|---|---|
+  | BreadSelection croissant_on_cutting_board | 4/20 | **8/20 (0.40)** | 8/9 (0.89) |
+  | BreadSelection jam_on_cutting_board | 0/4 | **4/8 (0.50)** | 4/5 (0.80) |
+  | CuttingToolSelection correct_tool_on_cutting_board | 0/20 | **2/20 (0.10)** | 2/4 (0.50) |
+  | ArrangeTea kettle_on_tray | 7/20 | 6/20 (0.30) | 6/8 (0.75) |
+  | ArrangeTea mug_on_tray | 2/7 | 1/6 (0.17) | 1/3 (0.33) |
+  | ArrangeBreadBasket bread_in_basket | 0/6 | 0/6 (0.00) | 0/1 (0.00) |
+
+  Logs and videos show four specific mechanical causes for all 9 misses and
+  for the drop in held mug picks (6 → 3):
+  - *Wrist margin under wall cabinets (`kettle` 710016/710022, all 4
+    cabinet-bumping kettle completions, and `mug` picks 710007/710008/710013).*
+    `PLACE_CEIL_MARGIN` (0.12 m) assumed the wrist sat 12 cm above `eef`,
+    whereas for a downward gripper `right_gripper` and `link7` extend ~0.25 m
+    above the pads (`GRASP_CEILING`). Lifting kettles to `recep_top + 0.12 m`
+    under a 1.38 m wall cabinet pushed `right_gripper`/`link7` into the
+    cabinet underside (`ab_err` 0.12–0.34 m; dropped the kettle in 710016
+    and 710022). In 710007, 710008 and 710013 `kettle_on_tray` succeeded
+    while the gripper pressed up against the cabinet, and `run_transfer`'s
+    subsequent `release()` (`RELEASE_LIFT = 0.10 m`) jammed the arm further
+    into the cabinet so `mug_on_tray` never reached frame 0 of its pick.
+  - *Descending through an overhanging shelf (`bread_in_basket` 710007).*
+    The bread starts on an open shelf (`level0`, z = 1.38 m) directly above
+    the basket (`recep_top` = 1.09 m). Moving straight toward `above_z =
+    1.25 m` drove `robot0_link7` into `level0` and dropped the loaf.
+  - *Long tool tip under counter lip (`tool` 710008).* In the recording,
+    the knife blade extends inward under the marble counter while its centre
+    is clear; the 2-point ceiling check missed it (`retract: None`), so the
+    vertical lift (`+0.24 m`) scraped the blade on the counter lip and
+    dropped the knife before an otherwise accurate (6.8 mm) place.
+  - *`occupying_objects` floor margin and over-tucking.* In `mug` 710019
+    and `tool` 710022, an object sitting on the receptacle had its box bottom
+    slightly below `recep_bottom - 3 mm` and was missed (`occupying: []`),
+    dropping mug 710019 directly onto the kettle (`right_gripper>obj2_main`)
+    and letting tool 710022's ceiling ray hit `food_main` at 3.6 cm. In
+    `croissant` 710011, `place_stance` tucked the hand 27.9 cm back before
+    a 28 cm drive and dropped the croissant (`pl_err` 4.5 mm).
+
+  *Amendment (3 December 2026, before the next transfer run).* Five fixes to
+  scripted place and `release()` from `place1`:
+  - *Orientation-aware ceiling margin and lower carry height.* `PLACE_ABOVE`
+    drops from 0.12 to 0.07 m (`PLACE_MIN_ABOVE` 0.03 m). Overhead clearance
+    uses `PLACE_CEIL_MARGIN_DOWN = 0.25 m` for a downward gripper (matching
+    `GRASP_CEILING`) interpolated to `PLACE_CEIL_MARGIN = 0.14 m` for a
+    horizontal front grasp, probed on a 5-point ring (`±0.08 m`) starting
+    0.15 m above `recep_top` (so objects sitting on the receptacle are not
+    mistaken for ceilings). `ExpertRun.release()` clamps its upward lift
+    against the same ceiling check before backing off.
+  - *C-shaped shelf descent (`shelf_clear`).* When the held object starts
+    above a ceiling overhanging the receptacle (`obj_bottom > ceiling_z -
+    0.05 m`), the hand pulls horizontally `toward_base` in 5 cm steps (up to
+    0.25 m) until downward rays from the object and hand clear the shelf,
+    lowers vertically to `above_z`, then moves horizontally over the
+    receptacle.
+  - *Four-corner retract check.* Step 1's overhead check casts rays from all
+    four top corners of the held object plus its top centre and `eef` (up to
+    0.25 m pull-out), catching knife blades and long tools under counter
+    lips before lifting.
+  - *`occupying_objects` tolerance.* Allows `obot >= rbot - 0.025 m` while
+    still excluding larger supporting containers underneath (`obot < rbot -
+    0.002 m` and `orad >= 0.85 * rr`, e.g. plate under pancake).
+  - *Tuck limit.* `place_stance` only tucks when `reach > 0.65 m` (down to
+    0.55 m, capped at 0.12 m).
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
