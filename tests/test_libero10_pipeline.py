@@ -341,9 +341,13 @@ class TestLiberoBundleIntegration(unittest.TestCase):
         self.assertTrue(vals2["task_success"])
 
     def test_shell_launcher_syntax(self):
-        script_path = Path(__file__).resolve().parents[1] / "scripts" / "run_libero10_collect.sh"
-        res = subprocess.run(["bash", "-n", str(script_path)], capture_output=True, text=True)
-        self.assertEqual(res.returncode, 0, msg=res.stderr)
+        root = Path(__file__).resolve().parents[1] / "scripts"
+        for name in ("run_libero10_collect.sh", "run_libero10_overnight.sh"):
+            res = subprocess.run(["bash", "-n", str(root / name)], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, msg=f"{name}: {res.stderr}")
+        # Verify 100 rollouts produce unique IDs across repeats
+        ids = {lcol.make_rollout_id(0, i, lspec.LIBERO10_TASKS[0], "pi05") for i in range(100)}
+        self.assertEqual(len(ids), 100)
 
 
 if __name__ == "__main__":

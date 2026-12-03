@@ -643,7 +643,8 @@ def collect_rollouts(args: argparse.Namespace) -> None:
             task_lang = str(task.language)
             bddl_file = suite.get_task_bddl_file_path(task_idx)
             init_states = suite.get_task_init_states(task_idx)
-            n_eps = min(int(args.num_rollouts), len(init_states))
+            n_init_states = len(init_states)
+            n_eps = int(args.num_rollouts)
 
             # Check if every rollout for this task is already complete before creating MuJoCo env
             pending_inits = []
@@ -681,7 +682,9 @@ def collect_rollouts(args: argparse.Namespace) -> None:
 
                     env.seed(0)
                     env.reset()
-                    obs = env.set_init_state(init_states[init_idx])
+                    official_init_idx = int(init_idx) % n_init_states
+                    repeat_idx = int(init_idx) // n_init_states
+                    obs = env.set_init_state(init_states[official_init_idx])
 
                     # Official LIBERO settling period
                     for _ in range(wait_steps):
@@ -829,6 +832,8 @@ def collect_rollouts(args: argparse.Namespace) -> None:
                         "model_family": args.model_family,
                         "checkpoint": checkpoint,
                         "init_state_idx": int(init_idx),
+                        "official_init_state_idx": official_init_idx,
+                        "repeat_idx": repeat_idx,
                         "replan_steps": replan_steps,
                         "horizon": max_steps,
                         "num_environment_steps": int(step),
@@ -854,6 +859,8 @@ def collect_rollouts(args: argparse.Namespace) -> None:
                         "model_family": args.model_family,
                         "checkpoint": checkpoint,
                         "environment_seed": int(init_idx),
+                        "official_init_state_idx": official_init_idx,
+                        "repeat_idx": repeat_idx,
                         "failed": not bool(success),
                         "success": bool(success),
                         "rollout_horizon": max_steps,
