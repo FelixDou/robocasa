@@ -60,7 +60,7 @@ export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
 
 echo "=== FRESH-384 FROZEN CONFIRMATION PIPELINE (cpu_only=$CPU_ONLY) ==="
 echo "Repo:       $REPO ($(git rev-parse --short HEAD))"
-echo "Train-10:   $XR1_EVAL/perception_features"
+echo "Train-10:   $XR1_EVAL/features"
 echo "Fresh runs: $FRESH_6"
 echo "            $FRESH_2"
 echo "Out dir:    $OUT_DIR"
@@ -92,15 +92,15 @@ if (( CPU_ONLY == 0 )); then
 
   VLM_JOBS=()
   if [[ -f "$QWEN4B_DIR/config.json" ]]; then
-    VLM_JOBS+=("qwen3_vl_4b_zs|$QWEN4B_DIR|$XR1_EVAL/vlm_dest_zs_all18")
+    VLM_JOBS+=("qwen3_vl_4b_zs|$QWEN4B_DIR|$XR1_EVAL/vlm_zeroshot_all18|16")
   fi
   if [[ -f "$QWEN8B_DIR/config.json" && -n "$P2B_DIR" && -f "$P2B_DIR/qwen3_vl_8b/vlm_destination_scores.npz" ]]; then
-    VLM_JOBS+=("qwen3_vl_8b|$QWEN8B_DIR|$P2B_DIR/qwen3_vl_8b")
+    VLM_JOBS+=("qwen3_vl_8b|$QWEN8B_DIR|$P2B_DIR/qwen3_vl_8b|12")
   fi
 
   PIDS=()
   for i in "${!VLM_JOBS[@]}"; do
-    IFS='|' read -r tag mdir tr_vdir <<< "${VLM_JOBS[$i]}"
+    IFS='|' read -r tag mdir tr_vdir bs <<< "${VLM_JOBS[$i]}"
     fr_vdir="$OUT_DIR/vlm_${tag}"
     TRAIN_VLM_ARGS+=("${tag}=${tr_vdir}")
     FRESH_VLM_ARGS+=("${tag}=${fr_vdir}")
@@ -110,7 +110,7 @@ if (( CPU_ONLY == 0 )); then
     fi
     gpu="${GPUS[$(( i % ${#GPUS[@]} ))]}"
     v_log="$LOGDIR/${TAG}_${tag}.log"
-    echo "  [launch] $tag on GPU $gpu (log=$v_log)"
+    echo "  [launch] $tag on GPU $gpu (batch_size=$bs, log=$v_log)"
     (
       export CUDA_VISIBLE_DEVICES="$gpu"
       "$PY" -u -m scripts.xr1_lead_time.extract_vlm_destinations \
@@ -118,7 +118,7 @@ if (( CPU_ONLY == 0 )); then
         --output "$fr_vdir" \
         --model-dir "$mdir" \
         --decision-stride 2 \
-        --batch-size 16
+        --batch-size "$bs"
     ) >"$v_log" 2>&1 &
     PIDS+=("$!")
     # If only 1 GPU, run sequentially
@@ -132,7 +132,7 @@ if (( CPU_ONLY == 0 )); then
 else
   # Reuse any already-extracted VLM folders if resuming in --cpu-only mode
   for pair in \
-    "qwen3_vl_4b_zs|$XR1_EVAL/vlm_dest_zs_all18" \
+    "qwen3_vl_4b_zs|$XR1_EVAL/vlm_zeroshot_all18" \
     "qwen3_vl_8b|${P2B_DIR:-/nonexistent}/qwen3_vl_8b"; do
     IFS='|' read -r tag tr_vdir <<< "$pair"
     fr_vdir="$OUT_DIR/vlm_${tag}"
@@ -153,7 +153,7 @@ fi
 
 CMD=(
   "${EVAL_GPU_ENV[@]}" "$PY" -u -m scripts.xr1_lead_time.eval_fresh384_confirmation
-  --train-features "$XR1_EVAL/perception_features"
+  --train-features "$XR1_EVAL/features"
   --fresh-features "$FEAT_DIR"
   --train-runs "$TRAIN_PILOT6" "$TRAIN_BENCH12"
   --fresh-runs "$FRESH_6" "$FRESH_2"
