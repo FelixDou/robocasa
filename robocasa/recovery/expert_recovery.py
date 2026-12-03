@@ -111,6 +111,26 @@ PICK_STANCE_HAND = 0.09       # m: the hand's half breadth across the corridor t
 PICK_STANCE_FOREARM = 0.15    # m: a corridor ray this far over the pads stands for the forearm
 PICK_STANCE_SHORT = 0.15      # m: the corridor rays stop this short of the robot base
 PICK_STANCE_GAP = 0.05        # m: the base box keeps this far from anything at the stance
+PLACE_ABOVE = 0.12            # m: scripted place carries the object's bottom this far above the receptacle's top
+PLACE_MIN_ABOVE = 0.04        # m: ... at least this far above it when an overhead ceiling caps the carry height
+PLACE_RELEASE_CLEAR = 0.02    # m: the object's bottom lowers to this far above the receptacle's top before release
+PLACE_RETREAT = 0.10          # m: after opening, the hand backs off this far along -approach (up, or back from front)
+PLACE_CEIL_MARGIN = 0.12      # m: hand clearance kept below an overhead cabinet when carrying over a receptacle
+PLACE_RETRACT_CEIL = 0.15     # m: ceiling closer than this above eef (or +0.03 above object top) triggers pull-out
+PLACE_RETRACT_MAX = 0.20      # m: farthest horizontal pull-out toward the base to clear an overhead shelf
+PLACE_RETRACT_STEP = 0.05     # m: increment when pulling out from under a shelf
+PLACE_TUCK_DIST = 0.45        # m: before driving to a distant receptacle, pull an extended hand in to this reach
+PLACE_TUCK_TRIGGER = 0.55     # m: ... when the hand starts farther than this horizontally from the base
+PLACE_REACH_MIN_X = 0.28      # m: receptacle already comfortably in front of the base (skip driving)
+PLACE_REACH_MAX = 0.72        # m: ... within this horizontal distance of the base ...
+PLACE_REACH_MAX_Y = 0.32      # m: ... and this far to either side ...
+PLACE_REACH_MAX_ANGLE = 0.75  # rad: ... and within this angle of straight ahead
+PLACE_STANCE_R = (0.55, 0.65, 0.75)   # m: fallback stance ring around the receptacle when nav_goal is blocked
+PLACE_STANCE_YAW_STEP = math.radians(15)
+PLACE_IN_RECEP_SHARE = 0.62   # share of receptacle horizontal_radius (RoboCasa's check_obj_in_receptacle uses 0.70)
+PLACE_SPOT_STEP = 0.02        # m: candidate grid step on the receptacle's top
+PLACE_CLEAR_TARGET = 0.04     # m: desired horizontal clearance from objects already on the receptacle
+PLACE_STEPS = 200             # steps the scripted place adds to the expert cap
 DOOR_SAMPLE_EVERY = 25        # frames between logged (wanted, actual) door joint values on a door step
 # Scripted door opening (transfer, Gate R): every door the open predicate checks, grasped on its bar.
 DOOR_OPEN_PREDICATES = ("fridge_open", "cabinet_open")
@@ -1032,6 +1052,136 @@ def object_path_targets(transform, obj_poses, src_eef, grippers, hand_in_object)
     return targets
 
 
+def _horizontal_box(corners):
+    """(centre, top, bottom, u, v, hx, hy, horiz_radius, body_radius) of a 3D box's horizontal footprint."""
+    corners = np.asarray(corners, dtype=float)
+    centre = corners.mean(axis=0)
+    top, bottom = float(corners[:, 2].max()), float(corners[:, 2].min())
+    axes = []
+    for k in range(3):
+        ax = corners[1 << (2 - k)] - corners[0]
+        h = ax[:2]
+        n = float(np.linalg.norm(ax))
+        nh = float(np.linalg.norm(h))
+        if n > 1e-9 and nh >= 0.5 * n:
+            axes.append((nh, h / nh))
+    if axes:
+        axes.sort(key=lambda x: -x[0])
+        u = axes[0][1]
+        v = np.array([-u[1], u[0]])
+    else:
+        u, v = np.array([1.0, 0.0]), np.array([0.0, 1.0])
+    rel = corners[:, :2] - centre[:2]
+    hx = float(np.max(np.abs(rel @ u)))
+    hy = float(np.max(np.abs(rel @ v)))
+    return centre, top, bottom, u, v, hx, hy, math.hypot(hx, hy), 0.5 * (hx + hy)
+
+
+def occupying_objects(recep_corners, other_boxes):
+    """Objects currently sitting on or inside ``recep_corners``: [(name, center_xy, body_radius)].
+
+    Excludes containers supporting the receptacle from below (such as the plate under the pancake)
+    and objects sitting far above it (such as a mug or jam jar in an overhead cabinet).
+    """
+    rc, rtop, rbot, u, v, hx, hy, rr, _ = _horizontal_box(recep_corners)
+    out = []
+    for name, ocorners in other_boxes:
+        oc, otop, obot, _, _, _, _, _, orad = _horizontal_box(ocorners)
+        rel = oc[:2] - rc[:2]
+        if abs(float(rel @ u)) > hx + orad or abs(float(rel @ v)) > hy + orad:
+            continue
+        if obot < rbot - 0.003 or obot > rtop + 0.06:
+            continue
+        if not (otop > rtop + 0.005 or (rtop - rbot > 0.05 and orad < rr and otop > rbot + 0.01)):
+            continue
+        out.append((str(name), oc[:2], float(orad)))
+    return out
+
+
+def scripted_place_spot(recep_corners, recep_origin, obj_corners, obj_origin, occupying=()):
+    """(target_xy, (du, dv)): where on the receptacle to put the held object's box centre.
+
+    An empty receptacle gets its centre; an occupied receptacle (e.g. kettle already on tray,
+    croissant or food on cutting board) takes the clearest open spot strictly inside the
+    ``check_obj_in_receptacle`` radius (``PLACE_IN_RECEP_SHARE`` of ``horizontal_radius``).
+    """
+    rc, _, _, u, v, hx, hy, rr, _ = _horizontal_box(recep_corners)
+    oc, _, _, _, _, _, _, _, obj_r = _horizontal_box(obj_corners)
+    recep_origin = np.asarray(recep_origin, dtype=float)[:2]
+    origin_off = np.asarray(obj_origin, dtype=float)[:2] - oc[:2]
+    r_lim = PLACE_IN_RECEP_SHARE * rr
+    margin = min(0.025, 0.25 * min(hx, hy))
+    ux, vy = max(0.0, hx - margin), max(0.0, hy - margin)
+    us = [0.0] + ([float(x) for x in np.arange(-ux, ux + 1e-9, PLACE_SPOT_STEP)] if ux > 1e-6 else [])
+    vs = [0.0] + ([float(y) for y in np.arange(-vy, vy + 1e-9, PLACE_SPOT_STEP)] if vy > 1e-6 else [])
+    cands = []
+    seen = set()
+    for du in us:
+        for dv in vs:
+            key = (round(du, 4), round(dv, 4))
+            if key in seen:
+                continue
+            seen.add(key)
+            xy = rc[:2] + du * u + dv * v
+            if float(np.linalg.norm((xy + origin_off) - recep_origin)) <= r_lim + 1e-9:
+                cands.append((xy, du, dv))
+    if not cands:
+        xy = recep_origin - origin_off
+        rel = xy - rc[:2]
+        return xy, (float(rel @ u), float(rel @ v))
+    if not occupying:
+        xy, du, dv = min(cands, key=lambda c: math.hypot(c[1], c[2]))
+        return xy, (du, dv)
+
+    def score(cand):
+        xy, du, dv = cand
+        clr = min(float(np.linalg.norm(xy - oxy)) - (orad + obj_r) for _, oxy, orad in occupying)
+        return (min(clr, PLACE_CLEAR_TARGET), -math.hypot(du, dv))
+
+    xy, du, dv = max(cands, key=score)
+    return xy, (du, dv)
+
+
+def scripted_place_poses(eef, obj_corners, recep_top, target_xy, *, ceiling_z=None, approach=None):
+    """Above, lower-to-release, and post-release retreat poses keeping the hand's current orientation.
+
+    Translates the held object's box centre to ``target_xy`` and its bottom to ``recep_top +
+    PLACE_ABOVE`` (capped under ``ceiling_z``) then ``recep_top + PLACE_RELEASE_CLEAR``. After
+    opening, retreats along ``-approach`` (straight up for a top-down grasp, straight back for a
+    front grasp) without going downward.
+    """
+    eef = np.asarray(eef, dtype=float)
+    R, p_eef = eef[:3, :3], eef[:3, 3]
+    obj_corners = np.asarray(obj_corners, dtype=float)
+    obj_center = obj_corners.mean(axis=0)
+    obj_bottom = float(obj_corners[:, 2].min())
+    delta_xy = np.asarray(target_xy, dtype=float)[:2] - obj_center[:2]
+    eef_above_bottom = float(p_eef[2] - obj_bottom)
+    above_bottom = float(recep_top) + PLACE_ABOVE
+    if ceiling_z is not None:
+        max_above_bottom = float(ceiling_z) - PLACE_CEIL_MARGIN - eef_above_bottom
+        above_bottom = max(float(recep_top) + PLACE_MIN_ABOVE, min(above_bottom, max_above_bottom))
+    place_bottom = float(recep_top) + PLACE_RELEASE_CLEAR
+    above_pos = np.array([p_eef[0] + delta_xy[0], p_eef[1] + delta_xy[1], above_bottom + eef_above_bottom])
+    place_pos = np.array([p_eef[0] + delta_xy[0], p_eef[1] + delta_xy[1], place_bottom + eef_above_bottom])
+    if approach is not None:
+        a = np.asarray(approach, dtype=float)
+        na = float(np.linalg.norm(a))
+        retreat_dir = -(R @ (a / na)) if na > 1e-9 else np.array([0.0, 0.0, 1.0])
+        if retreat_dir[2] < 0.0:
+            retreat_dir = np.array([retreat_dir[0], retreat_dir[1], 0.0])
+        nr = float(np.linalg.norm(retreat_dir))
+        retreat_dir = retreat_dir / nr if nr > 1e-6 else np.array([0.0, 0.0, 1.0])
+    else:
+        retreat_dir = np.array([0.0, 0.0, 1.0])
+    retreat_pos = place_pos + PLACE_RETREAT * retreat_dir
+    if ceiling_z is not None and retreat_dir[2] > 0.5:
+        retreat_pos[2] = min(retreat_pos[2], max(above_pos[2], float(ceiling_z) - PLACE_CEIL_MARGIN))
+    return {"above": pose(above_pos, R), "place": pose(place_pos, R), "retreat": pose(retreat_pos, R),
+            "above_z": round(float(above_pos[2]), 4), "place_z": round(float(place_pos[2]), 4),
+            "retreat_dir": [round(float(v), 3) for v in retreat_dir]}
+
+
 def door_distance(a, b):
     """How unlike two doors are for replaying one's demo on the other (m-like units)."""
     d = abs(a["radius"] - b["radius"]) + abs(a["height"] - b["height"])
@@ -1639,6 +1789,12 @@ class ExpertRun:
             if self.doors_scripted:
                 return {"phase": "track", "kind": step.kind, "door_script": "done_earlier", "steps": 0}
             return self.scripted_door_stage(source, step, reference)
+        if (step.kind == PLACE and self.scripted_grasp and reference[0] == "object"
+                and source.target in obs["objects"] and reference[1] in obs["objects"]
+                and world_holding(self.world)):
+            placed = self.try_scripted_place(source.target, reference[1], step)
+            if placed is not None:
+                return placed
         transform, ref_log = self.replay_transform(source, i0, reference, obs)
         align_log = None
         if self.align_base and (reference[0] == "object" or ref_log.get("door")):
@@ -2224,6 +2380,274 @@ class ExpertRun:
         self.progress = None
         return {"phase": "track", "kind": PICK, "steps": self.steps - start, "frames": step.end - step.start,
                 **info, "holding_after": world_holding(self.world)}
+
+    @staticmethod
+    def _place_in_reach(obs, target_xy, recep_top, *, tight=True):
+        rel = inverse(obs["base"]) @ pose([float(target_xy[0]), float(target_xy[1]), float(recep_top)], np.eye(3))
+        rx, ry = float(rel[0, 3]), float(rel[1, 3])
+        dist = math.hypot(rx, ry)
+        ang = abs(math.atan2(ry, rx)) if dist > 1e-6 else 0.0
+        if tight:
+            ok = (PLACE_REACH_MIN_X <= rx and dist <= PLACE_REACH_MAX
+                  and abs(ry) <= PLACE_REACH_MAX_Y and ang <= PLACE_REACH_MAX_ANGLE)
+        else:
+            ok = 0.20 <= rx and dist <= 0.85 and abs(ry) <= 0.45
+        return ok, [round(rx, 4), round(ry, 4)]
+
+    @staticmethod
+    def _compact_align(aligned):
+        keys = ("offset", "yaw_offset", "skipped", "plan", "reached", "final_distance", "goal_shift")
+        return {k: aligned[k] for k in keys if k in aligned}
+
+    def place_stance(self, receptacle, target_xy, recep_top):
+        """Ensure the base stands in reach of ``target_xy`` on ``receptacle`` before lowering.
+
+        Skips driving when already comfortably in reach; otherwise tries ``world.navigation_goal``
+        (which faces the receptacle's fixture) and falls back to a free-stance ring around the
+        receptacle when that goal is missing, blocked, or still out of reach.
+        """
+        obs = self.world.observe()
+        ok, rel = self._place_in_reach(obs, target_xy, recep_top, tight=True)
+        if ok:
+            return {"skipped": "in_reach", "rel": rel}
+        if not self.align_base:
+            return {"skipped": "align_off", "rel": rel}
+        # Before driving, pull an extended arm back into a compact carry reach.
+        eef_rel = inverse(obs["base"]) @ obs["eef"]
+        reach = math.hypot(float(eef_rel[0, 3]), float(eef_rel[1, 3]))
+        tucked = 0.0
+        if reach > PLACE_TUCK_TRIGGER:
+            pull = reach - PLACE_TUCK_DIST
+            tuck = obs["eef"].copy()
+            tuck[:3, 3] += toward_base(obs) * pull
+            self.progress["_target"] = tuck
+            self.move_to(tuck, GRIPPER_CLOSE)
+            tucked = round(pull, 4)
+            obs = self.world.observe()
+        nav_fn = getattr(self.world, "navigation_goal", None)
+        nav_goal = nav_fn(("object", receptacle)) if nav_fn is not None else None
+        nav_log = None
+        if nav_goal is not None:
+            al = self.align(nav_goal)
+            nav_log = self._compact_align(al)
+            obs = self.world.observe()
+            ok2, rel2 = self._place_in_reach(obs, target_xy, recep_top, tight=False)
+            if ok2 and al.get("skipped") != "goal_blocked":
+                return {"method": "nav_goal", "rel": rel2, "tucked": tucked, "align": nav_log}
+        # Fallback: search a ring of stances facing the receptacle, checking base clearance and rays.
+        here = obs["base"][:3, 3]
+        cands = []
+        n_ang = int(round(2 * math.pi / PLACE_STANCE_YAW_STEP))
+        for k in range(n_ang):
+            yaw = k * PLACE_STANCE_YAW_STEP
+            out = np.array([math.cos(yaw), math.sin(yaw), 0.0])
+            for r in PLACE_STANCE_R:
+                where = pose([float(target_xy[0]) + r * out[0], float(target_xy[1]) + r * out[1], float(here[2])],
+                             rot_z(yaw + math.pi))
+                cands.append((r, out, where))
+        goals = [align_goal(np.eye(4), c[2], obs["base"], obs["mobile"]) for c in cands]
+        grid = None
+        obstacles = getattr(self.world, "obstacles", None)
+        if obstacles is not None:
+            shape_of = getattr(self.world, "base_shape", None)
+            shape = shape_of() if shape_of is not None else bp.BaseShape()
+            start = np.asarray(obs["mobile"][:2], dtype=float)
+            kept, thin = [], []
+            for nm, poly in obstacles():
+                if not bp.point_in_polygon(start, poly):
+                    kept.append(poly)
+                    thin.append("door" in str(nm).lower())
+            if kept:
+                grid = bp.NavGrid(kept, extra_points=[start] + [g[:2] for g in goals], thin=thin, shape=shape)
+        ray = getattr(self.world, "ray_hit", None)
+        ray_pt = np.array([float(target_xy[0]), float(target_xy[1]), float(recep_top) + PLACE_ABOVE])
+        tried, clear_base, clear_ray, best = 0, 0, 0, None
+        for (r, out, _), goal in zip(cands, goals):
+            tried += 1
+            if grid is not None and grid.clearance(goal) < bp.HARD_GAP:
+                continue
+            clear_base += 1
+            r_clear = True
+            if ray is not None:
+                try:
+                    r_clear = ray(receptacle, [ray_pt], out, max(0.05, r - PICK_STANCE_SHORT)) is None
+                except Exception:
+                    r_clear = True
+            if r_clear:
+                clear_ray += 1
+            drive = math.hypot(goal[0] - obs["mobile"][0], goal[1] - obs["mobile"][1]) \
+                + 0.2 * abs(wrap(goal[2] - obs["mobile"][2]))
+            key = (0 if r_clear else 1, round(drive, 6), abs(r - PLACE_STANCE_R[1]))
+            if best is None or key < best[0]:
+                best = (key, goal, r, r_clear)
+        if best is None:
+            return {"method": "ring", "skipped": "none_clear", "tried": tried, "clear": clear_base,
+                    "tucked": tucked, **({"nav_align": nav_log} if nav_log is not None else {})}
+        _, goal, r, r_clear = best
+        al = self.align(goal)
+        obs = self.world.observe()
+        _, rel2 = self._place_in_reach(obs, target_xy, recep_top, tight=False)
+        return {"method": "ring", "tried": tried, "clear": clear_base, "ray_clear": clear_ray,
+                "used_ray_clear": r_clear, "distance": round(r, 3), "rel": rel2, "tucked": tucked,
+                "align": self._compact_align(al), **({"nav_align": nav_log} if nav_log is not None else {})}
+
+    def try_scripted_place(self, target, receptacle, step):
+        """Carry a held object above ``receptacle``, lower it keeping its orientation, release, and
+        retreat. Returns None (falling back to ``object_path``) when either bounding box is absent."""
+        box_fn = getattr(self.world, "object_box", None)
+        if box_fn is None:
+            return None
+        obj_box, recep_box = box_fn(target), box_fn(receptacle)
+        if obj_box is None or recep_box is None:
+            return None
+        self.cap += PLACE_STEPS
+        start = self.steps
+        obs = self.world.observe()
+        obj_corners, recep_corners = box_corners(*obj_box), box_corners(*recep_box)
+        recep_top = float(recep_corners[:, 2].max())
+        other_boxes = [(n, box_corners(*b)) for n in obs["objects"] if n not in (target, receptacle)
+                       for b in [box_fn(n)] if b is not None]
+        occ = occupying_objects(recep_corners, other_boxes)
+        target_xy, spot_uv = scripted_place_spot(recep_corners, obs["objects"][receptacle][:3, 3],
+                                                 obj_corners, obs["objects"][target][:3, 3], occ)
+        info = {"place": "scripted", "target": target, "receptacle": receptacle,
+                "occupying": [o[0] for o in occ], "place_xy": [round(float(v), 4) for v in target_xy],
+                "place_offset": [round(float(v), 4) for v in spot_uv], "recep_top": round(recep_top, 4)}
+        self.progress = {"phase": "track", "kind": PLACE, "frames": step.end - step.start,
+                         "_start": start, **info}
+
+        # 1. If trapped under a shelf or counter overhang, pull horizontally back toward the base.
+        ceiling_fn = getattr(self.world, "ceiling", None)
+        if ceiling_fn is not None:
+            retracted, last_hit = 0.0, None
+            n_ret = int(round(PLACE_RETRACT_MAX / PLACE_RETRACT_STEP))
+            for _ in range(n_ret):
+                obs = self.world.observe()
+                cur_box = box_fn(target)
+                if cur_box is None:
+                    break
+                oc = box_corners(*cur_box)
+                o_top = np.array([oc[:, 0].mean(), oc[:, 1].mean(), float(oc[:, 2].max())])
+                try:
+                    hit_e = ceiling_fn(target, [obs["eef"][:3, 3]], PLACE_RETRACT_CEIL)
+                    hit_o = ceiling_fn(target, [o_top], PLACE_RETRACT_CEIL + 0.03)
+                except Exception:
+                    hit_e = hit_o = None
+                hit = hit_e or hit_o
+                if hit is None:
+                    break
+                last_hit = hit
+                eef_rel = inverse(obs["base"]) @ obs["eef"]
+                if math.hypot(float(eef_rel[0, 3]), float(eef_rel[1, 3])) <= DOOR_REACH_MIN + PLACE_RETRACT_STEP:
+                    break
+                back = obs["eef"].copy()
+                back[:3, 3] += toward_base(obs) * PLACE_RETRACT_STEP
+                self.progress["_target"] = back
+                self.move_to(back, GRIPPER_CLOSE)
+                retracted += PLACE_RETRACT_STEP
+            if retracted > 0.0:
+                info["retract"] = {"ceiling": last_hit[0], "clearance": round(float(last_hit[1]), 4),
+                                   "distance": round(retracted, 4)}
+                self.progress["retract"] = info["retract"]
+
+        # 2. Lift clear of drawers/counters (or lower from a high cabinet before a long drive).
+        obs = self.world.observe()
+        cur_box = box_fn(target)
+        if cur_box is not None:
+            oc = box_corners(*cur_box)
+            obj_bottom = float(oc[:, 2].min())
+            safe_bottom = recep_top + PLACE_ABOVE
+            in_reach_now, _ = self._place_in_reach(obs, target_xy, recep_top, tight=True)
+            dz = 0.0
+            if obj_bottom < safe_bottom - 0.01:
+                dz = safe_bottom - obj_bottom
+                if ceiling_fn is not None:
+                    try:
+                        hit = ceiling_fn(target, [obs["eef"][:3, 3]], GRASP_HEADROOM_PROBE)
+                    except Exception:
+                        hit = None
+                    if hit is not None:
+                        dz = min(dz, max(0.0, float(hit[1]) - PLACE_CEIL_MARGIN))
+            elif self.align_base and not in_reach_now and obj_bottom > safe_bottom + 0.10:
+                # Carrying from an upper cabinet across the kitchen: lower below open wall-cabinet doors,
+                # stopping above anything directly underneath the held object.
+                dz = safe_bottom - obj_bottom
+                ray_fn = getattr(self.world, "ray_hit", None)
+                if ray_fn is not None:
+                    o_bot = np.array([oc[:, 0].mean(), oc[:, 1].mean(), obj_bottom])
+                    try:
+                        below = ray_fn(target, [o_bot], (0.0, 0.0, -1.0), abs(dz) + 0.04)
+                    except Exception:
+                        below = None
+                    if below is not None:
+                        dz = -max(0.0, float(below[1]) - 0.04)
+            if abs(dz) > 0.01:
+                moved = obs["eef"].copy()
+                moved[2, 3] += dz
+                self.progress["_target"] = moved
+                self.move_to(moved, GRIPPER_CLOSE)
+                info["lift"] = round(float(dz), 4)
+                self.progress["lift"] = info["lift"]
+
+        # 3. Position the base in reach of the receptacle.
+        info["place_stance"] = self.place_stance(receptacle, target_xy, recep_top)
+        self.progress["place_stance"] = info["place_stance"]
+
+        # 4. Re-read live poses after lift/drive, transit above, lower, open, and retreat.
+        obs = self.world.observe()
+        obj_box, recep_box = box_fn(target), box_fn(receptacle)
+        if obj_box is not None and recep_box is not None:
+            obj_corners, recep_corners = box_corners(*obj_box), box_corners(*recep_box)
+            recep_top = float(recep_corners[:, 2].max())
+            other_boxes = [(n, box_corners(*b)) for n in obs["objects"] if n not in (target, receptacle)
+                           for b in [box_fn(n)] if b is not None]
+            occ = occupying_objects(recep_corners, other_boxes)
+            target_xy, spot_uv = scripted_place_spot(recep_corners, obs["objects"][receptacle][:3, 3],
+                                                     obj_corners, obs["objects"][target][:3, 3], occ)
+            info.update(occupying=[o[0] for o in occ], place_xy=[round(float(v), 4) for v in target_xy],
+                        place_offset=[round(float(v), 4) for v in spot_uv], recep_top=round(recep_top, 4))
+        ceiling_z, headroom = None, None
+        if ceiling_fn is not None:
+            probe_z = recep_top + 0.02
+            try:
+                hit = ceiling_fn(receptacle, [[float(target_xy[0]), float(target_xy[1]), probe_z]], GRASP_HEADROOM_PROBE)
+            except Exception:
+                hit = None
+            if hit is not None:
+                ceiling_z = probe_z + float(hit[1])
+                headroom = {"body": hit[0], "clearance": round(float(hit[1]), 4)}
+        axes_fn = getattr(self.world, "gripper_axes", None)
+        approach = axes_fn()[0] if axes_fn is not None else None
+        poses = scripted_place_poses(obs["eef"], obj_corners, recep_top, target_xy,
+                                     ceiling_z=ceiling_z, approach=approach)
+        info.update(headroom=headroom, above_z=poses["above_z"], place_z=poses["place_z"],
+                    retreat_dir=poses["retreat_dir"])
+        self.progress.update(info)
+
+        self.progress["_target"] = poses["above"]
+        self.move_to(poses["above"], GRIPPER_CLOSE)
+        info["above_error"] = [round(v, 4) for v in pose_error(self.world.observe()["eef"], poses["above"])]
+        self.progress["above_error"] = info["above_error"]
+
+        self.progress["_target"] = poses["place"]
+        self.move_to(poses["place"], GRIPPER_CLOSE)
+        pos, rot = pose_error(self.world.observe()["eef"], poses["place"])
+        info["place_error"] = [round(pos, 4), round(rot, 4)]
+        if pos >= TRACK_TOL:
+            contacts = getattr(self.world, "robot_contacts", None)
+            if contacts is not None:
+                info["place_contacts"] = contacts()
+        info["holding_before_release"] = world_holding(self.world)
+        self.progress.update(place_error=info["place_error"], holding_before_release=info["holding_before_release"])
+        if "place_contacts" in info:
+            self.progress["place_contacts"] = info["place_contacts"]
+
+        self.hold_gripper(GRIPPER_OPEN, RELEASE_OPEN_STEPS)
+        self.progress["_target"] = poses["retreat"]
+        self.move_to(poses["retreat"], GRIPPER_OPEN)
+        self.progress = None
+        return {"phase": "track", "kind": PLACE, "steps": self.steps - start, "frames": step.end - step.start,
+                **info}
 
     def set_aside(self, tool, board):
         obs = self.world.observe()
