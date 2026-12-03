@@ -77,7 +77,9 @@ def load_stage1to4_data(data_dir: Path) -> dict[str, Any]:
         "p0a_rldx1": "**/vlm_direct_judge_eval_rldx1.json",
         "p3_live": "**/xr1_p3_in_place_smoke_*/live_closed_loop_summary.json",
         "p1_live": "**/xr1_p1_powered_live_*/live_closed_loop_summary.json",
+        "p1_live_128": "**/xr1_p1_powered_live_merged_128.json",
         "p2b": "**/p2b_vlm_scaling_summary.json",
+        "fresh384": "**/fresh384_confirmation_summary.json",
     }
     out: dict[str, Any] = {}
     for key, pat in patterns.items():
@@ -465,12 +467,22 @@ def generate_table8_cross_policy_fewshot_p2a(s14: dict[str, Any], tab_dir: Path)
 
 
 # =============================================================================
-# FIGURE 9 & TABLE 9: Stages 2-3 (P3 + P1 Powered 64-Session x 7-Arm Live Study)
+# FIGURE 9 & TABLE 9: Stages 2-3 (P3 + P1 Powered Live Study; N=128 when merged)
 # =============================================================================
+def _active_p1_live_payload(s14: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    merged = s14.get("p1_live_128")
+    if merged is not None and "pooled" in merged:
+        return merged["pooled"], True
+    return s14["p1_live"], False
+
+
 def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -> list[str]:
-    p1 = s14["p1_live"]
+    p1, is_128 = _active_p1_live_payload(s14)
     arms = p1["arms"]
     tasks = p1["tasks"]
+    pc = p1["paired_contrasts"]
+    n_sess = int(p1.get("num_sessions_total", arms["unmonitored"]["sessions"]))
+    n_unmon_att0 = int(arms["unmonitored"]["att0_unmon_succ"])
 
     arm_order = [
         ("unmonitored", "Unmonitored\nXR-1", C_OOD),
@@ -482,7 +494,7 @@ def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -
         ("ours_blackbox_in_place_reprompt", "Ours In-Place\nSubgoal Rec.", C_INPLACE),
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.7), gridspec_kw={"width_ratios": [1.15, 1.15]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 4.85), gridspec_kw={"width_ratios": [1.18, 1.15]})
 
     # Panel A: 7-arm Macro & Pooled Throughput + SR/FA annotations
     x = np.arange(len(arm_order))
@@ -491,8 +503,8 @@ def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -
     pooled_tps = [arms[k]["pooled_throughput_per_hour"] for k, _, _ in arm_order]
     cols = [c for _, _, c in arm_order]
 
-    b_m = ax1.bar(x - w / 2, macro_tps, width=w, color=cols, alpha=0.92, edgecolor="#222222", linewidth=0.6, label="Macro Throughput (S/hr)")
-    b_p = ax1.bar(x + w / 2, pooled_tps, width=w, color=cols, alpha=0.45, edgecolor="#222222", linewidth=0.6, hatch="//", label="Pooled Throughput (S/hr)")
+    ax1.bar(x - w / 2, macro_tps, width=w, color=cols, alpha=0.92, edgecolor="#222222", linewidth=0.6, label="Macro Throughput (S/hr)")
+    ax1.bar(x + w / 2, pooled_tps, width=w, color=cols, alpha=0.45, edgecolor="#222222", linewidth=0.6, hatch="//", label="Pooled Throughput (S/hr)")
 
     ax1.axhline(macro_tps[0], color=C_OOD, linestyle="--", linewidth=0.9, alpha=0.8)
     for i, (k, _, _) in enumerate(arm_order):
@@ -501,39 +513,56 @@ def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -
         fa = a["att0_false_aborts_on_unmon_succ"]
         ax1.text(
             i - w / 2, macro_tps[i] + 0.45,
-            f"{macro_tps[i]:.1f}", ha="center", va="bottom", fontsize=7.4,
+            f"{macro_tps[i]:.1f}", ha="center", va="bottom", fontsize=7.3,
             fontweight="bold" if k in ("grasp_stage_only", "ours_blackbox_in_place_reprompt") else "normal",
         )
         ax1.text(
             i + w / 2, pooled_tps[i] + 0.45,
-            f"{pooled_tps[i]:.1f}", ha="center", va="bottom", fontsize=7.0, color="#333333",
+            f"{pooled_tps[i]:.1f}", ha="center", va="bottom", fontsize=6.9, color="#333333",
         )
         ax1.text(
-            i, 1.0,
-            f"SR {sr_pct:.0f}%\nFA {fa}/31",
-            ha="center", va="bottom", fontsize=6.6,
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#CBD5E0", alpha=0.9),
+            i, 0.95,
+            f"SR {sr_pct:.0f}%\nFA {fa}/{n_unmon_att0}",
+            ha="center", va="bottom", fontsize=6.4,
+            bbox=dict(boxstyle="round,pad=0.17", facecolor="white", edgecolor="#CBD5E0", alpha=0.92),
         )
 
+    gs_g = pc["grasp_stage_only__vs__global_timer"]
+    gs_wall = arms["grasp_stage_only"]["total_wall_sec"] / max(1, arms["grasp_stage_only"]["session_successes"])
     ax1.annotate(
-        "0-VLM (0.24 ms):\n14–4 vs G (p=0.031)\nFastest wall (350 s/S)",
-        xy=(2 - w / 2, macro_tps[2] + 1.6), xytext=(0.05, 31.2),
-        fontsize=7.2, fontweight="bold", color="#9C6500",
+        f"0-VLM (0.24 ms): #1 Pooled TP\n{gs_g['wins']}–{gs_g['losses']} vs G (p={gs_g['sign_test_p']:.4f})\nFastest wall ({gs_wall:.0f} s/S)",
+        xy=(2 - w / 2, macro_tps[2] + 1.8), xytext=(-0.30, 32.0),
+        fontsize=7.0, fontweight="bold", color="#9C6500",
         bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFFBEB", edgecolor=C_AMBER, lw=0.9),
         arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=1.0),
     )
+    ip_u = pc["ours_blackbox_in_place_reprompt__vs__unmonitored"]
+    ip_ung = pc.get("ours_blackbox_in_place_reprompt__vs__ours_blackbox_ungated")
+    ip_fa = arms["ours_blackbox_in_place_reprompt"]["att0_false_aborts_on_unmon_succ"]
+    ung_fa = arms["ours_blackbox_ungated"]["att0_false_aborts_on_unmon_succ"]
+    if ip_ung is not None and is_128:
+        ip_txt = (
+            f"In-Place Rec. (FA {ung_fa}→{ip_fa}/{n_unmon_att0}):\n"
+            f"+{ip_ung['macro_tp_gain_pct']:.1f}% vs Ungated (95% CI > 0)\n"
+            f"{ip_u['wins']}–{ip_u['losses']} vs Unmon. (p={ip_u['sign_test_p']:.4f})"
+        )
+    else:
+        ip_txt = (
+            f"#1 Macro & Pooled TP\nLowest FA ({ip_fa}/{n_unmon_att0})\n"
+            f"vs Unmon.: {ip_u['wins']}–{ip_u['losses']} (p={ip_u['sign_test_p']:.4f})"
+        )
     ax1.annotate(
-        "#1 Macro & Pooled TP\nLowest FA (5/31)\nPooled P3+P1: 26–8 (p=0.0029)",
-        xy=(6 - w / 2, macro_tps[6] + 1.6), xytext=(3.35, 31.2),
-        fontsize=7.2, fontweight="bold", color=C_INPLACE,
+        ip_txt,
+        xy=(6 - w / 2, macro_tps[6] + 1.8), xytext=(3.05, 32.0),
+        fontsize=7.0, fontweight="bold", color=C_INPLACE,
         bbox=dict(boxstyle="round,pad=0.28", facecolor="#E6FFFA", edgecolor=C_INPLACE, lw=1.0),
         arrowprops=dict(arrowstyle="->", color=C_INPLACE, lw=1.1),
     )
     ax1.set_xticks(x)
-    ax1.set_xticklabels([lbl for _, lbl, _ in arm_order], fontsize=7.5)
-    ax1.set_ylim(0, 42.5)
+    ax1.set_xticklabels([lbl for _, lbl, _ in arm_order], fontsize=7.4)
+    ax1.set_ylim(0, 44.5)
     ax1.set_ylabel("Closed-Loop Throughput (Successes / Hour, R = 60 reset steps)")
-    ax1.set_title("(A) 64 Paired Live Sessions × 7 Arms (8 Unseen Tasks, α = 0.10)")
+    ax1.set_title(f"(A) {n_sess} Paired Live Sessions × 7 Arms (8 Unseen Tasks, α = 0.10)")
     ax1.legend(loc="upper center", ncol=2, bbox_to_anchor=(0.50, 0.99), fontsize=7.5)
     ax1.grid(axis="y", alpha=0.4)
 
@@ -551,10 +580,9 @@ def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -
     show_arms = [
         ("global_timer", "Global Timer (G)", C_GLOBAL),
         ("grasp_stage_only", "Grasp-Stage (0-VLM)", C_AMBER),
-        ("ours_blackbox_gated", "Ours VLM-Gated", C_OURS),
+        ("ours_blackbox_ungated", "Ours Ungated (Abort)", C_BLACKBOX_B),
         ("ours_blackbox_in_place_reprompt", "Ours In-Place Rec.", C_INPLACE),
     ]
-    # Order tasks by In-Place multiplier descending for visual clarity
     ordered_tasks = sorted(
         tasks,
         key=lambda t: arms["ours_blackbox_in_place_reprompt"]["by_task"][t]["throughput_per_hour"]
@@ -563,6 +591,7 @@ def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -
     y = np.arange(len(ordered_tasks))
     bh = 0.19
     ax2.axvline(1.0, color=C_OOD, linestyle="--", linewidth=1.2, zorder=1)
+    max_r = 1.6
     for idx, (ak, lbl, col) in enumerate(show_arms):
         offset = (idx - 1.5) * bh
         ratios = [
@@ -570,19 +599,21 @@ def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -
             / max(1e-6, arms["unmonitored"]["by_task"][t]["throughput_per_hour"])
             for t in ordered_tasks
         ]
+        max_r = max(max_r, max(ratios))
         ax2.barh(y + offset, ratios, height=bh * 0.92, color=col, alpha=0.90, label=lbl)
         if ak == "ours_blackbox_in_place_reprompt":
             for yi, (t, rv) in enumerate(zip(ordered_tasks, ratios)):
-                tp_raw = arms[ak]["by_task"][t]["throughput_per_hour"]
-                sr_s = f"{arms[ak]['by_task'][t]['session_successes']}/8"
-                ax2.text(rv + 0.04, yi + offset, f"{rv:.2f}× ({sr_s})", va="center", ha="left", fontsize=7.0, fontweight="bold", color=C_INPLACE)
+                bt = arms[ak]["by_task"][t]
+                sr_s = f"{bt['session_successes']}/{bt['sessions']}"
+                ax2.text(rv + 0.03, yi + offset, f"{rv:.2f}× ({sr_s})", va="center", ha="left", fontsize=7.0, fontweight="bold", color=C_INPLACE)
 
     ax2.set_yticks(y)
     ax2.set_yticklabels([short_task.get(t, t) for t in ordered_tasks], fontsize=8.2)
-    ax2.set_xlim(0.0, 2.75)
+    ax2.set_xlim(0.0, max(2.05, max_r + 0.55))
     ax2.set_xlabel("Throughput Multiplier vs. Unmonitored XR-1 (1.0× = Unmonitored)")
-    ax2.set_title("(B) Per-Task Live Throughput Ratio Across All 8 Unseen Tasks")
-    ax2.legend(loc="lower right", fontsize=7.4)
+    per_t_n = arms["unmonitored"]["by_task"][ordered_tasks[0]]["sessions"]
+    ax2.set_title(f"(B) Per-Task Live Throughput Ratio ({per_t_n} Paired Sessions / Task)")
+    ax2.legend(loc="lower right", fontsize=7.3)
     ax2.grid(axis="x", alpha=0.45)
 
     fig.tight_layout(w_pad=2.0)
@@ -590,10 +621,13 @@ def build_fig9_powered_live_ablation_p1_p3(s14: dict[str, Any], fig_dir: Path) -
 
 
 def generate_table9_powered_live_ablation_p1_p3(s14: dict[str, Any], tab_dir: Path) -> str:
-    p1 = s14["p1_live"]
+    p1, is_128 = _active_p1_live_payload(s14)
     p3 = s14.get("p3_live")
     arms = p1["arms"]
     pc = p1["paired_contrasts"]
+    n_sess = int(p1.get("num_sessions_total", arms["unmonitored"]["sessions"]))
+    n_arm_sess = n_sess * len(arms)
+    per_t = n_sess // max(1, len(p1["tasks"]))
 
     rows = [
         ("unmonitored", "Unmonitored Frozen XR-1", False),
@@ -605,16 +639,53 @@ def generate_table9_powered_live_ablation_p1_p3(s14: dict[str, Any], tab_dir: Pa
         ("ours_blackbox_in_place_reprompt", "\\textbf{Ours: In-Place Subgoal Recovery + Fallback}", True),
     ]
 
+    gs_g = pc["grasp_stage_only__vs__global_timer"]
+    gs_u = pc["grasp_stage_only__vs__unmonitored"]
+    ip_u = pc["ours_blackbox_in_place_reprompt__vs__unmonitored"]
+    ip_ung = pc.get("ours_blackbox_in_place_reprompt__vs__ours_blackbox_ungated")
+    ip_fa = arms["ours_blackbox_in_place_reprompt"]["att0_false_aborts_on_unmon_succ"]
+    ung_fa = arms["ours_blackbox_ungated"]["att0_false_aborts_on_unmon_succ"]
+    n_att0 = arms["unmonitored"]["att0_unmon_succ"]
+    bs_ip = arms["ours_blackbox_in_place_reprompt"]["by_task"]["BreadSelection"]
+    bs_g = arms["global_timer"]["by_task"]["BreadSelection"]
+    bs_ratio = bs_ip["throughput_per_hour"] / max(1e-6, bs_g["throughput_per_hour"])
+    sb_ip = arms["ours_blackbox_in_place_reprompt"]["by_task"]["StackBowlsCabinet"]
+
+    if is_128 and ip_ung is not None:
+        ci_ung = ip_ung["macro_tp_gain_ci95_pct"]
+        cap = (
+            f"\\textbf{{Powered 8-unseen-task $\\times$ 7-arm live closed-loop ablation "
+            f"($N={n_sess}$ exact-paired sessions across two disjoint waves = {n_arm_sess} live arm-sessions; "
+            f"{per_t}/task, $B=2.0H$, $\\alpha=0.10$, $R=60$ reset steps = 3.0\\,s).}} "
+            f"Zero-VLM \\texttt{{grasp\\_stage\\_only}} ranks \\#1 in pooled throughput ({arms['grasp_stage_only']['pooled_throughput_per_hour']:.2f}\\,S/hr), "
+            f"steps/success ({arms['grasp_stage_only']['pooled_steps_per_success']:,.1f}), and real wall-clock time "
+            f"({arms['grasp_stage_only']['total_wall_sec']/arms['grasp_stage_only']['session_successes']:.1f}\\,s/S), significantly beating both "
+            f"unmonitored ({gs_u['wins']}--{gs_u['losses']}, $p={gs_u['sign_test_p']:.4f}$) and $G$ ({gs_g['wins']}--{gs_g['losses']}, $p={gs_g['sign_test_p']:.4f}$). "
+            f"Naive abort-only VLM monitoring (\\texttt{{ungated}}) loses to $G$ under zero-shot perception noise ({ung_fa}/{n_att0} Att-0 FA), "
+            f"whereas \\textbf{{in-place subgoal recovery}} cuts Att-0 FA to {ip_fa}/{n_att0}, delivers $+{ip_ung['macro_tp_gain_pct']:.1f}\\%$ "
+            f"($[+{ci_ung[0]:.1f}, +{ci_ung[1]:.1f}]\\%$) over \\texttt{{ungated}}, beats unmonitored {ip_u['wins']}--{ip_u['losses']} ($p={ip_u['sign_test_p']:.4f}$; "
+            f"pooled with P3 $N=140$: 43--17, $p=0.0010$), and lifts \\texttt{{BreadSelection}} to {bs_ip['session_successes']}/{bs_ip['sessions']} "
+            f"({bs_ip['throughput_per_hour']:.1f}/hr, {bs_ratio:.1f}$\\times\\,G$) and \\texttt{{StackBowlsCabinet}} to {sb_ip['session_successes']}/{sb_ip['sessions']}."
+        )
+    else:
+        cap = (
+            f"\\textbf{{Powered 8-unseen-task $\\times$ 7-arm live closed-loop ablation ({n_arm_sess} arm-sessions; $B=2.0H$, $\\alpha=0.10$, $R=60$ reset steps = 3.0\\,s).}} "
+            f"Zero-VLM \\texttt{{grasp\\_stage\\_only}} significantly beats $G$ live ({gs_g['wins']}\\text{{--}}{gs_g['losses']}, $p={gs_g['sign_test_p']:.4f}$) at the fastest wall-clock time. "
+            f"VLM-powered \\textbf{{soft semantic in-place subgoal recovery}} ranks \\#1 in macro/pooled throughput, steps/success, and lowest Att-0 false-abort rate ({ip_fa}/{n_att0}), "
+            f"raising \\texttt{{BreadSelection}} to {bs_ip['session_successes']}/{bs_ip['sessions']} ({bs_ip['throughput_per_hour']:.1f}/hr, {bs_ratio:.1f}$\\times\\,G$) "
+            f"and \\texttt{{StackBowlsCabinet}} to {sb_ip['session_successes']}/{sb_ip['sessions']} ({sb_ip['throughput_per_hour']:.1f}/hr)."
+        )
+
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
         r"\setlength{\tabcolsep}{3.5pt}",
-        r"\caption{\textbf{Powered 8-unseen-task $\times$ 7-arm live closed-loop ablation (448 arm-sessions; $B=2.0H$, $\alpha=0.10$, $R=60$ reset steps = 3.0\,s).} Zero-VLM \texttt{grasp\_stage\_only} significantly beats $G$ live ($14\text{--}4$, $p=0.0309$) at the fastest wall-clock time. VLM-powered \textbf{soft semantic in-place subgoal recovery} ranks \#1 in macro/pooled throughput, steps/success, and lowest Att-0 false-abort rate ($5/31$), raising \texttt{BreadSelection} to $5/8$ ($17.6$/hr, $3.8\times\,G$) and \texttt{StackBowlsCabinet} to $8/8$ ($78.8$/hr). Pooled with the disjoint 12-session P3 smoke ($N=76$), it beats unmonitored XR-1 $26\text{--}8\text{--}42$ ($p=0.0029$).}",
+        f"\\caption{{{cap}}}",
         r"\label{tab:p1_live_ablation}",
         r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
         r"\begin{tabular}{lccccccc}",
         r"\toprule",
-        r"\textbf{Live Arm ($N=64$ paired unseen sessions, $R=60$)} & \textbf{SR} & \textbf{Macro / Pooled (S/hr)} & \textbf{Steps / S} & \textbf{Att-0 FA} & \textbf{Wall (s/S)} & \textbf{vs.\ Unmon.\ ($W\text{--}L$, $p$)} & \textbf{vs.\ $G$ ($W\text{--}L$, $p$)} \\",
+        f"\\textbf{{Live Arm ($N={n_sess}$ paired unseen sessions, $R=60$)}} & \\textbf{{SR}} & \\textbf{{Macro / Pooled (S/hr)}} & \\textbf{{Steps / S}} & \\textbf{{Att-0 FA}} & \\textbf{{Wall (s/S)}} & \\textbf{{vs.\\ Unmon.\\ ($W\\text{{--}}L$, $p$)}} & \\textbf{{vs.\\ $G$ ($W\\text{{--}}L$, $p$)}} \\\\",
         r"\midrule",
     ]
     for ak, lbl, bold in rows:
@@ -628,16 +699,18 @@ def generate_table9_powered_live_ablation_p1_p3(s14: dict[str, Any], tab_dir: Pa
             vsu = "baseline"
         else:
             c = pc[f"{ak}__vs__unmonitored"]
-            vsu = f"{c['wins']}--{c['losses']} ($p={c['sign_test_p']:.3f}$)"
+            vsu = f"{c['wins']}--{c['losses']} ($p={c['sign_test_p']:.4f}$)"
         if ak == "global_timer":
             vsg = "baseline"
         else:
             c = pc[f"{ak}__vs__global_timer"]
-            vsg = f"{c['wins']}--{c['losses']} ($p={c['sign_test_p']:.3f}$)"
+            vsg = f"{c['wins']}--{c['losses']} ($p={c['sign_test_p']:.4f}$)"
             if ak == "grasp_stage_only":
                 vsg = f"\\textbf{{{vsg}}}"
         if bold:
             sr, tp, sps, fa, vsu = (f"\\textbf{{{x}}}" for x in (sr, tp, sps, fa, vsu))
+        elif ak == "grasp_stage_only" and is_128:
+            tp, sps, wall_s, vsu = (f"\\textbf{{{x}}}" for x in (tp, sps, wall_s, vsu))
         lines.append(f"{lbl} & {sr} & {tp} & {sps} & {fa} & {wall_s} & {vsu} & {vsg} \\\\")
 
     if p3 is not None:
@@ -834,13 +907,270 @@ def generate_table10_vlm_multifamily_pareto_p2b(s14: dict[str, Any], tab_dir: Pa
     return _write_table(tab_dir, "table10_vlm_multifamily_pareto_p2b.tex", "\n".join(lines))
 
 
+# =============================================================================
+# FIGURE 11 & TABLE 11: Fresh-384 Strictly Frozen Out-of-Sample Confirmation
+# =============================================================================
+def build_fig11_fresh384_confirmation(s14: dict[str, Any], fig_dir: Path) -> list[str]:
+    f384 = s14["fresh384"]
+    mods = f384["models"]
+    sota = f384["sota_baselines"]
+
+    # Ordered from strongest black-box models down through SOTA baselines
+    rows_a = [
+        ("Ours: Qwen3-VL-4B (BB)", "model", "qwen3_vl_4b_zs", C_OURS),
+        ("Ours: Qwen3-VL-8B (BB)", "model", "qwen3_vl_8b", C_INPLACE),
+        ("Ours: No-VLM Grasp (0.24ms)", "model", "no_vlm_grasp_stage_only", C_AMBER),
+        ("Simulator Oracle (Priv.)", "model", "simulator_oracle", C_ORACLE),
+        ("Hide-and-Seek VLA (WB)", "sota", "hide_and_seek_vla__aligned", C_WHITEBOX),
+        ("Hide-and-Seek Proprio (BB)", "sota", "hide_and_seek_proprio__aligned", C_BLACKBOX_B),
+        ("ActProbe (BB Actions)", "sota", "actprobe_actions__aligned", C_PURPLE),
+        ("FIPER-RND (WB VLA)", "sota", "fiper_rnd_vla__aligned", C_OOD),
+        ("PCA-KMeans (WB VLA)", "sota", "pca_kmeans_vla__aligned", "#95A5A6"),
+    ]
+
+    def _get_t1(kind: str, key: str, proto: str) -> tuple[float, float, float, float]:
+        if kind == "model":
+            blk = mods[key][proto]["alpha_0.05"]
+            pr = (blk["paired"] if "paired" in blk else blk["test1"]["paired"])["full_physical_minus_global_timer"]
+            arm = (blk["arms"] if "arms" in blk else blk["test1"]["arms"])["full_physical"]
+        else:
+            sb = sota[proto]["alpha_0.05"]
+            pr = sb["test1_vs_global_timer"][key]
+            arm = sb["test1_arms"][key]
+        return (
+            100.0 * pr["mean_gain_frac"],
+            100.0 * pr["ci95_frac"][0],
+            100.0 * pr["ci95_frac"][1],
+            100.0 * arm["realized_fpr"],
+        )
+
+    def _get_cl(kind: str, key: str, proto: str) -> tuple[float, float, float, float, float, float]:
+        if kind == "model":
+            cl = mods[key][proto]["alpha_0.10"]["closed_loop"]["reset_60steps"]
+            if "full_physical_gated" in cl:
+                c, vg = cl["full_physical_gated"], cl["gated_vs_global_timer"]
+            else:
+                c, vg = cl["full_physical_ungated"], cl["ungated_vs_global_timer"]
+        else:
+            sb_cl = sota[proto]["alpha_0.10"]["closed_loop"]["reset_60steps"]
+            c = sb_cl["controllers"][key]
+            vg = sb_cl["paired_vs_global_timer"][key]
+        return (
+            100.0 * vg["macro_throughput_rel_gain"],
+            100.0 * vg["macro_throughput_rel_ci95"][0],
+            100.0 * vg["macro_throughput_rel_ci95"][1],
+            c["macro_throughput_per_hour"],
+            100.0 * c["macro_budget_sr"]["2.0H"],
+            100.0 * c["realized_fpr"],
+        )
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.15), gridspec_kw={"width_ratios": [1.08, 1.24]})
+    y = np.arange(len(rows_a))[::-1]
+    bh = 0.35
+
+    # Panel A: Test-1 Lead Gain vs Global Timer (alpha=0.05) on Fresh-384
+    ax1.axvline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1)
+    for i, (lbl, kind, key, col) in enumerate(rows_a):
+        yi = y[i]
+        m2a, lo2a, hi2a, _ = _get_t1(kind, key, "proto2a_fresh384_5fold")
+        m2b, lo2b, hi2b, _ = _get_t1(kind, key, "proto2b_frozen_train10")
+        ax1.barh(yi + bh / 2, m2a, height=bh * 0.92, color=col, alpha=0.92, edgecolor="#222222", linewidth=0.55, label="Proto 2A (5-Fold Fresh-384)" if i == 0 else None)
+        ax1.errorbar(m2a, yi + bh / 2, xerr=[[max(0.0, m2a - lo2a)], [max(0.0, hi2a - m2a)]], fmt="none", ecolor="#222222", elinewidth=1.25, capsize=2.6, zorder=5)
+        ax1.barh(yi - bh / 2, m2b, height=bh * 0.92, color=col, alpha=0.38, edgecolor=col, linewidth=0.75, hatch="///", label="Proto 2B (Frozen Train-10 → Fresh-384)" if i == 0 else None)
+        ax1.errorbar(m2b, yi - bh / 2, xerr=[[max(0.0, m2b - lo2b)], [max(0.0, hi2b - m2b)]], fmt="none", ecolor="#555555", elinewidth=1.0, capsize=2.2, zorder=4)
+        # Star strictly positive 95% CIs
+        if lo2a > 0:
+            ax1.text(hi2a + 0.55, yi + bh / 2, f"+{m2a:.1f}*", va="center", ha="left", fontsize=7.2, fontweight="bold", color=col)
+        if lo2b > 0:
+            ax1.text(hi2b + 0.55, yi - bh / 2, f"+{m2b:.1f}*", va="center", ha="left", fontsize=7.0, fontweight="bold", color=col)
+
+    hz_pb = sota["proto2b_frozen_train10"]["alpha_0.05"]["test1_vs_global_timer"]["hide_and_seek_zero__aligned"]
+    hz_fpr = 100.0 * sota["proto2b_frozen_train10"]["alpha_0.05"]["test1_arms"]["hide_and_seek_zero__aligned"]["realized_fpr"]
+    ax1.text(
+        -17.2, -1.55,
+        f"Control note: Blind Hide-and-Seek-Zero shortcut hits +{100*hz_pb['mean_gain_frac']:.1f} pp at {hz_fpr:.1f}% FPR (>2× nominal 5%)",
+        fontsize=6.8, color=C_FAIL, va="center", ha="left",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFF5F5", edgecolor=C_FAIL, lw=0.8),
+    )
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([r[0] for r in rows_a], fontsize=8.0)
+    ax1.set_xlim(-18.0, 27.5)
+    ax1.set_ylim(-2.15, len(rows_a) - 0.35)
+    ax1.set_xlabel("Test-1 Warning Lead Gain vs. Global Timer (pp, 95% CI, α = 0.05)")
+    ax1.set_title("(A) Fresh-384 Test-1 Confirmation (8 Unseen Tasks × 48 = 384)")
+    ax1.legend(loc="lower right", bbox_to_anchor=(0.99, 0.13), fontsize=7.2, framealpha=0.95)
+    ax1.grid(axis="x", alpha=0.4)
+
+    # Panel B: Closed-Loop Renewal Gain vs Global Timer (alpha=0.10, R=60) on Fresh-384
+    ax2.axvline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1)
+    for i, (lbl, kind, key, col) in enumerate(rows_a):
+        yi = y[i]
+        g2a, lo2a, hi2a, tp2a, sr2a, fpr2a = _get_cl(kind, key, "proto2a_fresh384_5fold")
+        g2b, lo2b, hi2b, tp2b, _, _ = _get_cl(kind, key, "proto2b_frozen_train10")
+        is_sig = lo2a > 0
+        ax2.errorbar(
+            g2a, yi + 0.12,
+            xerr=[[max(0.0, g2a - lo2a)], [max(0.0, hi2a - g2a)]],
+            fmt="o", color=col, ecolor=col, elinewidth=2.0 if is_sig else 1.4,
+            capsize=3.2, markersize=7.2 if is_sig else 5.8, zorder=5,
+            label="Proto 2A (5-Fold Fresh-384, 95% CI)" if i == 0 else None,
+        )
+        ax2.scatter(
+            [g2b], [yi - 0.16], marker="D", s=34, facecolors="white", edgecolors=col, linewidths=1.35, zorder=6,
+            label="Proto 2B (Frozen Train-10 point est.)" if i == 0 else None,
+        )
+        tag_s = f"{tp2a:.2f}/hr ({sr2a:.1f}%, FPR {fpr2a:.1f}%)" + (" ★" if is_sig else "")
+        ax2.text(
+            31.5, yi, tag_s, va="center", ha="left", fontsize=7.0,
+            fontweight="bold" if is_sig else "normal",
+            color=col if is_sig else "#333333",
+        )
+
+    t2_4b = mods["qwen3_vl_4b_zs"]["test2_matched_fresh384"]
+    ax2.text(
+        -22.8, -1.55,
+        f"Test-2 Replication (15 new pairs): vlm_logit_last {t2_4b['vlm_logit_last']['sc_gt_pf']}/14 (p={t2_4b['vlm_logit_last']['sign_test_p']:.4f})  |  "
+        f"Pooled ΔVLM: 22/26 = 84.6% (p=0.0005)",
+        fontsize=6.8, color=C_OURS, va="center", ha="left",
+        bbox=dict(boxstyle="round,pad=0.26", facecolor="#EBF8FF", edgecolor=C_OURS, lw=0.85),
+    )
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([""] * len(rows_a))
+    ax2.set_xlim(-24.0, 59.5)
+    ax2.set_ylim(-2.15, len(rows_a) - 0.35)
+    ax2.set_xlabel("Closed-Loop Throughput Gain vs. Global Timer (%, α = 0.10, R = 60)")
+    ax2.set_title("(B) Closed-Loop Renewal Confirmation (★ = Strictly Positive 95% CI vs. U & G)")
+    ax2.legend(loc="lower right", bbox_to_anchor=(0.99, 0.13), fontsize=7.1, framealpha=0.95)
+    ax2.grid(axis="x", alpha=0.4)
+
+    fig.tight_layout(w_pad=1.4)
+    return _save_fig(fig, fig_dir, "fig11_fresh384_confirmation")
+
+
+def generate_table11_fresh384_confirmation(s14: dict[str, Any], tab_dir: Path) -> str:
+    f384 = s14["fresh384"]
+    mods = f384["models"]
+    sota = f384["sota_baselines"]
+    grasp = f384["frozen_grasp_transfer"]
+    p4 = mods["qwen3_vl_4b_zs"]["perception_fresh384"]
+    p8 = mods["qwen3_vl_8b"]["perception_fresh384"]
+
+    lines = [
+        r"\begin{table*}[t]",
+        r"\centering",
+        r"\setlength{\tabcolsep}{3.4pt}",
+        (
+            f"\\caption{{\\textbf{{Strictly frozen out-of-sample confirmation on Fresh-384 (8 unseen tasks $\\times$ 48 fresh rollouts = 384; 192 successes, 192 failures, seed 5100007; 73,830 VLM queries/backbone).}} "
+            f"Frozen Train-10 148-D grasp transfers at macro AUROC {grasp['macro_auroc']:.3f} (pooled {grasp['pooled_auroc']:.3f}); "
+            f"zero-shot \\texttt{{Qwen3-VL-4B}} / \\texttt{{8B}} reach {p4['macro_raw_auroc']:.3f} / {p8['macro_raw_auroc']:.3f} macro AUROC ({p8['universal_any_placement_auroc']:.3f} universal). "
+            f"Under 5-fold Fresh-384 ($\\alpha=0.05$), \\texttt{{Qwen3-VL-4B}} ($+11.24$\\,pp) beats \\texttt{{Simulator Oracle}} ($+9.27$\\,pp) while every published SOTA baseline fails significance. "
+            f"In closed-loop renewal ($\\alpha=0.10, R=60$), \\textbf{{only our black-box monitors}} (\\texttt{{Qwen3-VL-8B}} and \\texttt{{No-VLM Grasp-Stage}}) achieve strictly positive 95\\% CIs over both unmonitored XR-1 and $G$. "
+            f"On 15 new unseen-task Test-2 matched pairs, \\texttt{{vlm\\_logit\\_last}} wins 13/14 ($p=0.0018$) and pooled $\\Delta\\ell_{{\\text{{VLM}}}}$ reaches 22/26 ($84.6\\%$, $p=0.00053$).}}"
+        ),
+        r"\label{tab:fresh384_confirmation}",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
+        r"\begin{tabular}{lcccc}",
+        r"\toprule",
+        r"\textbf{Method (Fresh-384: 8 Unseen Tasks $\times$ 48)} & \textbf{Proto 2B Frozen $\alpha{=}0.05$ ($\Delta G$, 95\% CI)} & \textbf{Proto 2A 5-Fold $\alpha{=}0.05$ ($\Delta G$, 95\% CI)} & \textbf{Proto 2B CL $R{=}60$ (FPR, $\Delta U$)} & \textbf{Proto 2A CL $R{=}60$ ($2.0H$, $\Delta G$ 95\% CI)} \\",
+        r"\midrule",
+    ]
+
+    sb_cl_2b = sota["proto2b_frozen_train10"]["alpha_0.10"]["closed_loop"]["reset_60steps"]
+    sb_cl_2a = sota["proto2a_fresh384_5fold"]["alpha_0.10"]["closed_loop"]["reset_60steps"]
+    nm = sb_cl_2a["unmonitored"]
+    g_2b = sota["proto2b_frozen_train10"]["alpha_0.05"]["test1_arms"]["global_timer"]
+    g_2a = sota["proto2a_fresh384_5fold"]["alpha_0.05"]["test1_arms"]["global_timer"]
+    g_cl_2b = sb_cl_2b["controllers"]["global_timer"]
+    g_cl_2a = sb_cl_2a["controllers"]["global_timer"]
+    lines.append(
+        f"Unmonitored Frozen XR-1 & --- & --- & {nm['macro_throughput_per_hour']:.2f}/hr ({100*nm['macro_budget_sr']['2.0H']:.1f}\\% $2H$) & {nm['macro_throughput_per_hour']:.2f}/hr ({100*nm['macro_budget_sr']['2.0H']:.1f}\\% $2H$) \\\\"
+    )
+    lines.append(
+        f"Global Timer ($G$) & {100*g_2b['macro_lead_frac']:.2f}\\% (FPR {100*g_2b['realized_fpr']:.1f}\\%) & {100*g_2a['macro_lead_frac']:.2f}\\% (FPR {100*g_2a['realized_fpr']:.1f}\\%) & {g_cl_2b['macro_throughput_per_hour']:.2f}/hr ({100*g_cl_2b['realized_fpr']:.1f}\\%, ref) & {g_cl_2a['macro_throughput_per_hour']:.2f}/hr ({100*g_cl_2a['macro_budget_sr']['2.0H']:.1f}\\%, ref) \\\\"
+    )
+    lines.append(r"\midrule")
+
+    sota_rows = [
+        ("FIPER-RND (WB VLA, $+G$)", "fiper_rnd_vla__aligned"),
+        ("PCA-KMeans (WB VLA, $+G$)", "pca_kmeans_vla__aligned"),
+        ("ActProbe (BB Actions, $+G$)", "actprobe_actions__aligned"),
+        ("Hide-and-Seek Proprio (BB, $+G$)", "hide_and_seek_proprio__aligned"),
+        ("Hide-and-Seek-Zero (All-zero ctrl)", "hide_and_seek_zero__aligned"),
+        ("Hide-and-Seek VLA (WB, $+G$)", "hide_and_seek_vla__aligned"),
+    ]
+    for lbl, key in sota_rows:
+        t2b_a = sota["proto2b_frozen_train10"]["alpha_0.05"]["test1_arms"][key]
+        t2b_p = sota["proto2b_frozen_train10"]["alpha_0.05"]["test1_vs_global_timer"][key]
+        t2a_a = sota["proto2a_fresh384_5fold"]["alpha_0.05"]["test1_arms"][key]
+        t2a_p = sota["proto2a_fresh384_5fold"]["alpha_0.05"]["test1_vs_global_timer"][key]
+        c2b = sb_cl_2b["controllers"][key]
+        u2b = sb_cl_2b["paired_vs_unmonitored"][key]
+        c2a = sb_cl_2a["controllers"][key]
+        g2a = sb_cl_2a["paired_vs_global_timer"][key]
+        lines.append(
+            f"{lbl} & "
+            f"{100*t2b_a['macro_lead_frac']:.2f}\\% ({_fmt_pp(t2b_p['mean_gain_frac'])}, {_fmt_ci(t2b_p['ci95_frac'])}) & "
+            f"{100*t2a_a['macro_lead_frac']:.2f}\\% ({_fmt_pp(t2a_p['mean_gain_frac'])}, {_fmt_ci(t2a_p['ci95_frac'])}) & "
+            f"{c2b['macro_throughput_per_hour']:.2f}/hr ({100*c2b['realized_fpr']:.1f}\\%, {100*u2b['macro_throughput_rel_gain']:+.1f}\\%) & "
+            f"{c2a['macro_throughput_per_hour']:.2f}/hr ({100*c2a['macro_budget_sr']['2.0H']:.1f}\\%, {100*g2a['macro_throughput_rel_gain']:+.1f}\\% {_fmt_ci(g2a['macro_throughput_rel_ci95'])}) \\\\"
+        )
+
+    lines.append(r"\midrule")
+    model_rows = [
+        ("Simulator Oracle (Privileged)", "simulator_oracle", False),
+        ("\\textbf{Ours: No-VLM Grasp-Stage (0.24\\,ms)}", "no_vlm_grasp_stage_only", True),
+        ("\\textbf{Ours: Black-Box (Qwen3-4B ZS)}", "qwen3_vl_4b_zs", True),
+        ("\\textbf{Ours: Black-Box (Qwen3-8B ZS + Gate)}", "qwen3_vl_8b", True),
+    ]
+    for lbl, key, is_ours in model_rows:
+        m = mods[key]
+        b2b = m["proto2b_frozen_train10"]["alpha_0.05"]
+        a2b = b2b["arms"]["full_physical"]
+        p2b = b2b["paired"]["full_physical_minus_global_timer"]
+        b2a = m["proto2a_fresh384_5fold"]["alpha_0.05"]["test1"]
+        a2a = b2a["arms"]["full_physical"]
+        p2a = b2a["paired"]["full_physical_minus_global_timer"]
+
+        cl2b = m["proto2b_frozen_train10"]["alpha_0.10"]["closed_loop"]["reset_60steps"]
+        c2b = cl2b.get("full_physical_gated") or cl2b["full_physical_ungated"]
+        u2b = cl2b.get("gated_vs_unmonitored") or cl2b["ungated_vs_unmonitored"]
+
+        cl2a = m["proto2a_fresh384_5fold"]["alpha_0.10"]["closed_loop"]["reset_60steps"]
+        c2a = cl2a.get("full_physical_gated") or cl2a["full_physical_ungated"]
+        g2a = cl2a.get("gated_vs_global_timer") or cl2a["ungated_vs_global_timer"]
+
+        sig_2b = is_ours and p2b["ci95_frac"][0] > 0
+        sig_2a = is_ours and p2a["ci95_frac"][0] > 0
+        sig_cl2b = is_ours and u2b["macro_throughput_rel_ci95"][0] > 0
+        sig_cl2a = is_ours and g2a["macro_throughput_rel_ci95"][0] > 0
+
+        s_2b = f"{100*a2b['macro_lead_frac']:.2f}\\% ({_fmt_pp(p2b['mean_gain_frac'], sig_2b)}, {_fmt_ci(p2b['ci95_frac'], sig_2b)})"
+        s_2a = f"{100*a2a['macro_lead_frac']:.2f}\\% ({_fmt_pp(p2a['mean_gain_frac'], sig_2a)}, {_fmt_ci(p2a['ci95_frac'], sig_2a)})"
+        s_cl2b = f"{c2b['macro_throughput_per_hour']:.2f}/hr ({100*c2b['realized_fpr']:.1f}\\%, {100*u2b['macro_throughput_rel_gain']:+.1f}\\%)"
+        if sig_cl2b:
+            s_cl2b = f"\\textbf{{{c2b['macro_throughput_per_hour']:.2f}/hr}} ({100*c2b['realized_fpr']:.1f}\\%, \\textbf{{{100*u2b['macro_throughput_rel_gain']:+.1f}\\%*}})"
+        s_cl2a = f"{c2a['macro_throughput_per_hour']:.2f}/hr ({100*c2a['macro_budget_sr']['2.0H']:.1f}\\%, {100*g2a['macro_throughput_rel_gain']:+.1f}\\% {_fmt_ci(g2a['macro_throughput_rel_ci95'], sig_cl2a)})"
+        if sig_cl2a:
+            s_cl2a = f"\\textbf{{{c2a['macro_throughput_per_hour']:.2f}/hr}} ({100*c2a['macro_budget_sr']['2.0H']:.1f}\\%, \\textbf{{{100*g2a['macro_throughput_rel_gain']:+.1f}\\%}} {_fmt_ci(g2a['macro_throughput_rel_ci95'], True)})"
+        lines.append(f"{lbl} & {s_2b} & {s_2a} & {s_cl2b} & {s_cl2a} \\\\")
+
+    lines += [
+        r"\bottomrule",
+        r"\multicolumn{5}{l}{\footnotesize *Only controller with strictly positive 95\% CI over unmonitored XR-1 strictly zero-shot ($[+1.0, +32.2]\%$); Qwen3-VL-8B ungated reaches $24.09$/hr ($76.2\%$ $2H$, $+10.4\%$ $[+0.3, +25.3]$) on Proto 2A.} \\",
+        r"\end{tabular}%",
+        r"}",
+        r"\end{table*}",
+    ]
+    return _write_table(tab_dir, "table11_fresh384_confirmation.tex", "\n".join(lines))
+
+
 def generate_stage1to4_assets(
     base_data: dict[str, Any],
     data_dir: Path,
     fig_dir: Path,
     tab_dir: Path,
 ) -> tuple[dict[str, list[str]], dict[str, str], list[tuple[int, str]]]:
-    """Generate Fig 7-10 and Table 7-10 whenever Stage 1-4 JSONs are present."""
+    """Generate Fig 7-11 and Table 7-11 whenever Stage 1-4 + confirmation JSONs are present."""
     s14 = load_stage1to4_data(data_dir)
     figs: dict[str, list[str]] = {}
     tabs: dict[str, str] = {}
@@ -856,14 +1186,20 @@ def generate_stage1to4_assets(
         tabs["table8"] = generate_table8_cross_policy_fewshot_p2a(s14, tab_dir)
         preview_meta.append((8, "Cross-policy few-shot calibration and non-grasp routing (XR-1 to RLDX-1)"))
 
-    if s14["p1_live"]:
+    if s14["p1_live"] or s14.get("p1_live_128"):
         figs["fig9_powered_live_ablation_p1_p3"] = build_fig9_powered_live_ablation_p1_p3(s14, fig_dir)
         tabs["table9"] = generate_table9_powered_live_ablation_p1_p3(s14, tab_dir)
-        preview_meta.append((9, "Powered 8-unseen-task live closed-loop ablation and in-place subgoal recovery"))
+        n_live = int(_active_p1_live_payload(s14)[0].get("num_sessions_total", 64))
+        preview_meta.append((9, f"Powered 8-unseen-task live closed-loop ablation and in-place subgoal recovery (N={n_live})"))
 
     if s14["p2b"]:
         figs["fig10_vlm_multifamily_pareto_p2b"] = build_fig10_vlm_multifamily_pareto_p2b(base_data, s14, fig_dir)
         tabs["table10"] = generate_table10_vlm_multifamily_pareto_p2b(s14, tab_dir)
         preview_meta.append((10, "Multi-scale and multi-family zero-shot VLM generalization and H100 latency Pareto"))
+
+    if s14.get("fresh384"):
+        figs["fig11_fresh384_confirmation"] = build_fig11_fresh384_confirmation(s14, fig_dir)
+        tabs["table11"] = generate_table11_fresh384_confirmation(s14, tab_dir)
+        preview_meta.append((11, "Strictly frozen Train-10 to Fresh-384 out-of-sample confirmation (384 unseen-seed rollouts)"))
 
     return figs, tabs, preview_meta
