@@ -12,6 +12,7 @@ import numpy as np
 from tests.safe_import_helper import install_lightweight_robocasa_packages
 
 install_lightweight_robocasa_packages()
+from robocasa.recovery import base_planner as bp  # noqa: E402
 from robocasa.recovery import expert_recovery as er  # noqa: E402
 from robocasa.recovery import expert_segments as es  # noqa: E402
 from tests.test_expert_segments import write_demo  # noqa: E402
@@ -2154,6 +2155,156 @@ class ScriptedGraspTest(unittest.TestCase):
         self.assertEqual(out["phases"][0]["grasp"], "replay")
         self.assertEqual(out["phases"][0]["grasp_skipped"], {"too_wide": 0.12})
 
+    @staticmethod
+    def _sample_box(centre, half, spacing=0.008):
+        return er._sample_primitive_points(bp.GEOM_BOX, half, spacing=spacing) + np.asarray(centre, dtype=float)
+
+    def test_mesh_sampler_fills_large_triangle_interiors(self):
+        # Single 10 cm x 10 cm horizontal square made of 2 triangles: interior must be densely sampled.
+        verts = np.array([[0.0, 0.0, 1.0], [0.10, 0.0, 1.0], [0.10, 0.10, 1.0], [0.0, 0.10, 1.0]])
+        faces = np.array([[0, 1, 2], [0, 2, 3]])
+        pts = er._sample_mesh_points(verts, faces, spacing=0.012)
+        self.assertGreater(len(pts), 50)
+        # Centre point (0.05, 0.05, 1.0) must be within 1 cm of some sampled point.
+        self.assertLess(float(np.min(np.linalg.norm(pts - np.array([0.05, 0.05, 1.0]), axis=1))), 0.01)
+
+    def test_geom_grasp_picks_kettle_top_arch_handle(self):
+        # 14 cm diameter lidded kettle body (z in [0.90, 1.02]) + 2 cm wide arch handle at z in [1.06, 1.08].
+        body = er._sample_primitive_points(bp.GEOM_CYLINDER, [0.07, 0.06], spacing=0.008) + [1.0, 2.0, 0.96]
+        top_bar = self._sample_box([1.0, 2.0, 1.07], [0.055, 0.009, 0.009], spacing=0.006)
+        pillar_l = self._sample_box([0.945, 2.0, 1.045], [0.008, 0.009, 0.025], spacing=0.006)
+        pillar_r = self._sample_box([1.055, 2.0, 1.045], [0.008, 0.009, 0.025], spacing=0.006)
+        pts = np.concatenate([body, top_bar, pillar_l, pillar_r], axis=0)
+        plan = er.geom_grasp_plan(pts, *GRASP_AXES, R_DOWN)
+        self.assertIsNotNone(plan)
+        self.assertEqual(plan["grasp_source"], "geom")
+        self.assertLessEqual(plan["width"], 0.025)
+        self.assertGreater(plan["pad_height"], 1.055)
+        self.assertLess(plan["dist_com"], 0.02)
+        # Fingers close across the narrow y-thickness of the arch bar (axis_yaw near pi/2).
+        g = np.array([math.cos(plan["axis_yaw"]), math.sin(plan["axis_yaw"])])
+        self.assertGreater(abs(g[1]), 0.95)
+
+    def test_geom_grasp_picks_hollow_mug_rim_and_rejects_solid_cylinder(self):
+        # Hollow mug: outer radius 0.044 (width 0.088 > 0.076), inner radius 0.036, open top, z in [0.90, 1.00].
+        th = np.linspace(0.0, 2 * math.pi, 64, endpoint=False)
+        zs = np.linspace(0.90, 1.00, 15)
+        T, Z = np.meshgrid(th, zs, indexing="ij")
+        outer = np.column_stack([1.0 + 0.044 * np.cos(T.ravel()), 2.0 + 0.044 * np.sin(T.ravel()), Z.ravel()])
+        inner = np.column_stack([1.0 + 0.036 * np.cos(T.ravel()), 2.0 + 0.036 * np.sin(T.ravel()), Z.ravel()])
+        rs = np.linspace(0.0, 0.044, 8)
+        R_, T_ = np.meshgrid(rs, th, indexing="ij")
+        floor = np.column_stack([1.0 + R_.ravel() * np.cos(T_.ravel()), 2.0 + R_.ravel() * np.sin(T_.ravel()),
+                                 np.full(R_.size, 0.905)])
+        hollow = np.concatenate([outer, inner, floor], axis=0)
+        plan = er.geom_grasp_plan(hollow, *GRASP_AXES, R_DOWN)
+        self.assertIsNotNone(plan)
+        self.assertLessEqual(plan["width"], 0.020)
+        r_grasp = float(np.linalg.norm(np.array(plan["centre"]) - np.array([1.0, 2.0])))
+        self.assertAlmostEqual(r_grasp, 0.040, delta=0.012)     # grasps the rim wall, not the hollow centre
+        self.assertGreater(plan["pad_height"], 0.965)
+
+        # Solid closed cylinders wider than the gripper (0.082, 0.088, 0.140 m) must all be rejected.
+        for diam in (0.082, 0.088, 0.140):
+            solid = er._sample_primitive_points(bp.GEOM_CYLINDER, [diam / 2, 0.05], spacing=0.008) + [1.0, 2.0, 0.95]
+            self.assertIsNone(er.geom_grasp_plan(solid, *GRASP_AXES, R_DOWN), f"unexpected grasp on {diam} m cylinder")
+
+    def test_geom_grasp_handles_crescent_croissant_y_peeler_diagonal_knife_and_domed_loaf(self):
+        # 1. Crescent croissant: AABB depth 0.086 m (too wide), dough cross-section 0.042 m.
+        pts_c = []
+        for ang in np.linspace(-0.42 * math.pi, 0.42 * math.pi, 24):
+            cx, cy = 0.062 * math.sin(ang), 0.062 * math.cos(ang)
+            pts_c.append(er._sample_primitive_points(bp.GEOM_SPHERE, [0.021], spacing=0.008) + [cx, cy, 0.925])
+        croissant = np.concatenate(pts_c, axis=0)
+        self.assertGreater(float(croissant[:, 1].max() - croissant[:, 1].min()), er.GRIPPER_SPAN)
+        p_crois = er.geom_grasp_plan(croissant, *GRASP_AXES, R_DOWN)
+        self.assertIsNotNone(p_crois)
+        self.assertLessEqual(p_crois["width"], 0.055)
+
+        # 2. Y-peeler: 9.6 cm wide head + 2.0 cm wide handle, flat 1.8 cm tall.
+        head = self._sample_box([0.0, 0.05, 0.809], [0.048, 0.010, 0.009], spacing=0.006)
+        handle = self._sample_box([0.0, -0.02, 0.809], [0.010, 0.055, 0.009], spacing=0.006)
+        peeler = np.concatenate([head, handle], axis=0)
+        p_peel = er.geom_grasp_plan(peeler, *GRASP_AXES, R_DOWN)
+        self.assertIsNotNone(p_peel)
+        self.assertLessEqual(p_peel["width"], 0.025)
+        self.assertLess(p_peel["centre"][1], 0.03)              # picked the handle, not the 9.6 cm head
+
+        # 3. Diagonal 45-deg knife: AABB is ~0.12 x 0.12 m, true width is 0.020 m.
+        knife_local = self._sample_box([0.0, 0.0, 0.0], [0.08, 0.010, 0.009], spacing=0.006)
+        knife = knife_local @ er.rot_z(math.pi / 4).T + np.array([1.0, 2.0, 0.809])
+        p_knife = er.geom_grasp_plan(knife, *GRASP_AXES, R_DOWN)
+        self.assertIsNotNone(p_knife)
+        self.assertLessEqual(p_knife["width"], 0.026)
+
+        # 4. Domed bread loaf: 0.086 m wide at base tapering to 0.056 m in upper half.
+        slices = []
+        for z in np.linspace(0.90, 0.98, 12):
+            t = (z - 0.90) / 0.08
+            hy = 0.043 * math.sqrt(max(0.05, 1.0 - 0.72 * t * t))
+            slices.append(self._sample_box([1.0, 2.0, z], [0.065, hy, 0.004], spacing=0.007))
+        loaf = np.concatenate(slices, axis=0)
+        p_loaf = er.geom_grasp_plan(loaf, *GRASP_AXES, R_DOWN)
+        self.assertIsNotNone(p_loaf)
+        self.assertLessEqual(p_loaf["width"], er.GEOM_GRASP_SPAN)
+        self.assertGreater(p_loaf["pad_height"], 0.95)
+
+    def test_wide_object_uses_geom_grasp_respects_low_ceiling_and_clamps_pick_lift(self):
+        # Wide kettle box (0.14 x 0.14 x 0.18) with a 2 cm top handle in object local coordinates.
+        body = er._sample_primitive_points(bp.GEOM_CYLINDER, [0.07, 0.06], spacing=0.010) + [0.0, 0.0, -0.03]
+        bar = self._sample_box([0.0, 0.0, 0.08], [0.055, 0.009, 0.009], spacing=0.007)
+        local_pts = np.concatenate([body, bar], axis=0)
+
+        class GeomWorld(GraspWorld):
+            def __init__(self, boxes, local_map, **kw):
+                super().__init__(boxes, **kw)
+                self.local_map = local_map
+                self.eef_trace = []
+
+            def object_points(self, name):
+                if name not in self.local_map:
+                    return None
+                T = self.objects[name]
+                return self.local_map[name] @ T[:3, :3].T + T[:3, 3]
+
+            def step(self, a):
+                info = super().step(a)
+                self.eef_trace.append(self.eef[:3, 3].copy())
+                return info
+
+        # 1. Under a wall cabinet 0.30 m above the handle: geom grasp succeeds and clamps above/lift to 5 cm.
+        demo = carried(demo_source(world_pose(0.55, 0.05, 0.9), world_pose(0.6, -0.4, 0.9), world_pose(0, 0, 0.3)))
+        world = GeomWorld({"obj": ([0, 0, 0], [0.07, 0.07, 0.09])}, {"obj": local_pts},
+                          mobile=(1.0, 2.0, 0.6), eef_rel=(0.4, 0.2, 0.8), predicate=mug_on_tray)
+        world.ceiling = lambda *a: ("wall_cabinet", 0.30)
+        base = world.base_T()
+        world.objects = {"obj": base @ world_pose(0.6, 0.15, 0.69, yaw=0.4),
+                         "container": base @ world_pose(0.5, -0.3, 0.6)}
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=10 ** 5, budget=10 ** 5,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 0, "kind": er.PICK,
+                        "reference": ["object", "obj"]}])
+        pick = out["phases"][0]
+        self.assertEqual((pick["grasp"], pick["grasp_source"]), ("scripted", "geom"))
+        self.assertAlmostEqual(pick["bbox_width"], 0.14)
+        self.assertLessEqual(pick["width"], 0.025)
+        # During the pick, eef never rose above pad_height + 0.055 (clamped from 0.10 / 0.12 to 0.05).
+        self.assertLessEqual(max(p[2] for p in world.eef_trace[20:]), pick["pad_height"] + 0.065)
+
+        # 2. Under a low cabinet shelf (0.18 < GRASP_CEILING): geom grasp is blocked and falls back to replay.
+        world2 = GeomWorld({"obj": ([0, 0, 0], [0.07, 0.07, 0.09])}, {"obj": local_pts},
+                           mobile=(1.0, 2.0, 0.6), eef_rel=(0.4, 0.2, 0.8), predicate=mug_on_tray)
+        world2.ceiling = lambda *a: ("cab_shelf", 0.18)
+        world2.objects = {"obj": base @ world_pose(0.6, 0.15, 0.69, yaw=0.4),
+                          "container": base @ world_pose(0.5, -0.3, 0.6)}
+        run2 = er.ExpertRun(world2, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=10 ** 5, budget=10 ** 5,
+                            scripted_grasp=True)
+        out2 = run2.run([{"phase": "track", "source": list(demo.key), "step": 0, "kind": er.PICK,
+                          "reference": ["object", "obj"]}])
+        self.assertEqual(out2["phases"][0]["grasp"], "replay")
+        self.assertEqual(out2["phases"][0]["grasp_skipped"]["blocked"], "cab_shelf")
+        self.assertEqual(out2["phases"][0]["grasp_skipped"]["grasp_source"], "geom")
+
 
 class PlaceWorld(GraspWorld):
     """GraspWorld with gravity drop on release and optional ceiling, ray_hit, obstacles, and nav goals."""
@@ -2465,3 +2616,29 @@ class ScriptedPlaceTest(unittest.TestCase):
         pancake = er.box_corners(world_pose(1.0, 2.0, 0.935), [0, 0, 0], [0.06, 0.06, 0.01])
         plate = er.box_corners(world_pose(1.0, 2.0, 0.915), [0, 0, 0], [0.11, 0.11, 0.01])
         self.assertEqual(er.occupying_objects(pancake, [("pancake_container", plate)]), [])
+
+    def test_narrow_knife_beside_food_stays_well_inside_cutting_board(self):
+        board = er.box_corners(world_pose(1.0, 2.0, 0.93), [0, 0, 0], [0.16, 0.11, 0.01])
+        food = er.box_corners(world_pose(1.0, 2.0, 0.97), [0, 0, 0], [0.045, 0.045, 0.03])
+        knife = er.box_corners(world_pose(0.5, 2.0, 0.95), [0, 0, 0], [0.12, 0.012, 0.01])
+        occ = er.occupying_objects(board, [("food", food)])
+        xy, uv = er.scripted_place_spot(board, [1.0, 2.0, 0.93], knife, [0.5, 2.0, 0.95], occupying=occ)
+        rr = math.hypot(0.16, 0.11)
+        dist = float(np.linalg.norm(xy - np.array([1.0, 2.0])))
+        # Fits strictly inside 0.52 * rr (well away from the board corner) while clearing the food.
+        self.assertLessEqual(dist, er.PLACE_IN_RECEP_SHARE * rr + 1e-6)
+        self.assertGreater(dist, 0.065)
+
+    def test_shallow_tray_lowers_to_inner_floor_and_backs_off_horizontally_when_ceiling_caps_retreat(self):
+        # Kettle held top-down over a hollow tray (rim 0.985, inner floor 0.948) under a 1.38 m wall cabinet.
+        eef_down = er.pose([0.5, 0.0, 1.18], R_DOWN)
+        kettle = er.box_corners(world_pose(0.5, 0.0, 1.09), [0, 0, 0], [0.07, 0.07, 0.09])
+        poses = er.scripted_place_poses(eef_down, kettle, recep_top=0.985, target_xy=[0.5, 0.0],
+                                        ceiling_z=1.38, approach=GRASP_AXES[0],
+                                        recep_surface=0.948, back_dir=[-1.0, 0.0, 0.0])
+        # Lowered to tray inner floor + 0.02 (0.968) instead of rim + 0.02 (1.005) -> 3.7 cm lower!
+        self.assertAlmostEqual(poses["place"][2, 3], 0.948 + er.PLACE_RELEASE_CLEAR + 0.18, places=4)
+        # Vertical retreat is capped below 4 cm (ceiling 1.38 - 0.25 = 1.13 < place_z 1.148), so retreat goes back!
+        np.testing.assert_allclose(poses["retreat_dir"], [-1.0, 0.0, 0.0], atol=1e-6)
+        np.testing.assert_allclose(poses["retreat"][:3, 3], poses["place"][:3, 3] + [-er.PLACE_RETREAT, 0.0, 0.0],
+                                   atol=1e-6)

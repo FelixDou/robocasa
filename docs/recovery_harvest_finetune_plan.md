@@ -2311,6 +2311,97 @@ choice open, the code fixes it as follows:
     0.002 m` and `orad >= 0.85 * rr`, e.g. plate under pancake).
   - *Tuck limit.* `place_stance` only tucks when `reach > 0.65 m` (down to
     0.55 m, capped at 0.12 m).
+
+  *Pretrain transfer, scripted place refinements (`transfer_place2_pnp` 60/60
+  and `transfer_place2_abb` 17/20 synced at inspection, commit cf2aa727,
+  3 December 2026).* 0 errors. Stage totals in the three pick-and-place tasks
+  were numerically unchanged from `place1` (`kettle_on_tray` 6/20, `mug_on_tray`
+  1/6, `croissant_on_cutting_board` 8/20, `jam_on_cutting_board` 4/8,
+  `correct_tool_on_cutting_board` 2/20, `cabinet_closed` 0/1; `bread_in_basket`
+  0/6 on the synced ArrangeBreadBasket resets), **so `place2` did not move the
+  headline counts**, though logs and recordings show each of the five changes
+  worked mechanically and narrowed the remaining place misses to two small
+  geometry bugs while confirming that `too_wide` picks are now the dominant
+  bottleneck:
+  - *What improved.* `kettle` 710022 and `mug` 710007 flipped FAIL → PASS: in
+    the `ArrangeTea` 710007 video, the kettle lands cleanly on the tray with no
+    cabinet jam, `release()` backs off cleanly, the mug is picked, `shelf_clear`
+    pulls 5 cm out from under the cabinet shelf, descends cleanly, and sets the
+    mug upright beside the kettle (`ab_err` 5.5 mm, `pl_err` 8.0 mm). `tool`
+    710008's four-corner retract pulled 5 cm out from under the counter lip
+    (`clearance` 6.9 mm) and carried the knife without dropping (`hbr` true,
+    `pl_err` 5.8 mm). `occupying_objects` caught `obj2` on every mug attempt
+    and `food` on every tool attempt. `bread_in_basket` 710007 executed
+    `shelf_clear` (`pulled` 0.25 m) and reached `place` holding the loaf
+    (`ab_err` 0.7 mm, `pl_err` 8.2 mm, `hbr` true), though the predicate still
+    remained false after release.
+  - *Two remaining place edge cases exposed by recordings.*
+    1. *Shallow hollow tray + capped vertical retreat (`kettle` 710008 flipped
+       PASS → FAIL; `kettle` 710016 hit `link6` on the cabinet).* In 710008,
+       the kettle reached the tray cleanly (`ab_err` 1.2 mm, `pl_err` 8.4 mm),
+       but `place_bottom = recep_top + 0.02` left the kettle bottom ~5.5 cm
+       above the hollow blue tray's floor, and the wall cabinet capped vertical
+       retreat to `place_z`, leaving the kettle hooked by its arched handle on
+       the open fingers until `program_end`.
+    2. *Over-pushed narrow tool offset (`tool` 710008).* Using `obj_r =
+       0.5 * (hx + hy)` inflated a 24 cm × 1.5 cm knife to a 7 cm radius circle
+       with `PLACE_IN_RECEP_SHARE = 0.62`, pushing the knife to the extreme
+       board corner (`place_offset = [-0.101, -0.055]`), where its handle
+       overhung the edge ~1 cm past `0.70 * horizontal_radius` despite lying
+       flat on the board.
+  - *Dominant bottleneck now: `too_wide` picks.* Scripted place already
+    completes 21/29 held picks in the three pick-and-place tasks (croissant
+    8/9, jam 4/5, kettle 6/8), while bounding-box `too_wide` blocks 10/20
+    croissants, 20/20 kettles, 7/7 mugs, 6/20 tools (Y-peelers and diagonal
+    knives), and 4/6 bread loaves, forcing fallback to demo replay that fails
+    on new object instances and orientations.
+
+  *Amendment (4 December 2026, before the `wide1` transfer run).* Geometry-based
+  top-down grasping for wide objects plus the two place refinements from
+  `place2`:
+  - *Collision-geometry surface sampler (`SimWorld.object_points`).* Iterates
+    all collision geoms (`contype` or `conaffinity`) beneath `obj_body_id[name]`,
+    uniformly samples mesh vertices and triangle interiors (`_sample_mesh_points`,
+    barycentric grid at 12 mm spacing so large flat faces and vertical walls are
+    fully covered) plus primitive box/cylinder/capsule/sphere/ellipsoid surfaces,
+    transforms into world coordinates, and voxel-deduplicates at 4 mm.
+  - *Collision-checked feature grasp (`geom_grasp_plan`).* Triggered in
+    `ExpertRun.plan_grasp` when `grasp_plan` returns `too_wide` and
+    `world.object_points(name)` is available. Scans 12 closing angles (15°
+    step), tangential strips centred on the object's horizontal centre of mass
+    (`±14 mm` strip, 15 mm step), and up to 4 pad heights from top down. Splits
+    each strip along the closing axis at gaps > 18 mm into contiguous 1-D
+    clusters (`2–72 mm` wide), isolating kettle top arch handles, hollow mug
+    rim walls, crescent croissant arches, Y-peeler handles, diagonal knives,
+    and tapered upper halves of domed bread loaves. Rejects candidates unless:
+    (a) solid points span both halves of the finger pad (`cn.min <= n0 - 4 mm`,
+    `cn.max >= n0 + 4 mm`) with cross-section taper `|w_pos - w_neg| <= 14 mm`
+    (blocking unstable tangent-chord pinches on wide solid cylinders),
+    (b) zero points above `z_pad - 12 mm` enter either open-finger descent box
+    (`|g - g_mid| in [38, 56] mm`, `|n - n0| <= 18 mm`)—which rejects false
+    interior grasps on closed solid bodies while letting one open finger enter
+    an open hollow mug cavity, and (c) zero points enter the palm box above
+    `z_pad + 42 mm`. Scores valid grasps by `dist_com + 0.25 * |z_pad -
+    target_z| + 0.10 * width` (tie-broken by minimal wrist rotation from
+    `hand_R`), and flows through the existing `ceiling` headroom check so
+    low-shelf cabinet mugs and under-lip tools still fall back safely to replay.
+    Logged with `grasp_source: "geom"`, `bbox_width`, and `dist_com`.
+  - *Headroom-clamped top-down pick (`ExpertRun.scripted_pick`).* When a
+    top-down pick has a logged overhead `headroom` clearance, clamps both the
+    pre-grasp `above` height and post-grasp `GRASP_LIFT` to
+    `max(0.04, clearance - PLACE_CEIL_MARGIN_DOWN)` so picks under 1.38 m wall
+    cabinets do not brush the cabinet underside.
+  - *Two scripted-place refinements.* (1) `scripted_place_spot` tightens
+    `PLACE_IN_RECEP_SHARE` from 0.62 to 0.52, `PLACE_CLEAR_TARGET` from 0.04 to
+    0.025 m, and uses the narrow half-width `min(hx, hy)` instead of
+    `0.5 * (hx + hy)` so long narrow tools sit cleanly beside food inside the
+    board. (2) For shallow receptacles (`recep_top - recep_bottom <=
+    PLACE_SHALLOW_DEPTH = 0.06 m`), `try_scripted_place` probes `target_xy`
+    with a downward ray to find the true inner surface (`recep_surface`,
+    lowering kettles onto hollow tray floors while leaving solid cutting boards
+    at `recep_top`), and `scripted_place_poses` backs off horizontally along
+    `toward_base` (`0.10 m`) whenever an overhead ceiling caps vertical retreat
+    below 4 cm.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
