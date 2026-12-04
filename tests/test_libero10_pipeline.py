@@ -1099,7 +1099,7 @@ class TestLiberoPromptV2AndLiveClosedLoop(unittest.TestCase):
                             "total_budget_steps": 300 if u_succ else 1040,
                             "num_aborts": 0,
                             "wall_sec": 10.0,
-                            "attempts": [{"attempt_idx": 0, "succeeded": u_succ, "aborted": False}],
+                            "attempts": [{"attempt_idx": 0, "env_steps": 300 if u_succ else 520, "succeeded": u_succ, "aborted": False}],
                             "latency_samples": {"policy_infer_ms": [40.0], "env_step_ms": [2.0]},
                         },
                         "global_timer": {
@@ -1109,7 +1109,7 @@ class TestLiberoPromptV2AndLiveClosedLoop(unittest.TestCase):
                             "total_budget_steps": 300 if g_succ else 1040,
                             "num_aborts": 0 if g_succ else 1,
                             "wall_sec": 10.0,
-                            "attempts": [{"attempt_idx": 0, "succeeded": g_succ, "aborted": (s_idx == 0)}],
+                            "attempts": [{"attempt_idx": 0, "env_steps": 300 if g_succ else 450, "succeeded": g_succ, "aborted": (s_idx == 0)}],
                             "latency_samples": {"grasp_mlp_ms": [0.05], "monitor_logic_ms": [0.02]},
                         },
                         "ours_bb_vlm_gated": {
@@ -1119,7 +1119,7 @@ class TestLiberoPromptV2AndLiveClosedLoop(unittest.TestCase):
                             "total_budget_steps": 300 if u_succ else (680 if o_succ else 1040),
                             "num_aborts": 0 if u_succ else 1,
                             "wall_sec": 11.0,
-                            "attempts": [{"attempt_idx": 0, "succeeded": u_succ, "aborted": False}],
+                            "attempts": [{"attempt_idx": 0, "env_steps": 300 if u_succ else 260, "succeeded": u_succ, "aborted": False}],
                             "latency_samples": {
                                 "grasp_mlp_ms": [0.05],
                                 "vlm_rtt_ms": [45.0],
@@ -1131,17 +1131,40 @@ class TestLiberoPromptV2AndLiveClosedLoop(unittest.TestCase):
                 }
             )
         summary = llive.aggregate_live_session_records(
-            records, arms, meta={"replan_steps": 5, "vlm_stride": 4}
+            records,
+            arms,
+            meta={"replan_steps": 5, "vlm_stride": 4, "horizon": 520, "budget_steps": 1040, "reset_overhead_steps": 60},
         )
         self.assertEqual(summary["arms"]["unmonitored"]["session_successes"], 3)
         self.assertEqual(summary["arms"]["ours_bb_vlm_gated"]["session_successes"], 5)
         self.assertEqual(summary["arms"]["global_timer"]["att0_false_aborts"], 1)
         self.assertEqual(summary["arms"]["ours_bb_vlm_gated"]["att0_false_aborts"], 0)
+        self.assertIn("1.5H", summary["nested_budgets"])
+        self.assertIn("2.0H", summary["nested_budgets"])
         pc = summary["paired_contrasts"]["ours_bb_vlm_gated__vs__unmonitored"]
         self.assertEqual(pc["wins"], 2)
         self.assertEqual(pc["losses"], 0)
         self.assertGreater(pc["pooled_tp_gain_pct"], 50.0)
         json.dumps(summary)
+
+        # Verify shared Attempt-0 CRN builder guarantees exact pairing & zero false divergence
+        att0 = llive._build_shared_attempt0_outcomes(
+            arms=arms,
+            official_init_idx=7,
+            torch_seed=50007,
+            final_step=240,
+            unmonitored_succeeded=True,
+            first_abort_step={"unmonitored": None, "global_timer": None, "ours_bb_vlm_gated": 180},
+            defer_counts={"ours_bb_vlm_gated": 2},
+            wall_sec=8.5,
+        )
+        self.assertTrue(att0["unmonitored"]["succeeded"])
+        self.assertTrue(att0["global_timer"]["succeeded"])
+        self.assertFalse(att0["global_timer"]["aborted"])
+        self.assertEqual(att0["global_timer"]["env_steps"], 240)
+        self.assertFalse(att0["ours_bb_vlm_gated"]["succeeded"])
+        self.assertTrue(att0["ours_bb_vlm_gated"]["aborted"])
+        self.assertEqual(att0["ours_bb_vlm_gated"]["env_steps"], 180)
 
         repo_root = Path(__file__).resolve().parents[1]
         for script_rel in (

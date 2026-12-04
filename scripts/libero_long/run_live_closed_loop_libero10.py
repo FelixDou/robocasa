@@ -1029,6 +1029,39 @@ def paired_session_contrast(
     }
 
 
+def _truncate_arm_to_budget(
+    arm_rec: dict[str, Any],
+    *,
+    budget_steps: int,
+    reset_overhead_steps: int,
+) -> tuple[bool, int, int]:
+    """Strictly causal truncation of a recorded live session arm to a smaller budget ``B``."""
+    rem = int(budget_steps)
+    used = 0
+    aborts = 0
+    succeeded = False
+    for ai, att in enumerate(arm_rec.get("attempts") or []):
+        if ai > 0 and reset_overhead_steps > 0:
+            if rem <= reset_overhead_steps:
+                break
+            rem -= int(reset_overhead_steps)
+            used += int(reset_overhead_steps)
+        st = int(att.get("env_steps", arm_rec.get("total_env_steps", 0)))
+        if st <= rem:
+            used += st
+            rem -= st
+            if att.get("aborted"):
+                aborts += 1
+            if att.get("succeeded"):
+                succeeded = True
+                break
+        else:
+            used += rem
+            rem = 0
+            break
+    return succeeded, used, aborts
+
+
 def aggregate_live_session_records(
     records: list[dict[str, Any]],
     arms: tuple[str, ...],
@@ -1041,7 +1074,13 @@ def aggregate_live_session_records(
         by_task[str(r["task"])].append(r)
     tasks = sorted(by_task)
 
+    horizon = int(meta.get("horizon", 520))
+    budget_steps = int(meta.get("budget_steps", 2 * horizon))
+    reset_overhead = int(meta.get("reset_overhead_steps", 60))
+    nested_mults = [m for m in (1.5, 2.0, 3.0) if int(round(m * horizon)) <= budget_steps]
+
     arms_out: dict[str, Any] = {}
+    nested_budgets_out: dict[str, dict[str, Any]] = {}
     all_policy_ms: list[float] = []
     all_env_ms: list[float] = []
     all_grasp_ms: list[float] = []
@@ -1124,6 +1163,60 @@ def aggregate_live_session_records(
             "by_task": task_summary,
         }
 
+    # Exact causal nested budget summaries (1.5H, 2.0H, 3.0H <= budget_steps)
+    for mult in nested_mults:
+        b_sub = int(round(mult * horizon))
+        b_key = f"{mult:.1f}H"
+        sub_recs: list[dict[str, Any]] = []
+        for r in records:
+            sub_arms = {}
+            for arm in arms:
+                s_ok, s_bud, s_ab = _truncate_arm_to_budget(
+                    r["arms"][arm], budget_steps=b_sub, reset_overhead_steps=reset_overhead
+                )
+                sub_arms[arm] = {
+                    "session_succeeded": s_ok,
+                    "total_budget_steps": s_bud,
+                    "num_aborts": s_ab,
+                }
+            sub_recs.append({"task": r["task"], "arms": sub_arms})
+
+        arm_stats: dict[str, Any] = {}
+        for arm in arms:
+            ns = sum(1 for r in sub_recs if r["arms"][arm]["session_succeeded"])
+            tb = sum(int(r["arms"][arm]["total_budget_steps"]) for r in sub_recs)
+            by_t_tp = []
+            for t in tasks:
+                tr = [r for r in sub_recs if r["task"] == t]
+                ts = sum(1 for r in tr if r["arms"][arm]["session_succeeded"])
+                ttb = sum(int(r["arms"][arm]["total_budget_steps"]) for r in tr)
+                by_t_tp.append((STEPS_PER_HOUR * ts / ttb) if ttb > 0 else 0.0)
+            arm_stats[arm] = {
+                "session_successes": ns,
+                "sessions": len(sub_recs),
+                "pooled_session_sr": round(ns / max(1, len(sub_recs)), 4),
+                "pooled_throughput_per_hour": round((STEPS_PER_HOUR * ns / tb) if tb > 0 else 0.0, 2),
+                "macro_throughput_per_hour": round(float(np.mean(by_t_tp)) if by_t_tp else 0.0, 2),
+            }
+        contrasts_sub: dict[str, Any] = {}
+        if "unmonitored" in arms:
+            for arm in arms:
+                if arm != "unmonitored":
+                    contrasts_sub[f"{arm}__vs__unmonitored"] = paired_session_contrast(
+                        sub_recs, arm, "unmonitored"
+                    )
+        if "global_timer" in arms:
+            for arm in arms:
+                if arm != "global_timer":
+                    contrasts_sub[f"{arm}__vs__global_timer"] = paired_session_contrast(
+                        sub_recs, arm, "global_timer"
+                    )
+        nested_budgets_out[b_key] = {
+            "budget_steps": b_sub,
+            "arms": arm_stats,
+            "paired_contrasts": contrasts_sub,
+        }
+
     paired_contrasts: dict[str, Any] = {}
     if "unmonitored" in arms:
         for arm in arms:
@@ -1147,13 +1240,14 @@ def aggregate_live_session_records(
     amort_ms = g_mean + m_mean + v_rtt_mean / float(max(1, vlm_stride))
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "benchmark": "libero_10_live_closed_loop",
         **meta,
         "num_sessions_total": len(records),
         "tasks": tasks,
         "arms": arms_out,
         "paired_contrasts": paired_contrasts,
+        "nested_budgets": nested_budgets_out,
         "realtime_latency": {
             "policy_infer": _percentile_summary(all_policy_ms),
             "env_step": _percentile_summary(all_env_ms),
@@ -1190,8 +1284,16 @@ def run_single_live_session_arm(
     attempt_plan: list[tuple[int, int]],
     reset_overhead_steps: int = 60,
     max_latency_samples: int = 200,
+    initial_attempt0: dict[str, Any] | None = None,
+    initial_latency_samples: dict[str, list[float]] | None = None,
 ) -> dict[str, Any]:
-    """Execute one complete budget-constrained live MuJoCo session for ``arm_name``."""
+    """Execute one complete budget-constrained live MuJoCo session for ``arm_name``.
+
+    When ``initial_attempt0`` is provided (exact Common-Random-Numbers shared Attempt 0),
+    Attempt 0 uses the exact shared live rollout outcome up to the arm's first causal
+    alarm (zero EGL/CUDA drift before abort), and any unfinished arm proceeds live to
+    Attempts 1, 2, ... in MuJoCo until success or budget exhaustion.
+    """
     import torch
 
     if arm_name not in ALL_LIVE_ARMS:
@@ -1208,16 +1310,49 @@ def run_single_live_session_arm(
     session_succeeded = False
     attempts_log: list[dict[str, Any]] = []
 
-    pol_ms: list[float] = []
-    env_ms: list[float] = []
-    grasp_ms: list[float] = []
-    vlm_rtt_ms: list[float] = []
-    vlm_srv_ms: list[float] = []
-    logic_ms: list[float] = []
+    init_lat = initial_latency_samples or {}
+    pol_ms: list[float] = list(init_lat.get("policy_infer_ms") or [])[:max_latency_samples]
+    env_ms: list[float] = list(init_lat.get("env_step_ms") or [])[:max_latency_samples]
+    grasp_ms: list[float] = list(init_lat.get("grasp_mlp_ms") or [])[:max_latency_samples]
+    vlm_rtt_ms: list[float] = list(init_lat.get("vlm_rtt_ms") or [])[:max_latency_samples]
+    vlm_srv_ms: list[float] = list(init_lat.get("vlm_server_ms") or [])[:max_latency_samples]
+    logic_ms: list[float] = list(init_lat.get("monitor_logic_ms") or [])[:max_latency_samples]
 
     t_sess0 = time.perf_counter()
+    start_attempt_idx = 0
 
-    for attempt_idx, (official_init_idx, torch_seed) in enumerate(attempt_plan):
+    if initial_attempt0 is not None:
+        a0 = dict(initial_attempt0)
+        attempts_log.append(a0)
+        total_env_steps += int(a0["env_steps"])
+        rem_budget -= int(a0["env_steps"])
+        if a0.get("aborted"):
+            num_aborts += 1
+        if a0.get("succeeded"):
+            session_succeeded = True
+            return {
+                "arm": arm_name,
+                "session_succeeded": True,
+                "total_env_steps": int(total_env_steps),
+                "total_reset_steps": 0,
+                "total_budget_steps": int(total_env_steps),
+                "num_attempts": 1,
+                "num_aborts": 0,
+                "wall_sec": round(float(a0.get("wall_sec", 0.0)), 2),
+                "attempts": attempts_log,
+                "latency_samples": {
+                    "policy_infer_ms": pol_ms,
+                    "env_step_ms": env_ms,
+                    "grasp_mlp_ms": grasp_ms,
+                    "vlm_rtt_ms": vlm_rtt_ms,
+                    "vlm_server_ms": vlm_srv_ms,
+                    "monitor_logic_ms": logic_ms,
+                },
+            }
+        start_attempt_idx = 1
+
+    for attempt_idx in range(start_attempt_idx, len(attempt_plan)):
+        official_init_idx, torch_seed = attempt_plan[attempt_idx]
         if rem_budget <= 0:
             break
         if attempt_idx > 0 and reset_overhead_steps > 0:
@@ -1368,6 +1503,220 @@ def run_single_live_session_arm(
     }
 
 
+def _build_shared_attempt0_outcomes(
+    *,
+    arms: tuple[str, ...],
+    official_init_idx: int,
+    torch_seed: int,
+    final_step: int,
+    unmonitored_succeeded: bool,
+    first_abort_step: dict[str, int | None],
+    defer_counts: dict[str, int],
+    wall_sec: float,
+) -> dict[str, dict[str, Any]]:
+    """Construct exact CRN Attempt-0 records for all arms from a shared live Attempt-0 trajectory."""
+    out: dict[str, dict[str, Any]] = {}
+    for arm in arms:
+        ab_step = None if arm == "unmonitored" else first_abort_step.get(arm)
+        if ab_step is not None:
+            out[arm] = {
+                "attempt_idx": 0,
+                "official_init_idx": int(official_init_idx),
+                "torch_seed": int(torch_seed),
+                "env_steps": int(ab_step),
+                "succeeded": False,
+                "aborted": True,
+                "abort_step": int(ab_step),
+                "gate_defer_decisions": int(defer_counts.get(arm, 0)),
+                "wall_sec": round(float(wall_sec), 2),
+            }
+        else:
+            out[arm] = {
+                "attempt_idx": 0,
+                "official_init_idx": int(official_init_idx),
+                "torch_seed": int(torch_seed),
+                "env_steps": int(final_step),
+                "succeeded": bool(unmonitored_succeeded),
+                "aborted": False,
+                "abort_step": None,
+                "gate_defer_decisions": int(defer_counts.get(arm, 0)),
+                "wall_sec": round(float(wall_sec), 2),
+            }
+    return out
+
+
+def run_shared_live_attempt0(
+    *,
+    arms: tuple[str, ...],
+    env: Any,
+    init_states: Any,
+    policy_runtime: dict[str, Any],
+    goal_specs: list[dict[str, Any]],
+    task_lang: str,
+    monitor: LiberoOnlineMonitor,
+    vlm_scorer: Any,
+    horizon: int,
+    budget_steps: int,
+    replan_steps: int,
+    wait_steps: int,
+    official_init_idx: int,
+    torch_seed: int,
+    max_latency_samples: int = 200,
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, list[float]]]]:
+    """Run Attempt 0 ONCE live in MuJoCo for exact Common-Random-Numbers pairing across all arms.
+
+    Because no monitor modifies any policy action prior to firing its first abort, evaluating
+    all monitors causally on the identical live Attempt-0 execution is mathematically exact CRN
+    pairing, eliminates EGL/CUDA drift between identical pre-abort trajectories, guarantees exact
+    Attempt-0 false-abort auditing, and cuts live runtime nearly in half.
+    """
+    import torch
+
+    need_bddl = any(a in BDDL_VLM_ARMS for a in arms)
+    need_judge = any(a in JUDGE_VLM_ARMS for a in arms)
+    max_steps_0 = min(int(horizon), int(budget_steps))
+
+    torch.manual_seed(int(torch_seed))
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(int(torch_seed))
+
+    env.seed(0)
+    env.reset()
+    obs = env.set_init_state(init_states[int(official_init_idx)])
+    for _ in range(int(wait_steps)):
+        obs, _, _, _ = env.step(clib.LIBERO_DUMMY_ACTION)
+
+    reset_fn = getattr(policy_runtime["policy"], "reset", None)
+    if callable(reset_fn):
+        reset_fn()
+
+    full_rgb, wrist_rgb = clib._orient_libero_images(obs)
+    monitor.start_episode(horizon=int(horizon), goal_specs=goal_specs, task_instruction=task_lang)
+    monitor.record_pre_action_obs(obs)
+
+    preds_0 = clib._evaluate_libero_predicates(env, goal_specs)
+    step = 0
+    succeeded = bool(preds_0["task_success"])
+    first_abort: dict[str, int | None] = {a: None for a in arms}
+    defer_counts: dict[str, int] = {a: 0 for a in arms}
+
+    pol_ms: list[float] = []
+    env_ms: list[float] = []
+    grasp_ms: list[float] = []
+    bddl_rtt_ms: list[float] = []
+    bddl_srv_ms: list[float] = []
+    logic_ms: list[float] = []
+
+    t0 = time.perf_counter()
+    d_idx = 0
+
+    while step < max_steps_0 and not succeeded:
+        override_vlm: dict[str, float] | None = None
+        override_judge: float | None = None
+
+        if vlm_scorer is not None and (d_idx % monitor.vlm_stride == 0):
+            views_pil = (Image.fromarray(full_rgb), Image.fromarray(wrist_rgb))
+            if need_bddl and monitor.target_prompts:
+                t_vb = time.perf_counter()
+                ly, ln, _ = vlm_scorer.score_batch(
+                    [(views_pil, q) for q in monitor.target_prompts],
+                    batch_size=len(monitor.target_prompts),
+                )
+                rtt = (time.perf_counter() - t_vb) * 1000.0
+                srv = float(getattr(vlm_scorer, "last_server_infer_ms", rtt))
+                if len(bddl_rtt_ms) < max_latency_samples:
+                    bddl_rtt_ms.append(round(rtt, 3))
+                    bddl_srv_ms.append(round(srv, 3))
+                override_vlm = {
+                    tid: float(ly[i] - ln[i]) for i, tid in enumerate(monitor.target_ids)
+                }
+            if need_judge and monitor.judge_specs:
+                j_prompts = [jp for _, jp, _ in monitor.judge_specs]
+                ly_j, ln_j, _ = vlm_scorer.score_batch(
+                    [(views_pil, q) for q in j_prompts],
+                    batch_size=len(j_prompts),
+                )
+                j_diffs = [
+                    float(ln_j[i] - ly_j[i]) if inv else float(ly_j[i] - ln_j[i])
+                    for i, (_, _, inv) in enumerate(monitor.judge_specs)
+                ]
+                override_judge = float(sum(j_diffs) / max(1, len(j_diffs)))
+
+        dec = monitor.step_decision(
+            env_step=step,
+            query_bddl_vlm=False,
+            query_direct_judge=False,
+            override_vlm_logits=override_vlm,
+            override_judge_ens=override_judge,
+        )
+        if len(grasp_ms) < max_latency_samples:
+            grasp_ms.append(round(dec.grasp_mlp_ms, 3))
+            logic_ms.append(round(dec.monitor_logic_ms, 3))
+
+        if first_abort.get("ours_bb_vlm_gated") is None and dec.gate_deferred:
+            defer_counts["ours_bb_vlm_gated"] = defer_counts.get("ours_bb_vlm_gated", 0) + 1
+
+        trig_map = {
+            "global_timer": dec.should_abort_global,
+            "direct_vlm_judge": dec.should_abort_direct_judge,
+            "no_vlm_grasp_stage": dec.should_abort_grasp_stage_only,
+            "ours_bb_vlm_ungated": dec.should_abort_ungated,
+            "ours_bb_vlm_gated": dec.should_abort_gated,
+        }
+        for arm in arms:
+            if arm != "unmonitored" and first_abort[arm] is None and trig_map.get(arm, False):
+                first_abort[arm] = int(step)
+
+        state_8 = clib.build_policy_state_8(obs)
+        t0_p = time.perf_counter()
+        chunk_np, _, _, _ = clib.predict_chunk_and_hidden(
+            policy_runtime, full_rgb, wrist_rgb, state_8, task_lang
+        )
+        if len(pol_ms) < max_latency_samples:
+            pol_ms.append(round((time.perf_counter() - t0_p) * 1000.0, 3))
+
+        n_exec = min(int(replan_steps), len(chunk_np), max_steps_0 - step)
+        for k in range(n_exec):
+            act = chunk_np[k].astype(np.float32)
+            t0_e = time.perf_counter()
+            obs, _, _done, _info = env.step(act.tolist())
+            if len(env_ms) < max_latency_samples:
+                env_ms.append(round((time.perf_counter() - t0_e) * 1000.0, 3))
+            step += 1
+            full_rgb, wrist_rgb = clib._orient_libero_images(obs)
+            monitor.record_executed_action(act)
+            monitor.record_pre_action_obs(obs)
+
+            p_now = clib._evaluate_libero_predicates(env, goal_specs)
+            if bool(p_now["task_success"]):
+                succeeded = True
+                break
+        d_idx += 1
+
+    wall_sec = time.perf_counter() - t0
+    att0_by_arm = _build_shared_attempt0_outcomes(
+        arms=arms,
+        official_init_idx=official_init_idx,
+        torch_seed=torch_seed,
+        final_step=step,
+        unmonitored_succeeded=succeeded,
+        first_abort_step=first_abort,
+        defer_counts=defer_counts,
+        wall_sec=wall_sec,
+    )
+    lat_by_arm: dict[str, dict[str, list[float]]] = {}
+    for arm in arms:
+        lat_by_arm[arm] = {
+            "policy_infer_ms": list(pol_ms) if arm == "unmonitored" else [],
+            "env_step_ms": list(env_ms) if arm == "unmonitored" else [],
+            "grasp_mlp_ms": list(grasp_ms) if arm == "ours_bb_vlm_gated" else [],
+            "vlm_rtt_ms": list(bddl_rtt_ms) if arm == "ours_bb_vlm_gated" else [],
+            "vlm_server_ms": list(bddl_srv_ms) if arm == "ours_bb_vlm_gated" else [],
+            "monitor_logic_ms": list(logic_ms) if arm == "ours_bb_vlm_gated" else [],
+        }
+    return att0_by_arm, lat_by_arm
+
+
 def _resolve_task_indices(task_split: str, explicit_indices: list[int] | None) -> list[int]:
     if explicit_indices:
         return [int(x) for x in explicit_indices]
@@ -1420,6 +1769,7 @@ def run_live_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         "vlm_stride": vlm_stride,
         "seed_base": int(args.seed_base),
         "same_init_on_retry": bool(args.same_init_on_retry),
+        "shared_attempt0_crn": not bool(args.no_shared_attempt0),
         "arms_order": list(arms),
     }
 
@@ -1518,6 +1868,26 @@ def run_live_benchmark(args: argparse.Namespace) -> dict[str, Any]:
 
                         t_s = time.time()
                         arm_results: dict[str, Any] = {}
+                        shared_att0: dict[str, dict[str, Any]] | None = None
+                        shared_lat: dict[str, dict[str, list[float]]] | None = None
+                        if not bool(args.no_shared_attempt0):
+                            shared_att0, shared_lat = run_shared_live_attempt0(
+                                arms=arms,
+                                env=env,
+                                init_states=init_states,
+                                policy_runtime=policy_runtime,
+                                goal_specs=goal_specs,
+                                task_lang=task_lang,
+                                monitor=monitor,
+                                vlm_scorer=vlm_client,
+                                horizon=horizon,
+                                budget_steps=budget_steps,
+                                replan_steps=replan_steps,
+                                wait_steps=int(args.wait_steps),
+                                official_init_idx=attempt_plan[0][0],
+                                torch_seed=attempt_plan[0][1],
+                            )
+
                         for arm_name in arms:
                             arm_results[arm_name] = run_single_live_session_arm(
                                 arm_name=arm_name,
@@ -1534,6 +1904,12 @@ def run_live_benchmark(args: argparse.Namespace) -> dict[str, Any]:
                                 wait_steps=int(args.wait_steps),
                                 attempt_plan=attempt_plan,
                                 reset_overhead_steps=reset_overhead,
+                                initial_attempt0=(
+                                    shared_att0[arm_name] if shared_att0 is not None else None
+                                ),
+                                initial_latency_samples=(
+                                    shared_lat[arm_name] if shared_lat is not None else None
+                                ),
                             )
 
                         rec = {
@@ -1604,9 +1980,19 @@ def run_live_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         print(
             f"  {ck:42s} | W-L-T={cv['wins']}-{cv['losses']}-{cv['ties']} (p={cv['sign_test_p']:.4f}) | "
             f"PoolTP={cv['pooled_tp_gain_pct']:+.2f}% {cv['pooled_tp_gain_ci95_pct']} | "
-            f"MacroSR={cv['macro_sr_diff_pp']:+.2f}pp",
+            f"MacroTP={cv['macro_tp_gain_pct']:+.2f}% | MacroSR={cv['macro_sr_diff_pp']:+.2f}pp",
             flush=True,
         )
+    for bk, bv in (summary.get("nested_budgets") or {}).items():
+        print(f"--- Nested Causal Budget {bk} (B={bv['budget_steps']}) ---", flush=True)
+        for arm in arms:
+            st = bv["arms"][arm]
+            print(
+                f"  {arm:22s} | SR={st['session_successes']:3d}/{st['sessions']:3d} "
+                f"({100*st['pooled_session_sr']:5.1f}%) | PoolTP={st['pooled_throughput_per_hour']:6.2f}/hr | "
+                f"MacroTP={st['macro_throughput_per_hour']:6.2f}/hr",
+                flush=True,
+            )
     print(f"Latency: {summary['realtime_latency']}", flush=True)
     return summary
 
@@ -1646,6 +2032,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed-base", type=int, default=50000)
     parser.add_argument("--init-offset", type=int, default=0)
     parser.add_argument("--same-init-on-retry", action="store_true")
+    parser.add_argument("--no-shared-attempt0", action="store_true")
     parser.add_argument("--no-compile", action="store_true")
     parser.add_argument("--shard-idx", type=int, default=0)
     parser.add_argument("--num-shards", type=int, default=1)
