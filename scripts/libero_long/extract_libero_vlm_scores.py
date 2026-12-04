@@ -27,6 +27,8 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from . import libero_specs as lspec
+
 
 DEFAULT_QWEN3_VL_DIR = (
     "/gs/bs/tga-shinoda/felid/robocasa_checkpoints/lingbot_vla_v2/downloads/Qwen3-VL-4B-Instruct"
@@ -156,9 +158,20 @@ def compute_ternary_scores(
     }
 
 
-def format_libero_goal_prompt(spec: dict[str, Any]) -> str:
+def format_libero_goal_prompt(
+    spec: dict[str, Any],
+    *,
+    task_instruction: str = "",
+    prompt_version: str = "v1",
+) -> str:
     """Format a deterministic LIBERO BDDL goal spec into our 2-view ternary Yes/No/Unknown prompt."""
-    q = str(spec["question"]).strip()
+    ver = str(prompt_version).strip().lower()
+    if ver == "v2" and spec.get("bddl_atom"):
+        q = lspec.bddl_predicate_question(
+            spec["bddl_atom"], task_instruction=task_instruction, prompt_version="v2"
+        )
+    else:
+        q = str(spec["question"]).strip()
     if q.endswith("Answer strictly Yes or No."):
         q = q[: -len("Answer strictly Yes or No.")].strip()
     return f"{q}\n{LIBERO_ANSWER_INSTRUCTION}"
@@ -330,6 +343,7 @@ def _score_rollout_checkpoint(
     decision_stride: int,
     batch_size: int,
     include_direct_judge: bool,
+    prompt_version: str = "v1",
     log_shapes: bool = False,
     frame_decoder=None,
 ) -> dict[str, np.ndarray]:
@@ -355,7 +369,14 @@ def _score_rollout_checkpoint(
     for k, pos in enumerate(sampled_pos):
         views = decoded[int(frame_indices[pos])]
         for spec in goal_specs:
-            items.append((views, format_libero_goal_prompt(spec)))
+            items.append(
+                (
+                    views,
+                    format_libero_goal_prompt(
+                        spec, task_instruction=task_instruction, prompt_version=prompt_version
+                    ),
+                )
+            )
             meta_map.append(("goal", str(spec["predicate_id"]), k))
         for jname in judge_names:
             jprompt, _ = format_libero_direct_judge_prompt(jname, task_instruction)
@@ -418,6 +439,8 @@ def extract_libero_vlm_dataset(
     decision_stride: int = 4,
     batch_size: int = 16,
     include_direct_judge: bool = True,
+    prompt_version: str = "v1",
+    reuse_judge_from: Path | None = None,
     shard_idx: int = 0,
     num_shards: int = 1,
     merge_only: bool = False,
@@ -427,6 +450,11 @@ def extract_libero_vlm_dataset(
     frame_decoder=None,
 ) -> dict[str, Any]:
     """Extract and atomically cache zero-shot BDDL goal + Direct Judge VLM scores on LIBERO-10."""
+    ver = str(prompt_version).strip().lower()
+    if ver not in ("v1", "v2"):
+        raise ValueError(f"Unsupported prompt_version={prompt_version!r}; expected 'v1' or 'v2'")
+    run_direct_judge_gpu = bool(include_direct_judge) and (reuse_judge_from is None)
+
     index_path = bundle_dir / "perception_index.json"
     if not index_path.is_file():
         raise FileNotFoundError(f"Bundle perception_index.json not found: {index_path}")
@@ -480,7 +508,8 @@ def extract_libero_vlm_dataset(
                 scorer,
                 decision_stride=decision_stride,
                 batch_size=batch_size,
-                include_direct_judge=include_direct_judge,
+                include_direct_judge=run_direct_judge_gpu,
+                prompt_version=ver,
                 log_shapes=(not logged_shapes),
                 frame_decoder=frame_decoder,
             )
@@ -513,13 +542,41 @@ def extract_libero_vlm_dataset(
             f"(first 5: {missing[:5]})"
         )
 
+    bundle_sha = hashlib.sha256(index_path.read_bytes()).hexdigest()
+    reused_judge_arrays: dict[str, np.ndarray] = {}
+    if reuse_judge_from is not None:
+        ref_dir = Path(reuse_judge_from)
+        ref_idx = json.loads((ref_dir / "vlm_index.json").read_text())
+        if ref_idx.get("bundle_index_sha256") != bundle_sha:
+            raise ValueError(
+                f"Cannot reuse direct-judge arrays from {ref_dir}: bundle_index_sha256 mismatch"
+            )
+        if int(ref_idx.get("decision_stride", -1)) != int(decision_stride):
+            raise ValueError(
+                f"Cannot reuse direct-judge arrays from {ref_dir}: decision_stride "
+                f"{ref_idx.get('decision_stride')} != {decision_stride}"
+            )
+        with np.load(ref_dir / "vlm_scores.npz", allow_pickle=False) as zref:
+            for k in zref.files:
+                if "::judge::" in k:
+                    reused_judge_arrays[k] = zref[k].astype(np.float32)
+        if not reused_judge_arrays:
+            raise ValueError(f"No ::judge:: arrays found in {ref_dir / 'vlm_scores.npz'}")
+
     packed: dict[str, np.ndarray] = {}
     ep_meta_out: list[dict[str, Any]] = []
+    has_judge_any = bool(run_direct_judge_gpu or reused_judge_arrays)
     for ep in episodes:
         rid = str(ep["rollout_id"])
         with np.load(ckpt_dir / f"{rid}.npz", allow_pickle=False) as z:
             for k in z.files:
                 packed[k] = z[k].astype(np.float32)
+        if reused_judge_arrays:
+            for jname in LIBERO_DIRECT_JUDGE_PROMPTS:
+                for suf in ("logit_diff", "p_fail"):
+                    jk = f"{rid}::judge::{jname}::{suf}"
+                    if jk in reused_judge_arrays:
+                        packed[jk] = reused_judge_arrays[jk]
         ep_meta_out.append(
             {
                 "rollout_id": rid,
@@ -528,7 +585,7 @@ def extract_libero_vlm_dataset(
                 "success": bool(ep["success"]),
                 "num_decisions": len(ep["decision_steps"]),
                 "goal_predicates": [str(s["predicate_id"]) for s in (ep.get("goal_specs") or [])],
-                "judge_prompts": list(LIBERO_DIRECT_JUDGE_PROMPTS.keys()) if include_direct_judge else [],
+                "judge_prompts": list(LIBERO_DIRECT_JUDGE_PROMPTS.keys()) if has_judge_any else [],
             }
         )
 
@@ -538,11 +595,13 @@ def extract_libero_vlm_dataset(
     index_payload = {
         "schema_version": 1,
         "benchmark": "libero_10",
+        "prompt_version": ver,
         "bundle_dir": str(bundle_dir.resolve()),
-        "bundle_index_sha256": hashlib.sha256(index_path.read_bytes()).hexdigest(),
+        "bundle_index_sha256": bundle_sha,
         "model_dir": str(model_dir) if model_dir is not None else None,
         "decision_stride": int(decision_stride),
-        "include_direct_judge": bool(include_direct_judge),
+        "include_direct_judge": bool(has_judge_any),
+        "reused_judge_from": str(reuse_judge_from) if reuse_judge_from is not None else None,
         "num_episodes": len(ep_meta_out),
         "num_arrays": len(packed),
         "latency_stats": latency_stats,
@@ -573,6 +632,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--decision-stride", type=int, default=4, help="Query VLM every S decisions (4 x 5 steps = 1.0s)")
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--no-direct-judge", action="store_true")
+    parser.add_argument("--prompt-version", choices=("v1", "v2"), default="v1")
+    parser.add_argument(
+        "--reuse-judge-from",
+        type=Path,
+        default=None,
+        help="Optional existing VLM output dir to copy unchanged ::judge:: arrays from during merge",
+    )
     parser.add_argument("--shard-idx", type=int, default=0)
     parser.add_argument("--num-shards", type=int, default=1)
     parser.add_argument("--merge-only", action="store_true")
@@ -587,6 +653,8 @@ def main(argv: list[str] | None = None) -> None:
         decision_stride=int(args.decision_stride),
         batch_size=int(args.batch_size),
         include_direct_judge=not bool(args.no_direct_judge),
+        prompt_version=str(args.prompt_version),
+        reuse_judge_from=args.reuse_judge_from,
         shard_idx=int(args.shard_idx),
         num_shards=int(args.num_shards),
         merge_only=bool(args.merge_only),

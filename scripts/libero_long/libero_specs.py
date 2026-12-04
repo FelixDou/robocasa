@@ -129,45 +129,92 @@ def bddl_predicate_id(pred: list[str] | tuple[str, ...]) -> str:
     return "__".join(str(tok).strip().lower() for tok in pred)
 
 
-def bddl_predicate_question(pred: list[str] | tuple[str, ...], task_instruction: str = "") -> str:
-    """Generate a crisp zero-shot visual yes/no verification question from any BDDL goal atom."""
-    verb = str(pred[0]).strip().lower()
-    ctx = (
-        f"The robot is executing a tabletop manipulation task: \"{task_instruction.strip()}\". "
-        "The image shows two synchronized views side-by-side: third-person table view (left) and wrist camera (right). "
-        if task_instruction
-        else "The image shows two synchronized tabletop robot views side-by-side: third-person view (left) and wrist camera (right). "
-    )
+def bddl_predicate_question(
+    pred: list[str] | tuple[str, ...],
+    task_instruction: str = "",
+    *,
+    prompt_version: str = "v1",
+) -> str:
+    """Generate a crisp zero-shot visual yes/no verification question from any BDDL goal atom.
 
+    ``prompt_version``:
+      - ``"v1"``: legacy single-image side-by-side phrasing (archived initial LIBERO-10 run).
+      - ``"v2"``: clean 2-image phrasing matching the separate Table/Wrist views sent to the
+        VLM, plus RoboCasa-style gripper-release disambiguation for ``in`` / ``on`` goals.
+    """
+    ver = str(prompt_version).strip().lower()
+    if ver not in ("v1", "v2"):
+        raise ValueError(f"Unsupported prompt_version={prompt_version!r}; expected 'v1' or 'v2'")
+
+    verb = str(pred[0]).strip().lower()
+    if ver == "v1":
+        ctx = (
+            f"The robot is executing a tabletop manipulation task: \"{task_instruction.strip()}\". "
+            "The image shows two synchronized views side-by-side: third-person table view (left) and wrist camera (right). "
+            if task_instruction
+            else "The image shows two synchronized tabletop robot views side-by-side: third-person view (left) and wrist camera (right). "
+        )
+        if verb == "in" and len(pred) >= 3:
+            obj_p = _humanize_entity(pred[1])
+            tgt_p = _humanize_entity(pred[2])
+            q = f"Is {obj_p} currently placed inside {tgt_p}?"
+        elif verb == "on" and len(pred) >= 3:
+            obj_p = _humanize_entity(pred[1])
+            tgt_p = _humanize_entity(pred[2])
+            q = f"Is {obj_p} currently resting on {tgt_p}?"
+        elif verb == "turnon" and len(pred) >= 2:
+            tgt_p = _humanize_entity(pred[1])
+            q = f"Is {tgt_p} currently turned on (indicator light or burner knob switched on)?"
+        elif verb == "close" and len(pred) >= 2:
+            tgt_p = _humanize_entity(pred[1])
+            q = f"Is {tgt_p} currently closed?"
+        elif verb == "open" and len(pred) >= 2:
+            tgt_p = _humanize_entity(pred[1])
+            q = f"Is {tgt_p} currently open?"
+        else:
+            args_str = " ".join(_humanize_entity(x) for x in pred[1:])
+            q = f"Is the subgoal '{verb} {args_str}' currently satisfied?"
+        return f"{ctx}{q} Answer strictly Yes or No."
+
+    # Clean v2: no contradictory side-by-side preamble; explicit release/state disambiguation
+    ctx = f"Task: \"{task_instruction.strip()}\". " if task_instruction and task_instruction.strip() else ""
     if verb == "in" and len(pred) >= 3:
         obj_p = _humanize_entity(pred[1])
-        tgt_p = _humanize_entity(pred[2])
-        q = f"Is {obj_p} currently placed inside {tgt_p}?"
+        tgt_p = _humanize_entity(pred[2]).replace("the white cabinet bottom drawer", "the bottom drawer of the white cabinet")
+        q = f"Is {obj_p} currently resting inside {tgt_p} (released and not held in the air by the robot gripper)?"
     elif verb == "on" and len(pred) >= 3:
         obj_p = _humanize_entity(pred[1])
         tgt_p = _humanize_entity(pred[2])
-        q = f"Is {obj_p} currently resting on {tgt_p}?"
+        q = f"Is {obj_p} currently resting on {tgt_p} (released and not held in the air by the robot gripper)?"
     elif verb == "turnon" and len(pred) >= 2:
         tgt_p = _humanize_entity(pred[1])
-        q = f"Is {tgt_p} currently turned on (indicator light or burner knob switched on)?"
+        q = f"Is {tgt_p} currently turned on (burner active or indicator light glowing)?"
     elif verb == "close" and len(pred) >= 2:
-        tgt_p = _humanize_entity(pred[1])
-        q = f"Is {tgt_p} currently closed?"
+        tgt_p = _humanize_entity(pred[1]).replace("the white cabinet bottom drawer", "the bottom drawer of the white cabinet")
+        if tgt_p == "the microwave":
+            tgt_p = "the microwave door"
+        q = f"Is {tgt_p} currently fully closed (shut, not open or ajar)?"
     elif verb == "open" and len(pred) >= 2:
-        tgt_p = _humanize_entity(pred[1])
+        tgt_p = _humanize_entity(pred[1]).replace("the white cabinet bottom drawer", "the bottom drawer of the white cabinet")
+        if tgt_p == "the microwave":
+            tgt_p = "the microwave door"
         q = f"Is {tgt_p} currently open?"
     else:
         args_str = " ".join(_humanize_entity(x) for x in pred[1:])
         q = f"Is the subgoal '{verb} {args_str}' currently satisfied?"
-
-    return f"{ctx}{q} Answer strictly Yes or No."
+    return f"{ctx}{q}"
 
 
 def is_placement_bddl_predicate(pred: list[str] | tuple[str, ...]) -> bool:
     return str(pred[0]).strip().lower() in ("in", "on")
 
 
-def extract_goal_specs(goal_state: list[list[str]], task_instruction: str = "") -> list[dict[str, Any]]:
+def extract_goal_specs(
+    goal_state: list[list[str]],
+    task_instruction: str = "",
+    *,
+    prompt_version: str = "v1",
+) -> list[dict[str, Any]]:
     """Build ordered goal predicate metadata list for a LIBERO task."""
     specs = []
     for pred in goal_state:
@@ -181,7 +228,9 @@ def extract_goal_specs(goal_state: list[list[str]], task_instruction: str = "") 
                 "is_placement": verb in ("in", "on"),
                 "object_name": str(pred[1]) if len(pred) >= 2 else None,
                 "target_name": str(pred[2]) if len(pred) >= 3 else None,
-                "question": bddl_predicate_question(pred, task_instruction=task_instruction),
+                "question": bddl_predicate_question(
+                    pred, task_instruction=task_instruction, prompt_version=prompt_version
+                ),
             }
         )
     return specs

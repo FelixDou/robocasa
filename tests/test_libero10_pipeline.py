@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
 import unittest
 
 import numpy as np
@@ -15,7 +16,10 @@ from scripts.libero_long import collect_libero10_rollouts as lcol
 from scripts.libero_long import eval_libero10_benchmark as leval
 from scripts.libero_long import extract_libero_vlm_scores as lvlm
 from scripts.libero_long import libero_specs as lspec
+from scripts.libero_long import run_live_closed_loop_libero10 as llive
+from scripts.libero_long import serve_libero_vlm as lserv
 from scripts.xr1_lead_time import analyze_recovery_pilot6 as pilot6
+from scripts.xr1_lead_time import eval_closed_loop_recovery_budget as clb
 from scripts.xr1_lead_time import eval_cross_vla_rldx1 as xvla
 from scripts.xr1_lead_time import eval_sota_vla_baselines_exact360 as sota
 from scripts.xr1_lead_time import eval_test1_benchmark18 as t1b
@@ -774,6 +778,378 @@ class TestLiberoEndToEndEvalSuite(unittest.TestCase):
             eps_sub, arr_sub, _ = leval.load_libero_bundle(b_pi05, max_seed=4)
             self.assertEqual(len(eps_sub), 40)
             self.assertEqual(eps_sub[-1]["end_row"], len(arr_sub["dit_last"]))
+
+
+class TestLiberoPromptV2AndLiveClosedLoop(unittest.TestCase):
+    def test_prompt_v2_removes_side_by_side_and_adds_gripper_disambiguation(self):
+        q_in = lspec.bddl_predicate_question(
+            ["in", "alphabet_soup_1", "basket_1_contain_region"],
+            task_instruction="put both cans in the basket",
+            prompt_version="v2",
+        )
+        self.assertNotIn("side-by-side", q_in.lower())
+        self.assertIn("not held in the air by the robot gripper", q_in.lower())
+
+        q_close = lspec.bddl_predicate_question(
+            ["close", "white_cabinet_1_bottom_region"],
+            task_instruction="put bowl in drawer and close it",
+            prompt_version="v2",
+        )
+        self.assertIn("bottom drawer of the white cabinet", q_close.lower())
+        self.assertIn("fully closed", q_close.lower())
+
+        q_mw = lspec.bddl_predicate_question(
+            ["close", "microwave_1"],
+            task_instruction="put mug in microwave and close it",
+            prompt_version="v2",
+        )
+        self.assertIn("microwave door", q_mw.lower())
+        self.assertIn("fully closed", q_mw.lower())
+
+        # v1 remains untouched for exact backward reproducibility
+        q_v1 = lspec.bddl_predicate_question(
+            ["in", "alphabet_soup_1", "basket_1_contain_region"],
+            task_instruction="put both cans in the basket",
+            prompt_version="v1",
+        )
+        self.assertIn("side-by-side", q_v1.lower())
+
+    def test_vlm_prompt_v2_and_reuse_judge_merge(self):
+        from PIL import Image
+
+        class _CountingScorer:
+            def __init__(self):
+                self.seen_questions: list[str] = []
+
+            def score_batch(self, items, batch_size=16, log_shapes=False):
+                ly, ln, lu = [], [], []
+                for _views, q in items:
+                    self.seen_questions.append(q)
+                    ly.append(2.0)
+                    ln.append(-1.0)
+                    lu.append(-4.0)
+                return np.array(ly, dtype=np.float32), np.array(ln, dtype=np.float32), np.array(lu, dtype=np.float32)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            helper = TestLiberoEndToEndEvalSuite()
+            bdir, v1_dir = helper._build_synthetic_policy_dataset(root / "pi05", "pi05", eps_per_task=2)
+            v2_dir = root / "vlm_v2"
+            scorer = _CountingScorer()
+
+            def _dummy_decoder(_vpath, fidxs):
+                im = Image.fromarray(np.full((32, 32, 3), 128, dtype=np.uint8))
+                return {int(i): (im, im) for i in set(int(x) for x in fidxs)}
+
+            idx_v2 = lvlm.extract_libero_vlm_dataset(
+                bdir,
+                v2_dir,
+                None,
+                decision_stride=2,
+                batch_size=8,
+                prompt_version="v2",
+                reuse_judge_from=v1_dir,
+                benchmark_latency=False,
+                scorer=scorer,
+                frame_decoder=_dummy_decoder,
+            )
+            self.assertEqual(idx_v2["prompt_version"], "v2")
+            self.assertTrue(idx_v2["include_direct_judge"])
+            # Direct judge prompts must NOT have been re-scored on GPU
+            non_preflight = scorer.seen_questions[1:]
+            self.assertTrue(non_preflight)
+            self.assertTrue(all("Has the robot failed" not in q for q in non_preflight))
+            self.assertTrue(all("side-by-side" not in q.lower() for q in non_preflight))
+
+            # Merged v2 npz must carry exact copied ::judge:: arrays from v1
+            with np.load(v1_dir / "vlm_scores.npz", allow_pickle=False) as z1, np.load(
+                v2_dir / "vlm_scores.npz", allow_pickle=False
+            ) as z2:
+                judge_keys_v1 = [k for k in z1.files if "::judge::" in k]
+                self.assertTrue(judge_keys_v1)
+                for jk in judge_keys_v1:
+                    self.assertIn(jk, z2.files)
+                    np.testing.assert_allclose(z1[jk], z2[jk], atol=1e-6)
+
+    def test_online_monitor_exact_parity_with_offline_benchmark(self):
+        """Assert bit-for-bit parity between LiberoOnlineMonitor and eval_libero10_benchmark."""
+        rng = np.random.default_rng(123)
+        horizon = 100
+        replan = 5
+        n_steps = 95
+        dec_steps = np.arange(0, n_steps, replan, dtype=int)
+        n_dec = len(dec_steps)
+
+        # Synthetic 14-D Franka proprio slots & 7-D executed actions
+        slots_14 = [rng.standard_normal(14).astype(np.float32) * 0.2 for _ in range(n_steps + 1)]
+        raw_actions = (rng.standard_normal((n_steps, 7)) * 0.1).astype(np.float32)
+
+        # Build offline bundle-style arrays
+        state_hist = np.stack([lcol.pack_state_history_240(slots_14, int(t)) for t in dec_steps], axis=0)
+        exec_w16 = lcol.summarize_libero_executed_actions(raw_actions, dec_steps, window=16)
+
+        goal_specs = lspec.extract_goal_specs(
+            [
+                ["in", "alphabet_soup_1", "basket_1_contain_region"],
+                ["in", "tomato_sauce_1", "basket_1_contain_region"],
+            ],
+            task_instruction="put both cans in the basket",
+            prompt_version="v2",
+        )
+        pids = [s["predicate_id"] for s in goal_specs]
+
+        # Build a deterministic PureNumpyGraspMLP that outputs grasp=True on steps 15..35 (sustained 20 steps!)
+        weights = {
+            "feat_mean": np.zeros(148, dtype=np.float32),
+            "feat_std": np.ones(148, dtype=np.float32),
+            "w1": np.zeros((8, 148), dtype=np.float32),
+            "b1": np.zeros(8, dtype=np.float32),
+            "ln_w": np.ones(8, dtype=np.float32),
+            "ln_b": np.zeros(8, dtype=np.float32),
+            "w2": np.zeros(8, dtype=np.float32),
+            "b2": np.array([0.0], dtype=np.float32),
+            "grasp_threshold": np.array([0.5], dtype=np.float32),
+        }
+        # Inject strong signal in slot_14[0] when 15 <= step < 35
+        for s in range(n_steps + 1):
+            slots_14[s][0] = 5.0 if (15 <= s < 35) else -5.0
+        state_hist = np.stack([lcol.pack_state_history_240(slots_14, int(t)) for t in dec_steps], axis=0)
+        # Active slot 3 (step t) starts at index 3*14 = 42 in state_56
+        weights["w1"][0, 42] = 2.0
+        weights["w1"][1, 42] = -2.0
+        weights["w2"][0] = 4.0
+        mlp = llive.PureNumpyGraspMLP(weights)
+
+        # Build offline 148-D feature matrix and grasp predictions
+        ep_dict = {
+            "rollout_id": "ep_parity",
+            "task": lspec.LIBERO10_TASKS[0],
+            "seed": 0,
+            "success": False,
+            "horizon": horizon,
+            "num_steps": n_steps,
+            "replan_steps": replan,
+            "start_row": 0,
+            "end_row": n_dec,
+            "decision_steps": dec_steps.tolist(),
+            "goal_specs": goal_specs,
+            "predicates_at_decisions": {pids[0]: [False] * n_dec, pids[1]: [False] * n_dec},
+        }
+        X_off = xvla.build_policy_invariant_matrix(
+            {"state_history": state_hist, "executed_actions_w16": exec_w16}, [ep_dict], include_wrist=False
+        )
+        p_off = np.array([mlp.predict_prob(X_off[i]) for i in range(n_dec)], dtype=np.float32)
+        g_off = xvla.causal_smooth_and_threshold_physical(
+            p_off, mlp.threshold, replan_steps=replan, smooth_env_steps=llive.LIBERO_SMOOTH_ENV_STEPS
+        )
+
+        # Synthetic VLM logits (queried every 4 decisions with causal ZOH):
+        # Goal 0 stays negative then rises late (triggering Test-2 gate deferral!)
+        raw_logits_0 = np.array(
+            [-3.0 if d < 10 else (-2.5 if d < 14 else 0.5) for d in range(n_dec)], dtype=np.float32
+        )
+        raw_logits_1 = np.full(n_dec, -4.0, dtype=np.float32)
+        p_yes_0 = 1.0 / (1.0 + np.exp(-raw_logits_0))
+        p_yes_1 = 1.0 / (1.0 + np.exp(-raw_logits_1))
+        vlm_arrays = {
+            f"ep_parity::{pids[0]}::p_yes_cond": p_yes_0,
+            f"ep_parity::{pids[0]}::logit_diff": raw_logits_0,
+            f"ep_parity::{pids[1]}::p_yes_cond": p_yes_1,
+            f"ep_parity::{pids[1]}::logit_diff": raw_logits_1,
+        }
+
+        params = {
+            "use_task_stage": False,
+            "task_stage_frac_q": {},
+            "global_frac_q": 0.70,
+            "stage_frac_q": {"gv_p0_g0": 0.40, "gv_p0_g1": 0.45, "g_stage_0": 0.40, "g_stage_1": 0.45},
+            "pooled_grace": 15.0,
+            "loss_ref": float(llive.LIBERO_LOSS_REF),
+            "stg_offset": 0.05,
+            "phys_offset": 0.02,
+        }
+        tau_full = 0.05
+        cfg = {
+            "conformal_params": params,
+            "grasp_only_conformal_params": {
+                "global_frac_q": 0.70,
+                "stage_frac_q": {"g_stage_0": 0.40, "g_stage_1": 0.45},
+                "stg_offset": 0.05,
+            },
+            "cutoffs": {
+                "global_timer": 0.75,
+                "no_vlm_grasp_stage": 0.08,
+                "full_physical": tau_full,
+                "direct_vlm_judge": 0.5,
+            },
+            "prompt_version": "v2",
+        }
+
+        # Offline evaluation
+        ep_off = leval.build_libero_monitor_episodes([ep_dict], {"ep_parity": g_off}, vlm_arrays=vlm_arrays)[0]
+        sc_off = t1b._aligned_channel_scores(ep_off, params)
+        gated_off, _ = clb.apply_vlm_recovery_gate(
+            ep_off.decision_steps,
+            sc_off["full_physical"],
+            tau_full,
+            {pids[0]: raw_logits_0, pids[1]: raw_logits_1},
+            lookback_decisions=int(round(llive.LIBERO_GATE_LOOKBACK_STEPS / float(replan))),
+            gate_delta=llive.LIBERO_GATE_DELTA,
+            max_defer_steps=llive.LIBERO_GATE_MAX_DEFER_STEPS,
+        )
+
+        # Online causal step-by-step evaluation
+        mon = llive.LiberoOnlineMonitor(mlp, cfg, replan_steps=replan, vlm_stride=1, prompt_version="v2")
+        mon.start_episode(horizon=horizon, goal_specs=goal_specs, task_instruction="put both cans in the basket")
+        mon.record_pre_action_slot14(slots_14[0])
+
+        online_full_scores = []
+        online_stages = []
+        online_gated_step = None
+        for d_i, t_step in enumerate(dec_steps):
+            feat_on = mon._build_148_feature(int(t_step))
+            # Rewind _raw74_history so step_decision computes it identically once
+            mon._raw74_history.pop()
+            np.testing.assert_allclose(feat_on, X_off[d_i], atol=1e-5)
+
+            dec = mon.step_decision(
+                env_step=int(t_step),
+                override_vlm_logits={pids[0]: float(raw_logits_0[d_i]), pids[1]: float(raw_logits_1[d_i])},
+                override_judge_ens=0.2 * d_i,
+            )
+            online_full_scores.append(dec.score_full_physical)
+            online_stages.append(dec.stage_id)
+            if online_gated_step is None and dec.should_abort_gated:
+                online_gated_step = int(t_step)
+
+            # Advance simulator steps [t_step .. t_step + replan)
+            end_s = min(n_steps, int(t_step) + replan)
+            for s in range(int(t_step), end_s):
+                mon.record_executed_action(raw_actions[s])
+                mon.record_pre_action_slot14(slots_14[s + 1])
+
+        self.assertEqual(online_stages, list(ep_off.decision_stages))
+        np.testing.assert_allclose(online_full_scores, sc_off["full_physical"], atol=1e-5)
+        self.assertEqual(online_gated_step, gated_off)
+
+    def test_vlm_http_server_and_client_round_trip(self):
+        from PIL import Image
+
+        class _MockScorer:
+            device = "cpu"
+
+            def score_batch(self, items, batch_size=16):
+                ly = np.array([1.25 + 0.5 * i for i in range(len(items))], dtype=np.float32)
+                ln = np.array([-0.75 for _ in range(len(items))], dtype=np.float32)
+                lu = np.array([-5.0 for _ in range(len(items))], dtype=np.float32)
+                return ly, ln, lu
+
+        im_t = Image.fromarray(np.full((32, 32, 3), 100, dtype=np.uint8))
+        im_w = Image.fromarray(np.full((32, 32, 3), 200, dtype=np.uint8))
+        # Always test lossless base64 PNG round-trip even if sandbox blocks socket bind
+        b64 = lserv.encode_pil_to_b64(im_t, fmt="PNG")
+        dec = lserv.decode_b64_to_pil(b64)
+        np.testing.assert_array_equal(np.asarray(im_t), np.asarray(dec))
+
+        try:
+            srv = lserv.create_vlm_http_server(_MockScorer(), host="127.0.0.1", port=0, model_dir="mock")
+        except PermissionError:
+            self.skipTest("Loopback socket bind restricted by sandbox")
+        port = srv.server_address[1]
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        try:
+            cli = lserv.LiberoVLMHTTPClient(f"http://127.0.0.1:{port}", timeout=5.0)
+            h = cli.health()
+            self.assertEqual(h["status"], "ok")
+            ly, ln, lu = cli.score_batch([((im_t, im_w), "Q1?"), ((im_t, im_w), "Q2?")])
+            np.testing.assert_allclose(ly, [1.25, 1.75], atol=1e-5)
+            np.testing.assert_allclose(ln, [-0.75, -0.75], atol=1e-5)
+            np.testing.assert_allclose(lu, [-5.0, -5.0], atol=1e-5)
+            self.assertGreaterEqual(cli.last_rtt_ms, 0.0)
+        except Exception as exc:
+            if "Operation not permitted" in str(exc):
+                self.skipTest("Loopback HTTP connect restricted by sandbox; runs on cluster")
+            raise
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            th.join(timeout=2.0)
+
+    def test_aggregate_live_session_records_and_new_shell_scripts(self):
+        arms = ("unmonitored", "global_timer", "ours_bb_vlm_gated")
+        records = []
+        for s_idx in range(6):
+            u_succ = s_idx < 3
+            g_succ = s_idx < 3
+            o_succ = s_idx < 5
+            records.append(
+                {
+                    "task_idx": 1,
+                    "task": lspec.LIBERO10_HELDOUT5_TASKS[0],
+                    "short_name": "CheeseButterBasket",
+                    "session_idx": s_idx,
+                    "budget_steps": 1040,
+                    "reset_overhead_steps": 60,
+                    "arms": {
+                        "unmonitored": {
+                            "session_succeeded": u_succ,
+                            "total_env_steps": 300 if u_succ else 1040,
+                            "total_reset_steps": 0 if u_succ else 60,
+                            "total_budget_steps": 300 if u_succ else 1040,
+                            "num_aborts": 0,
+                            "wall_sec": 10.0,
+                            "attempts": [{"attempt_idx": 0, "succeeded": u_succ, "aborted": False}],
+                            "latency_samples": {"policy_infer_ms": [40.0], "env_step_ms": [2.0]},
+                        },
+                        "global_timer": {
+                            "session_succeeded": g_succ,
+                            "total_env_steps": 300 if g_succ else 980,
+                            "total_reset_steps": 0 if g_succ else 60,
+                            "total_budget_steps": 300 if g_succ else 1040,
+                            "num_aborts": 0 if g_succ else 1,
+                            "wall_sec": 10.0,
+                            "attempts": [{"attempt_idx": 0, "succeeded": g_succ, "aborted": (s_idx == 0)}],
+                            "latency_samples": {"grasp_mlp_ms": [0.05], "monitor_logic_ms": [0.02]},
+                        },
+                        "ours_bb_vlm_gated": {
+                            "session_succeeded": o_succ,
+                            "total_env_steps": 300 if u_succ else (620 if o_succ else 980),
+                            "total_reset_steps": 0 if u_succ else 60,
+                            "total_budget_steps": 300 if u_succ else (680 if o_succ else 1040),
+                            "num_aborts": 0 if u_succ else 1,
+                            "wall_sec": 11.0,
+                            "attempts": [{"attempt_idx": 0, "succeeded": u_succ, "aborted": False}],
+                            "latency_samples": {
+                                "grasp_mlp_ms": [0.05],
+                                "vlm_rtt_ms": [45.0],
+                                "vlm_server_ms": [40.0],
+                                "monitor_logic_ms": [0.03],
+                            },
+                        },
+                    },
+                }
+            )
+        summary = llive.aggregate_live_session_records(
+            records, arms, meta={"replan_steps": 5, "vlm_stride": 4}
+        )
+        self.assertEqual(summary["arms"]["unmonitored"]["session_successes"], 3)
+        self.assertEqual(summary["arms"]["ours_bb_vlm_gated"]["session_successes"], 5)
+        self.assertEqual(summary["arms"]["global_timer"]["att0_false_aborts"], 1)
+        self.assertEqual(summary["arms"]["ours_bb_vlm_gated"]["att0_false_aborts"], 0)
+        pc = summary["paired_contrasts"]["ours_bb_vlm_gated__vs__unmonitored"]
+        self.assertEqual(pc["wins"], 2)
+        self.assertEqual(pc["losses"], 0)
+        self.assertGreater(pc["pooled_tp_gain_pct"], 50.0)
+        json.dumps(summary)
+
+        repo_root = Path(__file__).resolve().parents[1]
+        for script_rel in (
+            "scripts/run_libero10_vlm_v2.sh",
+            "scripts/run_libero10_live_closed_loop.sh",
+        ):
+            res = subprocess.run(["bash", "-n", str(repo_root / script_rel)], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, msg=f"bash -n failed for {script_rel}: {res.stderr}")
 
 
 if __name__ == "__main__":

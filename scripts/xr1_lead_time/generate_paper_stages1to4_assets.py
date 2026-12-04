@@ -1,4 +1,4 @@
-"""Stage 1-4 publication figures (Fig 7-10) and booktabs LaTeX tables (Table 7-10).
+"""Stage 1-4 + confirmation + LIBERO-10 publication figures (Fig 7-12) and booktabs tables (Table 7-12).
 
 Covers:
   - Fig 7 / Table 7: Stage 1 (P0a + P0b) — Exact published 2025-2026 VLA baselines
@@ -11,6 +11,9 @@ Covers:
   - Fig 10 / Table 10: Stage 4 (P2b) — Multi-scale & multi-family zero-shot VLM
     generalization & dedicated-H100 latency-accuracy Pareto frontier (Qwen3-VL,
     Qwen2.5-VL, non-Qwen InternVL3-8B).
+  - Fig 11 / Table 11: Strictly frozen Train-10 -> Fresh-384 confirmation.
+  - Fig 12 / Table 12: Second-simulator (LIBERO-10, Franka Panda) & cross-VLA
+    (pi05 <-> pi0, 2,000 rollouts + Official-500) validation.
 """
 
 from __future__ import annotations
@@ -80,6 +83,8 @@ def load_stage1to4_data(data_dir: Path) -> dict[str, Any]:
         "p1_live_128": "**/xr1_p1_powered_live_merged_128.json",
         "p2b": "**/p2b_vlm_scaling_summary.json",
         "fresh384": "**/fresh384_confirmation_summary.json",
+        "libero10_full": "**/results_full/libero10_benchmark_summary.json",
+        "libero10_official500": "**/results_official500/libero10_benchmark_summary.json",
     }
     out: dict[str, Any] = {}
     for key, pat in patterns.items():
@@ -1164,6 +1169,407 @@ def generate_table11_fresh384_confirmation(s14: dict[str, Any], tab_dir: Path) -
     return _write_table(tab_dir, "table11_fresh384_confirmation.tex", "\n".join(lines))
 
 
+# =============================================================================
+# FIGURE 12 & TABLE 12: LIBERO-10 Second-Simulator & Cross-VLA Validation
+# =============================================================================
+def build_fig12_libero10_validation(s14: dict[str, Any], fig_dir: Path) -> list[str]:
+    lib = s14["libero10_full"]
+    p5 = lib["primary"]    # pi05
+    p0 = lib["secondary"]  # pi0
+    cv_p2s = lib["cross_vla_primary_to_secondary"]   # pi05 -> pi0
+    cv_s2p = lib["cross_vla_secondary_to_primary"]   # pi0 -> pi05
+
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        1, 3, figsize=(16.2, 5.55),
+        gridspec_kw={"width_ratios": [1.24, 1.06, 1.18], "wspace": 0.42},
+    )
+
+    # --- Panel A: Unseen-Task (P2A 5->5) Test-1 Lead Gain vs Global Timer (alpha=0.05) ---
+    rows_a = [
+        ("Simulator Oracle (Priv.)", "mon", "simulator_oracle", C_ORACLE),
+        ("Ours: Qwen3-8B ZS (BB)", "mon", "ours_bb_qwen3_vl_8b", C_OURS),
+        ("Ours: Qwen3-4B ZS (BB)", "mon", "ours_bb_qwen3_vl_4b", C_OURS_ALT),
+        ("Ours: No-VLM Grasp-Stage", "mon", "no_vlm_grasp_stage", C_INPLACE),
+        ("STAC-Single (Actions)", "base", "stac_single_exact__running_max", C_AMBER),
+        ("Hide-and-Seek (Proprio)", "base", "hide_and_seek_proprio__running_max", C_BLACKBOX_B),
+        ("Hide-and-Seek (VLA, WB)", "base", "hide_and_seek_vla__running_max", C_WHITEBOX),
+        ("ActProbe (Actions)", "base", "actprobe_actions__running_max", C_AMBER),
+        ("SafeMLP (DiT, WB)", "base", "safe_mlp_dit__running_max", C_WHITEBOX),
+        ("Direct VLM Judge (8B)", "base", "qwen3_vl_8b__direct_judge_ensemble__sliding_mean_w4", C_FAIL),
+        ("Mahalanobis (DiT, OOD)", "base", "mahalanobis_dit_pca64__running_max", C_OOD),
+        ("PCA-KMeans (VLA, OOD)", "base", "pca_kmeans_vla__running_max", C_OOD),
+        ("FIPER-RND (VLA, OOD)", "base", "fiper_rnd_vla__running_max", C_OOD),
+    ]
+
+    def _p2a_gain(pol: dict[str, Any], kind: str, key: str) -> tuple[float, float, float, float]:
+        if kind == "mon":
+            d = pol["test1_monitors"]["protocol_2a_5to5"][key]["alpha_0.05"]
+            g = d["full_physical_minus_global"]
+            fpr = 100.0 * d["full_physical"]["realized_fpr"]
+        else:
+            d = pol["test1_baselines_protocol2a"]["alpha_0.05"][key]
+            g = d["aligned_minus_global"]
+            fpr = 100.0 * d["aligned_with_global"]["realized_fpr"]
+        return 100.0 * g["mean_gain_frac"], 100.0 * g["ci95_frac"][0], 100.0 * g["ci95_frac"][1], fpr
+
+    ya = np.arange(len(rows_a))[::-1]
+    bh = 0.36
+    ax1.axvline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1)
+    for i, (lbl, kind, key, col) in enumerate(rows_a):
+        yi = ya[i]
+        m0, lo0, hi0, _ = _p2a_gain(p0, kind, key)
+        m5, lo5, hi5, _ = _p2a_gain(p5, kind, key)
+        ax1.barh(
+            yi + bh / 2, m0, height=bh * 0.90, color=col, alpha=0.92,
+            edgecolor="#222222", linewidth=0.55,
+            label="LIBERO-10 $\\pi_0$ (solid)" if i == 1 else None,
+        )
+        ax1.errorbar(
+            m0, yi + bh / 2, xerr=[[max(0.0, m0 - lo0)], [max(0.0, hi0 - m0)]],
+            fmt="none", ecolor="#222222", elinewidth=1.15, capsize=2.2, zorder=5,
+        )
+        ax1.barh(
+            yi - bh / 2, m5, height=bh * 0.90, color=col, alpha=0.36,
+            edgecolor=col, linewidth=0.75, hatch="///",
+            label="LIBERO-10 $\\pi_{0.5}$ (hatched)" if i == 1 else None,
+        )
+        ax1.errorbar(
+            m5, yi - bh / 2, xerr=[[max(0.0, m5 - lo5)], [max(0.0, hi5 - m5)]],
+            fmt="none", ecolor="#555555", elinewidth=0.95, capsize=1.8, zorder=4,
+        )
+        if lo0 > 0:
+            ax1.text(
+                hi0 + 0.65, yi + bh / 2, f"+{m0:.1f}*",
+                va="center", ha="left", fontsize=6.9, fontweight="bold", color=col,
+            )
+
+    hs_first_au = p5["test1_baselines_protocol1"]["alpha_0.05"]["hide_and_seek_first_ctrl__running_max"]["episode_max_auroc"]
+    ax1.text(
+        -22.8, -1.55,
+        f"In-dist. P1 shortcut: Hide-and-Seek-First (t=0 only) = {hs_first_au:.2f} AUROC on $\\pi_{{0.5}}$",
+        fontsize=6.5, color=C_FAIL, va="center", ha="left",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#FFF5F5", edgecolor=C_FAIL, lw=0.75),
+    )
+    ax1.set_yticks(ya)
+    ax1.set_yticklabels([r[0] for r in rows_a], fontsize=7.5)
+    ax1.set_xlim(-23.5, 35.5)
+    ax1.set_ylim(-2.25, len(rows_a) - 0.35)
+    ax1.set_xlabel("Unseen-Task P2A Lead Gain vs. $G$ (pp, 95% CI, $\\alpha=0.05$)", fontsize=8.0)
+    ax1.set_title("(A) Unseen-Task Transfer (P2A 5$\\to$5, $\\alpha=0.05$)", fontsize=9.0, fontweight="bold")
+    ax1.legend(loc="lower right", bbox_to_anchor=(0.99, 0.13), fontsize=6.9, framealpha=0.95)
+    ax1.grid(axis="x", alpha=0.4)
+
+    # --- Panel B: Cross-VLA Transfer (pi05 -> pi0, zero pi0 perception training) ---
+    mt_p2s = cv_p2s["monitor_transfer"]
+    ra_g = mt_p2s["no_vlm_grasp_stage"]["protocol_ra_target_5fold"]["alpha_0.05"]["global_timer"]
+    g_lead = 100.0 * ra_g["macro_lead_frac"]
+    g_fpr = 100.0 * ra_g["realized_fpr"]
+
+    rows_b = [
+        ("Ours: Qwen3-8B ZS", mt_p2s["ours_bb_qwen3_vl_8b"]["protocol_ra_target_5fold"]["alpha_0.05"], C_OURS),
+        ("Ours: Qwen3-4B ZS", mt_p2s["ours_bb_qwen3_vl_4b"]["protocol_ra_target_5fold"]["alpha_0.05"], C_OURS_ALT),
+        ("Ours: No-VLM Stage", mt_p2s["no_vlm_grasp_stage"]["protocol_ra_target_5fold"]["alpha_0.05"], C_INPLACE),
+        ("Global Timer ($G$)", None, C_GLOBAL),
+    ]
+    yb = np.array([6.5, 5.5, 4.5, 3.5])
+    ax2.plot([g_lead, g_lead], [2.9, 7.05], color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1)
+    for idx_b, (lbl, block, col) in enumerate(rows_b):
+        yi = yb[idx_b]
+        if block is None:
+            val, fpr = g_lead, g_fpr
+            ax2.barh(yi, val, height=0.58, color=col, alpha=0.82, edgecolor="#222222", linewidth=0.6)
+            ax2.text(val + 0.8, yi, f"{val:.1f}% (FPR {fpr:.1f}%)", va="center", ha="left", fontsize=7.0, color="#333333")
+        else:
+            fp = block["full_physical"]
+            mg = block["full_physical_minus_global"]
+            val = 100.0 * fp["macro_lead_frac"]
+            gain = 100.0 * mg["mean_gain_frac"]
+            lo_v = g_lead + 100.0 * mg["ci95_frac"][0]
+            hi_v = g_lead + 100.0 * mg["ci95_frac"][1]
+            fpr = 100.0 * fp["realized_fpr"]
+            ax2.barh(yi, val, height=0.58, color=col, alpha=0.92, edgecolor="#222222", linewidth=0.6)
+            ax2.errorbar(
+                val, yi, xerr=[[max(0.0, val - lo_v)], [max(0.0, hi_v - val)]],
+                fmt="none", ecolor="#222222", elinewidth=1.25, capsize=2.8, zorder=5,
+            )
+            star = "*" if mg["ci95_frac"][0] > 0 else ""
+            ax2.text(
+                max(val, hi_v) + 0.8, yi, f"{val:.1f}% (+{gain:.1f}{star}, {fpr:.1f}%)",
+                va="center", ha="left", fontsize=6.9, fontweight="bold", color=col,
+            )
+
+    # Bottom contrast card: Double Zero-Shot SOTA collapse vs Our 148-D Grasp transfer
+    g_p2s = cv_p2s["grasp_transfer_src_train5_to_tgt_heldout5_binary"]["auroc"]
+    g_s2p = cv_s2p["grasp_transfer_src_train5_to_tgt_heldout5_binary"]["auroc"]
+    dzs_p2s = cv_p2s["sota_baselines_double_zs_src_train5_to_tgt_heldout5"]["alpha_0.05"]
+    dzs_s2p = cv_s2p["sota_baselines_double_zs_src_train5_to_tgt_heldout5"]["alpha_0.05"]
+    ap_fpr = 100.0 * dzs_p2s["actprobe_actions__running_max"]["standalone"]["realized_fpr"]
+    hsp_fpr = 100.0 * dzs_p2s["hide_and_seek_proprio__running_max"]["standalone"]["realized_fpr"]
+    hsv_gain = 100.0 * dzs_p2s["hide_and_seek_vla__running_max"]["aligned_minus_global"]["mean_gain_frac"]
+    hsv_fpr = 100.0 * dzs_p2s["hide_and_seek_vla__running_max"]["aligned_with_global"]["realized_fpr"]
+    hsv_rev = 100.0 * dzs_s2p["hide_and_seek_vla__running_max"]["standalone"]["macro_lead_frac"]
+
+    ax2.axhline(2.75, color="#CBD5E0", linestyle="-", linewidth=0.9)
+    card_txt = (
+        "Double Zero-Shot Cross-VLA ($\\pi_{0.5} \\leftrightarrow \\pi_0$, 5$\\to$5):\n"
+        f"  • Ours 148-D Grasp: {g_p2s:.3f} ($\\to\\pi_0$) | {g_s2p:.3f} ($\\to\\pi_{{0.5}}$) AUROC\n"
+        "  • FIPER/PCA/Mahal/SafeMLP: 100% FPR ($\\to\\pi_0$) | 0% ($\\to\\pi_{0.5}$)\n"
+        f"  • Hide&Seek VLA: {hsv_gain:+.1f} pp ({hsv_fpr:.0f}% FPR) | {hsv_rev:.0f}% ($\\to\\pi_{{0.5}}$)\n"
+        f"  • ActProbe / H&S-Proprio: {ap_fpr:.0f}% / {hsp_fpr:.0f}% FPR ($\\pi_{{0.5}}\\to\\pi_0$)"
+    )
+    ax2.text(
+        1.0, 1.15, card_txt,
+        fontsize=6.35, va="center", ha="left", color="#1A202C", linespacing=1.45,
+        bbox=dict(boxstyle="round,pad=0.34", facecolor="#F7FAFC", edgecolor="#A0AEC0", lw=0.85),
+    )
+
+    ax2.set_yticks(yb)
+    ax2.set_yticklabels([r[0] for r in rows_b], fontsize=7.5)
+    ax2.set_xlim(0.0, 58.0)
+    ax2.set_ylim(-0.35, 7.2)
+    ax2.set_xlabel("Protocol R-A Warning Lead (% of Horizon, $\\alpha=0.05$)", fontsize=8.0)
+    ax2.set_title("(B) Cross-VLA Transfer ($\\pi_{0.5}\\to\\pi_0$, Zero $\\pi_0$ Perc. Train)", fontsize=9.0, fontweight="bold")
+    ax2.grid(axis="x", alpha=0.4)
+
+    # --- Panel C: Closed-Loop Renewal Gain vs Unmonitored (alpha=0.10, R=60) ---
+    cl0 = p0["closed_loop_protocol1_all10"]["alpha_0.10"]["R_60"]
+    cl5 = p5["closed_loop_protocol1_all10"]["alpha_0.10"]["R_60"]
+    rows_c = [
+        ("Simulator Oracle (Priv.)", "simulator_oracle", C_ORACLE),
+        ("Ours: Qwen3-8B + Gate", "ours_bb_qwen3_vl_8b__vlm_gate", C_OURS),
+        ("Ours: Qwen3-4B + Gate", "ours_bb_qwen3_vl_4b__vlm_gate", C_OURS_ALT),
+        ("Ours: No-VLM Grasp-Stage", "no_vlm_grasp_stage", C_INPLACE),
+        ("Global Timer ($G$)", "global_timer", C_GLOBAL),
+        ("Direct VLM Judge (8B, raw)", "base_raw__qwen3_vl_8b__direct_judge_ensemble__sliding_mean_w4", C_FAIL),
+        ("FIPER-RND (VLA, raw)", "base_raw__fiper_rnd_vla__running_max", C_OOD),
+        ("Mahalanobis (DiT, raw)", "base_raw__mahalanobis_dit_pca64__running_max", C_OOD),
+        ("PCA-KMeans (VLA, raw)", "base_raw__pca_kmeans_vla__running_max", C_OOD),
+    ]
+    yc = np.arange(len(rows_c))[::-1]
+    bh_c = 0.36
+    ax3.axvline(0.0, color=C_GLOBAL, linestyle="--", linewidth=1.1, zorder=1)
+    for i, (lbl, key, col) in enumerate(rows_c):
+        yi = yc[i]
+        v0 = cl0[key]["vs_no_monitor"]
+        v5 = cl5[key]["vs_no_monitor"]
+        m0, lo0, hi0 = v0["throughput_gain_pct"], v0["throughput_gain_pct_ci95"][0], v0["throughput_gain_pct_ci95"][1]
+        m5, lo5, hi5 = v5["throughput_gain_pct"], v5["throughput_gain_pct_ci95"][0], v5["throughput_gain_pct_ci95"][1]
+        ax3.barh(
+            yi + bh_c / 2, m0, height=bh_c * 0.90, color=col, alpha=0.92,
+            edgecolor="#222222", linewidth=0.55,
+            label="$\\pi_0$ (solid, Unmon 61.8/hr)" if i == 1 else None,
+        )
+        ax3.errorbar(
+            m0, yi + bh_c / 2, xerr=[[max(0.0, m0 - lo0)], [max(0.0, hi0 - m0)]],
+            fmt="none", ecolor="#222222", elinewidth=1.15, capsize=2.2, zorder=5,
+        )
+        ax3.barh(
+            yi - bh_c / 2, m5, height=bh_c * 0.90, color=col, alpha=0.36,
+            edgecolor=col, linewidth=0.75, hatch="///",
+            label="$\\pi_{0.5}$ (hatched, Unmon 95.6/hr)" if i == 1 else None,
+        )
+        ax3.errorbar(
+            m5, yi - bh_c / 2, xerr=[[max(0.0, m5 - lo5)], [max(0.0, hi5 - m5)]],
+            fmt="none", ecolor="#555555", elinewidth=0.95, capsize=1.8, zorder=4,
+        )
+        if lo0 > 0:
+            ax3.text(
+                hi0 + 0.85, yi + bh_c / 2, f"+{m0:.1f}%*",
+                va="center", ha="left", fontsize=6.9, fontweight="bold", color=col,
+            )
+
+    fpr8_ug = 100.0 * cl0["ours_bb_qwen3_vl_8b"]["realized_fpr"]
+    fpr8_g = 100.0 * cl0["ours_bb_qwen3_vl_8b__vlm_gate"]["realized_fpr"]
+    vsg8 = cl0["ours_bb_qwen3_vl_8b__vlm_gate"]["vs_global_timer"]["throughput_gain_pct"]
+    ax3.text(
+        -15.5, -1.25,
+        f"+Test-2 gate cuts $\\pi_0$ FPR {fpr8_ug:.1f}%$\\to${fpr8_g:.1f}% and beats $G$ by +{vsg8:.1f}%*",
+        fontsize=6.5, color=C_OURS, va="center", ha="left",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#EBF8FF", edgecolor=C_OURS, lw=0.8),
+    )
+    ax3.set_yticks(yc)
+    ax3.set_yticklabels([r[0] for r in rows_c], fontsize=7.5)
+    ax3.set_xlim(-16.5, 51.5)
+    ax3.set_ylim(-1.85, len(rows_c) - 0.35)
+    ax3.set_xlabel("Closed-Loop Throughput Gain vs. Unmonitored (%, 95% CI)", fontsize=8.0)
+    ax3.set_title("(C) Closed-Loop Renewal ($\\alpha=0.10$, $R=60$ / 3.0 s)", fontsize=9.0, fontweight="bold")
+    ax3.legend(loc="lower right", bbox_to_anchor=(0.99, 0.13), fontsize=6.8, framealpha=0.95)
+    ax3.grid(axis="x", alpha=0.4)
+
+    fig.subplots_adjust(left=0.125, right=0.99, bottom=0.12, top=0.90)
+    return _save_fig(fig, fig_dir, "fig12_libero10_validation")
+
+
+def generate_table12_libero10_validation(s14: dict[str, Any], tab_dir: Path) -> str:
+    lib = s14["libero10_full"]
+    off = s14.get("libero10_official500")
+    p5 = lib["primary"]
+    p0 = lib["secondary"]
+    cv_p2s = lib["cross_vla_primary_to_secondary"]
+    cv_s2p = lib["cross_vla_secondary_to_primary"]
+
+    g_p0_5to5 = p0["perception_grasp_train5_to_heldout5"]["auroc"]
+    g_p5_5to5 = p5["perception_grasp_train5_to_heldout5"]["auroc"]
+    g_p2s_ho5 = cv_p2s["grasp_transfer_src_train5_to_tgt_heldout5_binary"]["auroc"]
+    g_s2p_ho5 = cv_s2p["grasp_transfer_src_train5_to_tgt_heldout5_binary"]["auroc"]
+    hs_first_au = p5["test1_baselines_protocol1"]["alpha_0.05"]["hide_and_seek_first_ctrl__running_max"]["episode_max_auroc"]
+
+    cl0 = p0["closed_loop_protocol1_all10"]["alpha_0.10"]["R_60"]
+    dzs_p2s = cv_p2s["sota_baselines_double_zs_src_train5_to_tgt_heldout5"]["alpha_0.05"]
+    dzs_s2p = cv_s2p["sota_baselines_double_zs_src_train5_to_tgt_heldout5"]["alpha_0.05"]
+    mt_p2s = cv_p2s["monitor_transfer"]
+
+    off_note = ""
+    if off is not None:
+        m8_o = off["secondary"]["test1_monitors"]["protocol_2a_5to5"]["ours_bb_qwen3_vl_8b"]["alpha_0.05"]
+        cl5_o = off["primary"]["closed_loop_protocol1_all10"]["alpha_0.10"]["R_60"]["ours_bb_qwen3_vl_8b__vlm_gate"]
+        off_note = (
+            f" Official-500 Pass-1 matches: pi0 P2A Qwen3-8B reaches "
+            f"{100*m8_o['full_physical']['macro_lead_frac']:.2f}\\% "
+            f"({100*m8_o['full_physical_minus_global']['mean_gain_frac']:+.2f}\\,pp "
+            f"$[{100*m8_o['full_physical_minus_global']['ci95_frac'][0]:+.1f}, {100*m8_o['full_physical_minus_global']['ci95_frac'][1]:+.1f}]$ "
+            f"at {100*m8_o['full_physical']['realized_fpr']:.1f}\\% FPR), and pi0.5 CL $R{{=}}60$ Qwen3-8B+Gate reaches "
+            f"{cl5_o['pooled_throughput_per_hour']:.2f}/hr ({cl5_o['vs_no_monitor']['throughput_gain_pct']:+.1f}\\% vs.\\ U, "
+            f"{cl5_o['vs_global_timer']['throughput_gain_pct']:+.2f}\\% vs.\\ $G$ "
+            f"$[{cl5_o['vs_global_timer']['throughput_gain_pct_ci95'][0]:+.1f}, {cl5_o['vs_global_timer']['throughput_gain_pct_ci95'][1]:+.1f}]$)."
+        )
+
+    lines = [
+        r"\begin{table*}[t]",
+        r"\centering",
+        r"\setlength{\tabcolsep}{3.4pt}",
+        (
+            f"\\caption{{\\textbf{{Second-simulator (LIBERO-10, Franka Panda, 10 tasks) and cross-VLA ($\\pi_{{0.5}} \\leftrightarrow \\pi_0$, 2,000 rollouts) validation.}} "
+            f"The exact 148-D proprioceptive grasp head transfers zero-shot to unseen Franka tasks at {g_p5_5to5:.3f} ($\\pi_{{0.5}}$) / {g_p0_5to5:.3f} ($\\pi_0$) AUROC "
+            f"and across VLAs at {g_p2s_ho5:.3f} ($\\pi_{{0.5}}\\to\\pi_0$) / {g_s2p_ho5:.3f} ($\\pi_0\\to\\pi_{{0.5}}$) AUROC. "
+            f"On unseen-task transfer (P2A 5$\\to$5, $\\alpha=0.05$), our black-box Qwen3-VL-8B monitor ranks \\textbf{{\\#1 across all 20+ methods}} on $\\pi_0$ "
+            f"($+13.25$\\,pp at 4.2\\% FPR), while white-box and OOD baselines collapse under cross-VLA shift (100\\% FPR or 0\\% raw lead) and direct VLM judging fails closed-loop renewal."
+            f" On $\\pi_{{0.5}}$ in-distribution P1, blind Hide-and-Seek-First ($t=0$ only) reaches {hs_first_au:.3f} AUROC by memorizing kitchen vs.\\ living-room SR skew, confirming why unseen-task and cross-VLA transfer are decisive.}}"
+        ),
+        r"\label{tab:libero10_validation}",
+        r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%",
+        r"\begin{tabular}{lcccc}",
+        r"\toprule",
+        r"\textbf{Method (LIBERO-10: 1,000 $\pi_0$ + 1,000 $\pi_{0.5}$)} & \textbf{$\pi_0$ P2A Unseen 5$\to$5 ($\Delta G$, FPR)} & \textbf{$\pi_{0.5}$ P2A Unseen 5$\to$5 ($\Delta G$, FPR)} & \textbf{$\pi_0$ CL $R{=}60$ (Succ/hr, $\Delta U$/$\Delta G$, FPR)} & \textbf{Cross-VLA $\pi_{0.5}\to\pi_0$ ($\alpha{=}0.05$)} \\",
+        r"\midrule",
+    ]
+
+    nm0 = cl0["no_monitor"]
+    g0_cl = cl0["global_timer"]
+    g0_2a = p0["test1_monitors"]["protocol_2a_5to5"]["no_vlm_grasp_stage"]["alpha_0.05"]["global_timer"]
+    g5_2a = p5["test1_monitors"]["protocol_2a_5to5"]["no_vlm_grasp_stage"]["alpha_0.05"]["global_timer"]
+    g_ra = mt_p2s["no_vlm_grasp_stage"]["protocol_ra_target_5fold"]["alpha_0.05"]["global_timer"]
+    lines.append(
+        f"Unmonitored Policy & --- & --- & {nm0['pooled_throughput_per_hour']:.2f}/hr ({100*nm0['macro_budget_sr']['2.0H']:.1f}\\% $2H$, ref) & --- \\\\"
+    )
+    lines.append(
+        f"Global Timer ($G$) & {100*g0_2a['macro_lead_frac']:.2f}\\% (ref, {100*g0_2a['realized_fpr']:.1f}\\%) & "
+        f"{100*g5_2a['macro_lead_frac']:.2f}\\% (ref, {100*g5_2a['realized_fpr']:.1f}\\%) & "
+        f"{g0_cl['pooled_throughput_per_hour']:.2f}/hr ({g0_cl['vs_no_monitor']['throughput_gain_pct']:+.1f}\\% / ref, {100*g0_cl['realized_fpr']:.1f}\\%) & "
+        f"R-A: {100*g_ra['macro_lead_frac']:.2f}\\% (ref, {100*g_ra['realized_fpr']:.1f}\\%) \\\\"
+    )
+    lines.append(r"\midrule")
+
+    base_rows = [
+        ("FIPER-RND (VLA, OOD)", "fiper_rnd_vla__running_max", "base_raw__fiper_rnd_vla__running_max"),
+        ("PCA-KMeans (VLA, OOD)", "pca_kmeans_vla__running_max", "base_raw__pca_kmeans_vla__running_max"),
+        ("Mahalanobis (DiT, OOD)", "mahalanobis_dit_pca64__running_max", "base_raw__mahalanobis_dit_pca64__running_max"),
+        ("Direct VLM Judge (Qwen3-8B)", "qwen3_vl_8b__direct_judge_ensemble__sliding_mean_w4", "base_raw__qwen3_vl_8b__direct_judge_ensemble__sliding_mean_w4"),
+        ("SafeMLP (DiT, WB)", "safe_mlp_dit__running_max", "base_raw__safe_mlp_dit__running_max"),
+        ("ActProbe (Actions, BB)", "actprobe_actions__running_max", "base_raw__actprobe_actions__running_max"),
+        ("STAC-Single (Actions, BB)", "stac_single_exact__running_max", "base_raw__stac_single_exact__running_max"),
+        ("Hide-and-Seek (Proprio, BB)", "hide_and_seek_proprio__running_max", "base_raw__hide_and_seek_proprio__running_max"),
+        ("Hide-and-Seek (VLA, WB)", "hide_and_seek_vla__running_max", "base_raw__hide_and_seek_vla__running_max"),
+    ]
+    for lbl, bkey, clkey in base_rows:
+        e0 = p0["test1_baselines_protocol2a"]["alpha_0.05"][bkey]
+        e5 = p5["test1_baselines_protocol2a"]["alpha_0.05"][bkey]
+        c0 = cl0[clkey]
+        s0 = (
+            f"{100*e0['aligned_with_global']['macro_lead_frac']:.2f}\\% "
+            f"({_fmt_pp(e0['aligned_minus_global']['mean_gain_frac'])}, {_fmt_ci(e0['aligned_minus_global']['ci95_frac'])}; {100*e0['aligned_with_global']['realized_fpr']:.1f}\\%)"
+        )
+        s5 = (
+            f"{100*e5['aligned_with_global']['macro_lead_frac']:.2f}\\% "
+            f"({_fmt_pp(e5['aligned_minus_global']['mean_gain_frac'])}, {_fmt_ci(e5['aligned_minus_global']['ci95_frac'])}; {100*e5['aligned_with_global']['realized_fpr']:.1f}\\%)"
+        )
+        scl = (
+            f"{c0['pooled_throughput_per_hour']:.2f}/hr "
+            f"({c0['vs_no_monitor']['throughput_gain_pct']:+.1f}\\% / {c0['vs_global_timer']['throughput_gain_pct']:+.1f}\\%, {100*c0['realized_fpr']:.1f}\\%)"
+        )
+        if bkey in dzs_p2s:
+            d_f = dzs_p2s[bkey]
+            d_r = dzs_s2p[bkey]
+            fpr_f = 100.0 * d_f["standalone"]["realized_fpr"]
+            fpr_r = 100.0 * d_r["standalone"]["realized_fpr"]
+            raw_r = 100.0 * d_r["standalone"]["macro_lead_frac"]
+            if fpr_f >= 80.0:
+                rev_tag = f"{fpr_r:.0f}\\% FPR" if fpr_r >= 80.0 else f"{raw_r:.0f}\\% lead"
+                scv = f"DZS: {fpr_f:.0f}\\% FPR ($\\to\\pi_{{0.5}}$: {rev_tag})"
+            elif bkey == "hide_and_seek_vla__running_max":
+                scv = f"DZS: {_fmt_pp(d_f['aligned_minus_global']['mean_gain_frac'])} ({100*d_f['aligned_with_global']['realized_fpr']:.0f}\\% FPR; rev {raw_r:.0f}\\%)"
+            else:
+                scv = f"DZS: {_fmt_pp(d_f['aligned_minus_global']['mean_gain_frac'])} ({100*d_f['aligned_with_global']['realized_fpr']:.1f}\\% FPR)"
+        else:
+            scv = "--- (zero-shot VLM)"
+        lines.append(f"{lbl} & {s0} & {s5} & {scl} & {scv} \\\\")
+
+    lines.append(r"\midrule")
+    ours_rows = [
+        ("Simulator Oracle (Privileged)", "simulator_oracle", "simulator_oracle", False),
+        ("\\textbf{Ours: No-VLM Grasp-Stage}", "no_vlm_grasp_stage", "no_vlm_grasp_stage", True),
+        ("\\textbf{Ours: Black-Box (Qwen3-4B ZS + Gate)}", "ours_bb_qwen3_vl_4b", "ours_bb_qwen3_vl_4b__vlm_gate", True),
+        ("\\textbf{Ours: Black-Box (Qwen3-8B ZS + Gate)}", "ours_bb_qwen3_vl_8b", "ours_bb_qwen3_vl_8b__vlm_gate", True),
+    ]
+    for lbl, mkey, clkey, is_ours in ours_rows:
+        m0 = p0["test1_monitors"]["protocol_2a_5to5"][mkey]["alpha_0.05"]
+        m5 = p5["test1_monitors"]["protocol_2a_5to5"][mkey]["alpha_0.05"]
+        c0 = cl0[clkey]
+        sig0 = is_ours and m0["full_physical_minus_global"]["ci95_frac"][0] > 0
+        s0 = (
+            f"{100*m0['full_physical']['macro_lead_frac']:.2f}\\% "
+            f"({_fmt_pp(m0['full_physical_minus_global']['mean_gain_frac'], sig0)}, {_fmt_ci(m0['full_physical_minus_global']['ci95_frac'], sig0)}; "
+            f"{100*m0['full_physical']['realized_fpr']:.1f}\\%)"
+        )
+        s5 = (
+            f"{100*m5['full_physical']['macro_lead_frac']:.2f}\\% "
+            f"({_fmt_pp(m5['full_physical_minus_global']['mean_gain_frac'])}, {_fmt_ci(m5['full_physical_minus_global']['ci95_frac'])}; "
+            f"{100*m5['full_physical']['realized_fpr']:.1f}\\%)"
+        )
+        sig_cl = is_ours and c0["vs_global_timer"]["throughput_gain_pct_ci95"][0] > 0
+        tp_s = f"\\textbf{{{c0['pooled_throughput_per_hour']:.2f}/hr}}" if sig_cl else f"{c0['pooled_throughput_per_hour']:.2f}/hr"
+        scl = (
+            f"{tp_s} "
+            f"({c0['vs_no_monitor']['throughput_gain_pct']:+.1f}\\% / {c0['vs_global_timer']['throughput_gain_pct']:+.1f}\\%"
+            f"{'*' if sig_cl else ''}, {100*c0['realized_fpr']:.1f}\\%)"
+        )
+        if mkey in mt_p2s:
+            ra = mt_p2s[mkey]["protocol_ra_target_5fold"]["alpha_0.05"]
+            sig_ra = is_ours and ra["full_physical_minus_global"]["ci95_frac"][0] > 0
+            scv = (
+                f"R-A: {100*ra['full_physical']['macro_lead_frac']:.2f}\\% "
+                f"({_fmt_pp(ra['full_physical_minus_global']['mean_gain_frac'], sig_ra)}, {_fmt_ci(ra['full_physical_minus_global']['ci95_frac'], sig_ra)}; "
+                f"{100*ra['full_physical']['realized_fpr']:.1f}\\%)"
+            )
+        else:
+            scv = "--- (privileged)"
+        lines.append(f"{lbl} & {s0} & {s5} & {scl} & {scv} \\\\")
+
+    lines += [
+        r"\bottomrule",
+        (
+            r"\multicolumn{5}{l}{\footnotesize *Strictly positive 95\% paired CI over both Unmonitored and $G$. "
+            r"Test-1 baselines use $+G$ alignment; CL uses raw baseline triggers vs.\ gated physical monitor. "
+            + off_note.strip()
+            + r"} \\"
+        ),
+        r"\end{tabular}%",
+        r"}",
+        r"\end{table*}",
+    ]
+    return _write_table(tab_dir, "table12_libero10_validation.tex", "\n".join(lines))
+
+
 def generate_stage1to4_assets(
     base_data: dict[str, Any],
     data_dir: Path,
@@ -1201,5 +1607,10 @@ def generate_stage1to4_assets(
         figs["fig11_fresh384_confirmation"] = build_fig11_fresh384_confirmation(s14, fig_dir)
         tabs["table11"] = generate_table11_fresh384_confirmation(s14, tab_dir)
         preview_meta.append((11, "Strictly frozen Train-10 to Fresh-384 out-of-sample confirmation (384 unseen-seed rollouts)"))
+
+    if s14.get("libero10_full"):
+        figs["fig12_libero10_validation"] = build_fig12_libero10_validation(s14, fig_dir)
+        tabs["table12"] = generate_table12_libero10_validation(s14, tab_dir)
+        preview_meta.append((12, "Second-simulator and cross-VLA validation on LIBERO-10 (2,000 rollouts across pi05 and pi0)"))
 
     return figs, tabs, preview_meta
