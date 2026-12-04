@@ -2489,6 +2489,51 @@ choice open, the code fixes it as follows:
     (`ext_u, ext_v`) and penalizes `overhang = max(0, |du| + ext_u - hx) +
     max(0, |dv| + ext_v - hy)` by `1.5 * overhang`, placing long knives flat
     inside the cutting board beside food with zero overhang.
+
+  *Pretrain transfer, tilted grasps and drawer opener (`transfer_wide2_b` 60/60
+  and `transfer_wide2_a` 21/40 when the cluster session ended, commit 1a829726,
+  4 December 2026).* 0 errors. The pick-and-place tasks completed 39 stages,
+  against 36 in `wide1`, with no stage lower except the tool (1 → 0).
+  GarnishPancake (first run since `full_stance1`) repeated `full_stance1` seed by
+  seed:
+
+  | Stage | `wide1` | `wide2` |
+  |---|---|---|
+  | BreadSelection croissant_on_cutting_board | 15/20 PASS | 15/20 (0.75) PASS |
+  | BreadSelection jam_on_cutting_board | 7/15 | 8/15 (0.53) |
+  | ArrangeTea kettle_on_tray | 10/20 | 10/20 (0.50) |
+  | ArrangeTea mug_on_tray | 3/10 | 5/10 (0.50) |
+  | ArrangeTea cabinet_closed | 0/3 | 1/5 (0.20) |
+  | CuttingToolSelection correct_tool_on_cutting_board | 1/20 | 0/20 |
+  | GarnishPancake fridge_open (`full_stance1`) | 15/20 PASS | 15/20 PASS |
+  | GarnishPancake strawberry_on_pancake (`full_stance1`) | 0/15 | 0/15 |
+  | ArrangeBreadBasket (1 of 20 resets) | — | same as `wide1` |
+
+  With `pancake_on_plate` and `plate_on_table` already true at every start, 4
+  of 12 stages pass. The records show:
+  - *Kettle: the tilt fixed the carry but costs picks and releases.* 13 of the
+    15 held kettles reached the place pose within 1 cm (3 of 18 in `wide1`,
+    where `link6` met the wall cabinet). But 5 picks held nothing (2 in `wide1`:
+    710010, 710013, 710018, 710021, 710026), all at the 50° tilt with the hand
+    stopping 2.7–8.1 cm from the grasp pose; 710011 dropped the kettle during
+    the carry; and 4 kettles placed within 1 cm and held until the release
+    still ended off the tray (710012, 710015, 710020, 710024). These seeds have
+    no recording; the arched handle hooking on the open fingers during the
+    horizontal retreat (as in `place2` 710008) is the likely cause.
+  - *Drawer opener: the handle slips.* `ensure_drawer_open_for_pick` reached
+    `DRAWER_PICK_GOAL` in 5 of 20 resets; in 12 the grip slipped off the handle
+    on both cycles with the joint unmoved, and in 3 the stance was
+    `goal_blocked`. None of the 5 picks from a fully open drawer held the tool
+    (grasp error 3 and 1 mm in 710007/710008, which have recordings; 17 and
+    27 cm in 710016/710026; replay in 710014).
+  - *Strawberry: reach, not grasp.* The 15 strawberry picks (10 front, 4
+    top-down with `pick_stance` `none_clear`, 1 replay) ended with the hand
+    0.05–0.69 m from the grasp pose, as in `full_stance1`; no change since
+    5ab1411a addresses it. 2 of the 6 class-2 strawberry states are in the
+    fridge.
+
+  Gate R runs on this commit (decision above). ArrangeBreadBasket resumes
+  under the same tag in the next session.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
