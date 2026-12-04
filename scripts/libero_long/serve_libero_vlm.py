@@ -195,10 +195,10 @@ class LiberoVLMHTTPClient:
         if not items:
             empty = np.zeros((0,), dtype=np.float32)
             return empty, empty, empty
-        # Common online case: all questions share the exact same (table_im, wrist_im) tuple
-        first_views = items[0][0]
-        if all(views is first_views for views, _ in items):
-            return self.score_views(first_views[0], first_views[1], [q for _, q in items])
+        # Common online case: all questions share the exact same (table_im, wrist_im) frames
+        first_t, first_w = items[0][0]
+        if all(views[0] is first_t and views[1] is first_w for views, _ in items):
+            return self.score_views(first_t, first_w, [q for _, q in items])
 
         ly_all, ln_all, lu_all = [], [], []
         for views, q in items:
