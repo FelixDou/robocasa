@@ -98,6 +98,12 @@ GEOM_GRASP_PALM_G = 0.048       # m: palm collision box half-width along g
 GEOM_GRASP_PALM_N = 0.025       # m: palm collision box half-width along n
 GEOM_GRASP_ANGLES = 12          # candidate closing angles across [0, pi) (15 deg step)
 GEOM_GRASP_STEP_N = 0.015       # m: sliding step along tangent axis n
+GEOM_GRASP_TILT_MIN_HEIGHT = 0.12  # m: pitch geom grasp toward base on tall objects (kettles) to clear wall cabinets
+GEOM_GRASP_TILTS = (50, 40, 30, 20, 0)  # deg: approach tilt angles tried from largest to vertical
+DRAWER_PICK_TRIGGER = 0.70      # pull a partially open slide drawer further open before picking an object inside it
+DRAWER_PICK_GOAL = 0.88         # target open fraction so tools clear the counter overhang
+DRAWER_PICK_STANDOFF = 0.44     # m: base standoff in front of the opened drawer handle
+DRAWER_PICK_CYCLES = 2          # pull cycles for opening a slide drawer before pick
 GRASP_DEPTH = 0.03            # m: the finger pads close this far below the object's top ...
 GRASP_CLEAR = 0.01            # m: ... and at least this far above its bottom
 GRASP_ABOVE = 0.10            # m: the pre-grasp pose stands this far above the grasp
@@ -127,7 +133,7 @@ PICK_STANCE_GAP = 0.05        # m: the base box keeps this far from anything at 
 PLACE_ABOVE = 0.07            # m: scripted place carries the object's bottom this far above the receptacle's top
 PLACE_MIN_ABOVE = 0.03        # m: ... at least this far above it when an overhead ceiling caps the carry height
 PLACE_RELEASE_CLEAR = 0.02    # m: the object's bottom lowers to this far above the receptacle surface before release
-PLACE_SHALLOW_DEPTH = 0.06    # m: receptacles no taller than this (trays, boards, pancakes) probe their actual surface
+PLACE_SHALLOW_DEPTH = 0.10    # m: receptacles no taller than this (trays, boards, pancakes) probe their actual surface
 PLACE_RETREAT = 0.10          # m: after opening, the hand backs off this far along -approach (up, or back from front)
 PLACE_CEIL_MARGIN = 0.14      # m: hand clearance below an overhead cabinet for a horizontal (front) grasp ...
 PLACE_CEIL_MARGIN_DOWN = 0.25  # m: ... and for a top-down grasp (matches GRASP_CEILING; wrist/link7 sits above pads)
@@ -1068,15 +1074,19 @@ def _sample_primitive_points(gtype, size, rbound=0.0, spacing=0.012):
     return signs * float(rbound)
 
 
-def geom_grasp_plan(points, approach, closing, pads, hand_R, *, span=GEOM_GRASP_SPAN):
-    """Top-down grasp on a wide object's collision-geometry surface points.
+def geom_grasp_plan(points, approach, closing, pads, hand_R, *, base=None, span=GEOM_GRASP_SPAN):
+    """Top-down (or base-tilted on tall objects) grasp on a wide object's collision surface points.
 
     Scans horizontal closing directions, tangential strips, and pad heights from top down,
     splitting each strip into contiguous 1-D clusters along the closing axis (which isolates
     a kettle's top arch handle, a hollow mug's rim wall, a croissant's curved arch, a Y-peeler's
     handle, a diagonal knife's narrow cross-section, or a domed loaf's tapered upper half).
     Every candidate is checked for zero collision with the descending open fingers and palm
-    against all points above pad tip height. Returns a ``grasp_plan``-compatible dict or None.
+    against all points above pad tip height. When ``base`` is given and the object is tall
+    (``top - bottom >= GEOM_GRASP_TILT_MIN_HEIGHT``, e.g. kettles), pitches the approach back
+    toward ``base`` by the largest collision-free angle in ``GEOM_GRASP_TILTS`` so the wrist
+    and link6 stay lower and out from under overhead wall cabinets. Returns a ``grasp_plan``-
+    compatible dict or None.
     """
     pts = np.asarray(points, dtype=float).reshape(-1, 3)
     if len(pts) < 3:
@@ -1177,14 +1187,58 @@ def geom_grasp_plan(points, approach, closing, pads, hand_R, *, span=GEOM_GRASP_
                         best = (key, xy, z_use, width, theta, R_best, dist_com)
     if best is None:
         return None
-    _, xy, z_use, width, theta, R, dist_com = best
-    grasp = pose(np.array([xy[0], xy[1], z_use]) - R @ np.asarray(pads, dtype=float), R)
+    _, xy, z_use, width, theta, R_use, dist_com = best
+    a_use, tilt_deg = down, 0.0
+    if base is not None and (top - bottom) >= GEOM_GRASP_TILT_MIN_HEIGHT:
+        here = np.asarray(base, dtype=float)[:3, 3]
+        fwd = np.array([xy[0] - here[0], xy[1] - here[1], 0.0])
+        nf = float(np.linalg.norm(fwd))
+        if nf > 0.05:
+            fwd /= nf
+            g0 = np.array([math.cos(theta), math.sin(theta), 0.0])
+            rel = pts - np.array([xy[0], xy[1], z_use])
+            for deg in GEOM_GRASP_TILTS:
+                if deg == 0:
+                    break
+                alpha = math.radians(deg)
+                a_t = math.cos(alpha) * down + math.sin(alpha) * fwd
+                g_t = g0 - float(g0 @ a_t) * a_t
+                ng = float(np.linalg.norm(g_t))
+                if ng < 0.35:
+                    continue
+                g_t /= ng
+                n_t = np.cross(a_t, g_t)
+                pa, pg_t, pn_t = rel @ a_t, rel @ g_t, rel @ n_t
+                in_f = ((pa <= 0.012) & (np.abs(pn_t) <= GEOM_GRASP_FINGER_HALF)
+                        & (np.abs(pg_t) >= GEOM_GRASP_OPEN_INNER) & (np.abs(pg_t) <= GEOM_GRASP_OPEN_OUTER))
+                if bool(np.any(in_f)):
+                    continue
+                in_p = ((pa <= -GEOM_GRASP_PALM_Z) & (np.abs(pg_t) <= GEOM_GRASP_PALM_G)
+                        & (np.abs(pn_t) <= GEOM_GRASP_PALM_N))
+                if bool(np.any(in_p)):
+                    continue
+                opts = []
+                for s in (1.0, -1.0):
+                    Rt = np.column_stack([a_t, s * g_t, np.cross(a_t, s * g_t)]) @ E.T
+                    opts.append((float(Rt[2, 0]), float(np.linalg.norm(rotvec(Rt @ hand_R.T))), Rt))
+                if abs(opts[0][0] - opts[1][0]) > 0.2:
+                    R_use = max(opts, key=lambda x: x[0])[2]
+                else:
+                    R_use = min(opts, key=lambda x: x[1])[2]
+                a_use, tilt_deg = a_t, float(deg)
+                break
+    grasp = pose(np.array([xy[0], xy[1], z_use]) - R_use @ np.asarray(pads, dtype=float), R_use)
     above = grasp.copy()
-    above[2, 3] += max(GRASP_ABOVE, (top + 0.04) - z_use)
-    return {"grasp": grasp, "above": above, "width": round(width, 4), "pad_height": round(z_use, 4),
-            "top": round(top, 4), "bottom": round(bottom, 4), "axis_yaw": round(theta, 4),
-            "centre": [round(float(v), 4) for v in xy], "grasp_source": "geom",
-            "dist_com": round(dist_com, 4)}
+    above_dist = max(GRASP_ABOVE, (top + 0.04) - z_use)
+    above[:3, 3] -= above_dist * a_use
+    out = {"grasp": grasp, "above": above, "width": round(width, 4), "pad_height": round(z_use, 4),
+           "top": round(top, 4), "bottom": round(bottom, 4), "axis_yaw": round(theta, 4),
+           "centre": [round(float(v), 4) for v in xy], "grasp_source": "geom",
+           "dist_com": round(dist_com, 4)}
+    if tilt_deg > 0.0:
+        out["approach_tilt"] = round(tilt_deg, 1)
+        out["approach_dir"] = [round(float(v), 4) for v in a_use]
+    return out
 
 
 def front_grasp_plan(corners, approach, closing, pads, hand_R, base, *, span=GRIPPER_SPAN):
@@ -1225,8 +1279,11 @@ def front_grasp_plan(corners, approach, closing, pads, hand_R, base, *, span=GRI
     options = []
     for sgn in (1.0, -1.0):
         R = np.column_stack([d, sgn * c, np.cross(d, sgn * c)]) @ E.T
-        options.append((float(np.linalg.norm(rotvec(R @ np.asarray(hand_R).T))), R))
-    R = min(options, key=lambda x: x[0])[1]
+        options.append((float(R[2, 0]), float(np.linalg.norm(rotvec(R @ np.asarray(hand_R).T))), R))
+    if abs(options[0][0] - options[1][0]) > 0.2:
+        R = max(options, key=lambda x: x[0])[2]   # keep +x_eef upright (avoids joint-6/7 upside-down flip)
+    else:
+        R = min(options, key=lambda x: x[1])[2]
     z = max((top + bottom) / 2, bottom + GRASP_FRONT_FLOOR)
     point = np.array([centre[0], centre[1], z])
     grasp = pose(point - R @ np.asarray(pads, dtype=float), R)
@@ -1333,6 +1390,9 @@ def scripted_place_spot(recep_corners, recep_origin, obj_corners, obj_origin, oc
     rc, _, _, u, v, hx, hy, rr, _ = _horizontal_box(recep_corners)
     oc, _, _, _, _, ohx, ohy, _, _ = _horizontal_box(obj_corners)
     obj_r = min(ohx, ohy)
+    rel_o = np.asarray(obj_corners, dtype=float)[:, :2] - oc[:2]
+    ext_u = float(np.max(np.abs(rel_o @ u)))
+    ext_v = float(np.max(np.abs(rel_o @ v)))
     recep_origin = np.asarray(recep_origin, dtype=float)[:2]
     origin_off = np.asarray(obj_origin, dtype=float)[:2] - oc[:2]
     r_lim = PLACE_IN_RECEP_SHARE * rr
@@ -1362,7 +1422,8 @@ def scripted_place_spot(recep_corners, recep_origin, obj_corners, obj_origin, oc
     def score(cand):
         xy, du, dv = cand
         clr = min(float(np.linalg.norm(xy - oxy)) - (orad + obj_r) for _, oxy, orad in occupying)
-        return (min(clr, PLACE_CLEAR_TARGET), -math.hypot(du, dv))
+        over = max(0.0, abs(du) + ext_u - hx) + max(0.0, abs(dv) + ext_v - hy)
+        return (min(clr, PLACE_CLEAR_TARGET) - 1.5 * over, -math.hypot(du, dv))
 
     xy, du, dv = max(cands, key=score)
     return xy, (du, dv)
@@ -2070,13 +2131,22 @@ class ExpertRun:
             placed = self.try_scripted_place(source.target, reference[1], step)
             if placed is not None:
                 return placed
+        drawer_log = None
+        if step.kind == PICK and self.scripted_grasp and reference[0] == "object" and reference[1] in obs["objects"]:
+            drawer_log = self.ensure_drawer_open_for_pick(reference[1])
+            if drawer_log is not None:
+                obs = self.world.observe()
         transform, ref_log = self.replay_transform(source, i0, reference, obs)
+        if drawer_log is not None:
+            ref_log = {**ref_log, "drawer_open": drawer_log}
         align_log = None
-        if self.align_base and (reference[0] == "object" or ref_log.get("door")):
+        if self.align_base and drawer_log is None and (reference[0] == "object" or ref_log.get("door")):
             self.progress = {"phase": "track", "kind": step.kind, "aligning": True, "_start": self.steps, **ref_log}
             align_log = self.align(align_goal(transform, source.base[i0], obs["base"], obs["mobile"]))
             obs = self.world.observe()
             transform, ref_log = self.replay_transform(source, i0, reference, obs)
+            if drawer_log is not None:
+                ref_log = {**ref_log, "drawer_open": drawer_log}
         if step.kind == PICK and self.scripted_grasp and reference[0] == "object":
             plan = self.plan_grasp(reference[1])
             front_refused = isinstance(plan, dict) and isinstance(plan.get("front"), dict) and "blocked" in plan["front"]
@@ -2457,6 +2527,124 @@ class ExpertRun:
         actual = None if adr is None or joint_q is None else round(float(joint_q(adr)), 4)
         return [int(i), round(float(q_here[min(int(i), len(q_here) - 1)]), 4), actual]
 
+    def ensure_drawer_open_for_pick(self, name):
+        """If ``name`` sits inside a partially open slide drawer, pull the drawer open to
+        ``DRAWER_PICK_GOAL`` so the object clears the counter overhang before picking.
+
+        Returns a log dict when the drawer was pulled (leaving the base standing clear in front
+        of the open drawer, facing the tool), or None when no partially open drawer holds ``name``.
+        """
+        doors_fn = getattr(self.world, "doors", None)
+        if doors_fn is None:
+            return None
+        try:
+            doors = doors_fn("drawer")
+        except Exception:
+            return None
+        slides = [d for d in (doors or []) if d.get("type") == "slide"]
+        if not slides:
+            return None
+        obs = self.world.observe()
+        if name not in obs["objects"]:
+            return None
+        obj_p = obs["objects"][name][:3, 3]
+        drawer, best_d = None, float("inf")
+        for d in slides:
+            q0 = self.door_q(d)
+            if door_open_fraction(d, q0) >= DRAWER_PICK_TRIGGER:
+                continue
+            h0 = door_bar(d, q0)[0]
+            hc = door_bar(d, 0.0)[0]
+            if abs(float(obj_p[2] - h0[2])) > 0.25:
+                continue
+            dist = min(math.hypot(float(obj_p[0] - hc[0]), float(obj_p[1] - hc[1])),
+                       math.hypot(float(obj_p[0] - h0[0]), float(obj_p[1] - h0[1])))
+            if dist <= 0.65 and dist < best_d:
+                drawer, best_d = d, dist
+        if drawer is None:
+            return None
+        q0 = self.door_q(drawer)
+        frac0 = door_open_fraction(drawer, q0)
+        q_goal = door_goal_q(drawer, DRAWER_PICK_GOAL)
+        p_goal = door_bar(drawer, q_goal)[0]
+        out = door_handle_frame(drawer, q0)[:3, 0]
+        out_xy = np.array([out[0], out[1], 0.0], dtype=float)
+        nout = float(np.linalg.norm(out_xy))
+        if nout < 1e-6:
+            return None
+        out_xy /= nout
+        axes_fn = getattr(self.world, "gripper_axes", None)
+        approach, closing, pads = axes_fn() if axes_fn is not None else ((0, 0, 1), (0, 1, 0), (0, 0, 0))
+        log = {"joint": drawer.get("joint", drawer["role"]), "fraction_start": round(frac0, 4), "cycles": []}
+        self.progress = {"phase": "track", "kind": PICK, "drawer_open": log, "_start": self.steps}
+        if self.align_base:
+            where = pose([p_goal[0] + DRAWER_PICK_STANDOFF * out_xy[0],
+                          p_goal[1] + DRAWER_PICK_STANDOFF * out_xy[1], obs["base"][2, 3]],
+                         rot_z(math.atan2(-out_xy[1], -out_xy[0])))
+            log["align"] = self._compact_align(self.align(align_goal(np.eye(4), where, obs["base"], obs["mobile"])))
+            obs = self.world.observe()
+        for _ in range(DRAWER_PICK_CYCLES):
+            q0 = self.door_q(drawer)
+            if door_open_fraction(drawer, q0) >= DRAWER_PICK_TRIGGER:
+                break
+            self.cap += DOOR_CYCLE_STEPS
+            obs = self.world.observe()
+            grasp = handle_grasp(drawer, q0, approach, closing, pads, obs["eef"][:3, :3], obs["eef"][2, 3])
+            pre = grasp.copy()
+            pre[:3, 3] += DOOR_PRE * out
+            self.progress["_target"] = pre
+            self.move_to(pre, GRIPPER_OPEN)
+            self.progress["_target"] = grasp
+            self.move_to(grasp, GRIPPER_OPEN)
+            self.hold_gripper(GRIPPER_CLOSE, GRASP_CLOSE_STEPS)
+            eef = self.world.observe()["eef"]
+            q_grip = self.door_q(drawer)
+            in_door = inverse(door_motion(drawer, q_grip)) @ eef
+            sign = 1.0 if q_goal >= q_grip else -1.0
+            q_wanted, last, stop = q_grip, False, "goal"
+            while not last:
+                q_next, last = next_pull_q(q_wanted, self.door_q(drawer), q_goal, DOOR_PULL_STEP_SLIDE)
+                target = door_motion(drawer, q_next) @ in_door
+                rel = inverse(self.world.observe()["base"]) @ target
+                if rel[0, 3] < DOOR_REACH_MIN or math.hypot(rel[0, 3], rel[1, 3]) > DOOR_REACH_MAX:
+                    stop = "reach"
+                    break
+                q_wanted = q_next
+                self.progress["_target"] = target
+                self.move_to(target, GRIPPER_CLOSE, pos_step=DOOR_PULL_POS_STEP, rot_step=DOOR_PULL_ROT_STEP)
+                if sign * (q_wanted - self.door_q(drawer)) > DOOR_SLIP_SLIDE:
+                    stop = "slip"
+                    break
+            log["cycles"].append({"q_start": round(q_grip, 4), "q_end": round(self.door_q(drawer), 4), "stop": stop})
+            self.hold_gripper(GRIPPER_OPEN, RELEASE_OPEN_STEPS)
+            obs = self.world.observe()
+            back = obs["eef"].copy()
+            back[:3, 3] += DOOR_RETREAT * out
+            self.progress["_target"] = back
+            self.move_to(back, GRIPPER_OPEN)
+            up = self.world.observe()["eef"].copy()
+            up[2, 3] += 0.15
+            self.progress["_target"] = up
+            self.move_to(up, GRIPPER_OPEN)
+        log["fraction_end"] = round(door_open_fraction(drawer, self.door_q(drawer)), 4)
+        # If the slid-out tool sits off to one side of the drawer, shift laterally clear of the open front.
+        if self.align_base:
+            obs = self.world.observe()
+            if name in obs["objects"]:
+                rel = inverse(obs["base"]) @ obs["objects"][name]
+                if abs(float(rel[1, 3])) > 0.20 or float(rel[0, 3]) > 0.72:
+                    p_now = door_bar(drawer, self.door_q(drawer))[0]
+                    lat = np.array([-out_xy[1], out_xy[0]], dtype=float)
+                    obj_xy = obs["objects"][name][:2, 3]
+                    shift_lat = float((obj_xy - p_now[:2]) @ lat)
+                    stand = p_now[:2] + DRAWER_PICK_STANDOFF * out_xy[:2] + shift_lat * lat
+                    where = pose([stand[0], stand[1], obs["base"][2, 3]],
+                                 rot_z(math.atan2(-out_xy[1], -out_xy[0])))
+                    log["tool_align"] = self._compact_align(
+                        self.align(align_goal(np.eye(4), where, obs["base"], obs["mobile"])))
+        self.progress = None
+        return log
+
     def plan_grasp(self, name):
         """``grasp_plan`` (or ``geom_grasp_plan`` when the box is too wide) for the object ``name``."""
         box, axes = getattr(self.world, "object_box", None), getattr(self.world, "gripper_axes", None)
@@ -2478,15 +2666,20 @@ class ExpertRun:
                     plan = {**plan, "geom_error": f"{type(exc).__name__}: {exc}"[:200]}
                     pts = None
                 if pts is not None and len(pts) > 0:
-                    gplan = geom_grasp_plan(pts, approach, closing, pads, obs["eef"][:3, :3])
+                    gplan = geom_grasp_plan(pts, approach, closing, pads, obs["eef"][:3, :3], base=obs["base"])
                     if gplan is not None:
                         plan = {**gplan, "bbox_width": plan["too_wide"]}
                     else:
                         plan = {**plan, "geom_grasp": "none"}
         ceiling = getattr(self.world, "ceiling", None)
         if plan is not None and "grasp" in plan and ceiling is not None:
+            c_pts = ceiling_points(plan)
+            if plan.get("approach_tilt", 0.0) > 0.0 and plan.get("approach_dir") is not None:
+                ad = np.asarray(plan["approach_dir"], dtype=float)
+                shift = np.array([-0.14 * ad[0], -0.14 * ad[1], 0.0])
+                c_pts = [np.asarray(p, dtype=float) + shift for p in c_pts]
             try:
-                hit = ceiling(name, ceiling_points(plan), GRASP_HEADROOM_PROBE)
+                hit = ceiling(name, c_pts, GRASP_HEADROOM_PROBE)
             except Exception as exc:   # keep the grasp, say why the check did not run
                 plan["ceiling_error"] = f"{type(exc).__name__}: {exc}"[:200]
                 hit = None
@@ -2498,7 +2691,9 @@ class ExpertRun:
                 front_log = self.front_way_in(name, front)
                 if front_log is None:
                     return {**front, "headroom": headroom}
-            if hit is not None and float(hit[1]) < GRASP_CEILING:   # a shelf, a counter over a drawer:
+            need_ceil = (_place_ceil_margin(plan["grasp"][:3, :3], approach)
+                         if plan.get("approach_tilt", 0.0) > 0.0 else GRASP_CEILING)
+            if hit is not None and float(hit[1]) < need_ceil:   # a shelf, a counter over a drawer:
                 # the hand cannot come down from above
                 out = {"blocked": hit[0], "clearance": round(float(hit[1]), 4), "width": plan["width"]}
                 if plan.get("grasp_source"):
@@ -2614,9 +2809,15 @@ class ExpertRun:
             info["align"] = align_log
         above = plan["above"].copy()
         lift = GRASP_LIFT
+        if plan.get("top") is not None and plan.get("bottom") is not None:
+            if float(plan["top"]) - float(plan["bottom"]) >= GEOM_GRASP_TILT_MIN_HEIGHT:
+                lift = min(lift, 0.08)
+        axes_fn = getattr(self.world, "gripper_axes", None)
+        pick_approach = axes_fn()[0] if axes_fn is not None else None
+        ceil_margin = _place_ceil_margin(plan["grasp"][:3, :3], pick_approach)
         hr = plan.get("headroom")
         if isinstance(hr, dict) and hr.get("clearance") is not None:
-            max_dz = max(0.04, float(hr["clearance"]) - PLACE_CEIL_MARGIN_DOWN)
+            max_dz = max(0.04, float(hr["clearance"]) - ceil_margin)
             above[2, 3] = min(above[2, 3], plan["grasp"][2, 3] + max_dz)
             lift = min(lift, max_dz)
         self.progress = {"phase": "track", "kind": PICK, "frames": step.end - step.start, "_start": start,
@@ -2874,6 +3075,16 @@ class ExpertRun:
                         hit = None
                     if hit is not None:
                         dz = min(dz, max(0.0, float(hit[1]) - ceil_margin))
+                    if in_reach_now:
+                        r_probe_z = recep_top + PLACE_CEIL_PROBE_OFFSET
+                        try:
+                            hit_r = ceiling_fn(receptacle, _ceiling_probe_ring(target_xy, r_probe_z),
+                                               GRASP_HEADROOM_PROBE)
+                        except Exception:
+                            hit_r = None
+                        if hit_r is not None:
+                            r_ceil_z = r_probe_z + float(hit_r[1])
+                            dz = min(dz, max(0.0, r_ceil_z - ceil_margin - float(obs["eef"][2, 3])))
             elif self.align_base and not in_reach_now and obj_bottom > safe_bottom + 0.10:
                 # Carrying from an upper cabinet across the kitchen: lower below open wall-cabinet doors,
                 # stopping above anything directly underneath the held object.

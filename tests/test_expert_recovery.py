@@ -2272,7 +2272,7 @@ class ScriptedGraspTest(unittest.TestCase):
                 self.eef_trace.append(self.eef[:3, 3].copy())
                 return info
 
-        # 1. Under a wall cabinet 0.30 m above the handle: geom grasp succeeds and clamps above/lift to 5 cm.
+        # 1. Under a wall cabinet 0.30 m above the handle: geom grasp tilts toward the base and clamps above/lift.
         demo = carried(demo_source(world_pose(0.55, 0.05, 0.9), world_pose(0.6, -0.4, 0.9), world_pose(0, 0, 0.3)))
         world = GeomWorld({"obj": ([0, 0, 0], [0.07, 0.07, 0.09])}, {"obj": local_pts},
                           mobile=(1.0, 2.0, 0.6), eef_rel=(0.4, 0.2, 0.8), predicate=mug_on_tray)
@@ -2288,10 +2288,11 @@ class ScriptedGraspTest(unittest.TestCase):
         self.assertEqual((pick["grasp"], pick["grasp_source"]), ("scripted", "geom"))
         self.assertAlmostEqual(pick["bbox_width"], 0.14)
         self.assertLessEqual(pick["width"], 0.025)
-        # During the pick, eef never rose above pad_height + 0.055 (clamped from 0.10 / 0.12 to 0.05).
-        self.assertLessEqual(max(p[2] for p in world.eef_trace[20:]), pick["pad_height"] + 0.065)
+        self.assertGreater(pick.get("approach_tilt", 0.0), 0.0)   # tall kettle pitches toward base to clear cabinet
+        # During the pick, eef never rose above pad_height + 0.09 (clamped from 0.12 for tall object / headroom).
+        self.assertLessEqual(max(p[2] for p in world.eef_trace[20:]), pick["pad_height"] + 0.095)
 
-        # 2. Under a low cabinet shelf (0.18 < GRASP_CEILING): geom grasp is blocked and falls back to replay.
+        # 2. Under a low cabinet shelf (0.18 < tilted margin): geom grasp is blocked and falls back to replay.
         world2 = GeomWorld({"obj": ([0, 0, 0], [0.07, 0.07, 0.09])}, {"obj": local_pts},
                            mobile=(1.0, 2.0, 0.6), eef_rel=(0.4, 0.2, 0.8), predicate=mug_on_tray)
         world2.ceiling = lambda *a: ("cab_shelf", 0.18)
@@ -2304,6 +2305,95 @@ class ScriptedGraspTest(unittest.TestCase):
         self.assertEqual(out2["phases"][0]["grasp"], "replay")
         self.assertEqual(out2["phases"][0]["grasp_skipped"]["blocked"], "cab_shelf")
         self.assertEqual(out2["phases"][0]["grasp_skipped"]["grasp_source"], "geom")
+
+    def test_front_grasp_keeps_wrist_upright_regardless_of_prior_hand_yaw(self):
+        base = world_pose(0.0, 0.0, 0.7)
+        jar = (world_pose(0.65, 0.0, 1.44), np.zeros(3), np.array([0.03, 0.03, 0.035]))
+        # Even starting from a 180-deg-spun top-down hand, front_grasp_plan keeps +x_eef upright (R[2, 0] > 0).
+        for yaw in (0.0, math.pi / 2, math.pi, -math.pi / 2):
+            plan = er.front_grasp_plan(er.box_corners(*jar), *GRASP_AXES, er.rot_z(yaw) @ R_DOWN, base)
+            self.assertGreater(plan["grasp"][2, 0], 0.9)
+
+    def test_tall_kettle_geom_grasp_tilts_toward_base_while_short_croissant_stays_vertical(self):
+        base = world_pose(0.4, 2.0, 0.7)
+        body = er._sample_primitive_points(bp.GEOM_CYLINDER, [0.07, 0.06], spacing=0.008) + [1.0, 2.0, 0.96]
+        top_bar = self._sample_box([1.0, 2.0, 1.07], [0.055, 0.009, 0.009], spacing=0.006)
+        kettle = np.concatenate([body, top_bar], axis=0)
+        plan = er.geom_grasp_plan(kettle, *GRASP_AXES, R_DOWN, base=base)
+        self.assertIsNotNone(plan)
+        self.assertGreaterEqual(plan["approach_tilt"], 30.0)
+        # Pre-grasp stands up-and-back toward base (x < grasp_x, z > grasp_z).
+        self.assertLess(plan["above"][0, 3], plan["grasp"][0, 3] - 0.03)
+        self.assertGreater(plan["above"][2, 3], plan["grasp"][2, 3] + 0.03)
+        # Short croissant (height 0.042 < 0.12) stays straight down with no approach_tilt.
+        pts_c = [er._sample_primitive_points(bp.GEOM_SPHERE, [0.021], spacing=0.008)
+                 + [1.0 + 0.062 * math.sin(a), 2.0 + 0.062 * math.cos(a), 0.925]
+                 for a in np.linspace(-0.42 * math.pi, 0.42 * math.pi, 18)]
+        p_crois = er.geom_grasp_plan(np.concatenate(pts_c, axis=0), *GRASP_AXES, R_DOWN, base=base)
+        self.assertIsNotNone(p_crois)
+        self.assertNotIn("approach_tilt", p_crois)
+
+    def test_partially_open_slide_drawer_is_pulled_open_before_picking_tool_inside(self):
+        # Drawer opens along -x (axis=[1, 0, 0], range=[-0.40, 0.0], starts 25% open at q=-0.10).
+        # Counter overhangs x > 0.35; pulling drawer to 88% (q=-0.35) moves the knife out into open air (x < 0.35).
+        handle_closed = np.array([0.40, 0.0, 0.80])
+        drawer_ref = er.door_reference("slidejoint", "slide", handle_closed, handle_closed,
+                                       [1.0, 0.0, 0.0], 0.0, (-0.40, 0.0))
+        drawer_ref.update(joint="drawer_slidejoint", qpos_adr="drawer_q",
+                          bar={"centre": list(handle_closed), "axis": [0.0, 1.0, 0.0], "half_length": 0.12})
+
+        class SlideDrawerWorld(GraspWorld):
+            def __init__(self, boxes, **kw):
+                super().__init__(boxes, **kw)
+                self.q = -0.10
+                self.held_drawer = None
+
+            def doors(self, fixture, predicate_joints=False):
+                return [{**drawer_ref, "q": self.q}] if fixture == "drawer" else []
+
+            def joint_q(self, adr):
+                return self.q
+
+            def ceiling(self, name, points, height):
+                # Counter overhang covers x > 0.35 at z = 0.92.
+                for p in points:
+                    if p[0] > 0.35 and p[2] < 0.92 and 0.92 - p[2] < height:
+                        return ("counter_main", 0.92 - p[2])
+                return None
+
+            def step(self, a):
+                info = super().step(a)
+                hand = self.eef[:3, 3]
+                if self.gripper < 0.5:
+                    self.held_drawer = None
+                elif self.held_drawer is None and self.attached is None:
+                    centre, axis, half = er.door_bar(drawer_ref, self.q)
+                    t = float(np.clip((hand - centre) @ axis, -half, half))
+                    if np.linalg.norm(centre + t * axis - hand) < 0.03:
+                        self.held_drawer = self.q - float(hand[0])
+                if self.held_drawer is not None:
+                    q_new = float(np.clip(self.held_drawer + float(hand[0]), -0.40, 0.0))
+                    dq = q_new - self.q
+                    self.q = q_new
+                    if self.attached is None:
+                        self.objects["obj"][0, 3] += dq   # tool rides out with the drawer
+                return info
+
+        demo = carried(demo_source(world_pose(0.45, 0.0, 0.80), world_pose(0.45, -0.35, 0.93), world_pose(0, 0, 0.3)))
+        world = SlideDrawerWorld({"obj": ([0, 0, 0], [0.015, 0.06, 0.01])},
+                                 mobile=(-0.50, 0.0, 0.0), eef_rel=(0.40, 0.0, 0.55),
+                                 objects={"obj": world_pose(0.45, 0.0, 0.80),
+                                          "container": world_pose(0.45, -0.35, 0.93)},
+                                 predicate=mug_on_tray)
+        run = er.ExpertRun(world, TRUE_GAINS, {demo.key: demo}, "mug_on_tray", cap=10 ** 5, budget=10 ** 5,
+                           scripted_grasp=True)
+        out = run.run([{"phase": "track", "source": list(demo.key), "step": 0, "kind": er.PICK,
+                        "reference": ["object", "obj"]}])
+        pick = out["phases"][0]
+        self.assertIn("drawer_open", pick)
+        self.assertGreaterEqual(pick["drawer_open"]["fraction_end"], er.DRAWER_PICK_TRIGGER)
+        self.assertEqual((pick["grasp"], pick["holding_after"]), ("scripted", True))
+        self.assertLess(world.q, -0.28)   # drawer slid open and moved tool clear of x > 0.35 overhang
 
 
 class PlaceWorld(GraspWorld):
@@ -2625,9 +2715,11 @@ class ScriptedPlaceTest(unittest.TestCase):
         xy, uv = er.scripted_place_spot(board, [1.0, 2.0, 0.93], knife, [0.5, 2.0, 0.95], occupying=occ)
         rr = math.hypot(0.16, 0.11)
         dist = float(np.linalg.norm(xy - np.array([1.0, 2.0])))
-        # Fits strictly inside 0.52 * rr (well away from the board corner) while clearing the food.
+        # Fits strictly inside 0.52 * rr AND shifts sideways (along v) so the 24 cm knife has zero overhang along u!
         self.assertLessEqual(dist, er.PLACE_IN_RECEP_SHARE * rr + 1e-6)
         self.assertGreater(dist, 0.065)
+        self.assertLessEqual(abs(uv[0]) + 0.12, 0.16 + 1e-6)     # zero overhang off the board's ends!
+        self.assertGreater(abs(uv[1]), 0.05)                     # placed beside the food, not off the front edge
 
     def test_shallow_tray_lowers_to_inner_floor_and_backs_off_horizontally_when_ceiling_caps_retreat(self):
         # Kettle held top-down over a hollow tray (rim 0.985, inner floor 0.948) under a 1.38 m wall cabinet.

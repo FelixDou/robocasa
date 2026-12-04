@@ -2402,6 +2402,93 @@ choice open, the code fixes it as follows:
     at `recep_top`), and `scripted_place_poses` backs off horizontally along
     `toward_base` (`0.10 m`) whenever an overhead ceiling caps vertical retreat
     below 4 cm.
+
+  *Pretrain transfer, geometry-based wide grasps (`transfer_wide1_pnp` 60/60
+  and `transfer_wide1_abb` 20/20, commit e6a1cb88, 4 December 2026).* 0 errors.
+  `BreadSelection:croissant_on_cutting_board` **passed the 0.70 threshold
+  (15/20 = 0.75)**, kettle holds jumped from 8/20 to **18/20 (90%)**, and
+  kettle/mug/jam completions all climbed:
+
+  | Stage | `place2` | `wide1` | `wide1` held picks |
+  |---|---|---|---|
+  | BreadSelection croissant_on_cutting_board | 8/20 (0.40) | **15/20 (0.75) PASS** | 16/20 (geom 8/10, 8/8 placed) |
+  | BreadSelection jam_on_cutting_board | 4/8 (0.50) | **7/15 (0.47)** | 9/15 (all `front`) |
+  | ArrangeTea kettle_on_tray | 6/20 (0.30) | **10/20 (0.50)** | **18/20** (all `geom`) |
+  | ArrangeTea mug_on_tray | 1/6 (0.17) | **3/10 (0.30)** | 6/10 (all `replay`) |
+  | ArrangeTea cabinet_closed | 0/1 | 0/3 (0.00) | — |
+  | CuttingToolSelection correct_tool_on_cutting_board | 2/20 (0.10) | 1/20 (0.05) | 5/20 |
+  | ArrangeBreadBasket cabinet_open | 6/20 (0.30) | 6/20 (0.30) | — |
+  | ArrangeBreadBasket bread_in_basket | 0/6 (0.00) | 0/6 (0.00) | 0/6 |
+
+  Logs and recordings (`ArrangeTea` 710007/710008, `BreadSelection` 710007,
+  `CuttingToolSelection` 710008) exposed four specific, directly fixable root
+  causes across the remaining pick-and-place failures:
+  - *Straight-down wrist hits wall cabinets on tall kettles (all 10/10 kettle
+    failures).* `geom_grasp_plan` held 18/20 kettles (`height` 0.145–0.230 m)
+    by their top arch handles, but holding straight down put `robot0_link6` /
+    `link7` / `right_gripper` ~27 cm straight above `eef` (`z ≈ 1.41 m`),
+    wedging into the 1.38 m wall cabinet on both unheld picks (710012, 710015;
+    `clearance` 0.27 m) and all 8 held-kettle place failures (710010, 710011,
+    710016, 710019, 710021, 710022, 710024, 710025; visible directly in
+    `ArrangeTea` 710007). Also `recep_surface` fired 0/20 times because trays
+    are 6.5–8.5 cm tall, exceeding `PLACE_SHALLOW_DEPTH = 0.06 m`.
+  - *Upside-down wrist flip in `front_grasp_plan` (`jam_on_cutting_board`).*
+    Selecting between `sgn in (+1, -1)` solely by geodesic distance from
+    `hand_R` flipped the gripper 180° upside down (`R[2, 0] = -1` instead of
+    the natural Panda upright posture `R[2, 0] = +1` seen in all recorded
+    horizontal demo grasps) whenever the prior croissant pick ended with a
+    rotated yaw, hitting joint limits with zero external contacts (`710017`
+    `e_err = 0.228 m`, `710019` `e_err = 0.169 m`) and stalling 0.23–0.28 m
+    above the board during place.
+  - *28%-open drawer hides cutting tools under the counter overhang (18/19
+    `CuttingToolSelection` failures).* Trying to drop open fingers into a
+    partially open drawer either hit the marble counter/island overhang
+    (710007, 710010, 710011, 710013, 710017, 710019, 710020, 710026) or was
+    blocked by `ceiling` (7/20). Meanwhile `CuttingToolSelection._check_success`
+    does not restrict the drawer joint, and the drawer is a straight-line
+    `slide` joint with a horizontal handle bar already exposed in front of the
+    counter.
+  - *Long tool overhang along the board's long axis (`CuttingToolSelection`
+    710008).* With `obj_r = min(hx, hy)` and no full-footprint boundary check,
+    `scripted_place_spot` shifted the 24 cm knife 8 cm along the board's front-
+    to-back axis (`off = [-0.081, 0.0]`), leaving the handle hanging ~4 cm off
+    the front edge instead of placing it beside the broccoli (`[0.0, ±0.07]`)
+    with zero overhang.
+
+  *Amendment (4 December 2026, before the `wide2` transfer run).* Four fixes
+  targeting `kettle_on_tray`, `jam_on_cutting_board`, and
+  `correct_tool_on_cutting_board`:
+  - *Base-tilted approach for tall objects (`geom_grasp_plan`) + tray surface
+    depth + Step-2 lift cap.* When `base` is given and `top - bottom >=
+    GEOM_GRASP_TILT_MIN_HEIGHT = 0.12 m` (kettles, leaving croissants/tools/
+    bread vertical), `geom_grasp_plan` tests pitching the approach back toward
+    `base` by `GEOM_GRASP_TILTS = (50, 40, 30, 20, 0)` deg and keeps the
+    largest angle whose tilted open-finger and palm boxes have zero collision
+    with `points` (dropping `link6` ~9 cm and shifting it ~18 cm forward out
+    from under wall cabinets). Pre-grasp `above` stands along `-approach_dir`;
+    `plan_grasp` shifts ceiling rays horizontally to the tilted wrist and uses
+    the orientation-aware ceiling margin; `scripted_pick` caps tall-object lift
+    at 0.08 m; `PLACE_SHALLOW_DEPTH` increases from 0.06 to 0.10 m so 6.5–8.5 cm
+    trays probe their inner floor; and `try_scripted_place` Step 2 also caps
+    upward lift against the receptacle's overhead ceiling when already in reach.
+  - *Upright wrist selection in `front_grasp_plan` (and tilted `geom_grasp_plan`).*
+    Between the two `±1` closing-axis signs, prefers the one with larger
+    `R[2, 0]` (`+x_eef` pointing world-up, matching Panda's natural horizontal
+    kinematics) when they differ by > 0.2, preventing upside-down joint-limit
+    flips.
+  - *Slide-drawer opener before tool picks (`ExpertRun.ensure_drawer_open_for_pick`).*
+    On a scripted `PICK`, if `world.doors("drawer")` has a `slide` drawer under
+    `DRAWER_PICK_TRIGGER = 0.70` within 0.65 m horizontally and 0.25 m
+    vertically of the target object, stands `DRAWER_PICK_STANDOFF = 0.44 m` in
+    front of the opened handle pose, pulls the drawer to `DRAWER_PICK_GOAL =
+    0.88` (up to 2 cycles), backs off and lifts 15 cm, shifts laterally if the
+    exposed tool sits > 20 cm off-centre, and skips demo `align_base` (which
+    would drive into the open drawer) before running `plan_grasp`.
+  - *Full-footprint overhang penalty in `scripted_place_spot`.* Projects the
+    held object's horizontal box onto the receptacle's `(u, v)` axes
+    (`ext_u, ext_v`) and penalizes `overhang = max(0, |du| + ext_u - hx) +
+    max(0, |dv| + ext_v - hy)` by `1.5 * overhang`, placing long knives flat
+    inside the cutting board beside food with zero overhang.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,
