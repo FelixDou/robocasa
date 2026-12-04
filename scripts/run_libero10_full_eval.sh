@@ -200,7 +200,7 @@ if [[ "$SKIP_VLM" -eq 0 ]]; then
   done
 fi
 
-echo "=== Step 2: Running Full LIBERO-10 Benchmark Evaluation (All Collected Rollouts) ==="
+echo "=== Step 2/3: Running Full Cohort & Official-500 Benchmark Evaluations ==="
 EVAL_CMD=(
   "$EVAL_PY" -u -m scripts.libero_long.eval_libero10_benchmark
   --primary-name pi05
@@ -224,12 +224,7 @@ if [[ "$HAS_PI0" -eq 1 ]]; then
   fi
 fi
 
-CUDA_VISIBLE_DEVICES="${GPU_ARR[0]}" "${EVAL_CMD[@]}" \
-  2>&1 | tee "$LOG_ROOT/libero10_eval_${TAG}_full.log"
-
-# Also evaluate exact canonical 500-episode Pass 1 slice (seed < 50) if full cohort has > 50/task
-if [[ "$SKIP_PASS1_SLICE" -eq 0 ]]; then
-  echo "=== Step 3: Running Exact Canonical Official 500-Rollout Slice (seed < 50) ==="
+if [[ "$SKIP_PASS1_SLICE" -eq 0 && "$N_GPUS" -ge 2 ]]; then
   EVAL_P1_CMD=(
     "$EVAL_PY" -u -m scripts.libero_long.eval_libero10_benchmark
     --primary-name pi05
@@ -254,8 +249,28 @@ if [[ "$SKIP_PASS1_SLICE" -eq 0 ]]; then
     fi
   fi
 
-  CUDA_VISIBLE_DEVICES="${GPU_ARR[0]}" "${EVAL_P1_CMD[@]}" \
-    2>&1 | tee "$LOG_ROOT/libero10_eval_${TAG}_official500.log"
+  LOG_FULL="$LOG_ROOT/libero10_eval_${TAG}_full.log"
+  LOG_P500="$LOG_ROOT/libero10_eval_${TAG}_official500.log"
+  echo "  Launching results_full on GPU ${GPU_ARR[0]} -> $LOG_FULL"
+  echo "  Launching results_official500 on GPU ${GPU_ARR[1]} -> $LOG_P500"
+  CUDA_VISIBLE_DEVICES="${GPU_ARR[0]}" "${EVAL_CMD[@]}" >"$LOG_FULL" 2>&1 &
+  PID_FULL=$!
+  CUDA_VISIBLE_DEVICES="${GPU_ARR[1]}" "${EVAL_P1_CMD[@]}" >"$LOG_P500" 2>&1 &
+  PID_P500=$!
+  wait "$PID_FULL"
+  wait "$PID_P500"
+  tail -n 35 "$LOG_FULL"
+  tail -n 35 "$LOG_P500"
+else
+  CUDA_VISIBLE_DEVICES="${GPU_ARR[0]}" "${EVAL_CMD[@]}" \
+    2>&1 | tee "$LOG_ROOT/libero10_eval_${TAG}_full.log"
+  if [[ "$SKIP_PASS1_SLICE" -eq 0 ]]; then
+    echo "=== Step 3: Running Exact Canonical Official 500-Rollout Slice (seed < 50) ==="
+    CUDA_VISIBLE_DEVICES="${GPU_ARR[0]}" "${EVAL_CMD[@]}" \
+      --output "$OUT_DIR/results_official500" \
+      --max-seed 50 \
+      2>&1 | tee "$LOG_ROOT/libero10_eval_${TAG}_official500.log"
+  fi
 fi
 
 echo "================================================================"
