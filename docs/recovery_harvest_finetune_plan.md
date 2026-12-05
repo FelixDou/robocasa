@@ -2490,12 +2490,12 @@ choice open, the code fixes it as follows:
     max(0, |dv| + ext_v - hy)` by `1.5 * overhang`, placing long knives flat
     inside the cutting board beside food with zero overhang.
 
-  *Pretrain transfer, tilted grasps and drawer opener (`transfer_wide2_b` 60/60
-  and `transfer_wide2_a` 21/40 when the cluster session ended, commit 1a829726,
-  4 December 2026).* 0 errors. The pick-and-place tasks completed 39 stages,
+  *Pretrain transfer, tilted grasps and drawer opener (`transfer_wide2_b` 60/60,
+  `transfer_wide2_a` 40/40 resumed at 69d9a578 after 21, commit 1a829726,
+  4–5 December 2026).* 0 errors. The pick-and-place tasks completed 39 stages,
   against 36 in `wide1`, with no stage lower except the tool (1 → 0).
   GarnishPancake (first run since `full_stance1`) repeated `full_stance1` seed by
-  seed:
+  seed, and ArrangeBreadBasket repeated `wide1` seed by seed:
 
   | Stage | `wide1` | `wide2` |
   |---|---|---|
@@ -2507,7 +2507,8 @@ choice open, the code fixes it as follows:
   | CuttingToolSelection correct_tool_on_cutting_board | 1/20 | 0/20 |
   | GarnishPancake fridge_open (`full_stance1`) | 15/20 PASS | 15/20 PASS |
   | GarnishPancake strawberry_on_pancake (`full_stance1`) | 0/15 | 0/15 |
-  | ArrangeBreadBasket (1 of 20 resets) | — | same as `wide1` |
+  | ArrangeBreadBasket cabinet_open | 6/20 | 6/20 (0.30) |
+  | ArrangeBreadBasket bread_in_basket | 0/6 | 0/6 (0.00) |
 
   With `pancake_on_plate` and `plate_on_table` already true at every start, 4
   of 12 stages pass. The records show:
@@ -2532,8 +2533,24 @@ choice open, the code fixes it as follows:
     5ab1411a addresses it. 2 of the 6 class-2 strawberry states are in the
     fridge.
 
-  Gate R runs on this commit (decision above). ArrangeBreadBasket resumes
-  under the same tag in the next session.
+  Gate R runs on this commit (decision above).
+
+  *Gate R progress (`r2/gate_r`, launched at 69d9a578 with the expert of
+  1a829726, 5 December 2026).* Shard 1's XR-1 server (GPU 3) found no CUDA
+  device in the allocation and exited before any attempt
+  (`worker_failure.json`). Shard 0 (ArrangeBreadBasket and BreadSelection, 8
+  states) finished all 80 attempts with 0 errors in about 80 minutes: 6 of its 8
+  states had a full-task success (basket 38b8d0fe 10/10, c5fc9cb6 4/10,
+  67e455a2 8/10; jam 9acd07a3 7/10, 40aeec7d 10/10; bread c758a46e 1/10). The two
+  states with none: jam 9a4d7a92, where 8 of 10 picks ended with the hand
+  0.92 m from the jam and the expert used the whole 975-step budget; and
+  croissant caaac8b7, where the expert placed the croissant in 5 of 10 attempts
+  but XR-1 did not finish the task in any. In 6 attempts at basket 38b8d0fe,
+  XR-1 finished the task after the expert stopped without completing its
+  stage (5 at the cap, 1 at the program's end). Shard 1 (ArrangeTea,
+  CuttingToolSelection and GarnishPancake, 18 states) is rerun alone with
+  `R2_NUM_SHARDS=2 R2_SHARDS=1`, which keeps the two-shard task split and
+  shard 0's registered plan. Gate R needs 7 of these 18.
 - *Ranking and navigation.* Sources are ranked by d = the distance between
   the first executed step's reference positions in the base frame, plus
   0.1 m per radian of heading difference. If even the best d exceeds 0.25 m,

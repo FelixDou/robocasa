@@ -269,15 +269,24 @@ if [[ "$action" == r2-gate ]]; then
   export LADDER_ROOT="$gate_root" LADDER_WORKER_KIND=r2_gate
   # shellcheck disable=SC2206
   pairs=(${R2_GPU_PAIRS:-$LADDER_GPU_PAIRS})
-  for shard in "${!pairs[@]}"; do
+  # The task split is fixed by the number of shards (R2_NUM_SHARDS, default one per pair). R2_SHARDS
+  # (e.g. "1") launches only those shards, on the pairs in order, so a shard can be rerun on a
+  # smaller allocation without changing which tasks it holds (its registered gate_r_plan.json).
+  nshards=${R2_NUM_SHARDS:-${#pairs[@]}}
+  # shellcheck disable=SC2206
+  shards=(${R2_SHARDS:-$(seq 0 $((nshards - 1)))})
+  (( ${#shards[@]} <= ${#pairs[@]} )) || { echo "Shards (${shards[*]}) outnumber GPU pairs (${pairs[*]})"; exit 1; }
+  for i in "${!shards[@]}"; do
+    shard=${shards[$i]}
+    (( shard >= 0 && shard < nshards )) || { echo "Shard $shard is outside 0..$((nshards - 1))"; exit 1; }
     rm -f "$gate_root/shard$shard/worker_failure.json"
-    gpu=${pairs[$shard]%%:*}; server_gpu=${pairs[$shard]##*:}
+    gpu=${pairs[$i]%%:*}; server_gpu=${pairs[$i]##*:}
     [[ "$gpu" != "$server_gpu" ]] || { echo "Use separate simulator and server GPUs ($gpu)"; exit 1; }
     port=$((${R2_PORT_BASE:-10480} + shard))
     export LADDER_WORKER_LOG="$log_dir/$(basename "$ALARM_ROOT")_r2_gate_shard${shard}_$(date +%Y%m%d_%H%M%S).log"
     nohup bash "$ROBOCASA_REPO/scripts/run_recoverability_ladder_xr1.sh" worker \
-      "$shard" "${#pairs[@]}" "$gpu" "$server_gpu" "$port" "${extra[@]}" > "$LADDER_WORKER_LOG" 2>&1 &
-    echo "shard=$shard pid=$! sim_gpu=$gpu server_gpu=$server_gpu port=$port log=$LADDER_WORKER_LOG"
+      "$shard" "$nshards" "$gpu" "$server_gpu" "$port" "${extra[@]}" > "$LADDER_WORKER_LOG" 2>&1 &
+    echo "shard=$shard of $nshards pid=$! sim_gpu=$gpu server_gpu=$server_gpu port=$port log=$LADDER_WORKER_LOG"
   done
   exit 0
 fi
